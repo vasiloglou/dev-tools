@@ -194,14 +194,20 @@ def export_schema(executable, original, home, deadline, expected_version):
     # itself be Git-managed. Expose only its Node, never the whole checkout.
     paths = []
     checkout = Path.cwd().resolve()
+    try:
+        roots = history.worktree_roots(checkout)
+    except subprocess.CalledProcessError:
+        raise Compatibility("runtime") from None
+    if checkout not in roots:
+        raise Compatibility("runtime")
     for entry in os.get_exec_path():
         if not os.path.isabs(entry):
             continue
         path = Path(entry).resolve()
-        if path.is_relative_to(checkout):
+        if any(path.is_relative_to(root) for root in roots):
             continue
         node = path / "node"
-        if node.is_symlink() and node.resolve().is_relative_to(checkout):
+        if node.is_symlink() and any(node.resolve().is_relative_to(root) for root in roots):
             continue
         if any((q / ".git").exists() for q in (path, *path.parents)):
             runtime = home / "runtime"
@@ -403,6 +409,13 @@ def options(shape):
     return shape.get("enum")
 
 
+def properties(shape):
+    # Missing structure is a contract mismatch, not a malformed JSON document.
+    fields = shape.get("properties")
+    expect(isinstance(fields, dict))
+    return fields
+
+
 def project(doc, node, pattern, outbound=False, *, depth=0):
     """Return a comparable semantic projection or reject a missing guarantee."""
     if depth > 48:
@@ -416,13 +429,18 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
                                "properties", "required", "items", "enum", "const", "additionalProperties",
                                "oneOf", "anyOf", "deprecated"})
     nullable = False
-    if "anyOf" in shape:
+    if "anyOf" in shape or "oneOf" in shape:
+        # Constraints alongside a union apply to the whole instance. A branch's
+        # declared properties cannot satisfy a closed outer object.
+        expect(shape.get("additionalProperties", True) is True)
         expect(not shape.keys() & {"enum", "const", "type", "properties", "required", "items"})
+    if "anyOf" in shape:
         variants = [resolve_shape(doc, v) for v in shape["anyOf"]]
         if "oneOf" in shape:
             # DynamicToolCallResponse couples its union to an exclusive property selector.
             expect(pattern == CONTRACTS["item/tool/call"][2] and
-                   all(v.keys() <= {"title", "description", "required"} for v in shape["oneOf"]) and
+                   all("required" in v and v.keys() <= {"title", "description", "required"}
+                       for v in shape["oneOf"]) and
                    sum(set(v["required"]) <= pattern.keys() for v in shape["oneOf"]) == 1)
             variants = [v for v in variants if "contentItems" in v.get("properties", {})]
         else:
@@ -440,12 +458,11 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
         branch = project(doc, variants[0], pattern, outbound, depth=depth + 1)
         return (nullable, *branch[1:]) if nullable else branch
     if "oneOf" in shape:
-        expect(not shape.keys() & {"enum", "const", "type", "properties", "required", "items"})
         variants = [resolve_shape(doc, v) for v in shape["oneOf"]]
         if isinstance(pattern, dict):
             expect("type" in pattern)
             tag = pattern["type"][1:]
-            variants = [v for v in variants if tag in (options(resolve_shape(doc, v["properties"]["type"])) or [])]
+            variants = [v for v in variants if tag in (options(resolve_shape(doc, properties(v).get("type", {}))) or [])]
         else:
             # Flatten only disjoint string alternatives. Object alternatives
             # cannot match a string literal such as the approval policy.
@@ -486,10 +503,11 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
         if pattern == CONTRACTS["turn/start"][1]:
             expect(fields <= required)
         result = {}
+        props = properties(shape)
         for name, child in pattern.items():
             key = name.lstrip("?")
-            expect(key in shape["properties"])
-            result[key] = (key in required, project(doc, shape["properties"][key], child, outbound, depth=depth+1))
+            expect(key in props)
+            result[key] = (key in required, project(doc, props[key], child, outbound, depth=depth+1))
         return nullable, result
     if isinstance(pattern, list):
         expect(kind == "array" and values is None and "items" in shape)
@@ -511,17 +529,24 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
     return nullable, kind, sorted(values) if values else None
 
 
-def check_envelope(envelope):
+def check_envelope(doc, envelope):
+    # Dispatch is a oneOf at the document root. Permit annotations and
+    # unrelated optional metadata (e.g. emittedAtMs), never silently drop
+    # a constraint on the envelope itself.
+    expect(doc.keys() <= {"oneOf", "title", "description", "$schema", "definitions", "deprecated",
+                          "default", "type", "properties", "additionalProperties"})
+    expect(doc.get("type", "object") == "object" and doc.get("additionalProperties", True) is True)
+    expect(not {"id", "method", "params"}.intersection(doc.get("properties", {})))
     expect(envelope.get("type") == "object" and
            envelope.keys() <= {"type", "title", "description", "required", "properties", "additionalProperties"})
 
 
 def contract(doc, envelope, standalone, pattern, outbound, request):
-    check_envelope(envelope)
+    check_envelope(doc, envelope)
     keys = {"method", "params"} | ({"id"} if request else set())
     required = set(envelope.get("required", []))
     expect(keys <= required and (not outbound or required == keys))
-    props = envelope["properties"]
+    props = properties(envelope)
     expect(keys <= props.keys())
     if request:
         ids = resolve_shape(doc, props["id"])
@@ -558,8 +583,9 @@ def protocol_facts(docs):
         except Incompatible:
             pass
     try:
-        initialized = methods(docs.get("ClientNotification.json", {})).get("initialized", {})
-        check_envelope(initialized)
+        notifications = docs.get("ClientNotification.json", {})
+        initialized = methods(notifications).get("initialized", {})
+        check_envelope(notifications, initialized)
         expect(initialized.get("required") == ["method"])
         for method, (name, params, response) in CONTRACTS.items():
             outbound = method != "item/tool/call"

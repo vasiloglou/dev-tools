@@ -1494,15 +1494,66 @@ def test_codex_outbound_constraints(case, constraint):
     assert not case.events("launch") and not list(case.state.iterdir())
 
 
-def test_probe_runtime_prefix(case, monkeypatch):
+@pytest.mark.parametrize("side", ["dvtp", "dvtm", "drive"])
+@pytest.mark.parametrize("variant,answer", [
+    ("request-limit", "P13"), ("notification-input", "P13"), ("tool-result", "P13"),
+    ("nested-input", "P13"), ("completion", "P10"), ("event-limit", "P10"),
+])
+def test_inspect_codex_protocol_close(case, side, variant, answer):
+    docs = schemas()
+    if variant == "request-limit":
+        docs["ClientRequest.json"]["maxProperties"] = 1
+    elif variant == "notification-input":
+        docs["ClientNotification.json"]["required"] = ["jsonrpc"]
+    elif variant == "tool-result":
+        docs["DynamicToolCallResponse.json"]["additionalProperties"] = False
+    elif variant == "nested-input":
+        for obj in (docs["ClientRequest.json"]["definitions"]["InitializeParams"],
+                    docs["v1/InitializeParams.json"]):
+            obj["properties"]["capabilities"]["additionalProperties"] = False
+    elif variant == "completion":
+        for obj in (docs["ServerNotification.json"]["definitions"]["TurnCompletedNotification"],
+                    docs["v2/TurnCompletedNotification.json"]):
+            del obj["properties"]
+    else:
+        docs["ServerNotification.json"]["maxProperties"] = 1
+    case.route["version"] = "0.179.0"
+    cli = Path(case.route["executable"]).resolve()
+    install_probe(cli, case.route["version"], docs)
+    expected = json.loads(ANSWERS.read_bytes())["inspection"][answer]
+    if side == "drive":
+        with pytest.raises(case.controller.Blocked) as error:
+            case.drive()
+        assert str(error.value) + "\n" == expected[2]
+    else:
+        script = SCRIPTS.parents[2] / "plugins" / side / "skills/coders/scripts" / SCRIPT.name
+        isolated = shutil.copytree(script.parent, case.base / side)
+        run = subprocess.run([sys.executable, "-E", "-s", "-B", isolated / SCRIPT.name, "inspect",
+                              "--repo", case.b, "--client", "codex", "--executable", cli],
+                             capture_output=True, text=True)
+        assert [run.returncode, run.stdout, run.stderr] == expected[:3]
+    assert not case.events("launch") and not case.events("turn/start") and not list(case.state.iterdir())
+
+
+@pytest.mark.parametrize("source", ["current", "parent", "linked-node"])
+def test_probe_runtime_prefix(case, monkeypatch, source):
     # A package manager can itself be Git-managed. Only the external runtime is trusted.
     prefix = case.base / "prefix"
     runtime = prefix / "bin"
     runtime.mkdir(parents=True)
     (prefix / ".git").mkdir()
     (runtime / "node").symlink_to(sys.executable)
-    (case.b / "node").symlink_to("/usr/bin/false")
-    monkeypatch.setenv("PATH", f".::{case.b}:{runtime}")
+    decoy = case.b if source == "current" else case.a
+    (decoy / "node").symlink_to("/usr/bin/false")
+    if source == "linked-node":
+        # Resolve an external PATH entry whose runtime lives inside a linked checkout.
+        marker = case.a / "other"
+        marker.write_text("#!/bin/sh\nexit 1\n")
+        marker.chmod(0o700)
+        decoy = case.base / "alias"
+        decoy.mkdir()
+        (decoy / "node").symlink_to(marker)
+    monkeypatch.setenv("PATH", f".::{decoy}:{runtime}")
     cli = Path(case.route["executable"]).resolve()
     cli.write_text("#!/usr/bin/env node\n" + cli.read_text().split("\n", 1)[1])
     assert case.controller.probe_codex(cli, deadline=time.monotonic() + 10)[2] == "0.177.4"
