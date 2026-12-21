@@ -1,0 +1,58 @@
+[
+  {
+    "cli": "codex-cli 0.177.4",
+    "files": 495,
+    "bytes": 5252097,
+    "tree_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308",
+    "completion": [
+      "threadId",
+      "turn"
+    ],
+    "statuses": [
+      "completed",
+      "interrupted",
+      "failed",
+      "inProgress"
+    ],
+    "requests": [
+      "item/commandExecution/requestApproval",
+      "item/fileChange/requestApproval",
+      "item/tool/requestUserInput",
+      "mcpServer/elicitation/request",
+      "item/permissions/requestApproval",
+      "item/tool/call",
+      "account/chatgptAuthTokens/refresh",
+      "attestation/generate",
+      "applyPatchApproval",
+      "execCommandApproval"
+    ]
+  },
+  {
+    "cli": "codex-cli 0.179.0",
+    "files": 499,
+    "bytes": 5449150,
+    "tree_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d",
+    "completion": [
+      "threadId",
+      "turn"
+    ],
+    "statuses": [
+      "completed",
+      "interrupted",
+      "failed",
+      "inProgress"
+    ],
+    "requests": [
+      "item/commandExecution/requestApproval",
+      "item/fileChange/requestApproval",
+      "item/tool/requestUserInput",
+      "mcpServer/elicitation/request",
+      "item/permissions/requestApproval",
+      "item/tool/call",
+      "account/chatgptAuthTokens/refresh",
+      "attestation/generate",
+      "applyPatchApproval",
+      "execCommandApproval"
+    ]
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "inspection": {
+    "fields": ["exit", "stdout", "stderr", "version_calls", "export_calls"],
+    "P0": [0, "Codex checkout available. CLI unchecked. Use --executable PATH to check the protocol. Qualification pending.\n", "", 0, 0],
+    "P1": [0, "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n", "", 1, 1],
+    "P2": [1, "", "Checkout mismatch. Change directory to the target checkout root.\n", 0, 0],
+    "P3": [1, "", "Select a trusted absolute Codex executable.\n", 0, 0],
+    "P4": [0, "Codex CLI 0.177.4 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n", "", 1, 1],
+    "P5": [0, "Codex CLI 0.180.1 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n", "", 1, 1],
+    "P6": [1, "", "Check the Codex executable and its runtime.\n", 1, 0],
+    "P7": [1, "", "Unrecognized Codex CLI version.\n", 1, 0],
+    "P8": [1, "", "Codex protocol check timed out.\n", 1, 1],
+    "P9": [1, "", "Invalid Codex schema export.\n", 1, 1],
+    "P10": [1, "", "Unsupported Codex turn event format.\n", 1, 1],
+    "P11": [1, "", "Unsupported Codex turn event format.\n", 1, 1],
+    "P12": [1, "", "Unsupported Codex server request.\n", 1, 1],
+    "P13": [1, "", "Missing or incompatible Codex capability.\n", 1, 1],
+    "P14": [1, "", "Codex schema export failed.\n", 1, 1],
+    "P15": [1, "", "Invalid Codex schema export.\n", 1, 1]
+  },
+  "runtime": {
+    "R1": "qualified then completed, observed > 0 in each journal, one authorized replacement after entry",
+    "R2": "Unsupported Codex turn event format. No server or reservation.",
+    "R3": "Select the approved executable version. No server or reservation.",
+    "R4": "No launch on identity change. Require fresh qualification before implementation.",
+    "R5": "No edit or success. An immediate mismatch stops before turn/start. A delayed mismatch retains the unsettled attempt.",
+    "R6": "No qualification. Retain a gap after a matching completed turn without usable observations.",
+    "R7": "No success. Retain the uncertain charge until audited settlement.",
+    "R8": "Only a verified complete header permits replacement. One matching completion.",
+    "R9": "Proceed on the same qualification.",
+    "R10": "Refuse before dispatch and preserve charges. Allow at most one authorized requalification within capacity. Stop on repeated drift.",
+    "R11": "Refuse before dispatch without relaxing the feature policy.",
+    "R12": ["Qualify the changed Codex route.", "Unsupported Codex turn event format.", "Progress pending at implementation. Reconcile the checkpoint and current authority."],
+    "R13": "No effect past revocation. Preserve existing reservations and uncertainty."
+  }
+}
