@@ -33,6 +33,8 @@ JOURNAL_NAME = "turns.jsonl"
 LOCK_NAME = "turns.lock"
 MAX_TURNS = 1000
 FIXED_ROUTES = frozenset({"read-only", "clarify", "none"})
+# Tools a read-only turn may use that the observer cannot class as reads or writes.
+OPAQUE_READS = frozenset({"Bash", "other", "Task", "Agent"})
 READ_TOOLS = frozenset({
     "Read", "Grep", "Glob", "LS", "NotebookRead", "WebFetch", "WebSearch",
     "Skill", "TodoWrite", "ToolSearch", "AskUserQuestion",
@@ -1137,17 +1139,25 @@ def _journal_lock(folder):
         os.close(fd)
 
 
-def _parse_journal(path):
+def _parse_journal(path, skipped=None):
+    """Read the journal's rows. An unreadable line is skipped and counted, never fatal (close-r1 F12)."""
     if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
         raise ValueError("journal is not a regular file")
-    rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            row = json.loads(line, object_pairs_hook=unique_object)
-            if (not isinstance(row, dict) or type(row.get("v")) is not int
-                    or row["v"] != 1 or not isinstance(row.get("kind"), str)):
-                raise ValueError("corrupt journal row")
-            rows.append(row)
+    rows, bad = [], 0
+    for line in path.read_bytes().splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line.decode("utf-8"), object_pairs_hook=unique_object)
+        except (ValueError, RecursionError):
+            row = None
+        if (not isinstance(row, dict) or type(row.get("v")) is not int
+                or row["v"] != 1 or not isinstance(row.get("kind"), str)):
+            bad += 1
+            continue
+        rows.append(row)
+    if skipped is not None:
+        skipped.append(bad)
     return rows
 
 
@@ -1211,8 +1221,10 @@ def verdict(turn):
         return "mismatch"
     pre_opaque = bool(opaque and at is not None and any(t in opaque for t in tools[:at]))
     if declared in ("read-only", "clarify"):
-        non_read = [t for i, t in enumerate(tools) if t not in READ_TOOLS and not (i == at and t == "Bash")]
-        if used or any(t not in opaque for t in non_read):
+        # Claude cannot class a shell command or a subagent as a read either (close-r1 F7).
+        own = next((i for i in range(at, len(tools)) if tools[i] == "Bash"), None) if at is not None else None
+        non_read = [t for i, t in enumerate(tools) if t not in READ_TOOLS and i != own]
+        if used or any(t not in OPAQUE_READS for t in non_read):
             return "mismatch"
         return "unobservable" if non_read else declared
     has_other = codex and "other" in tools
@@ -1222,6 +1234,9 @@ def verdict(turn):
         target = declared.removeprefix("continue:")
         if any(s != target for s in used):
             return "mismatch"
+        if target and not used and turn.get("previous") == target and not turn.get("previous_observed", True):
+            # A claim after a claim: nothing observed the skill since its last use (close-r1 F10).
+            return "unobservable"
         ok = bool(target and (target in used or turn.get("previous") == target))
         if ok:
             return "unobservable" if pre_opaque or has_other else "routed"
@@ -1232,27 +1247,36 @@ def verdict(turn):
     return "unobservable" if not used and has_other else "mismatch"
 
 
-def _active_skill(turn):
+def _active(turn):
+    """The skill active after a turn, and whether a use of it was observed since its last claim."""
     if turn["used"]:
-        return turn["used"][-1]
+        return turn["used"][-1], True
+    carried = turn.get("previous"), turn.get("previous_observed", True)
+    if not turn.get("has_receipt"):
+        # A turn whose prompt hook wrote no receipt keeps the active skill (close-r1 F6).
+        return carried
     if not turn.get("stopped"):
-        return None
+        return None, False
     v = verdict(turn)
     d = turn.get("declared")
     if isinstance(d, str) and d.startswith("continue:"):
         target = d.removeprefix("continue:")
         if v == "routed" or (v == "unobservable" and target and turn.get("previous") == target):
-            return target
-        return None
+            return target, False
+        return None, False
     if d in ("read-only", "clarify", "none") and v in ("lane", "read-only", "clarify", "unobservable"):
-        return turn.get("previous")
-    return None
+        return carried
+    return None, False
+
+
+def _active_skill(turn):
+    return _active(turn)[0]
 
 
 def load_turns(rows, wt):
     turns, by_token, open_sess = [], {}, {}
 
-    def make(row, has_r, prev=None):
+    def make(row, has_r, prev=None, prev_observed=False):
         harness = row.get("harness", "claude")
         invoked = row.get("invoked") if has_r and harness == "claude" else None
         used = [invoked] if isinstance(invoked, str) and invoked and invoked != "other" else []
@@ -1262,6 +1286,8 @@ def load_turns(rows, wt):
             "ordinal": row.get("ordinal") if has_r else None, "workflow": row.get("workflow") if has_r else None,
             "phase": row.get("phase") if has_r else None, "gate": row.get("gate") if has_r else None,
             "previous": row["previous"] if has_r and "previous" in row else prev,
+            "previous_observed": (row.get("observed", True) is not False) if has_r and "previous" in row
+            else prev_observed,
             "explicit": row.get("explicit") if has_r else None, "has_receipt": has_r, "declared": None,
             "declared_at_index": None, "tools": [], "used": used, "guard_denied": False, "stopped": False,
             "superseded": False,
@@ -1272,11 +1298,11 @@ def load_turns(rows, wt):
             continue
         kind, sess = row["kind"], row.get("session")
         if kind == "receipt":
-            prev_active = None
+            prev_active = (None, False)
             if (prev := open_sess.get(sess)) is not None:
                 prev["superseded"] = prev["superseded"] or (prev["has_receipt"] and not prev["stopped"])
-                prev_active = _active_skill(prev)
-            turn = make(row, True, prev_active)
+                prev_active = _active(prev)
+            turn = make(row, True, *prev_active)
             turns.append(turn)
             if turn["turn"]:
                 by_token[turn["turn"]] = turn
@@ -1285,10 +1311,24 @@ def load_turns(rows, wt):
             if (turn := by_token.get(row.get("turn"))) is not None and turn["declared"] is None:
                 turn["declared"], turn["declared_at_index"] = row.get("route"), len(turn["tools"])
         elif kind in ("tool", "guard", "stop"):
-            if (turn := open_sess.get(sess)) is None:
-                turn = make(row, False)
+            turn = open_sess.get(sess)
+            if kind == "stop" and turn is not None and turn["stopped"]:
+                continue  # a repeated Stop with nothing after it keeps the turn settled
+            if turn is None or turn["stopped"]:
+                # Rows after a settled turn belong to a turn whose receipt is missing (close-r1 F6),
+                # unless the Stop that ends them reports a blocked Stop hook's continuation.
+                turn = make(row, False, *(_active(turn) if turn is not None else (None, False)))
+                turn["after"] = open_sess.get(sess)
                 turns.append(turn)
                 open_sess[sess] = turn
+            if kind == "stop" and turn.get("after") is not None and row.get("continued") is True:
+                settled = turn["after"]
+                settled["tools"] += turn["tools"]
+                settled["used"] += [s for s in turn["used"] if s not in settled["used"]]
+                settled["guard_denied"] = settled["guard_denied"] or turn["guard_denied"]
+                turns.remove(turn)
+                open_sess[sess] = settled
+                continue
             if kind == "tool":
                 tool, skill = row.get("tool", "other"), row.get("skill")
                 turn["tools"].append(tool)
@@ -1298,6 +1338,8 @@ def load_turns(rows, wt):
                 turn["guard_denied"] = turn["guard_denied"] or row.get("denied") is True
             else:
                 turn["stopped"] = True
+    for turn in turns:
+        turn.pop("after", None)
     return turns
 
 
@@ -1316,10 +1358,10 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
         token = secrets.token_hex(8)
         while token in used_tokens:
             token = secrets.token_hex(8)
-        previous = _active_skill(sess_turns[-1]) if sess_turns else None
+        previous, observed = _active(sess_turns[-1]) if sess_turns else (None, False)
         row = {"v": 1, "kind": "receipt", "turn": token, "session": sess, "harness": harness, "worktree": wt,
                "ordinal": sum(1 for t in sess_turns if t["has_receipt"]) + 1, "workflow": workflow, "phase": phase,
-               "gate": gate, "previous": previous, "at": int(time.time())}
+               "gate": gate, "previous": previous, "observed": bool(previous and observed), "at": int(time.time())}
         if explicit is not None:
             row["explicit"] = explicit
         if invoked is not None:
@@ -1351,6 +1393,8 @@ def record_observe(root, harness, event):
         return False
     row = {"v": 1, "kind": "tool" if name == "PostToolUse" else "stop", "session": sess,
            "harness": harness, "worktree": worktree_hash(root), "at": int(time.time())}
+    if name != "PostToolUse" and event.get("stop_hook_active") is True:
+        row["continued"] = True
     if name == "PostToolUse":
         tool_name = event.get("tool_name")
         row["tool"] = "other" if harness == "codex" and tool_name == "skills.read" else sanitize_tool(tool_name)
@@ -1423,17 +1467,24 @@ def report(root, *, last=None, fmt="text"):
     if last is not None and last <= 0:
         raise ValueError("--last must be a positive integer")
     journal_path = journal_dir(Path(root).resolve()) / JOURNAL_NAME
+    skipped = []
     turns = ([] if not journal_path.exists() and not journal_path.is_symlink()
-             else load_turns(_parse_journal(journal_path), worktree_hash(root)))
+             else load_turns(_parse_journal(journal_path, skipped), worktree_hash(root)))
+    note = {"skipped_lines": skipped[0]} if skipped and skipped[0] else {}
     if not turns:
-        return json.dumps({"turns": []}) if fmt == "json" else "no journal for this worktree"
+        if fmt == "json":
+            return json.dumps({"turns": [], **note})
+        return "no journal for this worktree" + (f" ({skipped[0]} unreadable journal lines skipped)" if note else "")
     summary = [{"turn": t["turn"], "harness": t["harness"], "ordinal": t["ordinal"], "workflow": t["workflow"],
                 "phase": t["phase"], "gate": t["gate"], "declared": t["declared"], "used": list(t["used"]),
                 "tools": list(t["tools"]), "verdict": verdict(t)} for t in (turns[-last:] if last else turns)]
     if fmt == "json":
-        return json.dumps({"turns": summary})
-    return "\n".join(f"{r['harness']} declared={r['declared'] or '-'} used={','.join(r['used']) or '-'} "
-                     f"tools={','.join(r['tools']) or '-'} verdict={r['verdict']}" for r in summary)
+        return json.dumps({"turns": summary, **note})
+    lines = [f"{r['harness']} declared={r['declared'] or '-'} used={','.join(r['used']) or '-'} "
+             f"tools={','.join(r['tools']) or '-'} verdict={r['verdict']}" for r in summary]
+    if note:
+        lines.append(f"{skipped[0]} unreadable journal lines skipped")
+    return "\n".join(lines)
 
 
 def route_cli(argv):

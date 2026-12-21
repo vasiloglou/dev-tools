@@ -10068,6 +10068,23 @@
         "stdout": ""
       }
     },
+    "12e0af5033c0d10c9789d4f7e0079be1a883ad631d9d78ea719e00a7e3d05f1f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1146 (removed_arm, base). Issue 246, close-r1 F12. An unreadable line is skipped and counted instead of raising, so turn tokens continue. Test test_close_r1_f12_an_unreadable_journal_line_is_skipped. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "12edde4ff26c5002fd66f922d3f8dab3fa9a0d171deadff23758e98b9a144023": {
       "base": {
         "argv": [
@@ -21648,6 +21665,23 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1493. Retire _context_events with the opt-in history pilot after six matched pairs missed the adoption threshold. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2990147db844a88bcc7d75267c2b784ee016fbc79b2ebc04e60bfb37bfd42c6c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1145 (removed_arm, base). Issue 246, close-r1 F12. An unreadable line is skipped and counted instead of raising, so turn tokens continue. Test test_close_r1_f12_an_unreadable_journal_line_is_skipped. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -48447,6 +48481,23 @@
         "stdout": ""
       }
     },
+    "5b33c723849b13544557a1c91d32e38df263a4b264fa4c9d208879ca74f8dc22": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1248 (removed_arm, base). Issue 246, close-r1 F6 and F10. _active_skill now wraps _active, which also returns whether a use of the skill was observed since its last claim, and keeps the active skill across a turn with no receipt. Tests test_close_r1_f6_rows_after_a_settled_turn_are_a_missed_receipt and test_close_r1_f10_claims_alone_do_not_keep_a_turn_routed. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5b3828748a73e98afad6c7a48ef0b5eacbd6c60af215f050e5983f458a85df9f": {
       "base": {
         "argv": [
@@ -53443,6 +53494,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "63d7b488fb849036b3a7e6b47f7a668ffd9ae762e02c130667a2b79dd6f99da2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1239 (removed_arm, base). Issue 246, close-r1 F6 and F10. _active_skill now wraps _active, which also returns whether a use of the skill was observed since its last claim, and keeps the active skill across a turn with no receipt. Tests test_close_r1_f6_rows_after_a_settled_turn_are_a_missed_receipt and test_close_r1_f10_claims_alone_do_not_keep_a_turn_routed. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -63840,6 +63908,23 @@
         "stdout": ""
       }
     },
+    "77ac273bd48d6c6e9a4e7518956eeeb7639c2f414c8570b6b807938f8818354a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1149 (removed_arm, base). Issue 246, close-r1 F12. An unreadable line is skipped and counted instead of raising, so turn tokens continue. Test test_close_r1_f12_an_unreadable_journal_line_is_skipped. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "77ac29889e218a2e2abb441436ef726416c320c440c885aed9cd1357be524861": {
       "disposition": "Probes.install at 981-983, dict. Construct a phase route that enables the installed provider for Claude and disables Codex. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -72464,6 +72549,23 @@
         "stdout": ""
       }
     },
+    "870b998b1ade1f2d12f64532be63951dc604be21779771f056af3ef81bef7071": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1237 (removed_arm, base). Issue 246, close-r1 F6 and F10. _active_skill now wraps _active, which also returns whether a use of the skill was observed since its last claim, and keeps the active skill across a turn with no receipt. Tests test_close_r1_f6_rows_after_a_settled_turn_are_a_missed_receipt and test_close_r1_f10_claims_alone_do_not_keep_a_turn_routed. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "87184dbc4ef40f8637fae25355e69ea1356bc9d434991526f8029eb7c49c04d1": {
       "base": {
         "argv": [
@@ -73041,6 +73143,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py observe at base line 978. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "88601b918c953cb039871cfc9f5dcae4db570eb00535f760a75cab86532859e2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1216 (removed_arm, base). Issue 246, close-r1 F7. A read-only or clarify turn excuses the first Bash at or after the declaration and treats Bash and subagents as opaque on both harnesses. Test test_close_r1_f7_claude_read_only_turn_with_bash_is_unobservable. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -118374,6 +118493,23 @@
         "stdout": ""
       }
     },
+    "db78518bf55607befe1da1377feb97dad957cfd8f2c8f4d5b76094fdc217ce2d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1243 (removed_arm, base). Issue 246, close-r1 F6 and F10. _active_skill now wraps _active, which also returns whether a use of the skill was observed since its last claim, and keeps the active skill across a turn with no receipt. Tests test_close_r1_f6_rows_after_a_settled_turn_are_a_missed_receipt and test_close_r1_f10_claims_alone_do_not_keep_a_turn_routed. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "db7ce7c9511895201a4ca08765f6c7a551811a38cb5b6dd61cb2325a7cff1a24": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -118889,6 +119025,23 @@
         "stdout": ""
       },
       "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py merge_capture line 442. Share validated driver state with reconciliation. The driver journal stays independent. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dc89d31e39e7a0be93275247a0b2a6b1a2d37af11007d83d6e6e4bb003d9b146": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1289 (removed_arm, base). Issue 246, close-r1 F6. Rows after a settled Stop start a no-delivery turn, merged back only when their Stop reports a blocked Stop hook's continuation. Tests test_close_r1_f6_rows_after_a_settled_turn_are_a_missed_receipt and test_r1_f3_second_stop_stays_in_its_turn. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -122439,6 +122592,23 @@
         "stdout": ""
       },
       "disposition": "Integration #174. skills/coders/scripts/usage_capture.py main line 468, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e34b74b7c66cb288819ae3390fbe00e56543324dce7ccbca2ffc7cb0ce7bc018": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1245 (removed_arm, base). Issue 246, close-r1 F6 and F10. _active_skill now wraps _active, which also returns whether a use of the skill was observed since its last claim, and keeps the active skill across a turn with no receipt. Tests test_close_r1_f6_rows_after_a_settled_turn_are_a_missed_receipt and test_close_r1_f10_claims_alone_do_not_keep_a_turn_routed. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"

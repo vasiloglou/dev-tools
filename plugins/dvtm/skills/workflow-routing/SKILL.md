@@ -47,14 +47,18 @@ For Claude Code and Codex it also registers one `PostToolUse` and one `Stop`
 observer, bound to the companion's digest, and writes the installed skill
 names to `skills.json`. In Codex a skill counts as used when a shell command
 reads its installed `SKILL.md`; other shell commands cannot be classed as
-reads, so a Codex `read-only` or `clarify` turn that runs them reports
-`unobservable`. A prompt that starts with `/<skill>` or `$<skill>` for an
+reads, so a `read-only` or `clarify` turn that runs them, or a Claude Code
+subagent, reports `unobservable`. A prompt that starts with `/<skill>` or `$<skill>` for an
 installed skill binds the turn to that skill; in Claude Code a `/<skill>`
 prompt also counts as use, since Claude Code loads the skill without a tool
 call. The directive asks for a declaration in every turn and names the active
 skill as `continue:<skill>` for a follow-up; a turn declared `read-only`,
 `clarify` or `none` that used no skill keeps it active, also in Codex, where
-its shell reads report `unobservable`. Codex's `workspace-write` sandbox keeps
+its shell reads report `unobservable`. A `continue:<skill>` turn that does not
+use the skill is `routed` only right after an observed use of it; a later one
+reports `unobservable`, and the skill stays active. Rows after a turn's Stop,
+with no new prompt receipt, form a `no-delivery` turn, unless their Stop reports
+that a blocked Stop hook made the assistant continue. Codex's `workspace-write` sandbox keeps
 `.git` read-only, so Codex asks to approve `declare`. Each prompt's context then carries a turn token and the
 `prompt.py declare` command for its route. The command starts with
 `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python` under sync delivery, otherwise with the absolute path of
@@ -64,7 +68,8 @@ the interpreter that ran the hook, so a Claude Code prefix allow rule can admit 
 either. The observer keeps tool names and installed skill names,
 never prompt text, in a private journal under the Git common directory.
 `prompt.py report` prints each turn's verdict, or
-`no journal for this worktree` when no prompt hook has written one. If the
+`no journal for this worktree` when no prompt hook has written one. It skips
+and counts journal lines it cannot read. If the
 observer is missing, turns stay `open` or `unsettled`. Doctor names a
 missing, edited or tampered observer.
 After updating the delivered skills, preview and apply again. Resolve reported
