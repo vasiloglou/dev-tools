@@ -23,7 +23,8 @@ import tomllib
 
 EVENT = "UserPromptSubmit"
 GUARD = "PreToolUse"
-OBSERVE_EVENTS = ("PostToolUse", "Stop")
+EXPANSION = "UserPromptExpansion"
+OBSERVE_EVENTS = ("PostToolUse", "Stop", EXPANSION)
 TOOLS = {"codex": ("apply_patch",), "claude": ("Write", "Edit")}
 LOCAL = Path(".devtools/workflow-routing")
 SKILLS_FILE = LOCAL / "skills.json"
@@ -775,7 +776,8 @@ def _read_json(root, relative):
         return None, None
 
 
-def installed_skills(root):
+def installed_skills(root, harness=None):
+    """The installed skill names: one harness's own list when setup recorded it, else the union."""
     root = Path(root).resolve()
     _, config = _read_json(root, ROUTING_CONFIG)
     _, receipt = _read_json(root, LOCAL / "hooks.json")
@@ -798,20 +800,26 @@ def installed_skills(root):
     if not expected:
         return set()
     raw, data = _read_json(root, SKILLS_FILE)
+    names = lambda value: isinstance(value, list) and all(sanitize_tool(name) == name for name in value)
     if (raw is None or hashlib.sha256(raw).hexdigest() not in expected
-            or not isinstance(data, dict) or set(data) != {"version", "skills"}
+            or not isinstance(data, dict) or set(data) - {"harnesses"} != {"version", "skills"}
             or type(data["version"]) is not int or data["version"] != 1
-            or not isinstance(data["skills"], list)
-            or not all(sanitize_tool(name) == name for name in data["skills"])):
+            or not names(data["skills"])):
         return set()
-    return set(data["skills"])
+    if "harnesses" not in data:
+        return set(data["skills"])
+    lists = data["harnesses"]
+    if (not isinstance(lists, dict) or not set(lists) <= {"claude", "codex"}
+            or not all(names(value) and set(value) <= set(data["skills"]) for value in lists.values())):
+        return set()
+    return set(data["skills"] if harness is None else lists.get(harness, ()))
 
 
 def _match_skill(root, harness, raw_skill):
     if not isinstance(raw_skill, str) or not raw_skill:
         return None
     root = Path(root).resolve()
-    skills = installed_skills(root)
+    skills = installed_skills(root, harness)
     if raw_skill in skills:
         return raw_skill
     prefix, sep, suffix = raw_skill.partition(":")
@@ -1106,7 +1114,7 @@ def _codex_skill_command(root, command, cwd=None, _depth=0):
                 except (OSError, ValueError, RuntimeError):
                     continue
                 if skills is None:
-                    skills = installed_skills(root)
+                    skills = installed_skills(root, "codex")
                 if path.parent.name in skills:
                     read = True
                     if path.parent.name not in found:
@@ -1278,6 +1286,7 @@ def load_turns(rows, wt):
 
     def make(row, has_r, prev=None, prev_observed=False):
         harness = row.get("harness", "claude")
+        # Receipts written before the expansion observer carry the prompt-text guess; keep their credit.
         invoked = row.get("invoked") if has_r and harness == "claude" else None
         used = [invoked] if isinstance(invoked, str) and invoked and invoked != "other" else []
         return {
@@ -1310,6 +1319,12 @@ def load_turns(rows, wt):
         elif kind == "declare":
             if (turn := by_token.get(row.get("turn"))) is not None and turn["declared"] is None:
                 turn["declared"], turn["declared_at_index"] = row.get("route"), len(turn["tools"])
+        elif kind == "expand":
+            # The expansion follows its prompt's receipt, so it belongs to the session's open turn.
+            turn, skill = open_sess.get(sess), row.get("skill")
+            if (turn is not None and turn["has_receipt"] and not turn["stopped"]
+                    and isinstance(skill, str) and skill != "other" and skill not in turn["used"]):
+                turn["used"].append(skill)
         elif kind in ("tool", "guard", "stop"):
             turn = open_sess.get(sess)
             if kind == "stop" and turn is not None and turn["stopped"]:
@@ -1350,7 +1365,7 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
     root, wt = Path(root).resolve(), worktree_hash(root)
     prompt_text = event.get("prompt") if isinstance(event, dict) else None
     explicit = _explicit_skill(root, harness, prompt_text)
-    invoked = explicit if harness == "claude" and explicit is not None and prompt_text.lstrip().startswith("/") else None
+    # Claude Code's UserPromptExpansion observer records a typed slash load; the prompt text is not one.
     with _journal_lock(journal_dir(root)) as journal_path:
         rows = _parse_journal(journal_path) if journal_path.exists() else []
         sess_turns = [t for t in load_turns(rows, wt) if t["session"] == sess]
@@ -1364,8 +1379,6 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
                "gate": gate, "previous": previous, "observed": bool(previous and observed), "at": int(time.time())}
         if explicit is not None:
             row["explicit"] = explicit
-        if invoked is not None:
-            row["invoked"] = invoked
         rows.append(row)
         compacted = _compact_rows(rows, wt)
         _write_rows(journal_path, compacted if compacted is not None else [row], append=compacted is None)
@@ -1391,6 +1404,13 @@ def record_observe(root, harness, event):
     name = event.get("hook_event_name") if isinstance(event, dict) else None
     if sess is None or name not in OBSERVE_EVENTS:
         return False
+    if name == EXPANSION:
+        # The typed record of a slash load: the command Claude Code expanded, by its resolved name.
+        skill = (resolve_skill(root, harness, event.get("command_name"))
+                 if harness == "claude" and event.get("expansion_type") == "slash_command" else "other")
+        return skill != "other" and _append_event(root, {
+            "v": 1, "kind": "expand", "session": sess, "harness": harness, "worktree": worktree_hash(root),
+            "skill": skill, "at": int(time.time())})
     row = {"v": 1, "kind": "tool" if name == "PostToolUse" else "stop", "session": sess,
            "harness": harness, "worktree": worktree_hash(root), "at": int(time.time())}
     if name != "PostToolUse" and event.get("stop_hook_active") is True:
