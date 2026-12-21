@@ -24362,6 +24362,23 @@
         "stdout": ""
       }
     },
+    "2e32a35a0e39e282f13e9d90cbb2a51a09be3826418ed1e6daa4364f76336580": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1458 (removed_arm, base). Issue 246, Codex group. The refusal is kept: it moved from declare into _declaration, the one check that declare and the Codex observer both run, or stays in declare beside the read-only fallback. Tests test_declare_refusals, test_issue_246_codex_observer_refuses_what_declare_refuses and test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2e34cd5a5c187dbcc3b32487e69526ae403f52206d36c73dc402d2a15caa692c": {
       "base": {
         "argv": [
@@ -27423,6 +27440,23 @@
         "stdout": ""
       }
     },
+    "33c063b8dbacc4c9b75e7faedf91055a8213bf0c1e01f4b620f7b242bda3aea4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1481 (removed_arm, base). Issue 246, Codex group. The refusal is kept: it moved from declare into _declaration, the one check that declare and the Codex observer both run, or stays in declare beside the read-only fallback. Tests test_declare_refusals, test_issue_246_codex_observer_refuses_what_declare_refuses and test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "33cd8aa3a061f892c02ddf9091d5d5fec0d6da01a29e0f0c77f5d1324eb60d62": {
       "disposition": "Phase 6. Probes.install line 1547, column 34, hooks.values. Adapt both submit and stop handlers for Claude. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -29964,6 +29998,23 @@
     },
     "386871e3f1d3d0b68be98b3658dcce1df2eca4dd0135a599e76025dca61868d8": {
       "disposition": "Phase 6. Probes.install line 1295, column 20, (claude / 'settings.local.json').write_text. Set the local override to false so these local handlers are visible despite the project setting. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "38744cfdc904e8160057342a9a79ff80113ee47d47e18df729a414913f2ba336": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1464 (removed_arm, base). Issue 246, Codex group. The refusal is kept: it moved from declare into _declaration, the one check that declare and the Codex observer both run, or stays in declare beside the read-only fallback. Tests test_declare_refusals, test_issue_246_codex_observer_refuses_what_declare_refuses and test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -52670,6 +52721,23 @@
         "stdout": ""
       }
     },
+    "6149163bae53c71e567ea682603189ef338713e6a62897af771afd6c23d4a3f9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1482 (removed_arm, base). Issue 246, Codex group. The refusal is kept: it moved from declare into _declaration, the one check that declare and the Codex observer both run, or stays in declare beside the read-only fallback. Tests test_declare_refusals, test_issue_246_codex_observer_refuses_what_declare_refuses and test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "614b1deb5ff15fd2f5c023e8e1c7dce759579d1bc0efa8a3e50ece90a7d38f49": {
       "base": {
         "argv": [
@@ -54828,6 +54896,23 @@
         "stdout": ""
       },
       "disposition": "devtools/sync.py cmd_apply at origin/main 636-640, now at 713-717. After the journal is written, the action loop still writes creates and updates atomically and unlinks deletions. Choice guidance follows the receipt and leaves the write plan intact. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "64c1bcb48199a867bf98e1f40fc9a9feea5b546e254455a2c96a7d5ab5df6290": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1456 (removed_arm, base). Issue 246, Codex group. The refusal is kept: it moved from declare into _declaration, the one check that declare and the Codex observer both run, or stays in declare beside the read-only fallback. Tests test_declare_refusals, test_issue_246_codex_observer_refuses_what_declare_refuses and test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -65009,6 +65094,23 @@
         "stdout": ""
       }
     },
+    "77f80a9dc7cbba6c013d8090c708f67f78cc8e0e1727c25ed4405fbdf126fc8d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1467 (removed_arm, base). Issue 246, Codex group. The refusal is kept: it moved from declare into _declaration, the one check that declare and the Codex observer both run, or stays in declare beside the read-only fallback. Tests test_declare_refusals, test_issue_246_codex_observer_refuses_what_declare_refuses and test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "77faa873de917cbfbc3fd09900dd93a161b24e9954f18b4c797874652747329e": {
       "base": {
         "argv": [
@@ -72769,6 +72871,23 @@
         "stdout": ""
       },
       "disposition": "PR 179 against 993c0a21, line 2798. A line without an explicit ID can introduce a numbered finding. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8565ed117536bbcee7d1dcb5629a8807176f027b1aa3c8006cbf66f8d8836896": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1472 (removed_arm, base). Issue 246, Codex group. The refusal is kept: it moved from declare into _declaration, the one check that declare and the Codex observer both run, or stays in declare beside the read-only fallback. Tests test_declare_refusals, test_issue_246_codex_observer_refuses_what_declare_refuses and test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -89994,6 +90113,23 @@
         "stdout": ""
       }
     },
+    "a43ef7d7855aa3e37fa4f3a53dff0937aa0426855363b9e87c0ca43dfba009bd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1474 (removed_arm, base). Issue 246, Codex group. The refusal is kept: it moved from declare into _declaration, the one check that declare and the Codex observer both run, or stays in declare beside the read-only fallback. Tests test_declare_refusals, test_issue_246_codex_observer_refuses_what_declare_refuses and test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a443621684cef963adc1e512eea138f7351e5406e9151fd13b6dfad35ea2786e": {
       "base": {
         "argv": [
@@ -105345,6 +105481,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c0a0e76adc8d32e01182376e8076fe2bd1da1026da60d7a85f28c4a6a27b77c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1477 (removed_arm, base). Issue 246, Codex group. The refusal is kept: it moved from declare into _declaration, the one check that declare and the Codex observer both run, or stays in declare beside the read-only fallback. Tests test_declare_refusals, test_issue_246_codex_observer_refuses_what_declare_refuses and test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
