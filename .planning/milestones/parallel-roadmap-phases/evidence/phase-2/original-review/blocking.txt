@@ -1,0 +1,50 @@
+import sys,runpy,pytest
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/"tests"))
+from test_process_roadmap import numbered, story, dispatch_api, numbered_supervisor, numbered_integration, NUMBERED, phase_save, git, write, commit, ENTRY
+
+def test_F1(numbered,dispatch_api,monkeypatch):
+ s=numbered()
+ host=numbered_integration(s,dispatch_api,("17.2","17.3"))
+ check=dispatch_api.PhaseContext.check_tip
+ hit=[]
+ def crash(self,expected):
+    if not hit and expected==host.accepted.get("17.3",{}).get("merge"):
+        hit.append(expected)
+        raise dispatch_api.Held("after CAS")
+    return check(self,expected)
+ monkeypatch.setattr(dispatch_api.PhaseContext,"check_tip",crash)
+ result=host.execute()
+ assert hit and result[0]==1 and hit[0]==git(s.root,"rev-parse","integration"),result
+ host.operations.append(dict(ticket=host.tickets[-1],slot="17.3",state="stopped",settled=True))
+ host.prepare_integration=host.attach
+ resumed=host.execute("resume")
+ assert resumed[0]==0 and host.released==["17.2","17.3"],(resumed,host.released)
+
+def test_F2(numbered,dispatch_api):
+ s=numbered()
+ h=numbered_integration(s,dispatch_api)
+ assert h.execute()[0]==0
+ git(s.root,"merge","--ff-only","integration")
+ git(s.root,"branch","-m","integration","integration-1")
+ s.state.write_text(s.state.read_text().replace("base_branch:", "team: x\nbase_branch:"))
+ phase_save(s,"other work")
+ h=numbered_integration(s,dispatch_api,("17.2",))
+ git(s.root,"branch","-m","integration","integration-2")
+ h.run_grant().update(run_id="run-249",integration_ref="refs/heads/integration-2")
+ h.binding("17.2").update(run_id="run-249")
+ out=h.execute()
+ assert out[0]==0 and h.released==["17.2"],(out,h.released,len(h.tickets))
+
+def test_F3(numbered,dispatch_api):
+ s=numbered()
+ h=numbered_supervisor(s,dispatch_api)
+ seen,released=[],[]
+ h.reserve=lambda t: seen.append(t) or "slot"
+ h.setup=lambda t: False
+ h.release=released.append
+ first=h.execute()
+ assert first[0]==1 and len(seen)==1,first
+ h.operations.append(dict(ticket=seen[0],slot="slot",state="stopped",settled=True))
+ out=h.execute("resume")
+ assert out[0]==0 and released==["slot"] and not dispatch_api.companions()[1].roadmap_book(s.root/".git")["owners"],(out,released)

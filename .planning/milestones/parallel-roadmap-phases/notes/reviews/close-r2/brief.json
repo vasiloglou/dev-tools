@@ -1,0 +1,44 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The selected gate results, example revisions, event order and recovery observations support the local controlled-host scope.",
+    "The question sweep distinguishes known limitations and inherited failures from supported behavior."
+  ],
+  "created": "2026-12-21T19:49:49.603159+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/parallel-roadmap-phases-plan.md",
+      "sha256": "bde1c3bd43e3687da647b87128bdf0b5a1491a0879a1561a1746aaa67c617862"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/001-plan.md",
+      "sha256": "7b664b68825e9d1134bad5784b5154ba0c438c39d4103d3aef0c884f5356ba32"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/002-phase-1.md",
+      "sha256": "d00e508a372ecf38c7ed8b6a812389ae9ffe706fb8e3025e2edce9018528bf04"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/003-phase-2.md",
+      "sha256": "a5ac37bdb074c1de484dc7b3d5101b0c89e3c2989ee03679aaf4aabfe1bd65cc"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/evidence/close/verification.json",
+      "sha256": "c8055c815303006fd61ee01d27446f1b2e63a2aa1a227cd1d03df36deffc10e9"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "6ac76b31f49580ea5db271d8c461f3225d3d4dca5fe201fa75ffb0d43c49ad53"
+    }
+  ],
+  "head": "b62980604fc901cb01615467f9c393f3222a19d0",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final independent check of the corrected packet. The owner explicitly accepted four named limits for local close on 2026-12-21 including G3 partial-commit hold and the missing unmodified G2 positive governed merge. Inspect evidence/close/probes under this milestone in the repository, including README.md with the owner ruling, scripts, trace and original failures. The installed close helper permits only the five canonical files and previous ledger as --file. F1 and F2 were repaired in 3ed8d402 and the corrected sweep binds four residuals with owners and targets. F3 to F5 were reproduced and explicitly scoped. The only changes since the measured checks are local milestone records and evidence. Independently evaluate milestone close for #248 against the approved plan and measured evidence. Check G1-G3 and compatibility, the four Phase 2 hardening dispositions, and the limits of the synthetic host and baseline merge control. Assess concrete outstanding impacts on the selected exit criteria. Inspect the retained artifacts and source as needed. This is one read-only close review. Do not run project code, tests, SSH, agents or writes. Keep concise. Give any finding its own line F1., F2., etc. State the affected criterion and a reproducer or verification path. If no findings, say No findings. End VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "close",
+  "version": 1
+}

@@ -1,0 +1,100 @@
+{
+  "version": 2,
+  "model_id": "urn:dev-tools:roadmap:phase_preview",
+  "object_types": [
+    {"id": "phase", "name": "Phase", "kind": "value", "primitive": "String"}
+  ],
+  "fact_types": [
+    {"id": "definitions_known", "reading": "{Phase} has known phase definitions throughout its closure",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "selection_closed", "reading": "{Phase} includes every unfinished prerequisite in the selection",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "acyclic", "reading": "{Phase} has an acyclic dependency closure",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "selection_valid", "reading": "{Phase} belongs to a valid selection",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "dependencies_recorded", "reading": "{Phase} has every dependency recorded complete",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "outputs_verified", "reading": "{Phase} has verified outputs for every recorded predecessor",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "inputs_ready", "reading": "{Phase} has usable inputs",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "unfinished", "reading": "{Phase} is unfinished",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "gate_clear", "reading": "{Phase} has cleared its gates",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "scope_known", "reading": "{Phase} has a known write scope",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "paths_clear", "reading": "{Phase} has no observed path conflict",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "worker_idle", "reading": "{Phase} has an idle worker",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "capacity_free", "reading": "{Phase} has remaining observed capacity",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]},
+    {"id": "slot_available", "reading": "{Phase} can take a provisional slot",
+     "roles": [{"object_type": "phase", "role_name": "phase"}]}
+  ],
+  "operations": [
+    {
+      "id": "phase_selection_valid",
+      "reading": "Validate the selection for {Phase}",
+      "parameters": [{"name": "phase", "object_type": "phase"}],
+      "preconditions": [{
+        "id": "valid_closure",
+        "require": [
+          {"fact_type": "definitions_known", "bind": {"phase": "$phase"}},
+          {"fact_type": "selection_closed", "bind": {"phase": "$phase"}},
+          {"fact_type": "acyclic", "bind": {"phase": "$phase"}}
+        ],
+        "modality": "alethic", "source": "explicit", "status": "confirmed",
+        "provenance": {"user_quote": "Reject unknown IDs, missing unfinished dependencies, self edges and cycles in the selected closure."}
+      }],
+      "effects": [{"assert": {"fact_type": "selection_valid", "bind": {"phase": "$phase"}}}],
+      "frame": {"modality": "alethic"},
+      "source": "explicit", "status": "confirmed",
+      "provenance": {"user_quote": "Keep exactly the selected rows in roadmap order."}
+    },
+    {
+      "id": "phase_inputs_ready",
+      "reading": "Check inputs for {Phase}",
+      "parameters": [{"name": "phase", "object_type": "phase"}],
+      "preconditions": [{
+        "id": "usable_predecessors",
+        "require": [
+          {"fact_type": "selection_valid", "bind": {"phase": "$phase"}},
+          {"fact_type": "dependencies_recorded", "bind": {"phase": "$phase"}},
+          {"fact_type": "outputs_verified", "bind": {"phase": "$phase"}}
+        ],
+        "modality": "alethic", "source": "explicit", "status": "confirmed",
+        "provenance": {"user_quote": "A recorded predecessor with absent or stale proof leaves graph eligibility intact and adds a proof hold."}
+      }],
+      "effects": [{"assert": {"fact_type": "inputs_ready", "bind": {"phase": "$phase"}}}],
+      "frame": {"modality": "alethic"},
+      "source": "explicit", "status": "confirmed",
+      "provenance": {"user_quote": "Recheck the original completion transition, revision ancestry and required paths including deletions."}
+    },
+    {
+      "id": "phase_slot_available",
+      "reading": "Offer a provisional slot to {Phase}",
+      "parameters": [{"name": "phase", "object_type": "phase"}],
+      "preconditions": [{
+        "id": "available_resources",
+        "require": [
+          {"fact_type": "inputs_ready", "bind": {"phase": "$phase"}},
+          {"fact_type": "unfinished", "bind": {"phase": "$phase"}},
+          {"fact_type": "gate_clear", "bind": {"phase": "$phase"}},
+          {"fact_type": "scope_known", "bind": {"phase": "$phase"}},
+          {"fact_type": "paths_clear", "bind": {"phase": "$phase"}},
+          {"fact_type": "worker_idle", "bind": {"phase": "$phase"}},
+          {"fact_type": "capacity_free", "bind": {"phase": "$phase"}}
+        ],
+        "modality": "alethic", "source": "explicit", "status": "confirmed",
+        "provenance": {"user_quote": "Exclude unknowns and occupied workers, compare component paths using NFC and case folding, and tentatively allocate in roadmap order."}
+      }],
+      "effects": [{"assert": {"fact_type": "slot_available", "bind": {"phase": "$phase"}}}],
+      "frame": {"modality": "alethic"},
+      "source": "explicit", "status": "confirmed",
+      "provenance": {"user_quote": "A provisional slot is advisory. Never reserve one."}
+    }
+  ]
+}

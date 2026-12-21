@@ -1,0 +1,7 @@
+preview phases=17.1,17.2,17.3,17.4,17.5,17.6 head={HEAD} live=unavailable free=? authority=unchecked
+17.1 state=not_started graph=eligible recorded=16.5 verified=- waiting=- scope=? conflict=- slot=? worker=? holds=proof,scope,capacity next=verify
+17.2 state=not_started graph=eligible recorded=16.5 verified=- waiting=- scope=? conflict=- slot=? worker=? holds=proof,scope,capacity next=verify
+17.3 state=not_started graph=waiting recorded=- verified=- waiting=17.2 scope=? conflict=- slot=? worker=? holds=dependency,scope,capacity next=wait
+17.4 state=not_started graph=eligible recorded=16.5 verified=- waiting=- scope=? conflict=- slot=? worker=? holds=proof,scope,capacity next=verify
+17.5 state=not_started graph=eligible recorded=16.5 verified=- waiting=- scope=? conflict=- slot=? worker=? holds=proof,scope,capacity next=verify
+17.6 state=not_started graph=waiting recorded=- verified=- waiting=17.1,17.2,17.3,17.4,17.5 scope=? conflict=- slot=? worker=? holds=dependency,scope,capacity next=wait

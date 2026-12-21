@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "tool": "phase_tool.milestone",
+  "version": "1.0.0",
+  "data": {
+    "target": "parallel-roadmap-phases/phase-01",
+    "head": "f1aa64baa5da79bb87fec27960642670789635c1",
+    "branch": "codex/parallel-roadmap-phases",
+    "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+    "planning_dir": ".planning",
+    "milestone": "parallel-roadmap-phases",
+    "phase": "phase-1",
+    "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+    "plan_sha256": "bde1c3bd43e3687da647b87128bdf0b5a1491a0879a1561a1746aaa67c617862",
+    "plan_record": "001-plan.md",
+    "plan_record_sha256": "7b664b68825e9d1134bad5784b5154ba0c438c39d4103d3aef0c884f5356ba32",
+    "status": "plan_approved",
+    "legacy": false,
+    "legacy_plan_review": false,
+    "plan_review": {
+      "reports": 8,
+      "stop": false,
+      "reason": "",
+      "seats": [
+        {
+          "claude": {
+            "count": 8,
+            "highest": "blocking"
+          }
+        }
+      ]
+    }
+  }
+}

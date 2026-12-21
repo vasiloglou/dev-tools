@@ -35,7 +35,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 207 paths, 61 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -104,9 +104,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 207
+    assert len(paths) == len(set(paths)) == 208
     assert len(cases["features"]) == 24
-    assert len(cases["documents"]) == 145 and len(cases["observations"]) == 48
+    assert len(cases["documents"]) == 146 and len(cases["observations"]) == 48
     for name, pair in {
         "dispatch": ["released-after-stop", "run-authority-wait"],
         "worker": ["verified-worker-close", "close-reconciliation-wait"],
@@ -1025,7 +1025,8 @@ gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected obse
 @pytest.mark.parametrize("provider", SIDES)
 def test_roadmap_probe_rejects_missing_refusal(repo, provider):
     path = "skills/process-roadmap/scripts/roadmap.py"
-    expected = [["draft-wait", "verified-worker-close"], ["unknown-output", "missing-supervisor"]]
+    expected = [["draft-wait", "verified-worker-close", "phase-preview"],
+                ["unknown-output", "missing-supervisor", "missing-prerequisite"]]
     control = run_installed_probe(repo, provider, path, "roadmap", expected)
     assert control.returncode == 0, control.stderr
 
@@ -2312,3 +2313,30 @@ def reviewer_command(argv, root, journal, run, sink, log, **options):
     return code
 """
     assert_launch_mutation(repo, f"skills/{workflow}/scripts/review_tool.py", mutant)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("mutation", ["positive", "refusal"])
+def test_selected_phase_probe(repo, provider, mutation):
+    path = "skills/process-roadmap/scripts/roadmap.py"
+    expected = [["draft-wait", "verified-worker-close", "phase-preview"],
+                ["unknown-output", "missing-supervisor", "missing-prerequisite"]]
+    control = run_installed_probe(repo, provider, path, "roadmap", expected)
+    assert control.returncode == 0, control.stderr
+
+    reader = repo / "plugins" / provider / path
+    entry = 'if __name__ == "__main__":'
+    original = reader.read_text()
+    assert original.count(entry) == 1
+    if mutation == "positive":
+        change = '''
+    original_render_phases = render_phases
+    def render_phases(report, *, operation):
+        return original_render_phases(report, operation=operation).replace("graph=eligible", "graph=corrupt", 1)'''
+        diagnostic = "graph=corrupt"
+    else:
+        change = '\n    if sys.argv[1:3] == ["--phases", "17.3"]:\n        sys.exit(0)'
+        diagnostic = "expected exit 2"
+    reader.write_text(original.replace(entry, entry + change))
+    done = run_installed_probe(repo, provider, path, "roadmap", expected)
+    assert done.returncode != 0 and path in done.stderr and diagnostic in done.stderr, done.stderr

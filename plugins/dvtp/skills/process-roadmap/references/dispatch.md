@@ -1,4 +1,92 @@
-# Dispatch authorized milestones
+# Dispatch authorized roadmap work
+
+## Selected roadmap phases
+
+Keep the saved phase workflow. Use the selected plugin's `skills/process-roadmap`
+or the [phase sync mappings](preview.md#selected-roadmap-phases) plus `skills/coders`
+as sibling `coders`. Keep the complete matching `process-phase/scripts` including
+`phase_tool.py`, `milestone_state.py` and `milestone_execution.py` in every checkout.
+Sync uses provider `dvtp`. Both clients can preview. Execution requires a qualified
+measured Codex host. Claude Code and standalone launch requests exit 2.
+
+From the coordinator, load the same delivery with isolated Python and bytecode disabled.
+`execute_phases` constructs a `PhaseContext` for the shared coordinator and returns
+`(code, report)`. In this example the host launches `phase_child` in each ticket's checkout.
+
+```python
+import runpy
+from types import SimpleNamespace
+
+dispatch = SimpleNamespace(**runpy.run_path(str(skill / "scripts/dispatch.py")))
+code, report = dispatch.execute_phases(root, "17.2,17.3", harness="codex", operation="run",
+                                       workers=2, auto=True, supervisor=host)
+
+def phase_child(skill, ticket, host):
+    worker = SimpleNamespace(**runpy.run_path(str(skill / "scripts/worker.py")))
+    binding = host.binding(ticket["phase"])
+    return worker.advance_worker(ticket, route=binding["route"],
+                                 selection=binding["selection"], supervisor=host)
+```
+
+- `run_grant()` returns fresh approval for `workflow="phase"`, `project` (root commit),
+  `common_sha256`, provider, harness, base, roadmap-ordered `selected`, workers, auto,
+  `run_id`, `integration_ref`, `graph_sha256` and `schedule`. Use `dispatch.fingerprint`
+  on ordered (ID, dependencies) pairs and separately on each ID's
+  `{"requirements": commands, "regression": command}` for the schedule map.
+  Start the unoccupied local integration branch at the protected base. Keep HEAD and base fixed.
+- `binding(id)` binds `project`, `common_sha256`, `run_id`, `phase`, `agent`, `account`,
+  `ref`, `checkout`, `create`, product `paths`, phase `folder`, optional `catalog` paths,
+  `enforce_paths=True` and `limits` for capture, controller, repair, review and commit. Give each agent a distinct
+  topic and full controller `route` with separate checkout, state and trace directories.
+  Use `selection` with provider, harness, `scope="roadmap"`, `phase=id`, `phases=[id]`,
+  `milestone=None` and `verification` with native and capture true and saved review
+  and refactoring flags. Use the full ID for controller callbacks and debits.
+- Reuse `reserve`, `setup`, `launch`, `wait`, `stopped`, `release` and the controller
+  callbacks below, omitting milestone record handling. The book represents 17.2
+  with `slug="roadmap-phase-17-2"` and `unit="phase-1"`.
+  `replay(ticket, history, live)` checks each `{parent, revision, paths}` and the live
+  path list against authorized stages, including reverted edits and untracked files.
+  Return True only on agreement. Preserve the protected comparison and separately
+  review the delta from `ticket["tip"]` to the tested revision.
+- `completion(ticket)` returns the native proof with `kind="native"`, tested `revision`,
+  its direct child `transition`, attestation `report_sha256` and `outputs` mapping each
+  product change to [mode, blob ID] or null for deletion. A clean unchanged topic
+  may return `dict(attempt=ticket["attempt"], settled=True, result="wait", reason=reason)`.
+  On takeover the same receipt can settle an unused new topic only with a confirmed
+  stopped and settled operation, matching authority, and both checkout and ref absent.
+  Partial setup stays held. Settlement does not relaunch the worker.
+- `phase_observation(head)` supplies `head`, `gates` (`clear` to proceed), `scopes`,
+  `live` (status, free, active, held, paths) and phase maps `proofs` and `accepted`.
+  Preview escapes a colon as `%3A` and reports a scope hold because the reservation
+  book cannot represent that path.
+  Persist each candidate's
+  `{merge, proof, pins, start, attempt}` before publication. Copy pins, tip (as start)
+  and attempt from the ticket. Match proof to completion. `verify(id, transition, tip)`
+  returns project, phase, transition, tip and decision `approved` for ordinary proof
+  or `replayed` with matching report digest for native proof.
+- `prepare_integration(ticket, parent, completion)` returns an unpublished merge ID
+  with parents in order, current integration then topic. Reserve decision IDs centrally.
+  Combine proved completions in ROADMAP.md and STATE.md, recompute the next phase and
+  REQUIREMENTS.md, preserve DECISIONS.md and regenerate the catalog. Hold conflicts.
+  `verify_integration(ticket, parent, topic, merge)` returns True only after independent
+  replay of shared changes, governed checks, pinned inputs and exact test receipts.
+  Only the coordinator advances the ref against the expected tip.
+  Reserve shared files through publication and check existing writer pins. Pin only
+  exclusive changes in the book. Regenerate shared files against each live tip.
+  A definite rejection before publication frees the shared paths only if the tips
+  and reservation still match. Keep the worker's own paths and charge held.
+  After an interrupted ref update, replay the published merge without publishing again.
+
+For `operation="status"` or `"resume"` pass the same list and `run_id` instead of
+workers and auto. Status reads `saved_run(run_id)["grant"]` without opening the book.
+For resume `saved_run(run_id)` must return the original grant, `exclusive=True` and
+`operations` covering every reservation. Include ticket, slot, state (live, stopped or
+unknown), settled and, if already released, `released=True`. Reconcile published merges
+first. Reattach verified live workers with `attach(ticket)`, settle confirmed stops once
+and retain unknown charges. Changed inputs hold descendants.
+Recheck active work and seek an owner ruling before reopening a stale completion.
+
+## Named milestones
 
 Bare NAME and NAME preview read the committed roadmap. To request execution use
 `/dvtm:process-roadmap NAME run workers=3` or
