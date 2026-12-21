@@ -1,0 +1,182 @@
+{
+  "base": "80cd27ce3f47236a255bb1f544ffc6f0cf6bb5a1",
+  "head": "2419a8667fdef145ffb5cbb202eeef6433ec291a",
+  "host": "beast-3",
+  "python": "3.11.18",
+  "parity": {
+    "command": "bash devtools/ci_local.sh parity",
+    "exit": 0,
+    "output": "plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=392c337889a831c3690e3c7bf672e43cf924dab9b45c778d17ecac44b8f72545"
+  },
+  "supplemental": {
+    "mutation": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugin_parity.py -k 'controller or progress or opposite_provider'",
+      "exit": 0,
+      "output": "21 passed, 348 deselected in 75.88s (0:01:15)"
+    },
+    "release": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_release_plugins.py::test_parity_behavior_before_tag",
+      "exit": 0,
+      "output": "12 passed in 126.95s (0:02:06)"
+    },
+    "audit": {
+      "command": "\"$P/bin/dvt-python\" \"$P/skills/process-phase/scripts/phase_tool.py\" reader-audit --source skills/coders/scripts/usage_controller.py --reader read_protocol --consumer probe_codex --format json --body-parameter directory",
+      "exit": 0,
+      "output": "ok=True"
+    },
+    "proof": {
+      "command": "cd ../recovery && \"$DVT_PYTHON\" challenge.py ../final",
+      "exit": 0,
+      "output": "codex_usage_evidence verified"
+    },
+    "changed": {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+      "exit": 0,
+      "output": "changed against origin/main (80cd27c): 87 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    "reach": {
+      "command": "\"$P/bin/dvt-python\" \"$P/skills/commit-checks/scripts/reach_gate.py\" phase --target origin/main --state .planning/milestones/codex-usage-compatibility/notes/reach-start.json",
+      "exit": 0,
+      "output": "evidence_ok=True"
+    },
+    "status": {
+      "command": "uv run --no-project --python 3.11 python devtools/release_plugins.py status",
+      "exit": 1,
+      "output": "0.2.111 is ready: after the merge, run `release_plugins.py tag` on main"
+    }
+  },
+  "inspections": [
+    {
+      "provider": "dvtp",
+      "version": "0.177.4",
+      "wall_seconds": 0.225,
+      "exit": 0,
+      "stdout": "Codex CLI 0.177.4 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+      "stderr": "",
+      "executable_sha256": "6d04966587a2a8e4673cb93d1e2ea42c750b272b30abfa03c69e70a32012dd53",
+      "controller_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d",
+      "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308"
+    },
+    {
+      "provider": "dvtp",
+      "version": "0.179.0",
+      "wall_seconds": 0.285,
+      "exit": 0,
+      "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+      "stderr": "",
+      "executable_sha256": "f9b71b1aa583ce0044f5b064997068db96696706e1922eff0dd071e25d9e6004",
+      "controller_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d",
+      "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d"
+    },
+    {
+      "provider": "dvtm",
+      "version": "0.177.4",
+      "wall_seconds": 0.221,
+      "exit": 0,
+      "stdout": "Codex CLI 0.177.4 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+      "stderr": "",
+      "executable_sha256": "6d04966587a2a8e4673cb93d1e2ea42c750b272b30abfa03c69e70a32012dd53",
+      "controller_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d",
+      "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308"
+    },
+    {
+      "provider": "dvtm",
+      "version": "0.179.0",
+      "wall_seconds": 0.292,
+      "exit": 0,
+      "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+      "stderr": "",
+      "executable_sha256": "f9b71b1aa583ce0044f5b064997068db96696706e1922eff0dd071e25d9e6004",
+      "controller_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d",
+      "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d"
+    }
+  ],
+  "replay": [
+    {
+      "side": "dvtp",
+      "banner": "codex-cli 0.177.4",
+      "commands": [
+        [
+          "--version"
+        ],
+        [
+          "app-server",
+          "generate-json-schema",
+          "--experimental",
+          "--out",
+          "schema"
+        ]
+      ],
+      "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308",
+      "exit": 0
+    },
+    {
+      "side": "dvtp",
+      "banner": "codex-cli 0.179.0",
+      "commands": [
+        [
+          "--version"
+        ],
+        [
+          "app-server",
+          "generate-json-schema",
+          "--experimental",
+          "--out",
+          "schema"
+        ]
+      ],
+      "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d",
+      "exit": 0
+    },
+    {
+      "side": "dvtm",
+      "banner": "codex-cli 0.177.4",
+      "commands": [
+        [
+          "--version"
+        ],
+        [
+          "app-server",
+          "generate-json-schema",
+          "--experimental",
+          "--out",
+          "schema"
+        ]
+      ],
+      "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308",
+      "exit": 0
+    },
+    {
+      "side": "dvtm",
+      "banner": "codex-cli 0.179.0",
+      "commands": [
+        [
+          "--version"
+        ],
+        [
+          "app-server",
+          "generate-json-schema",
+          "--experimental",
+          "--out",
+          "schema"
+        ]
+      ],
+      "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d",
+      "exit": 0
+    }
+  ],
+  "review_history": {
+    "exit": 1,
+    "unreviewed": [
+      ".devtools/components/COMPONENTS.md",
+      ".devtools/components/modules/skills.md",
+      ".devtools/components/verification.json",
+      ".devtools/reach-evidence.json",
+      "plugins/dvtm/skills/coders/scripts/usage_controller.py",
+      "plugins/dvtp/skills/coders/scripts/usage_controller.py",
+      "skills/coders/scripts/usage_controller.py",
+      "tests/test_usage_controller.py",
+      "tests/test_usage_progress.py"
+    ]
+  }
+}
