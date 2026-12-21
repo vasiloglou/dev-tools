@@ -520,41 +520,41 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 | `unit_location(root)` | function | 45 | The unit location and how the project acquired it. |
 | `gnd_rows(root, passive)` | function | 64 | (no docstring) |
 | `delivery_sources(origin, adoption)` | function | 83 | (no docstring) |
-| `deliver(unit, adoption)` | function | 102 | (no docstring) |
-| `readiness_target(root, target, *, reader, head)` | function | 121 | Resolve the checkout, a commit target and every merge base without fetching. |
-| `regex_readiness(top, prefix, target, head, revision)` | function | 136 | Judge the supplied target independently of either local record, without writing a tree. |
-| `managed_project(unit, top)` | function | 188 | Mirror the project selection in the byte-checked shell launcher. |
-| `dispatch_identity(root, top, existing, checker, managed, line)` | function | 196 | Recognize only known control flow. A command buried in a script proves no dispatch. |
-| `readiness_report(root, target, hook, *, top, existing, checker, managed, line, adoption)` | function | 289 | Report dispatch evidence separately from selection and actual check results. |
-| `managed_hook_readiness(hook, legacy_works)` | function | 308 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
-| `update_hint(root, target, adoption)` | function | 317 | (no docstring) |
-| `report_hook(root, hook, checker, *, top, target, passive, adoption, managed, manual, conflict, lega…` | function | 328 | Report the observed hook using the doctor or phase-entry result contract. |
-| `manual_lines(root, top, checker, hooks)` | function | 359 | (no docstring) |
-| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 368 | (no docstring) |
-| `feature_git(root, *args, optional)` | function | 457 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
-| `git_text(root, *args, optional)` | function | 472 | (no docstring) |
-| `unique_fields(pairs)` | function | 477 | (no docstring) |
-| `tracked_document(root, head, name)` | function | 484 | (no docstring) |
-| `referenced_pages(catalog)` | function | 498 | Read local Markdown module links, ignoring examples in code spans. |
-| `module_pages(root, context, catalog)` | function | 512 | Mirror components_index.module_inventory groups using filenames alone. |
-| `component_pages(root, context)` | function | 559 | (no docstring) |
-| `ownership_setup(root, head, today)` | function | 583 | (no docstring) |
-| `hook_setup(root, context)` | function | 630 | (no docstring) |
-| `reach_setup(root, context)` | function | 677 | (no docstring) |
-| `capture_words(command, delivery_root)` | function | 691 | Match the quoted home prefix lexically, only for a selected plugin under this home. |
-| `capture_command(handler, harness, *, effective, delivery_root)` | function | 726 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
-| `stale_observer(target, context)` | function | 786 | (no docstring) |
-| `capture_setup(root, context, inspect_local)` | function | 798 | (no docstring) |
-| `attribution_setup(context)` | function | 885 | (no docstring) |
-| `local_trials(root, context, inspect_local)` | function | 900 | (no docstring) |
-| `milestone_trials(root, context)` | function | 945 | Only a unique committed active phase can supply a matched trial. |
-| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 998 | (no docstring) |
-| `FeatureError` | class(ValueError) | 1025 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
-| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root, setup_route…` | function | 1029 | (no docstring) |
-| `feature_exit(report) -> int` | function | 1084 | (no docstring) |
-| `print_features(report, *, as_json) -> None` | function | 1089 | (no docstring) |
-| `feature_cli(args)` | function | 1116 | (no docstring) |
-| `main()` | function | 1146 | (no docstring) |
+| `deliver(unit, adoption)` | function | 104 | (no docstring) |
+| `readiness_target(root, target, *, reader, head)` | function | 123 | Resolve the checkout, a commit target and every merge base without fetching. |
+| `regex_readiness(top, prefix, target, head, revision)` | function | 138 | Judge the supplied target independently of either local record, without writing a tree. |
+| `managed_project(unit, top)` | function | 190 | Mirror the project selection in the byte-checked shell launcher. |
+| `dispatch_identity(root, top, existing, checker, managed, line)` | function | 198 | Recognize only known control flow. A command buried in a script proves no dispatch. |
+| `readiness_report(root, target, hook, *, top, existing, checker, managed, line, adoption)` | function | 291 | Report dispatch evidence separately from selection and actual check results. |
+| `managed_hook_readiness(hook, legacy_works)` | function | 310 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
+| `update_hint(root, target, adoption)` | function | 319 | (no docstring) |
+| `report_hook(root, hook, checker, *, top, target, passive, adoption, managed, manual, conflict, lega…` | function | 330 | Report the observed hook using the doctor or phase-entry result contract. |
+| `manual_lines(root, top, checker, hooks)` | function | 361 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 370 | (no docstring) |
+| `feature_git(root, *args, optional)` | function | 459 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
+| `git_text(root, *args, optional)` | function | 474 | (no docstring) |
+| `unique_fields(pairs)` | function | 479 | (no docstring) |
+| `tracked_document(root, head, name)` | function | 486 | (no docstring) |
+| `referenced_pages(catalog)` | function | 500 | Read local Markdown module links, ignoring examples in code spans. |
+| `module_pages(root, context, catalog)` | function | 514 | Mirror components_index.module_inventory groups using filenames alone. |
+| `component_pages(root, context)` | function | 561 | (no docstring) |
+| `ownership_setup(root, head, today)` | function | 585 | (no docstring) |
+| `hook_setup(root, context)` | function | 632 | (no docstring) |
+| `reach_setup(root, context)` | function | 679 | (no docstring) |
+| `capture_words(command, delivery_root)` | function | 693 | Match the quoted home prefix lexically, only for a selected plugin under this home. |
+| `capture_command(handler, harness, *, effective, delivery_root)` | function | 728 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
+| `stale_observer(target, context)` | function | 788 | (no docstring) |
+| `capture_setup(root, context, inspect_local)` | function | 800 | (no docstring) |
+| `attribution_setup(context)` | function | 887 | (no docstring) |
+| `local_trials(root, context, inspect_local)` | function | 902 | (no docstring) |
+| `milestone_trials(root, context)` | function | 947 | Only a unique committed active phase can supply a matched trial. |
+| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 1000 | (no docstring) |
+| `FeatureError` | class(ValueError) | 1027 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
+| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root, setup_route…` | function | 1031 | (no docstring) |
+| `feature_exit(report) -> int` | function | 1086 | (no docstring) |
+| `print_features(report, *, as_json) -> None` | function | 1091 | (no docstring) |
+| `feature_cli(args)` | function | 1118 | (no docstring) |
+| `main()` | function | 1148 | (no docstring) |
 
 ## skills.commit-checks.scripts.python_contracts — `skills/commit-checks/scripts/python_contracts.py`
 Components: commits.check

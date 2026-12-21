@@ -58022,6 +58022,23 @@
         "stdout": ""
       }
     },
+    "6f4615a0913c7d5b80f4caf5ba28824192dffc7b9251af36d23f5cd03263f9b5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 240, skills/commit-checks/scripts/install.py:delivery_sources (removed_arm, base line 96, base 2b97da24). Retained and extended: the delivered plugin pattern tuple keeps every earlier pattern and adds skills/workflow-routing/scripts/prompt.py, so the delivered copy verifies the routed prompt hook as the installed plugin does. Exercised by test_delivered_and_installed_copies_verify_the_routing_companion in tests/test_workflow_routing_setup.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6f4b3083fecad055e6826991143610dc4bcbce8fd579b4d044afc3331d1d9a37": {
       "disposition": "Probes.install at 903, json.dumps. Serialize project enablement and the project-wide disable flag before writing Claude settings. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -81966,6 +81983,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9c35230b5d0ba4bb47e20bf1ed8965d14561491ec80220b5fe49407251638a13": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 240, skills/commit-checks/scripts/install.py:delivery_sources (removed_arm, base line 96, base 2b97da24, with the re-pinned PR workflow). Retained and extended: the delivered plugin pattern tuple keeps every earlier pattern and adds skills/workflow-routing/scripts/prompt.py, so the delivered copy verifies the routed prompt hook as the installed plugin does. Exercised by test_delivered_and_installed_copies_verify_the_routing_companion in tests/test_workflow_routing_setup.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -134252,6 +134286,23 @@
     },
     "ff209cb1be7aef2e22970f0632d0dd9de1b1f8daa086737fe0f37e6b2c6c775e": {
       "disposition": "Phase 5. Probes.install line 1221, column 42, int. Expect exit 0 for configured capture and exit 1 for each gap. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ff21c38b5fb0c4b607b0ff90ee5f07bf9d701aa957db297d0bcb83ab0398c1ce": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 240, skills/commit-checks/scripts/install.py:delivery_sources (removed_arm, base line 96, base 2b97da24, with the re-pinned PR workflow and parity runner). Retained and extended: the delivered plugin pattern tuple keeps every earlier pattern and adds skills/workflow-routing/scripts/prompt.py, so the delivered copy verifies the routed prompt hook as the installed plugin does. Exercised by test_delivered_and_installed_copies_verify_the_routing_companion in tests/test_workflow_routing_setup.py. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
