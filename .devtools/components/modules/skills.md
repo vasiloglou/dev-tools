@@ -892,22 +892,26 @@ Generate and search the component catalog using source ASTs, never package impor
 | `delivered_source(root, name, records, units)` | function | 3240 | (no docstring) |
 | `verified_routing_companion(root, routing, records, units)` | function | 3268 | Bind the project prompt hook to the current route and the selected setup's own sibling. |
 | `committed_scope_file(root, name)` | function | 3299 | (no docstring) |
-| `authorized_exclusions(root, docs, candidates, modules, aliases)` | function | 3313 | (no docstring) |
-| `overlaps(left, right)` | function | 3375 | (no docstring) |
-| `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3379 | Bind one-hop links to real indexed directories without walking through links. |
-| `workflow_scope(root, routing)` | function | 3436 | (no docstring) |
-| `index_inventory(root, scope)` | function | 3524 | (no docstring) |
-| `index_digest(value)` | function | 3541 | (no docstring) |
-| `version_one(value, *fields)` | function | 3545 | (no docstring) |
-| `read_proof(raw)` | function | 3550 | (no docstring) |
-| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3577 | (no docstring) |
-| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3623 | Return the same decision for entry, lookup and explicit proof publication. |
-| `WorkflowArgumentError` | class(ValueError) | 3730 | (no docstring) |
-| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3734 | (no docstring) |
-| `IndexArgumentParser.error(self, message)` | method | 3735 | (no docstring) |
-| `workflow_selectors(workflow, target)` | function | 3742 | (no docstring) |
-| `workflow_entry(args, root, unknown)` | function | 3750 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
-| `main(argv) -> int` | function | 3791 | (no docstring) |
+| `authorized_exclusions(root, docs, candidates, modules, aliases, stale)` | function | 3313 | The members of each owner-approved exclusion, each row pinned by its members' paths and bytes. |
+| `scope_json(value)` | function | 3383 | The layout of a scope file or ruling: two-space JSON in insertion order, with a final newline. |
+| `scope_refresh(root, names)` | function | 3388 | Recompute the pins of stale exclusions, in place, after the reader's every other check holds. |
+| `replace_all(root, writes)` | function | 3430 | Write every file or none: stage each beside its target, replace in order, restore on failure. |
+| `exclusion_inventory(root, members, pin)` | function | 3453 | An exclusion's pin: its sorted member paths, with each member's SHA-256 unless pinned by paths. |
+| `overlaps(left, right)` | function | 3460 | (no docstring) |
+| `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3464 | Bind one-hop links to real indexed directories without walking through links. |
+| `workflow_scope(root, routing, *, stale)` | function | 3521 | (no docstring) |
+| `index_inventory(root, scope)` | function | 3609 | (no docstring) |
+| `index_digest(value)` | function | 3626 | (no docstring) |
+| `version_one(value, *fields)` | function | 3630 | (no docstring) |
+| `read_proof(raw)` | function | 3635 | (no docstring) |
+| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3662 | (no docstring) |
+| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3708 | Return the same decision for entry, lookup and explicit proof publication. |
+| `WorkflowArgumentError` | class(ValueError) | 3815 | (no docstring) |
+| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3819 | (no docstring) |
+| `IndexArgumentParser.error(self, message)` | method | 3820 | (no docstring) |
+| `workflow_selectors(workflow, target)` | function | 3827 | (no docstring) |
+| `workflow_entry(args, root, unknown)` | function | 3835 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
+| `main(argv) -> int` | function | 3876 | (no docstring) |
 
 ## skills.components.scripts.ontology_admission — `skills/components/scripts/ontology_admission.py`
 Components: components.ontology

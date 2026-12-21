@@ -57,13 +57,35 @@ vendored copy, is kept out only by an owner's exclusion. Three things must agree
 - **`scope.json`** in the docs folder: `{"version": 1, "exclusions": [ROW, ...]}`,
   rows sorted by `root`. Each row has `root` (a folder, clear of the source roots
   and the docs folder), `reason`, `ruling` (the path of the ruling file),
-  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`.
+  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`. A
+  row may also have `"pin": "paths"`; no other value is accepted.
 - **The ruling file**: `{"version": 1, "decision": "exclude", "owner": OWNER,
-  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row.
+  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row,
+  including `"pin": "paths"` when the row has it. A row and ruling that disagree
+  on the pin, or where only one of them has it, are refused.
 - **`inventory_sha256`**: the SHA-256 of the compact, key-sorted JSON list of
   `[path, sha256]` for every source file under the root, plus a newline. Adding
   or editing any of those files changes it, so the row, the ruling and the
   approval are renewed together.
+- **With `"pin": "paths"`** the list holds the sorted paths only. Editing a file
+  under the root leaves the pin as it was. Adding, removing or renaming one changes
+  it, and the approval is renewed as above. Use it only for a folder whose bytes
+  another committed check already proves, such as a generated folder checked
+  against its generator in CI. The index does not read those bytes, so a hand
+  edit inside the folder passes it. Readers older than the release that added
+  the pin refuse a row that has one.
+
+A pin that no longer matches is recomputed by command. The command needs a
+committed `scope.json` that the clone's approval names, checks everything the
+index checks, and refuses anything other than a stale pin without writing:
+
+```bash
+python3 components_index.py scope-refresh [--exclusion ROOT ...]
+```
+
+With no `--exclusion` it refreshes every stale row. It rewrites the rulings and
+`scope.json` together, or none of them, and prints the new `scope.json` digest.
+It approves nothing: add the digest to the approval as described below.
 
 The approval is `{"owner": OWNER, "scope_sha256": DIGEST}`, where `DIGEST` is the
 SHA-256 of the committed `scope.json`, or a list of such digests. It is never

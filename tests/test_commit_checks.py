@@ -2712,23 +2712,33 @@ def scope_sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def ruled(root, folder, name, reason):
-    """Rule a folder out of the index: its ruling file and its scope.json row."""
+def ruled(root, folder, name, reason, pin=..., ruling_pin=...):
+    """Rule a folder out of the index: its ruling file and its scope.json row. pin="paths" pins the
+    members' paths only; any other value is written as given (None as null), and ... leaves it out.
+    ruling_pin, when given, forges a ruling whose pin differs from the row's."""
     members = sorted(p.relative_to(root).as_posix() for p in (root / folder).rglob("*.py"))
-    inventory = scope_sha(scope_wire([[p, scope_sha((root / p).read_bytes())] for p in members]))
+    rows = members if pin == "paths" else [[p, scope_sha((root / p).read_bytes())] for p in members]
+    inventory = scope_sha(scope_wire(rows))
+    marks = {} if pin is ... else {"pin": pin}
+    said = marks if ruling_pin is ... else ({} if ruling_pin is False else {"pin": ruling_pin})
     ruling = scope_wire(dict(version=1, decision="exclude", owner="maintainer", root=folder, reason=reason,
-                             inventory_sha256=inventory))
+                             **said, inventory_sha256=inventory))
     (root / "rulings").mkdir(exist_ok=True)
     (root / f"rulings/{name}.json").write_bytes(ruling)
     return dict(root=folder, reason=reason, ruling=f"rulings/{name}.json", ruling_sha256=scope_sha(ruling),
-                inventory_sha256=inventory)
+                inventory_sha256=inventory, **marks)
 
 
-def exclude(root, body):
-    """Write a generated folder outside the package, the rulings and scope.json; return the scope digest."""
+def exclude(root, body, **paths_pin):
+    """Write a generated folder outside the package, the rulings and scope.json; return the scope digest.
+    vendor/paths is pinned by its file list (generated-scope-pins); paths_pin forges that row's pins."""
     put(root, "vendor/gen/a.py", body)
+    if not (root / "vendor/paths/b.py").exists():
+        put(root, "vendor/paths/b.py", "y = 1\n")
     rows = [ruled(root, ".devtools/commit-checks", "hook", "Installed hook copy"),
-            ruled(root, "plugin", "plugin", "Delivered plugin copy"), ruled(root, "vendor/gen", "gen", "Generated copy")]
+            ruled(root, "plugin", "plugin", "Delivered plugin copy"), ruled(root, "vendor/gen", "gen", "Generated copy"),
+            ruled(root, "vendor/paths", "paths", "Generated copy a build check proves",
+                  **(paths_pin or {"pin": "paths"}))]
     scope = scope_wire(dict(version=1, exclusions=rows))
     (root / "catalog/scope.json").write_bytes(scope)
     return scope_sha(scope)
@@ -2909,6 +2919,153 @@ def test_scope_approval_fresh_clone_ci_job(scoped, tmp_path):
     assert out.count("component index exited 0") == 2, out
     job.pop(SCOPE_VAR)
     assert "ambiguous_scope" in run(clone, "bash", "-e", "-c", script, code=1, env=job)
+
+
+def workflow_check(root):
+    """The reader's milestone entry against the committed scope: its exit and cause."""
+    done = subprocess.run([sys.executable, root / SCOPED_INDEX, "workflow-check", "--workflow", "milestone",
+                           "--target", "demo"], cwd=root, capture_output=True, text=True)
+    return done.returncode, json.loads(done.stdout)["cause"]
+
+
+# generated-scope-pins phase 1: an exclusion pinned by its file list.
+def test_scope_pin_byte_edit_keeps_the_scope_and_its_proof(scoped):
+    root, base, old = scoped
+    before = (root / "catalog/scope.json").read_bytes()
+    put(root, "vendor/paths/b.py", "y = 2\n")
+    assert workflow_check(root) == (0, "verified")
+    assert (root / "catalog/scope.json").read_bytes() == before and scope_sha(before) == old
+
+
+def test_scope_pin_hand_edit_passes(scoped):
+    """The documented limit: a paths pin does not see a member's bytes."""
+    root, base, old = scoped
+    put(root, "vendor/paths/b.py", "y = 1\n\n\ndef hidden():\n    return y\n")
+    assert workflow_check(root) == (0, "verified")
+
+
+@pytest.mark.parametrize("change", ["add", "remove", "rename"])
+def test_scope_pin_member_set_changes_are_refused(scoped, change):
+    root, base, old = scoped
+    if change == "add":
+        put(root, "vendor/paths/c.py", "z = 1\n")
+    elif change == "remove":
+        (root / "vendor/paths/b.py").unlink()
+    else:
+        (root / "vendor/paths/b.py").rename(root / "vendor/paths/d.py")
+    assert workflow_check(root) == (2, "ambiguous_scope")
+
+
+@pytest.mark.parametrize("pins", [{"pin": "content"}, {"pin": None}, {"pin": 1}, {"pin": "paths", "ruling_pin": False},
+                                  {"pin": ..., "ruling_pin": "paths"}, {"pin": "paths", "ruling_pin": "content"}],
+                         ids=["content", "null", "number", "row-only", "ruling-only", "differing"])
+def test_scope_pin_forged_pins_are_refused(scoped, pins):
+    root, base, old = scoped
+    forged = exclude(root, "x = 1\n", **pins)
+    approve(root, scope_approval(forged))
+    commit(root, "forge the pin", bypass=True)
+    assert workflow_check(root) == (2, "ambiguous_scope")
+
+
+def test_scope_pin_content_control_is_refused(scoped):
+    root, base, old = scoped
+    put(root, "vendor/gen/a.py", "x = 3\n")
+    assert workflow_check(root) == (2, "ambiguous_scope")
+
+
+def test_scope_pin_staged_hook_accepts_a_member_byte_change(scoped):
+    root, base, old = scoped
+    put(root, "vendor/paths/b.py", "y = 2\n")
+    git(root, "add", ".")
+    assert "component index exited 0" in check(root, "--staged", env=scope_env())
+    git(root, "commit", "-qm", "regenerate", env=scope_env())
+    assert git(root, "rev-parse", "HEAD") != base
+
+
+def test_scope_pin_reader_is_the_same_in_both_plugins():
+    """Both plugins ship these exact bytes, so the cases above judge the dvtp reader too."""
+    source = (ROOT / "skills/components/scripts/components_index.py").read_bytes()
+    for plugin in ("dvtm", "dvtp"):
+        assert (ROOT / f"plugins/{plugin}/skills/components/scripts/components_index.py").read_bytes() == source
+
+
+# generated-scope-pins phase 2: scope-refresh recomputes stale pins and approves nothing.
+def scope_files(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes()
+            for p in [root / "catalog/scope.json", *sorted((root / "rulings").glob("*.json"))]}
+
+
+def refresh(root, *args, code=0):
+    return run(root, sys.executable, root / SCOPED_INDEX, "--root", root, "scope-refresh", *args, code=code,
+               env=scope_env())
+
+
+@pytest.mark.parametrize("stale", ["paths", "content"])
+def test_scope_refresh_rewrites_a_stale_pin(scoped, stale):
+    root, base, old = scoped
+    approval = git(root, "config", "--local", "--get-all", SCOPE_KEY)
+    if stale == "paths":
+        put(root, "vendor/paths/c.py", "z = 1\n")
+    else:
+        put(root, "vendor/gen/a.py", "x = 9\n")
+    before = scope_files(root)
+    out = refresh(root)
+    digest = out.split("scope.json sha256 ", 1)[1].split()[0]
+    folder = "paths" if stale == "paths" else "gen"
+    assert f"refreshed vendor/{folder}:" in out and out.count("refreshed ") == 1, out
+    assert scope_sha((root / "catalog/scope.json").read_bytes()) == digest != old
+    changed = {k for k, v in scope_files(root).items() if before[k] != v}
+    assert changed == {"catalog/scope.json", f"rulings/{folder}.json"}
+    assert git(root, "config", "--local", "--get-all", SCOPE_KEY) == approval
+    approve(root, scope_approval(old, digest))
+    prove(root)
+
+
+def test_scope_refresh_with_nothing_stale_writes_nothing(scoped):
+    root, base, old = scoped
+    before = scope_files(root)
+    assert refresh(root) == "nothing to refresh"
+    assert refresh(root, "--exclusion", "vendor/gen") == "nothing to refresh"
+    assert scope_files(root) == before
+
+
+@pytest.mark.parametrize("case", ["unknown", "tampered", "mismatch", "unapproved"])
+def test_scope_refresh_refusals_write_nothing(scoped, case):
+    root, base, old = scoped
+    if case == "tampered":
+        ruling = json.loads((root / "rulings/gen.json").read_bytes())
+        (root / "rulings/gen.json").write_bytes(scope_wire(dict(ruling, reason="Edited without its digest")))
+        commit(root, "edit a ruling", bypass=True)
+    elif case == "mismatch":
+        approve(root, scope_approval(exclude(root, "x = 1\n", pin="paths", ruling_pin=False)))
+        commit(root, "forge the pin", bypass=True)
+    elif case == "unapproved":
+        approve(root, scope_approval(scope_sha(b"another scope")))
+    put(root, "vendor/paths/c.py", "z = 1\n")
+    put(root, "vendor/gen/a.py", "x = 9\n")
+    before = scope_files(root)
+    args = ("--exclusion", "nope") if case == "unknown" else ()
+    assert "ambiguous_scope" in refresh(root, *args, code=2)
+    assert scope_files(root) == before
+
+
+def test_scope_refresh_rolls_back_a_failed_write(scoped):
+    root, base, old = scoped
+    put(root, "vendor/paths/c.py", "z = 1\n")
+    before = scope_files(root)
+    script = (
+        "import os, runpy, sys\n"
+        "real = os.replace\n"
+        "def failing(src, dst, *a, **k):\n"
+        "    if str(dst).endswith('scope.json'):\n"
+        "        raise OSError('injected failure')\n"
+        "    return real(src, dst, *a, **k)\n"
+        "os.replace = failing\n"
+        "module = runpy.run_path(sys.argv[1])\n"
+        "sys.exit(module['main'](['--root', sys.argv[2], 'scope-refresh']))\n")
+    assert "injected failure" in run(root, sys.executable, "-c", script, root / SCOPED_INDEX, root, code=2)
+    assert scope_files(root) == before
+    assert not list(root.rglob(".scope-refresh-*"))
 
 
 def test_scope_approval_plugin_job_admission_wiring(tmp_path):
