@@ -463,18 +463,19 @@ def test_guard_plan_set_identity(project, tmp_path, provider, selection):
     plugin = paired_plugin(tmp_path, provider)
     check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", "--codex", "plugin",
                                "--codex-plugin-root", plugin, "--write-guard"), 0)
-    plan_set_id = runpy.run_path(str(plugin / "skills/process-phase/scripts/phase_tool.py"))["plan_set_id"]
+    phase_tool = runpy.run_path(str(plugin / "skills/process-phase/scripts/phase_tool.py"))
     roadmap_gate(project, True)
     folder = project / PLANNING / "phases/01-fixture"
     second = write(folder, "01-02-PLAN.md", "# Second plan\n")
     files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.glob("*-PLAN.md")}
-    digest = plan_set_id(files, selection)
+    digest = phase_tool["plan_set_id"](files, selection)
     state = project / PLANNING / "STATE.md"
-    state.write_text(state.read_text().replace("current_phase:", f'dedup_plan_sets: {{"01":"{digest}"}}\ncurrent_phase:'))
+    phase_tool["update_frontmatter"](state, {"dedup_plan_sets": json.dumps({"01": digest}, sort_keys=True)})
     catalog = dict(version=1, phase="01", files=files)
     if selection is not None:
         catalog["prerequisites_sha256"] = selection
-    manifest = write(folder, f"01-EVIDENCE/dedup/plan-sets/{digest}.json", json.dumps(catalog))
+    manifest = folder / f"01-EVIDENCE/dedup/plan-sets/{digest}.json"
+    phase_tool["dedup_publish"](project, manifest, catalog)
     commit(project, "record the two-plan approval")
     if selection == "invalid":
         # Even an internally consistent pointer cannot make this a SHA-256 digest.
@@ -482,10 +483,10 @@ def test_guard_plan_set_identity(project, tmp_path, provider, selection):
         return
     decision(guard(project, "codex"))
     for change in ({"prerequisites_sha256": "b" * 64}, {"unexpected": True}, {"version": True}):
-        manifest.write_text(json.dumps({**catalog, **change}))
+        manifest.write_bytes(phase_tool["dedup_bytes"]({**catalog, **change}))
         commit(project, "alter the manifest without updating the approved pointer")
         decision(guard(project, "codex"), "approval")
-    manifest.write_text(json.dumps(catalog))
+    manifest.write_bytes(phase_tool["dedup_bytes"](catalog))
     second.write_text("Changed second plan\n")
     commit(project, "change the second plan after approval")
     decision(guard(project, "codex"), "approval")

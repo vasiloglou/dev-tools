@@ -1079,9 +1079,11 @@ dest = ".claude/skills/process-phase/scripts/milestone_state.py"</pre>
     recorded state and branch before proceeding. The owner still invokes
     roadmap execution explicitly.</p>
   <p>The roadmap write guard checks plan files on the primary and registered
-    branches through completion. When an approved plan set includes a prerequisite
-    digest (<code>prerequisites_sha256</code>), the guard checks it together with
-    the plan files. Earlier approvals that bind only the files still work.
+    branches through completion. It recomputes the plan-set ID from the plan
+    file hashes and, when present, the committed manifest’s
+    <code>prerequisites_sha256</code> digest. The guard does not reread
+    <code>CONTEXT.md</code> to reconstruct the prerequisite selection.
+    Approvals that bind only the files still work.
     It abstains on detached HEAD. Planning edits
     may use a workspace alias. Links inside the worktree remain restricted.
     In milestone mode commit the entire delegated ruling, including any
