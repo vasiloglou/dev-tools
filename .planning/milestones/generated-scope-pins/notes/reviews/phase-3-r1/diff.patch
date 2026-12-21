@@ -1,0 +1,332 @@
+diff --git a/.devtools/components/scope-rulings/generated-dvtm.json b/.devtools/components/scope-rulings/generated-dvtm.json
+index b8b8bb15..012ba6a4 100644
+--- a/.devtools/components/scope-rulings/generated-dvtm.json
++++ b/.devtools/components/scope-rulings/generated-dvtm.json
+@@ -4,5 +4,6 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtm",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "4413c7b97eac980bbc6d752b81578453a560650cb256853975901baf7356f27e"
++  "pin": "paths",
++  "inventory_sha256": "449d8ef88739f8d5f965df9d2fc27496bea47334bbfb493253ed8957717d7217"
+ }
+diff --git a/.devtools/components/scope-rulings/generated-dvtp.json b/.devtools/components/scope-rulings/generated-dvtp.json
+index b3ee5bd6..d7e5097f 100644
+--- a/.devtools/components/scope-rulings/generated-dvtp.json
++++ b/.devtools/components/scope-rulings/generated-dvtp.json
+@@ -4,5 +4,6 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtp",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "f80a6b04592786d31096294bdd8453d0659fe3b1766047639dfab8ababc380c5"
++  "pin": "paths",
++  "inventory_sha256": "bc962b1da9e67f42912c3410dab72031d44ed400c2c10372f3af405e0d1fca0a"
+ }
+diff --git a/.devtools/components/scope.json b/.devtools/components/scope.json
+index 45125022..2c61d0ed 100644
+--- a/.devtools/components/scope.json
++++ b/.devtools/components/scope.json
+@@ -137,16 +137,18 @@
+     {
+       "root": "plugins/dvtm",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "4413c7b97eac980bbc6d752b81578453a560650cb256853975901baf7356f27e",
++      "pin": "paths",
++      "inventory_sha256": "449d8ef88739f8d5f965df9d2fc27496bea47334bbfb493253ed8957717d7217",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
+-      "ruling_sha256": "8ca5a2f1651371b5c282845174427f83ce61efc87e0f665c2bbb13179617b1ba"
++      "ruling_sha256": "48f204610134ca59c6fd5c953731f1fa8660c22307227884662c16c775b46a01"
+     },
+     {
+       "root": "plugins/dvtp",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "f80a6b04592786d31096294bdd8453d0659fe3b1766047639dfab8ababc380c5",
++      "pin": "paths",
++      "inventory_sha256": "bc962b1da9e67f42912c3410dab72031d44ed400c2c10372f3af405e0d1fca0a",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
+-      "ruling_sha256": "ff17d1923d2170c5acdbe1fa0e5e22208f86bdfab42b66102aa17dc86b7f6b53"
++      "ruling_sha256": "25c72f0d07f2853549f2fe1b3cc4e24f4809f2fe9c8c8b279e9068036b2d146c"
+     }
+   ]
+ }
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 6deeb656..52a10c75 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","routing.prompt","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"f459e9a081bc836f5de8e0bdc0dc5425699db46bbb0f54becfff37a05f97f3eb"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"181b3c501471a4a00b0a012b16aaa7fb331f428598c985799624c1f5ed787dcc"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"2417d8a638c03f996bcf5582ef2f9ea3d32607794a1ebd1ed680208fc1518f66"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"1b77b128c4a5737fb7b763168dc44e9313aaf68f33d3feb023d98929cd5ae1fa"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"8e34f508d050edbf6970a8c184d0dbceacbd3260fd237707f8e77f8d8ba77631"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"9c36b1660118f9649014de0db92d872a969ef197eaef53942d8002ec39dd7734","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","routing.prompt","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"f459e9a081bc836f5de8e0bdc0dc5425699db46bbb0f54becfff37a05f97f3eb"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"181b3c501471a4a00b0a012b16aaa7fb331f428598c985799624c1f5ed787dcc"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"2417d8a638c03f996bcf5582ef2f9ea3d32607794a1ebd1ed680208fc1518f66"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"1b77b128c4a5737fb7b763168dc44e9313aaf68f33d3feb023d98929cd5ae1fa"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"8e34f508d050edbf6970a8c184d0dbceacbd3260fd237707f8e77f8d8ba77631"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"178f2ccc49ff724dc757679432b235b8f8a864c5b0f6f6096298018fb6644166","version":1}
+diff --git a/.planning/milestones/generated-scope-pins/evidence/phase-3/scope-digest.md b/.planning/milestones/generated-scope-pins/evidence/phase-3/scope-digest.md
+new file mode 100644
+index 00000000..391ad28c
+--- /dev/null
++++ b/.planning/milestones/generated-scope-pins/evidence/phase-3/scope-digest.md
+@@ -0,0 +1,48 @@
++# Phase 3 criterion C1: scope.json digest at three points
++
++- **Date:** 2026-12-21.
++- **Run in:** a disposable worktree of ba167d51 (removed afterwards).
++- **Reader:** the installed dvtm 0.2.104 (`components_index.py workflow-check --workflow milestone --target generated-scope-pins/phase-03`).
++- **Approval:** the clone approval, unchanged throughout: 19 digests including 773ab97e.
++
++## First run, exactly as the plan states the criterion
++
++```
++## 1. head ba167d51
++scope.json sha256 773ab97eb2ee483dd695ecd947ac03fdfaa716d3754a1132c62c490afe578b7e
++{"action":"Ready","catalog":".devtools/components/COMPONENTS.md","cause":"verified","recovery":"","target":"generated-scope-pins/phase-03","version":1,"workflow":"milestone"}
++workflow-check exit 0
++changed: .devtools/components/modules/skills.md plugins/dvtm/skills/components/scripts/components_index.py plugins/dvtp/skills/components/scripts/components_index.py skills/components/scripts/components_index.py 
++## 2. after a skill-script edit, build_plugins.py and write (staged)
++scope.json sha256 773ab97eb2ee483dd695ecd947ac03fdfaa716d3754a1132c62c490afe578b7e
++{"action":"Update","catalog":".devtools/components/COMPONENTS.md","cause":"stale_proof","recovery":"Run components Update and verify, then retry generated-scope-pins/phase-03","target":"generated-scope-pins/phase-03","version":1,"workflow":"milestone"}
++workflow-check exit 3
++bump exit 0 -> 0.2.105
++changed: 7 files
++## 3. after release_plugins.py bump (staged)
++scope.json sha256 773ab97eb2ee483dd695ecd947ac03fdfaa716d3754a1132c62c490afe578b7e
++{"action":"Update","catalog":".devtools/components/COMPONENTS.md","cause":"stale_proof","recovery":"Run components Update and verify, then retry generated-scope-pins/phase-03","target":"generated-scope-pins/phase-03","version":1,"workflow":"milestone"}
++workflow-check exit 3
++```
++
++## Second run: the proof regenerated at point 2, and the bump on its own at point 3
++
++```
++## 2'. skill edit + build + write, then the proof regenerated with the unchanged approval
++verify-stdin exit 0
++scope.json sha256 773ab97eb2ee483dd695ecd947ac03fdfaa716d3754a1132c62c490afe578b7e
++{"action":"Ready","catalog":".devtools/components/COMPONENTS.md","cause":"verified","recovery":"","target":"generated-scope-pins/phase-03","version":1,"workflow":"milestone"}
++workflow-check exit 0
++## 3'. release_plugins.py bump alone, on top
++bump exit 0; changed: devtools/PLUGIN_VERSION plugins/dvtm/.claude-plugin/plugin.json plugins/dvtp/.claude-plugin/plugin.json 
++scope.json sha256 773ab97eb2ee483dd695ecd947ac03fdfaa716d3754a1132c62c490afe578b7e
++{"action":"Ready","catalog":".devtools/components/COMPONENTS.md","cause":"verified","recovery":"","target":"generated-scope-pins/phase-03","version":1,"workflow":"milestone"}
++workflow-check exit 0
++```
++
++## Reading
++
++- The `scope.json` SHA-256 is 773ab97e…2142 at all five observations, so no new owner approval was needed at any point.
++- A version bump alone: `workflow-check` exited 0, with no other step.
++- A skill-script edit changes an indexed source, so the committed index proof is stale (exit 3, `stale_proof`) until it is regenerated. Regenerating it with `workflow-check --verify-stdin --scope-from-index` under the unchanged approval exited 0, and `workflow-check` then exited 0. This step is the routine proof update for any indexed-source edit. It is independent of the scope pins and was needed before this milestone too.
++- The plan's criterion said "every exit is 0" at point 2 without the proof step. That is a refuted premise. Its intent, "no new approval", holds.
+diff --git a/.planning/milestones/generated-scope-pins/notes/auto-intake.md b/.planning/milestones/generated-scope-pins/notes/auto-intake.md
+index f07c4ad4..a6c0ddb8 100644
+--- a/.planning/milestones/generated-scope-pins/notes/auto-intake.md
++++ b/.planning/milestones/generated-scope-pins/notes/auto-intake.md
+@@ -34,3 +34,12 @@ No submit or stop capture source is configured in any Claude Code settings file
+ The implementation changes components_index.py, so the content-pinned plugin bytes, the rulings and scope.json change. The commit hook and the commits job accept the commit only after the owner adds the new digest to devtools.componentScopeApproval and DEVTOOLS_COMPONENT_SCOPE_APPROVAL. The delegation cannot supply this.
+ 
+ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"generated-scope-pins","phase":"phase-1","scope":"spec","plan_sha256":"5a271acf80b8c21e2f94f372d02c0f2fb0948848c178b3933075e81261261b6a","spec_sha256":"2a90a8d94d796487c41b770d931a2421b49a88d52a8ff6af2cb5640f2087fa99","decision":"owner delegated (auto=true)"}
++
++## 2026-12-21: phase 3
++
++- **Scope:** generated-scope-pins phase 3, under the same owner instruction and selections as the entry above.
++- **Owner instructions, in this conversation:** "Start phase 3" (2026-12-21), after the owner tagged and installed plugins-v0.2.104. The owner also waived both holds for phase 3 (notes/phase-3-owner-waivers.md).
++- **Selected:** as above.
++- **Not selected:** as above, except the push and pull request for this phase, which the owner directs separately.
++
++dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"generated-scope-pins","phase":"phase-3","scope":"spec","plan_sha256":"5a271acf80b8c21e2f94f372d02c0f2fb0948848c178b3933075e81261261b6a","spec_sha256":"a62f210f57f5114e65c815c4321b70e3ea12f62c68958ede4255048d52a2275d","decision":"owner delegated (auto=true)"}
+diff --git a/.planning/milestones/generated-scope-pins/notes/phase-3-owner-waivers.md b/.planning/milestones/generated-scope-pins/notes/phase-3-owner-waivers.md
+new file mode 100644
+index 00000000..3d12230c
+--- /dev/null
++++ b/.planning/milestones/generated-scope-pins/notes/phase-3-owner-waivers.md
+@@ -0,0 +1,10 @@
++# Phase 3 owner waivers
++
++On 2026-12-21, in this milestone's conversation, the owner was asked how phase 3 should handle the commit-checks readiness and capture holds. The options were "Waive both for phase 3" and "Stop before phase 3". The owner answered:
++
++> Waive both for phase 3 (Recommended)
++
++- **Usage capture.** No capture source is configured for the Claude Code driver session. The phase record reports an unmeasured driver run (a capture gap).
++- **Commit-checks readiness.** `install.py --phase-readiness` from the installed dvtm 0.2.104 exited 1, with hook state "missing": the global pre-commit lacks the project's hook line. The owner grants a phase-scoped exception. The global hook still runs the regex review, component index and component search on every commit.
++
++These waivers cover phase 3 of generated-scope-pins only.
+diff --git a/.planning/milestones/generated-scope-pins/notes/phase-3-reach-start.json b/.planning/milestones/generated-scope-pins/notes/phase-3-reach-start.json
+new file mode 100644
+index 00000000..cf31be6f
+--- /dev/null
++++ b/.planning/milestones/generated-scope-pins/notes/phase-3-reach-start.json
+@@ -0,0 +1 @@
++{"base": "34e4d29ae1ee08f69c7cc473b0a11c486c1be51a", "start": "34e4d29ae1ee08f69c7cc473b0a11c486c1be51a", "target": "origin/main", "target_sha": "34e4d29ae1ee08f69c7cc473b0a11c486c1be51a", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/generated-scope-pins/notes/phase-3-ruling.md b/.planning/milestones/generated-scope-pins/notes/phase-3-ruling.md
+new file mode 100644
+index 00000000..e65fb9e2
+--- /dev/null
++++ b/.planning/milestones/generated-scope-pins/notes/phase-3-ruling.md
+@@ -0,0 +1,13 @@
++# Ruling: phase 3 spec
++
++**2026-12-21 · delegated approval (auto=true).** This ruling applies the owner's delegation recorded in [auto-intake.md](auto-intake.md) (SHA-256 `ece09023957ecffce909f996c36bd63a568565d39a1dc02bcebadb7c50a54127`). It is the driver's ruling under that delegation, not a human reading.
++
++- **Artifact:** `notes/phase-3-spec.md`, SHA-256 `a62f210f57f5114e65c815c4321b70e3ea12f62c68958ede4255048d52a2275d`.
++- **Plan:** SHA-256 `5a271acf80b8c21e2f94f372d02c0f2fb0948848c178b3933075e81261261b6a`.
++- **Instrument:** spec prose (§11). No spec review.
++- **Decisions D1 and D2:** as ruled in the spec's §7.
++- **Budget:** the plan's one working day.
++- **Compatibility:** readers older than 0.2.104 refuse the new rows. Both installations are at 0.2.104.
++- **Hook:** a phase-scoped owner exception (notes/phase-3-owner-waivers.md).
++
++dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"generated-scope-pins","phase":"phase-3","scope":"spec","plan_sha256":"5a271acf80b8c21e2f94f372d02c0f2fb0948848c178b3933075e81261261b6a","spec_sha256":"a62f210f57f5114e65c815c4321b70e3ea12f62c68958ede4255048d52a2275d","decision":"delegated (auto=true) approved","delegation_sha256":"ece09023957ecffce909f996c36bd63a568565d39a1dc02bcebadb7c50a54127","hook_exception":"owner approved"}
+diff --git a/.planning/milestones/generated-scope-pins/notes/phase-3-spec.md b/.planning/milestones/generated-scope-pins/notes/phase-3-spec.md
+new file mode 100644
+index 00000000..f9764da6
+--- /dev/null
++++ b/.planning/milestones/generated-scope-pins/notes/phase-3-spec.md
+@@ -0,0 +1,106 @@
++# Phase 3 spec: move dev-tools' plugin rows to the paths pin
++
++## 1. Status
++
++Draft, 2026-12-21, under the owner's milestone-wide auto=true ("then use auto all the ay to the end"). Starts from `main` at 34e4d29a (PR 250). plugins-v0.2.104, which carries the paths pin, is tagged and installed for Claude Code and Codex here and on beast-3.
++
++## 2. Provenance
++
++- Plan: `notes/generated-scope-pins-plan.md` §4 "Phase 3: Move dev-tools' rows", §5, §6 and §9. The plan record is `001-plan.md`.
++- Prior records: `002-phase-1.md` and `003-phase-2.md`.
++- Owner rulings: `notes/plan-questions-ruling.md`. Q2 kept `ci_local.sh`'s content pin, so O6 stays deferred.
++- Waivers: `notes/phase-3-owner-waivers.md`.
++
++## 3. Obligations
++
++| ID | Source | Obligation | Discharged by |
++|---|---|---|---|
++| O3 | plan §1, §4 phase 3 | The `plugins/dvtm` and `plugins/dvtp` rows move to paths pins. `CONTRIBUTING.md` "A release changes the component scope" and `docs/components.html#scope-approval` are rewritten to match. | D-A, D-B; criterion C1 |
++| O6 | plan §4 (defer) | `ci_local.sh` keeps its content pin (Q2 ruled (a)). | Not done; stays deferred |
++| R-1 | `ci-scope-approval` residual | The first hosted run of the manual checks after merge. | Inherited, not discharged here; boundary |
++
++dvt-obligation {"id":"O3","producer":"phase-3","consumer":"phase-3"}
++
++Requirement commands:
++
++```sh
++O3 uv run --no-project --python 3.11 python devtools/build_plugins.py --check
++O3 uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_commit_checks.py -k "scope_pin or scope_refresh or scope_approval"
++```
++
++## 4. Standing rules, bound to this work
++
++- **GND-first.** The rule this phase applies is the plan's §0 rule: a paths pin only on a folder whose bytes another committed check proves. `build_plugins.py --check` proves both plugin folders against `skills/` and `agents/`, and CI runs it. The first consumer is this repository's own staged hook, and C1 is the proof.
++- **Approval outside the code (D3).** The phase changes `scope.json` once, and the owner approves that digest. No approval is read from or written to the checkout.
++- **Focused checks on beast-3.** The checks listed in §8 only.
++
++## 5. Goal
++
++After this phase, a skill or agent edit with its rebuild, and `release_plugins.py bump`, leave `.devtools/components/scope.json` byte-identical. They need no new owner approval.
++
++## 6. Design
++
++### Reuse
++
++The pin, its ruling format and `exclusion_inventory` exist from phase 1 (`components.index`, 0.2.104). There is no new code. The values are computed by the reader's own `exclusion_inventory` and checked against `247-pins.py`'s independent `paths_digest`.
++
++### D-A: the two rows and their rulings
++
++For each `R` in `plugins/dvtm`, `plugins/dvtp`:
++
++- In the ruling file `.devtools/components/scope-rulings/generated-<name>.json`, add `"pin": "paths"` before `inventory_sha256`. Set `inventory_sha256` to `sha256(wire(sorted member paths))`. Keep two-space JSON, insertion order and the final newline.
++- In the `scope.json` row, add `"pin": "paths"` after `reason`, and set `inventory_sha256` and `ruling_sha256` to match the ruling.
++- Leave `reason` as it is. It already names the builder check that proves the bytes.
++
++### D-B: the documents
++
++- `CONTRIBUTING.md` "A release changes the component scope": a bump or a skill edit leaves `scope.json` unchanged. Adding, removing or renaming a delivered Python file changes the plugin rows, so `scope-refresh` rewrites them and the owner approves the printed digest. `ci_local.sh` keeps its content pin, so its edits still need an approval. The paragraph on listing the old and new digests is kept.
++- `docs/components.html#scope-approval`: one paragraph (today it appears twice, with the same `id`). It adds the paths pin for generated folders that another check proves, and `scope-refresh` for stale pins.
++
++## 7. Decisions (delegated, auto=true)
++
++| # | Decision | Ruling |
++|---|---|---|
++| D1 | Key position of `pin` | After `reason` in the row and before `inventory_sha256` in the ruling, matching the build.md example order (delegated, 2026-12-21) |
++| D2 | The duplicated `#scope-approval` paragraph | Keep one copy. A repeated `id` is invalid HTML and the copies say the same thing (delegated, 2026-12-21) |
++
++## 8. Tests and verification selection
++
++**C1 (the plan's criterion).** `evidence/phase-3/scope-digest.md` is written from a disposable worktree of the phase head, using the installed 0.2.104 reader. It records the `scope.json` SHA-256 and the exit of `workflow-check --workflow milestone --target generated-scope-pins/phase-03` at three points:
++
++1. at the head;
++2. after editing a skill script's comment in `skills/components/scripts/components_index.py`, running `build_plugins.py`, then `components_index.py write`;
++3. after `release_plugins.py bump`.
++
++Expected: the three digests are equal, and every exit is 0 with the clone's approval unchanged.
++
++Verification selection (focused, on beast-3):
++- `-k "scope_pin or scope_refresh or scope_approval"`.
++- `build_plugins.py --check`.
++- `components_index.py --check --strict`.
++- `bash devtools/ci_local.sh parity`.
++- `reach_gate.py phase` against `origin/main`.
++
++No code changes, so the index tests in `test_tools.py` are not selected.
++
++dvt-verification {"driver":"claude","slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_commit_checks.py -k fresh_clone_ci_job","trigger":"At milestone close on beast-3 with focused tests only","reason":"Runs the commits job's own shell steps from gates.yml in a fresh clone with only the environment approval"}}
++
++P1 was observed on beast-3 on 2026-12-21. Appending a comment line to `plugins/dvtp/skills/components/scripts/components_index.py` made `build_plugins.py --check` exit 1 with "stale: plugins/dvtp/skills/components/scripts/components_index.py". It exited 0 after a rebuild.
++
++dvt-premises {"version":1,"claims":[{"id":"P1","kind":"assumption","text":"build_plugins.py --check fails when any delivered plugin file differs from what the builder renders from skills/ and agents/, so the paths pin leaves no byte unproved in CI"}],"depends":[]}
++
++## 9. Out of scope
++
++- `ci_local.sh`'s row (O6; Q2 ruled (a)).
++- Removing old digests from the clone approval and the repository variable. That is the owner's, after merge.
++- Any reader change.
++
++## 10. Size
++
++dvt-estimate {"source":[0,0],"tests":[0,0],"fixtures":[0,0],"generated":[20,60]}
++
++Documentation: about 25 lines.
++
++## 11. Approval instrument
++
++Spec prose. This is a data and documentation change whose criterion is a recorded run.
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 1c849282..05093a63 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -323,16 +323,23 @@ disposable copy of the policy with the existing mappings, rulings and exclusions
+ Bring the live mode change to the owner after release. Restore the previous
+ policy before rolling back a reader. [Ownership policy](docs/ontology.html#policy)
+ 
+-### A release changes the component scope
+-
+-Every version bump changes the generated folders under `plugins/`, which
+-`.devtools/components/scope.json` excludes by inventory, so a release changes
+-`scope.json` and needs the owner's approval of its new digest
++### A release changes the component scope only when its file list changes
++
++`.devtools/components/scope.json` excludes the generated folders `plugins/dvtm`
++and `plugins/dvtp` by their file list (`"pin": "paths"`), because
++`build_plugins.py --check` already proves their bytes. A version bump or a skill
++or agent edit with its rebuild therefore leaves `scope.json` unchanged and needs
++no approval. Adding, removing or renaming a delivered Python file changes those
++rows: run `components_index.py scope-refresh`, commit what it rewrites, and the
++owner approves the digest it prints
+ ([the format](skills/components/references/build.md#scope-exclusions-and-their-approval)).
+-The owner adds the new digest beside the old one, in the clone's
++`devtools/ci_local.sh` keeps its content pin, so editing it also needs a refresh
++and an approval.
++
++The owner adds a new digest beside the old one, in the clone's
+ `devtools.componentScopeApproval` and in the repository variable
+ `DEVTOOLS_COMPONENT_SCOPE_APPROVAL`, before dispatching the manual PR checks, so
+-`main` and other open pull requests keep passing. After the release merges, the
++`main` and other open pull requests keep passing. After the change merges, the
+ owner removes the old digest from both. A clone shared by several worktrees has
+ one approval for all of them: list every digest its open branches need.
+ 
+diff --git a/docs/components.html b/docs/components.html
+index 57a9dd83..49afbd8b 100644
+--- a/docs/components.html
++++ b/docs/components.html
+@@ -166,7 +166,7 @@ src/shelf/units.py
+         <li><strong>Reread:</strong> the code of a component changed and its description did not. A script cannot tell whether a sentence is still true, so it names the entry and the agent reads it beside the change, then corrects the description or marks the entry as reread. In its strict form the check fails until one of the two is done. The line also names the new classes and functions the description does not mention. A flow that includes the component is named too, as advice that never fails the check.</li>
+       </ul>
+       <p>The same command runs in automated checks; an example job for GitHub ships with the skills. Both workflows run it: the phase workflow when a phase closes, the milestone workflow before a phase is recorded.</p>
+-      <p id="scope-approval">A project that keeps generated or vendored code out of the index with <code>scope.json</code> approves that scope outside the code: in each clone's local Git configuration, and for the example job in the repository variable <code>DEVTOOLS_COMPONENT_SCOPE_APPROVAL</code>. A commit can never approve its own scope. While a pull request changes the scope, the approval can list the old and the new digest, so other pull requests keep passing. <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/components/references/build.md#scope-exclusions-and-their-approval">The formats and the steps</a></p>
++      <p id="scope-approval">A project that keeps generated or vendored code out of the index with <code>scope.json</code> approves that scope outside the code: in each clone's local Git configuration, and for the example job in the repository variable <code>DEVTOOLS_COMPONENT_SCOPE_APPROVAL</code>. A commit can never approve its own scope. A generated folder whose bytes another committed check proves can be pinned by its file list, so a rebuild or a version bump leaves the scope unchanged; other exclusions pin every file's bytes. When a pin goes stale, <code>scope-refresh</code> rewrites it and prints the digest to approve; it approves nothing. While a pull request changes the scope, the approval can list the old and the new digest, so other pull requests keep passing. <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/components/references/build.md#scope-exclusions-and-their-approval">The formats and the steps</a></p>
+     </div>
+     <div>
+ <div class="term"><div class="bar"><i></i><i></i><i></i><b>shelf · a branch that adds one file and changes another</b><em>captured</em></div>

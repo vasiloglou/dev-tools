@@ -94,7 +94,9 @@ dvt-obligation {"id":"O6","defer":"phase-3, only if the owner rules Q2 (b)"}
 
 **When it starts:** after the owner tags a release carrying phase 1, and the installed dvtm here and on beast-3 is at that release (§6).
 
-**Criterion:** `evidence/phase-3/scope-digest.md`, from a disposable worktree. It records the `scope.json` digest and the exit of `workflow-check` at three points: at the phase head, after a skill-script edit and rebuild, and after `release_plugins.py bump`. The three digests are equal and every exit is 0.
+**Criterion (repaired at close, 2026-12-21):** `evidence/phase-3/scope-digest.md`, from a disposable worktree. It records the `scope.json` digest and the exit of `workflow-check` at three points: at the phase head, after a skill-script edit and rebuild with the index proof regenerated, and after `release_plugins.py bump`. The clone approval stays unchanged. The three digests are equal and every exit is 0.
+
+> Repair provenance: `004-phase-3.md`, "Refuted premises". The prior wording, retained here, omitted the proof regeneration: "...at three points: at the phase head, after a skill-script edit and rebuild, and after `release_plugins.py bump`. The three digests are equal and every exit is 0." Any edit to an indexed source makes the proof stale (exit 3), whatever the pins.
 
 Inherited residual from `ci-scope-approval`: the first hosted run of the manual checks after merge.
 
@@ -128,7 +130,7 @@ Inherited residual from `ci-scope-approval`: the first hosted run of the manual 
 
 ## 9. Verification
 
-Each phase runs its §4 criteria plus the `dvt-close` requirements that exist by then, on beast-3. Close adds the slow fresh-clone check. Affected consumers: the staged hook, `check.py --range`, `workflow-check`, ontology admission and search.
+Each phase runs its §4 criteria plus the `dvt-close` requirements that exist by then, on beast-3. Close adds the slow fresh-clone check. Affected consumers: the staged hook, `check.py --range`, `workflow-check`, ontology admission and search, and the plugin parity harness, which pins `build.md` (repaired at close, 2026-12-21, from `002-phase-1.md`, "Refuted premises"; the prior list ended at "search").
 
 ## 10. Owner decisions
 
