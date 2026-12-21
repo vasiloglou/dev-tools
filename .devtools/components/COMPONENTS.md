@@ -880,7 +880,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - used_by: (none)
 - run_by: plugins.parity
 - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py, tests/test_workflow_routing_turns.py
-- reread: 2026-12-20. A follow-up keeps the active skill across a lane, read-only or clarify turn; a Codex tool journaled as other is unclassifiable like Bash, so the turn reports unobservable rather than mismatch (issue 233, close review round 1).
+- reread: 2026-12-20. The directive names .devtools/bin/dvt-python when the synced launcher is a regular executable file, so a Claude Code allow rule can match it; otherwise the quoted DVT_PYTHON form (close-r1 F2). Earlier: a follow-up keeps the active skill across a lane, read-only or clarify turn; a Codex tool journaled as other reports unobservable (close-r1 F10, F5).
 
 ## The component index
 

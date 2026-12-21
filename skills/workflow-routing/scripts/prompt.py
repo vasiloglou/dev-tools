@@ -726,15 +726,27 @@ def session_hash(session_id):
     return hashlib.sha256(session_id.encode("utf-8")).hexdigest()[:16] if isinstance(session_id, str) and session_id else None
 
 
-def directive(token, active=None, explicit=None, gate=None):
+def directive(token, active=None, explicit=None, gate=None, root=None):
     if explicit:
         route = explicit
     elif active:
         route = f"continue:{active} (default for follow-up; or <skill|read-only|clarify|none>)"
     else:
         route = "<skill|continue:skill|read-only|clarify|none>"
+    python = '"${DVT_PYTHON:-python3}"'
+    if root is not None:
+        try:
+            launcher = Path(root).resolve() / ".devtools/bin/dvt-python"
+            info = launcher.lstat()
+            if (launcher.resolve() == launcher and stat.S_ISREG(info.st_mode)
+                    and bool(info.st_mode & 0o111) and os.access(launcher, os.X_OK)):
+                python = ".devtools/bin/dvt-python"
+        except TimeoutError:
+            raise
+        except (OSError, RuntimeError):
+            pass
     return (f"Declare the route in every turn, including a read-only question or a short reply, "
-            f"before any tool other than a read. Run: \"${{DVT_PYTHON:-python3}}\" .devtools/workflow-routing/prompt.py "
+            f"before any tool other than a read. Run: {python} .devtools/workflow-routing/prompt.py "
             f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
 
 
@@ -1292,7 +1304,7 @@ def context(event, harness, script):
         except LOOKUP_ERRORS:
             token = None
         if token:
-            candidate = dict(data, turn=token, route=directive(token, active, explicit, gate))
+            candidate = dict(data, turn=token, route=directive(token, active, explicit, gate, root))
             probe = {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(candidate)}}
             if len(json.dumps(probe).encode()) + 1 <= 2048:
                 data = candidate

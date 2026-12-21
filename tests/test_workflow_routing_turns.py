@@ -1187,9 +1187,10 @@ def test_codex_dollar_invocation_without_skill_read_stays_mismatch(project, inst
 
 @pytest.mark.parametrize("harness", ["claude", "codex"])
 def test_directive_requires_every_turn_and_uses_dvt_python(project, install, harness):  # noqa: F811
-    """Directive uses ${DVT_PYTHON:-python3} and requires declaring in every turn within budget."""
+    """Directive uses "${DVT_PYTHON:-python3}" when no synced launcher exists and requires declaring in every turn."""
     s = opted_in(project, install) if harness == "claude" else codex_opted_in(project, install)
     fn = fire if harness == "claude" else codex_fire
+    assert not (project / ".devtools/bin/dvt-python").exists()
 
     def submit_ctx(prompt):
         out, = [o for o in fn(project, SUBMIT, {"session_id": s.id, "prompt": prompt}) if o]
@@ -1197,7 +1198,8 @@ def test_directive_requires_every_turn_and_uses_dvt_python(project, install, har
         return json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
 
     def check_common(text):
-        assert '"${DVT_PYTHON:-python3}" .devtools/workflow-routing/prompt.py declare' in text
+        assert 'Run: "${DVT_PYTHON:-python3}" .devtools/workflow-routing/prompt.py declare' in text
+        assert ".devtools/bin/dvt-python" not in text
         assert " python3 " not in text
         lower = text.lower()
         assert "every turn" in lower
@@ -1224,6 +1226,62 @@ def test_directive_requires_every_turn_and_uses_dvt_python(project, install, har
     ctx3 = submit_ctx("ok, thanks")
     check_common(ctx3["route"])
     assert f"--route continue:{ISSUE} (default for follow-up; or <skill|read-only|clarify|none>)." in ctx3["route"]
+    s.stop()
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_close_f2_directive_prefers_synced_launcher(project, install, harness):  # noqa: F811
+    """Close F2: directive uses .devtools/bin/dvt-python when regular and executable, else "${DVT_PYTHON:-python3}"."""
+    delivery = ("disabled", "sync") if harness == "claude" else ("sync", "disabled")
+    args, _ = install("milestone", *delivery)
+    check_exit(setup(project, "apply", *args), 0)
+    s = Session(project) if harness == "claude" else CodexSession(project)
+    fn = fire if harness == "claude" else codex_fire
+    launcher = project / ".devtools/bin/dvt-python"
+    assert launcher.is_file() and not launcher.is_symlink() and os.access(launcher, os.X_OK)
+
+    def submit_route(prompt):
+        out, = [o for o in fn(project, SUBMIT, {"session_id": s.id, "prompt": prompt}) if o]
+        assert len(out.encode()) <= 2048
+        ctx = json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
+        return ctx["turn"], ctx["route"]
+
+    tok1, text1 = submit_route("What does this module do?")
+    assert (
+        f"Run: .devtools/bin/dvt-python .devtools/workflow-routing/prompt.py "
+        f"declare --token {tok1} --route <skill|continue:skill|read-only|clarify|none>."
+    ) in text1
+    assert "${DVT_PYTHON:-python3}" not in text1
+    s.stop()
+
+    launcher.chmod(0o644)
+    tok2, text2 = submit_route("What does this module do?")
+    assert (
+        f'Run: "${{DVT_PYTHON:-python3}}" .devtools/workflow-routing/prompt.py '
+        f"declare --token {tok2} --route <skill|continue:skill|read-only|clarify|none>."
+    ) in text2
+    assert ".devtools/bin/dvt-python" not in text2
+    s.stop()
+
+    target = project / ".devtools/bin/real-launcher"
+    launcher.rename(target)
+    target.chmod(0o755)
+    launcher.symlink_to(target)
+    tok3, text3 = submit_route("What does this module do?")
+    assert (
+        f'Run: "${{DVT_PYTHON:-python3}}" .devtools/workflow-routing/prompt.py '
+        f"declare --token {tok3} --route <skill|continue:skill|read-only|clarify|none>."
+    ) in text3
+    assert ".devtools/bin/dvt-python" not in text3
+    s.stop()
+
+    launcher.unlink()
+    tok4, text4 = submit_route("What does this module do?")
+    assert (
+        f'Run: "${{DVT_PYTHON:-python3}}" .devtools/workflow-routing/prompt.py '
+        f"declare --token {tok4} --route <skill|continue:skill|read-only|clarify|none>."
+    ) in text4
+    assert ".devtools/bin/dvt-python" not in text4
     s.stop()
 
 
