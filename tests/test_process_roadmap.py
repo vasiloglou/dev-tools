@@ -3178,9 +3178,8 @@ def test_selected_phase_model(numbered, provider):
             preview(control, "invalid-selection")
         else:
             row = preview(control)[first]
-            expected = ("proof", "verify") if operation["id"] == "phase_inputs_ready" else ("model", "inspect-model")
             assert (row["graph"], row["slot"]) == ("eligible", "-")
-            assert (row["holds"], row["next"]) == expected
+            assert (row["holds"], row["next"]) == ("model", "inspect-model")
         for term in range(len(terms) - 1):
             weakened = deepcopy(model)
             del weakened["operations"][index]["preconditions"][0]["require"][term]
@@ -3213,6 +3212,45 @@ def test_selected_phase_graph_headers(numbered, old, new):
     path.write_text(path.read_text().replace(old, new, 1))
     phase_save(s, "malformed phase declaration")
     phase_call(s, error="invalid-roadmap")
+
+
+@pytest.mark.parametrize("case", ["draft", "reopened", "alias", "duplicate-status", "list", "prose", "notes"])
+def test_selected_phase_review_round(numbered, case):
+    s = numbered()
+    body, state, transition = s.roadmap.read_text(), s.state.read_text(), s.head
+    message = case
+    if case == "list":
+        extension = "blocked_on:\n- reason: vendor reply\n- reason: legal review\nbase_branch:"
+        s.state.write_text(state.replace("base_branch:", extension))
+    elif case == "prose":
+        s.roadmap.write_text(body + "\n## Phase notes: draft\n")
+    elif case == "notes":
+        s.roadmap.write_text(body.replace("not_started", "plan_approved", 1))
+        s.state.write_text(state.replace("not_started", "plan_approved", 1))
+        write(s.roadmap.parent, "phases/17.1-example-1/17.1-01-PLAN.md",
+              "<tasks>\n### build\n- **files:** src/p1/\n</tasks>\n")
+        write(s.roadmap.parent, "phases/17.1-NOTES.md", "x")
+    else:
+        draft = body + phase_block("18.1", "17.1 through 17.5", "Draft", "draft")
+        if case == "reopened":
+            draft = draft.replace("complete", "not_started", 1)
+            s.state.write_text(state.replace(BASE_PHASE, '""'))
+        elif case == "alias":
+            draft += phase_block("016.05", "none", status="complete")
+        elif case == "duplicate-status":
+            draft = draft.replace("complete", "complete\n- **Status:** not_started", 1)
+        s.roadmap.write_text(draft)
+        phase_save(s, "draft")
+        phase_call(s, host=s.host, error="invalid-roadmap")
+        s.roadmap.write_text(body)
+        s.state.write_text(state)
+        message = "remove draft"
+    phase_save(s, message)
+    row = phase_rows(phase_call(s, host=s.host))["17.1"]
+    if case in ("reopened", "alias", "duplicate-status"):
+        assert (row["verified"], row["holds"], row["slot"]) == ("-", "proof", "-")
+    else:
+        assert (row["verified"], row["scope"], row["slot"]) == (f"{BASE_PHASE}@{transition}", "src/p1/", "1")
 
 
 @pytest.mark.parametrize("case", "sync historical state fields history checkpoint pattern flat bound".split())

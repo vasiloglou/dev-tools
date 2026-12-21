@@ -1065,7 +1065,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: plugins.parity
 - also_runs: phase.state, routing.setup, coders.controller
 - tests: tests/test_process_roadmap.py, tests/test_plugin_parity.py, tests/test_plugins.py, tests/test_sync.py, tests/test_process_roadmap_dispatch.py, tests/test_dispatch_delivery.py
-- reread: 2026-12-21. Reuse the phase reader and snapshot. Adapt the history checks from Milestone.completion to the numbered phase transition and trusted host replay. A milestone record cannot establish a numbered phase completion. Track merged and initial completions. Use phase_plan_path to widen a glob to its literal parent safely and retain unattributed occupied paths.
+- reread: 2026-12-21. Reuse the phase reader and snapshot. Adapt the history checks from Milestone.completion to the numbered phase transition and trusted host replay. A milestone record cannot establish a numbered phase completion. Track merged and initial completions. Use phase_plan_path to widen a glob to its literal parent safely and retain unattributed occupied paths. In phase_history validate completion for the relevant key independently of unrelated drafts. Filter phase directories by Git mode and distinguish model holds from proof holds.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.

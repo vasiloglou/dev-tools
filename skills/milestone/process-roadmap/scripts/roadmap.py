@@ -1003,15 +1003,17 @@ def phase_ids(value, reader, error="invalid-roadmap"):
     return ids
 
 
-def phase_records(roadmap, state, reader):
-    """Check raw declarations before accepting the companion's tolerant normalization."""
+def phase_records(roadmap, state, reader, *, history_key=None):
+    """Validate the full graph at HEAD, or just one phase's completion in history."""
     front, _ = reader.split_frontmatter(state)
     require(front, "invalid-roadmap")
     raw = {}
     for line in front:
-        if line.startswith((" ", "\t", "#")) or ":" not in line:
+        if line.startswith((" ", "\t", "#", "- ", "-\t")) or ":" not in line:
             continue
         key, sep, value = line.partition(":")
+        if history_key is not None and key.strip().strip("'\"").strip() != "completed_phases":
+            continue
         require(sep and key == key.strip() and key and key not in raw and '"' not in key and "'" not in key,
                 "invalid-roadmap")
         raw[key] = value.strip(" \t")
@@ -1021,12 +1023,14 @@ def phase_records(roadmap, state, reader):
         require(len(value) >= 2 and value.endswith(value[0]), "invalid-roadmap")
         value = value[1:-1]
     metadata = reader.parse_frontmatter(state)
-    require(metadata.get("completed_phases") == value and
-            ("phase_status" not in metadata or metadata["phase_status"] in reader.STATUSES), "invalid-roadmap")
-    if "current_phase" in metadata:
-        require(len(phase_ids(metadata["current_phase"], reader)) == 1, "invalid-roadmap")
+    require(metadata.get("completed_phases") == value, "invalid-roadmap")
+    if history_key is None:
+        require("phase_status" not in metadata or metadata["phase_status"] in reader.STATUSES, "invalid-roadmap")
+        if "current_phase" in metadata:
+            require(len(phase_ids(metadata["current_phase"], reader)) == 1, "invalid-roadmap")
     done = set(phase_ids(value, reader)) if value else set()
     declarations = {}
+    history_lines = []
     current = None
     for line in roadmap.splitlines():
         if line.startswith("## "):
@@ -1037,9 +1041,16 @@ def phase_records(roadmap, state, reader):
         marker, content = tokens
         if marker == "##" and content[:5].casefold() == "phase" and not content[5:6].isalnum():
             title = content[5:].lstrip()
-            if ":" not in content and title[:1].isascii() and title[:1].isalpha():
-                continue  # Unnumbered prose such as "Phase notes".
+            if title[:1].isascii() and title[:1].isalpha():
+                continue  # Unnumbered prose such as "Phase notes: draft".
             heading = reader.PHASE_HEADING.match(line)
+            if history_key is not None:
+                current = None
+                number = heading[1] if heading else title.partition(":")[0].strip()
+                if all(part.isdecimal() for part in number.split(".")):
+                    if number.count(".") >= 4 or reader.norm_phase(number) != history_key:
+                        continue
+                history_lines.append(line)
             require(heading and heading[2].strip(), "invalid-roadmap")
             key, = phase_ids(heading[1], reader)
             require(key not in declarations, "invalid-roadmap")
@@ -1049,15 +1060,31 @@ def phase_records(roadmap, state, reader):
         if not content.startswith("**"):
             continue
         label = content[2:].partition(":")[0].partition("**")[0].partition("(")[0]
-        if " ".join(label.casefold().split()) not in ("slug", "status", "depends on"):
+        label = " ".join(label.casefold().split())
+        if history_key is not None:
+            if label != "status":
+                continue
+            history_lines.append(line)
+        elif label not in ("slug", "status", "depends on"):
             continue
         field = reader.FIELD_LINE.match(line)
         require(field, "invalid-roadmap")
         name = (field[1].partition("(")[0] if field[1].endswith(")") else field[1]).strip()
         require(name in ("Slug", "Status", "Depends on") and name not in current, "invalid-roadmap")
         current[name] = field[2].strip()
+    if history_key is not None:
+        # Keep the original heading and status for the shared reader. Dependency
+        # prose and other phases do not witness this completion transition.
+        require(history_key in declarations, "invalid-roadmap")
+        roadmap = "\n".join(history_lines)
     for values in declarations.values():
-        require("Status" in values and "Depends on" in values, "invalid-roadmap")
+        require("Status" in values, "invalid-roadmap")
+        if history_key is not None:
+            status = values["Status"].strip("` ")
+            require(values["Status"] in (status, f"`{status}`"), "invalid-roadmap")
+            values["edges"] = []
+            continue
+        require("Depends on" in values, "invalid-roadmap")
         deps = values["Depends on"]
         values["edges"] = [] if deps == "none" else phase_ids(deps, reader)
     rows = {}
@@ -1102,14 +1129,14 @@ def phase_documents(db, rev, planning):
         raise Invalid("invalid-roadmap") from None
 
 
-def phase_history(ctx, rev):
-    if rev not in ctx.history:
-        pair = tuple(ctx.db.entry(rev, f"{ctx.planning}/{name}.md") for name in ("ROADMAP", "STATE"))
-        if pair not in ctx.history:
-            docs = phase_documents(ctx.db, rev, ctx.planning)
-            ctx.history[pair] = phase_records(**docs, reader=ctx.reader)
-        ctx.history[rev] = ctx.history[pair]
-    return ctx.history[rev]
+def phase_history(ctx, rev, key):
+    if rev == ctx.head:
+        return ctx.history[rev]
+    pair = tuple(ctx.db.entry(rev, f"{ctx.planning}/{name}.md") for name in ("ROADMAP", "STATE"))
+    if (pair, key) not in ctx.history:
+        docs = phase_documents(ctx.db, rev, ctx.planning)
+        ctx.history[pair, key] = phase_records(**docs, reader=ctx.reader, history_key=key)
+    return ctx.history[pair, key]
 
 
 def phase_children(db, rev, folder):
@@ -1120,7 +1147,8 @@ def phase_children(db, rev, folder):
 
 def phase_folder(ctx, rev, key):
     parent = f"{ctx.planning}/phases"
-    name, = [n for n in phase_children(ctx.db, rev, parent) if n.startswith(key + "-")]
+    name, = [n for n in phase_children(ctx.db, rev, parent)
+             if n.startswith(key + "-") and ctx.db.entry(rev, f"{parent}/{n}")[0] == "040000"]
     return path_name(f"{parent}/{name}")
 
 
@@ -1137,7 +1165,7 @@ def phase_proof(ctx, key):
         require(landing == transition)
         parent = parents[0] if parents else None
         if parent:
-            before, prior = phase_history(ctx, parent)
+            before, prior = phase_history(ctx, parent, key)
             require(key in before and key not in prior)
         else:
             require(transition == project)
@@ -1150,7 +1178,8 @@ def phase_proof(ctx, key):
             revisions.add(revision)
             if len(sources) > 1:
                 witnesses.update(sources)
-        require(head in revisions and all(phase_history(ctx, r)[0][key]["state"] == "complete" for r in revisions))
+        require(head in revisions and all(phase_history(ctx, r, key)[0][key]["state"] == "complete"
+                                          for r in revisions))
         decision = ctx.host["verify"](key, transition, head)
         require(isinstance(decision, dict) and decision["project"] == project and decision["phase"] == key
                 and decision["transition"] == transition and decision["tip"] == head)
@@ -1354,8 +1383,10 @@ def phase_eligibility(body, *, reader, observation) -> dict:
         elif not complete:
             if "dependencies_recorded" in inputs:
                 holds.append("dependency")
-            if inputs - {"dependencies_recorded"}:
+            if "outputs_verified" in inputs:
                 holds.append("proof")
+            if inputs - PHASE_INPUTS["inputs_ready"]:
+                holds.append("model")
             for fact, hold in (("gate_clear", "gate"), ("scope_known", "scope"),
                                ("paths_clear", "conflict"), ("worker_idle", "worker")):
                 if fact in blocked and (hold not in ("gate", "worker") or current or hold == "gate" and gates):
