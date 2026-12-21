@@ -684,6 +684,62 @@ def test_enable_keeps_project_reader_without_a_workflow(project):
     assert [row["path"] for row in result["checks"] if row["name"] == "index"] == [copy]
 
 
+def workflow_project_with_copy(project, monkeypatch):
+    repo, _ = project
+    repo = repo.resolve()
+    copy, release = "scripts/components_index.py", (PLUGIN/COMPONENT_INDEX).read_bytes()
+    put(repo, ".planning/phases/01-first/01-PLAN.md", "# Phase 1\n")
+    put(repo, copy, release)
+    return adoption_api(monkeypatch), repo, copy, Path(UNIT)/"plugin"/COMPONENT_INDEX, release
+
+
+def test_held_reader_leaves_a_listed_copy_alone(project, monkeypatch):
+    """PR 242 review F4: a sync-mapped copy and a receipt-listed copy are not asked."""
+    adopter, repo, copy, delivered, release = workflow_project_with_copy(project, monkeypatch)
+    older = b"# the reader of an earlier release\n"
+    put(repo, copy, older)
+    assert adopter.held_reader(repo, repo/copy, {}, delivered, release) is True
+    assert (repo/copy).read_bytes() == older
+    monkeypatch.setattr(adopter.subprocess, "run", lambda *a, **k: pytest.fail("a listed copy is not run"))
+    assert adopter.held_reader(repo, repo/copy, {COMPONENT_INDEX: copy}, delivered, release) is False
+    put(repo, ".devtools-receipt.json", json.dumps({"files": {copy: {"origin": COMPONENT_INDEX, "sha256": "0"*64}}}))
+    assert adopter.held_reader(repo, repo/copy, {}, delivered, release) is False
+    assert (repo/copy).read_bytes() == older
+
+
+def test_mapped_reader_wins_over_an_unlisted_script_path(project, monkeypatch):
+    """PR 242 review F2: while the reader is sync-mapped, script_path cannot choose another copy."""
+    adopter, repo, copy, _, release = workflow_project_with_copy(project, monkeypatch)
+    put(repo, "tools/index.py", release)
+    put(repo, ".devtools/components_index.settings.json", json.dumps({"script_path": copy}))
+    assert adopter.locations(repo)[0][COMPONENT_INDEX] == repo/copy
+    put(repo, ".devtools.toml", f'[[sync]]\nsource="{COMPONENT_INDEX}"\ndest="tools/index.py"\n')
+    assert adopter.read_config(repo)[1] == {COMPONENT_INDEX: "tools/index.py"}
+    assert adopter.locations(repo)[0][COMPONENT_INDEX] == repo/"tools/index.py"
+
+
+def test_held_reader_survives_a_malformed_receipt(project, monkeypatch):
+    """PR 242 review F3: the delivered reader is settled before the receipt is read."""
+    adopter, repo, copy, delivered, release = workflow_project_with_copy(project, monkeypatch)
+    put(repo, str(delivered), release)
+    monkeypatch.setattr(adopter.subprocess, "run", lambda *a, **k: pytest.fail("no reader runs on a bad receipt"))
+    for receipt in ('{"files": null}', "[]", "{"):
+        put(repo, ".devtools-receipt.json", receipt)
+        assert adopter.held_reader(repo, repo/delivered, {}, delivered, release) is False
+        with pytest.raises(ValueError, match=r"\.devtools-receipt\.json"):
+            adopter.held_reader(repo, repo/copy, {}, delivered, release)
+        assert (repo/copy).read_bytes() == release
+
+
+def test_upgrade_advice_names_the_project_copy_in_both_plugins():
+    """PR 242 review F1: the build must not turn the project's copy into the plugin's reader."""
+    for name in ("dvtm", "dvtp"):
+        text = (ROOT/f"plugins/{name}/skills/commit-checks/SKILL.md").read_text()
+        advice = text[text.index("its own copy of the component index reader"):].split("\n\n")[0]
+        assert "CLAUDE_PLUGIN_ROOT" not in advice and "`scripts` folder" in advice
+        assert f"`{UNIT}/plugin/{COMPONENT_INDEX}`" in advice
+
+
 def test_dirty_catalog_and_nested_sync_advice(project, tmp_path):
     repo, _ = project
     catalog = "docs/components/COMPONENTS.md"

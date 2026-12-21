@@ -1,0 +1,32 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "enable now asks this release's reader, in the shadow clone, whether it would hold from that copy (held_reader in reach_adopt.py). When it would, enable refuses before writing anything and names the recovery.",
+    "Left alone: a copy in a project with no workflow, a sync-mapped copy and a receipt-listed copy. The reader's own rule is unchanged.",
+    "The parity case catalog (cells.json, CASE_SHA256) follows the regenerated skill text, and the digests of devtools/plugin_parity.py and cells.json are pinned in devtools/ci_local.sh and devtools/release_plugins.py.",
+    "The merged tree fails nothing that main at 3215b1d2 does not fail."
+  ],
+  "created": "2026-12-21T04:33:45.420614+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-242-r1/diff.patch",
+      "sha256": "80b56c8e709a698b52da1ba6374346989020555cb9a6afaa14a754f926f9c05c"
+    }
+  ],
+  "head": "ca0030efce2a45bc9b1b8d6e7d3668c9985152a0",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "3215b1d28d1f0c27a2ec017c5e8fa95af6d464c9",
+    "head": "ca0030efce2a45bc9b1b8d6e7d3668c9985152a0",
+    "number": 242,
+    "title": "Refuse an upgrade whose project reader stops with missing_reader",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/242"
+  },
+  "question": "Does this change do what it sets out to do, and what does it break?",
+  "subject": "pr",
+  "version": 1
+}

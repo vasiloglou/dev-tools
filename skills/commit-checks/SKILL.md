@@ -572,9 +572,9 @@ reconcile local edits separately. Never use the project's own bundle as the
 reference. Inspect the committed result again. Keep the workflow's existing
 reach gates and the project's capture choices.
 
-A project can hold its own copy of the component index reader, such as
-`scripts/components_index.py` named by `script_path` in
-`.devtools/components_index.settings.json`. If no delivery lists that copy
+A project can hold its own copy of the component index reader, such as a
+`components_index.py` in the project's `scripts` folder that `script_path`
+names in `.devtools/components_index.settings.json`. If no delivery lists that copy
 and the project has a workflow, the reader stops there with `missing_reader`,
 and so does the commit hook. `enable` refuses that project and names the
 copy. Delete the copy and the `script_path` setting, commit and retry. Then

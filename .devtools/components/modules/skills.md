@@ -598,17 +598,17 @@ Prepare reachability adoption in a disposable checkout before publishing verifie
 | `matches_release(data, source, previous, digests)` | function | 98 | (no docstring) |
 | `companions(project, mapped, declined, previous, plugin, historic)` | function | 103 | (no docstring) |
 | `held_reader(shadow, writer, mapped, delivered, release)` | function | 148 | Ask this release's reader whether it runs from a project copy that no delivery lists. |
-| `prepare(project, shadow, base, head, choices, previous)` | function | 169 | Only the disposable checkout receives the policy, managed files and refreshed index. |
-| `publish(project, shadow, names, prepared_from)` | function | 224 | Validate every preimage before the first replace. Completed writes are safe to retry. |
-| `snapshot(shadow, parent, names)` | function | 245 | Create an immutable comparison without touching a ref or the project's index. |
-| `overlay(project, shadow, names)` | function | 261 | (no docstring) |
-| `staged_overlap(project, names)` | function | 272 | (no docstring) |
-| `verify_base_tools(repo, base, previous)` | function | 284 | Check exactly the regular blobs the base resolver would execute. |
-| `index_controls(root)` | function | 308 | (no docstring) |
-| `previous_bundle(project, mapped, previous)` | function | 315 | An old bundle is upgrade input only when the operator supplies its exact external release. |
-| `proposed_index_controls(project, shadow, plugin, manifest)` | function | 336 | Resolve index paths with the selected identity in the disposable checkout only. |
-| `enable(project, target, choices, extra, previous)` | function | 357 | (no docstring) |
-| `inspect_proposal(shadow, target, tip)` | function | 421 | (no docstring) |
+| `prepare(project, shadow, base, head, choices, previous)` | function | 174 | Only the disposable checkout receives the policy, managed files and refreshed index. |
+| `publish(project, shadow, names, prepared_from)` | function | 229 | Validate every preimage before the first replace. Completed writes are safe to retry. |
+| `snapshot(shadow, parent, names)` | function | 250 | Create an immutable comparison without touching a ref or the project's index. |
+| `overlay(project, shadow, names)` | function | 266 | (no docstring) |
+| `staged_overlap(project, names)` | function | 277 | (no docstring) |
+| `verify_base_tools(repo, base, previous)` | function | 289 | Check exactly the regular blobs the base resolver would execute. |
+| `index_controls(root)` | function | 313 | (no docstring) |
+| `previous_bundle(project, mapped, previous)` | function | 320 | An old bundle is upgrade input only when the operator supplies its exact external release. |
+| `proposed_index_controls(project, shadow, plugin, manifest)` | function | 341 | Resolve index paths with the selected identity in the disposable checkout only. |
+| `enable(project, target, choices, extra, previous)` | function | 362 | (no docstring) |
+| `inspect_proposal(shadow, target, tip)` | function | 426 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check

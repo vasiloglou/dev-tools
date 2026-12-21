@@ -426,8 +426,8 @@
       "dvtm": "09d5d5fd3278c27b0736171a16c2165c8ed1034f56fb4c9d4619929ca3c9e155"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "24b5a4dfc0efe138c65920e8d2416af9441d49f6f87aef856c3af5bfcb05c70d",
-      "dvtm": "ce2fd36dc1fa6ac1441177769156104526ab0a36adcedd3dc599829965bd2352"
+      "dvtp": "58190e58931ed837f1aff1f094efba1b987c070ced2333a108ca74d8a6fd9e4e",
+      "dvtm": "49779e71533564bbd66aa91e650bec4f25880b9b79fc451372a7c8fed1d62b00"
     },
     "skills/commit-checks/references/components-check.yml": "0f574e31bfc9d371a372720e4dc16de9874459cf97baff7952c19d6cc3792ee0",
     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",

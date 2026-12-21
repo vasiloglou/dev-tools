@@ -147,10 +147,15 @@ def companions(project, mapped, declined, previous, plugin, historic):
 
 def held_reader(shadow, writer, mapped, delivered, release):
     """Ask this release's reader whether it runs from a project copy that no delivery lists."""
+    if writer == shadow/delivered or INDEX in mapped or not writer.is_file():
+        return False
     receipt = local(shadow, ".devtools-receipt.json")
-    listed = json.loads(receipt.read_bytes()).get("files", {}) if receipt.is_file() else {}
-    name = writer.relative_to(shadow).as_posix()
-    if INDEX in mapped or name in listed or writer == shadow/delivered or not writer.is_file():
+    try:
+        listed = json.loads(receipt.read_bytes()).get("files", {}) if receipt.is_file() else {}
+        listed.keys()
+    except (ValueError, AttributeError) as exc:
+        raise ValueError(f"{receipt.relative_to(shadow)}: expected an object with a files object") from exc
+    if writer.relative_to(shadow).as_posix() in listed:
         return False
     kept = writer.read_bytes()
     try:
