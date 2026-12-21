@@ -892,26 +892,26 @@ Generate and search the component catalog using source ASTs, never package impor
 | `delivered_source(root, name, records, units)` | function | 3241 | (no docstring) |
 | `verified_routing_companion(root, routing, records, units)` | function | 3269 | Bind the project prompt hook to the current route and the selected setup's own sibling. |
 | `committed_scope_file(root, name)` | function | 3300 | (no docstring) |
-| `authorized_exclusions(root, docs, candidates, modules, aliases, stale)` | function | 3314 | The members of each owner-approved exclusion, each row pinned by its members' paths and bytes. |
-| `scope_json(value)` | function | 3384 | The layout of a scope file or ruling: two-space JSON in insertion order, with a final newline. |
-| `scope_refresh(root, names)` | function | 3389 | Recompute the pins of stale exclusions, in place, after the reader's every other check holds. |
-| `replace_all(root, writes)` | function | 3432 | Write every file or none: stage each beside its target, replace in order, restore on failure. |
-| `exclusion_inventory(root, members, pin)` | function | 3476 | An exclusion's pin: its sorted member paths, with each member's SHA-256 unless pinned by paths. |
-| `overlaps(left, right)` | function | 3483 | (no docstring) |
-| `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3487 | Bind one-hop links to real indexed directories without walking through links. |
-| `workflow_scope(root, routing, *, stale)` | function | 3544 | (no docstring) |
-| `index_inventory(root, scope)` | function | 3632 | (no docstring) |
-| `index_digest(value)` | function | 3649 | (no docstring) |
-| `version_one(value, *fields)` | function | 3653 | (no docstring) |
-| `read_proof(raw)` | function | 3658 | (no docstring) |
-| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3685 | (no docstring) |
-| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3731 | Return the same decision for entry, lookup and explicit proof publication. |
-| `WorkflowArgumentError` | class(ValueError) | 3838 | (no docstring) |
-| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3842 | (no docstring) |
-| `IndexArgumentParser.error(self, message)` | method | 3843 | (no docstring) |
-| `workflow_selectors(workflow, target)` | function | 3850 | (no docstring) |
-| `workflow_entry(args, root, unknown)` | function | 3858 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
-| `main(argv) -> int` | function | 3899 | (no docstring) |
+| `authorized_exclusions(root, docs, candidates, modules, aliases, stale, *, source_roots)` | function | 3314 | The members of each owner-approved exclusion, each row pinned by its members' paths and bytes. |
+| `scope_json(value)` | function | 3392 | The layout of a scope file or ruling: two-space JSON in insertion order, with a final newline. |
+| `scope_refresh(root, names)` | function | 3397 | Recompute the pins of stale exclusions, in place, after the reader's every other check holds. |
+| `replace_all(root, writes)` | function | 3440 | Write every file or none: stage each beside its target, replace in order, restore on failure. |
+| `exclusion_inventory(root, members, pin)` | function | 3484 | An exclusion's pin: its sorted member paths, with each member's SHA-256 unless pinned by paths. |
+| `overlaps(left, right)` | function | 3491 | (no docstring) |
+| `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3495 | Bind one-hop links to real indexed directories without walking through links. |
+| `workflow_scope(root, routing, *, stale)` | function | 3552 | (no docstring) |
+| `index_inventory(root, scope)` | function | 3640 | (no docstring) |
+| `index_digest(value)` | function | 3657 | (no docstring) |
+| `version_one(value, *fields)` | function | 3661 | (no docstring) |
+| `read_proof(raw)` | function | 3666 | (no docstring) |
+| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3693 | (no docstring) |
+| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3739 | Return the same decision for entry, lookup and explicit proof publication. |
+| `WorkflowArgumentError` | class(ValueError) | 3846 | (no docstring) |
+| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3850 | (no docstring) |
+| `IndexArgumentParser.error(self, message)` | method | 3851 | (no docstring) |
+| `workflow_selectors(workflow, target)` | function | 3858 | (no docstring) |
+| `workflow_entry(args, root, unknown)` | function | 3866 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
+| `main(argv) -> int` | function | 3907 | (no docstring) |
 
 ## skills.components.scripts.ontology_admission — `skills/components/scripts/ontology_admission.py`
 Components: components.ontology

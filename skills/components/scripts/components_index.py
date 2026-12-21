@@ -3311,7 +3311,7 @@ def committed_scope_file(root, name):
     return data
 
 
-def authorized_exclusions(root, docs, candidates, modules, aliases, stale=None):
+def authorized_exclusions(root, docs, candidates, modules, aliases, stale=None, *, source_roots):
     """The members of each owner-approved exclusion, each row pinned by its members' paths and bytes.
     With "pin": "paths" (repeated in its ruling) a row pins the paths only. With stale, a dict, an inventory
     that no longer matches is collected there for scope-refresh instead of held; every other check holds."""
@@ -3351,7 +3351,15 @@ def authorized_exclusions(root, docs, candidates, modules, aliases, stale=None):
         pin = {'pin': row['pin']} if 'pin' in row else {}
         directory = safe_index_path(root, row['root'])
         for alias, target in aliases.items():
-            if overlaps(alias, directory) or overlaps(target, directory):
+            if overlaps(alias, directory):
+                raise IndexHold('unsafe_path', alias.relative_to(root).as_posix())
+            if not overlaps(target, directory):
+                continue
+            # The ruling names the real archive, never a path through the link.
+            milestones = target / 'milestones'
+            if (alias != root / '.planning' or pin or not directory.is_relative_to(milestones)
+                    or len(directory.relative_to(milestones).parts) < 2 or not directory.is_dir()
+                    or any(overlaps(directory, source) for source in source_roots)):
                 raise IndexHold('unsafe_path', alias.relative_to(root).as_posix())
         members = sorted(p for p in candidates if (root / p).is_relative_to(directory))
         if (not members or modules.intersection(members) or docs.is_relative_to(directory)
@@ -3623,7 +3631,7 @@ def workflow_scope(root, routing=None, *, stale=None):
             elif name in equipment or delivered_source(root, name, records, units):
                 continue
         candidates.add(name)
-    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases, stale)
+    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases, stale, source_roots=roots)
     for name in sorted(candidates - excluded - modules):
         raise IndexHold('unsupported_source' if Path(name).suffix.lower() in unsupported else 'ambiguous_scope', name)
     return sorted(modules), {**authority, **equipment, **bindings}

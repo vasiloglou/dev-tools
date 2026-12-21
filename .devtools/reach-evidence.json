@@ -137159,6 +137159,23 @@
         "stdout": ""
       }
     },
+    "fe0db6800202c65232ed3084d14b9376f40c6c954732bfefaed505c88efcb60d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue #238, authorized_exclusions at base line 3355. Keep refusing overlaps with a link. An overlap with its target now admits a content-pinned milestone archive under the verified planning root if disjoint from source roots. Replay the build on both revisions. test_approved_planning_archive and its guards verify the changed decision and refusal cases through the installed readers.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "fe0f964c2319a53fb0e5dbe1abe0b3d2873831ad905e7a0278fa6626b06d67d8": {
       "base": {
         "argv": [
