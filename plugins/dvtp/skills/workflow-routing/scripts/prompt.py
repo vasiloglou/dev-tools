@@ -726,25 +726,33 @@ def session_hash(session_id):
     return hashlib.sha256(session_id.encode("utf-8")).hexdigest()[:16] if isinstance(session_id, str) and session_id else None
 
 
-def directive(token, active=None, explicit=None, gate=None, root=None):
+def launcher(root, sync):
+    """The declaration's interpreter, as a literal a Claude Code prefix allow rule admits."""
+    if sync:
+        try:
+            synced = Path(root).resolve() / ".devtools/bin/dvt-python"
+            info = synced.lstat()
+            if (synced.resolve() == synced and stat.S_ISREG(info.st_mode)
+                    and bool(info.st_mode & 0o111) and os.access(synced, os.X_OK)):
+                return ".devtools/bin/dvt-python"
+        except TimeoutError:
+            raise
+        except (OSError, RuntimeError):
+            pass
+    # The interpreter running this hook is 3.11 or newer; plain python3 may not be.
+    exe = sys.executable
+    if exe and os.path.isabs(exe) and len(exe) <= 256 and shlex.quote(exe) == exe:
+        return exe
+    return '"${DVT_PYTHON:-python3}"'
+
+
+def directive(token, active=None, explicit=None, gate=None, python='"${DVT_PYTHON:-python3}"'):
     if explicit:
         route = explicit
     elif active:
         route = f"continue:{active} (default for follow-up; or <skill|read-only|clarify|none>)"
     else:
         route = "<skill|continue:skill|read-only|clarify|none>"
-    python = '"${DVT_PYTHON:-python3}"'
-    if root is not None:
-        try:
-            launcher = Path(root).resolve() / ".devtools/bin/dvt-python"
-            info = launcher.lstat()
-            if (launcher.resolve() == launcher and stat.S_ISREG(info.st_mode)
-                    and bool(info.st_mode & 0o111) and os.access(launcher, os.X_OK)):
-                python = ".devtools/bin/dvt-python"
-        except TimeoutError:
-            raise
-        except (OSError, RuntimeError):
-            pass
     return (f"Declare the route in every turn, including a read-only question or a short reply, "
             f"before any tool other than a read. Run: {python} .devtools/workflow-routing/prompt.py "
             f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
@@ -1462,10 +1470,10 @@ def event_root(event, script, name=EVENT):
     return root if root / LOCAL / "prompt.py" == script else None
 
 
-def _directive_fits(data, gate, root):
+def _directive_fits(data, gate, python):
     """Check the 2,048-byte budget with the longest directive before any receipt is written."""
     longest = "x" * 64
-    candidate = dict(data, turn="0" * 16, route=directive("0" * 16, longest, None, gate, root))
+    candidate = dict(data, turn="0" * 16, route=directive("0" * 16, longest, None, gate, python))
     probe = {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(candidate)}}
     return len(json.dumps(probe).encode()) + 1 <= 2048
 
@@ -1476,6 +1484,8 @@ def context(event, harness, script):
     if found is None:
         return None
     workflow, planning = found
+    _, config = _read_json(root, ROUTING_CONFIG)
+    python = launcher(root, isinstance(config, dict) and config.get("delivery", {}).get(harness) == "sync")
     head = None
     try:
         if workflow == "milestone":
@@ -1498,12 +1508,12 @@ def context(event, harness, script):
     if isinstance(event.get("session_id"), str) and event["session_id"]:
         token = active = explicit = None
         try:
-            if _directive_fits(data, gate, root) and opt_in(root, harness, script, observe=True):
+            if _directive_fits(data, gate, python) and opt_in(root, harness, script, observe=True):
                 token, active, explicit = _record_receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)
         except LOOKUP_ERRORS:
             token = None
         if token:
-            data = dict(data, turn=token, route=directive(token, active, explicit, gate, root))
+            data = dict(data, turn=token, route=directive(token, active, explicit, gate, python))
     output = {"hookEventName": EVENT, "additionalContext": json.dumps(data)}
     envelope = {"hookSpecificOutput": output}
     if completion:
