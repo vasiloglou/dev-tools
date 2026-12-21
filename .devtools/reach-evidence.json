@@ -5792,6 +5792,23 @@
         "stdout": ""
       }
     },
+    "0a88013faefafafb7c85aa7336dea664a7023f523507260cf73229a42a1d05c0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 2, main, the parser (merge base 449fcf88) at base line 3883. The parser gains the scope-refresh subcommand with a repeatable --exclusion; other commands parse as before (test_scope_refresh_repeated_exclusion_is_one). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0a8be9951f68cdc3f1ae5494313b24111361c3102218bf54e45c53d9e6cd0068": {
       "base": {
         "argv": [
@@ -11148,6 +11165,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "151f013afe5778cbad770d48a5571267a8862b80e927dc0a490cb8aa94053a03": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 1 and 2, authorized_exclusions (merge base 449fcf88) at base line 3369. The inventory comes from exclusion_inventory (paths only under a paths pin); a mismatch is held, or with stale collected for scope-refresh (test_scope_pin_byte_edit_keeps_the_scope_and_its_proof, test_scope_refresh_rewrites_a_stale_pin). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -28683,6 +28717,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "36d8fef1ec5c11c04429a7e87cc8dede73765ff70a360705576a38fd5c95df74": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 1, authorized_exclusions (merge base 449fcf88) at base line 3344. The row-shape arm now admits a sixth key, pin, whose only value is paths; any other value or key set stays ambiguous_scope (test_scope_pin_forged_pins_are_refused). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -130712,6 +130763,23 @@
         "stdout": ""
       }
     },
+    "f36bd0a740233922286157155fa264d12ffed668bd2c46260c57c03b92355edf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 2, main, the command dispatch (merge base 449fcf88) at base line 3937-4078. scope-refresh dispatches to scope_refresh before the other commands; their arms are unchanged (test_scope_refresh_refusals_write_nothing, test_scope_refresh_with_nothing_stale_writes_nothing). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f37ce557bc5376be2324582c84cff83891077f0972d68cbebbd05f2b99811aa4": {
       "base": {
         "argv": [
@@ -137712,6 +137780,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ffafdf7a58e436b206e9ab73182bcd2ef0ed3163df38f1f69e362f6f261199e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 1, authorized_exclusions (merge base 449fcf88) at base line 3366. The expected ruling repeats the row's pin, so a pin on one side only or differing is refused (test_scope_pin_forged_pins_are_refused). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
