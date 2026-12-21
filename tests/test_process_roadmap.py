@@ -3253,6 +3253,33 @@ def test_selected_phase_review_round(numbered, case):
         assert (row["verified"], row["scope"], row["slot"]) == (f"{BASE_PHASE}@{transition}", "src/p1/", "1")
 
 
+@pytest.mark.parametrize("case", ["prose", "history", "symlink"])
+def test_selected_phase_review_residual(numbered, case):
+    s = numbered()
+    body, transition = s.roadmap.read_text(), s.head
+    if case == "prose":
+        s.roadmap.write_text(body + "\n## Phase-out\n## Phase Überblick\n## Phase (optional)\n## Phase\n")
+        s.state.write_text(s.state.read_text().replace("base_branch:", "'notes': draft\nbase_branch:"))
+    elif case == "history":
+        s.roadmap.write_text(body + "\n## Phase 18.1 - Draft\n## Phase 18a: Draft\n")
+        phase_save(s, "unrelated draft headings")
+        phase_call(s, host=s.host, error="invalid-roadmap")
+        s.roadmap.write_text(body)
+    else:
+        for path in (s.roadmap, s.state):
+            path.write_text(path.read_text().replace("not_started", "plan_approved", 1))
+        write(s.roadmap.parent, "phases/17.1-example-1/17.1-01-PLAN.md",
+              "<tasks>\n### build\n- **files:** src/p1/\n</tasks>\n")
+        (s.roadmap.parent / "phases/17.1-alias").symlink_to("17.1-example-1")
+    phase_save(s, case)
+    row = phase_rows(phase_call(s, host=s.host))["17.1"]
+    assert row["verified"] == f"{BASE_PHASE}@{transition}"
+    if case == "symlink":
+        assert (row["scope"], row["holds"], row["slot"]) == ("?", "scope", "-")
+    else:
+        assert (row["scope"], row["holds"], row["slot"]) == ("src/p1/", "-", "1")
+
+
 @pytest.mark.parametrize("case", "sync historical state fields history checkpoint pattern flat bound".split())
 def test_selected_phase_review_compat(numbered, case):
     s = numbered()

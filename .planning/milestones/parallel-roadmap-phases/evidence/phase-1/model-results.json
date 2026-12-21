@@ -1,7 +1,7 @@
 {
   "gnd": "a3d23770ee9cff395b18614345e26040d0ffb7bf",
   "model_sha256": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66",
-  "consumer_sha256": "30d967f6930f8d3c3669676216c8c73dfdd3cedbcf408c7d14e3526b16794b07",
+  "consumer_sha256": "13d6ce8fc2def7233525b9fd2ab43f855de45c6977196ca59a543b4f874113a6",
   "conformance_sha256": "32dc04d8eaf11280c5454fd241b3ba0c785f54809a1af4b57799ec218227ccb7",
   "assertions": [
     {

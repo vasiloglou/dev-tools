@@ -1014,8 +1014,12 @@ def phase_records(roadmap, state, reader, *, history_key=None):
         key, sep, value = line.partition(":")
         if history_key is not None and key.strip().strip("'\"").strip() != "completed_phases":
             continue
-        require(sep and key == key.strip() and key and key not in raw and '"' not in key and "'" not in key,
-                "invalid-roadmap")
+        if key.startswith(("'", '"')):
+            require(len(key) >= 2 and key.endswith(key[0]), "invalid-roadmap")
+            key = key[1:-1]
+            require(key not in reader.STATE_KEYS and "\\" not in key, "invalid-roadmap")
+        require(sep and key == key.strip() and key.isprintable() and key and key not in raw
+                and '"' not in key and "'" not in key, "invalid-roadmap")
         raw[key] = value.strip(" \t")
     require("completed_phases" in raw, "invalid-roadmap")
     value = raw["completed_phases"]
@@ -1039,17 +1043,23 @@ def phase_records(roadmap, state, reader, *, history_key=None):
         if len(tokens) != 2:
             continue
         marker, content = tokens
-        if marker == "##" and content[:5].casefold() == "phase" and not content[5:6].isalnum():
-            title = content[5:].lstrip()
-            if title[:1].isascii() and title[:1].isalpha():
-                continue  # Unnumbered prose such as "Phase notes: draft".
+        if marker == "##" and content[:5].casefold() == "phase":
             heading = reader.PHASE_HEADING.match(line)
+            title = content[5:].lstrip()
+            if title.startswith(("+", "-")):
+                title = title[1:].lstrip()
+            title = title.lstrip(".")
+            if not title[:1].isdecimal():
+                continue
             if history_key is not None:
                 current = None
-                number = heading[1] if heading else title.partition(":")[0].strip()
-                if all(part.isdecimal() for part in number.split(".")):
-                    if number.count(".") >= 4 or reader.norm_phase(number) != history_key:
-                        continue
+                end = 1
+                while end < len(title) and (title[end].isdecimal() or
+                                            title[end] == "." and title[end+1:end+2].isdecimal()):
+                    end += 1
+                number = title[:end]
+                if number.count(".") >= 4 or reader.norm_phase(number) != history_key:
+                    continue
                 history_lines.append(line)
             require(heading and heading[2].strip(), "invalid-roadmap")
             key, = phase_ids(heading[1], reader)
@@ -1148,8 +1158,10 @@ def phase_children(db, rev, folder):
 def phase_folder(ctx, rev, key):
     parent = f"{ctx.planning}/phases"
     name, = [n for n in phase_children(ctx.db, rev, parent)
-             if n.startswith(key + "-") and ctx.db.entry(rev, f"{parent}/{n}")[0] == "040000"]
-    return path_name(f"{parent}/{name}")
+             if n.startswith(key + "-") and ctx.db.entry(rev, f"{parent}/{n}")[0] in ("040000", "120000", "160000")]
+    folder = f"{parent}/{name}"
+    require(ctx.db.entry(rev, folder)[0] == "040000")
+    return path_name(folder)
 
 
 def phase_proof(ctx, key):
