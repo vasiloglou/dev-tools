@@ -39,8 +39,18 @@ at its real path once, even if several links point there.
 - For `unsafe_path`, compare `git ls-files --stage -- PATH` with `readlink PATH`.
   Resolve conflicts, restore a missing link or stage an intended change. Replace
   absolute paths, chains, loops and links into nested repositories. Keep both
-  ends clear of the catalog and approved exclusions, including their ancestors.
+  the link and its target clear of the catalog and approved exclusions.
+  This includes their ancestors and descendants, with one exception below.
   Never use a link to redirect a source root, verification output or a write.
+- Only a tracked link named `.planning` at the repository root may point to
+  an ancestor of an approved milestone archive. A nested link such as
+  `docs/.planning` does not qualify. For `.planning -> .history`, approve
+  the real directory `.history/milestones/demo/evidence` with the usual
+  content inventory.
+  The directory must be strictly below a named milestone and disjoint from
+  every source root in both directions. The whole milestone, a single file,
+  a paths-only pin, a phases folder or an overlapping second link still
+  fails this exception. The link alone never approves an archive.
 - For `stale_proof`, verify again after staging an addition, retarget or removal.
   Stage the new proof with the change. Commit checks use their selected tree.
 - For `ambiguous_scope`, inspect the named real file or repository boundary.

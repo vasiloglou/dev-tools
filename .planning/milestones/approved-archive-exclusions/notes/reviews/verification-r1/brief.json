@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-21T19:34:51.058250+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "7e7facbbd00ffaad11cc460f237ea6e6b9d03969209d3c47bb98b2eb25bec1d9"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "f8176406a6ca25475e403928469b5ee8d71ec292ac013870112e75512d7a745e"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "778b676548a17dfcad74945d60f78cf2443794f998ecd9b7aff8d1b2409a871c"
+    }
+  ],
+  "head": "3a98dd5caa7fa5d354dfbaa65141212db4a271d4",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Verify only the final #238 changes after phase-1-r1, particularly F2/F3 test coverage, F4 site wording and the generated search proof. Inspect the approved_planning_archive tests, changed site paragraph and proof against the reader. Can the final files support the close claims? Read files and local Git only, no project execution, tests, edits or network commands. Brief verdict with numbered findings only for demonstrable gaps. This is the sole verification call. Stop after it.",
+  "subject": "verification",
+  "version": 1
+}
