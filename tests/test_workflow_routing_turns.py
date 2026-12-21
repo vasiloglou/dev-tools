@@ -47,6 +47,14 @@ def fire(repo, event, payload):
     return outputs
 
 
+def hook_python(repo):
+    """The interpreter the installed hooks run, which the directive names outside a synced launcher."""
+    result = subprocess.run('"${DVT_PYTHON:-python3}" -I -c "import sys; print(sys.executable)"', shell=True,
+                            cwd=repo, capture_output=True, text=True, timeout=5)
+    check_exit(result, 0)
+    return result.stdout.strip()
+
+
 def route(repo, *args, session=None):
     """Run prompt.py as the model's Bash call does: Claude Code sets the session for its tools."""
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_SESSION_ID"}
@@ -1187,7 +1195,12 @@ def test_codex_dollar_invocation_without_skill_read_stays_mismatch(project, inst
 
 @pytest.mark.parametrize("harness", ["claude", "codex"])
 def test_directive_requires_every_turn_and_uses_dvt_python(project, install, harness):  # noqa: F811
-    """Directive uses "${DVT_PYTHON:-python3}" when no synced launcher exists and requires declaring in every turn."""
+    """Without a synced launcher the directive names the hook's interpreter and requires declaring in every turn.
+
+    Issue 246 (close F2 remainder): a command that starts with "${DVT_PYTHON:-python3}" is not admitted by a
+    Claude Code prefix allow rule, so plugin delivery names the absolute interpreter path instead.
+    """
+    python = hook_python(project)
     s = opted_in(project, install) if harness == "claude" else codex_opted_in(project, install)
     fn = fire if harness == "claude" else codex_fire
     assert not (project / ".devtools/bin/dvt-python").exists()
@@ -1198,7 +1211,8 @@ def test_directive_requires_every_turn_and_uses_dvt_python(project, install, har
         return json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
 
     def check_common(text):
-        assert 'Run: "${DVT_PYTHON:-python3}" .devtools/workflow-routing/prompt.py declare' in text
+        assert f"Run: {python} .devtools/workflow-routing/prompt.py declare" in text
+        assert os.path.isabs(python) and "${" not in text
         assert ".devtools/bin/dvt-python" not in text
         assert " python3 " not in text
         lower = text.lower()
@@ -1231,7 +1245,7 @@ def test_directive_requires_every_turn_and_uses_dvt_python(project, install, har
 
 @pytest.mark.parametrize("harness", ["claude", "codex"])
 def test_close_f2_directive_prefers_synced_launcher(project, install, harness):  # noqa: F811
-    """Close F2: directive uses .devtools/bin/dvt-python when regular and executable, else "${DVT_PYTHON:-python3}"."""
+    """Close F2: directive uses .devtools/bin/dvt-python when regular and executable, else the hook's interpreter."""
     delivery = ("disabled", "sync") if harness == "claude" else ("sync", "disabled")
     args, _ = install("milestone", *delivery)
     check_exit(setup(project, "apply", *args), 0)
@@ -1257,7 +1271,7 @@ def test_close_f2_directive_prefers_synced_launcher(project, install, harness): 
     launcher.chmod(0o644)
     tok2, text2 = submit_route("What does this module do?")
     assert (
-        f'Run: "${{DVT_PYTHON:-python3}}" .devtools/workflow-routing/prompt.py '
+        f"Run: {hook_python(project)} .devtools/workflow-routing/prompt.py "
         f"declare --token {tok2} --route <skill|continue:skill|read-only|clarify|none>."
     ) in text2
     assert ".devtools/bin/dvt-python" not in text2
@@ -1269,7 +1283,7 @@ def test_close_f2_directive_prefers_synced_launcher(project, install, harness): 
     launcher.symlink_to(target)
     tok3, text3 = submit_route("What does this module do?")
     assert (
-        f'Run: "${{DVT_PYTHON:-python3}}" .devtools/workflow-routing/prompt.py '
+        f"Run: {hook_python(project)} .devtools/workflow-routing/prompt.py "
         f"declare --token {tok3} --route <skill|continue:skill|read-only|clarify|none>."
     ) in text3
     assert ".devtools/bin/dvt-python" not in text3
@@ -1278,11 +1292,48 @@ def test_close_f2_directive_prefers_synced_launcher(project, install, harness): 
     launcher.unlink()
     tok4, text4 = submit_route("What does this module do?")
     assert (
-        f'Run: "${{DVT_PYTHON:-python3}}" .devtools/workflow-routing/prompt.py '
+        f"Run: {hook_python(project)} .devtools/workflow-routing/prompt.py "
         f"declare --token {tok4} --route <skill|continue:skill|read-only|clarify|none>."
     ) in text4
     assert ".devtools/bin/dvt-python" not in text4
     s.stop()
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_issue_246_f7_plugin_delivery_ignores_a_leftover_launcher(project, install, harness):  # noqa: F811
+    """pr-243-r2 F7: a leftover executable .devtools/bin/dvt-python is named only under sync delivery."""
+    s = opted_in(project, install) if harness == "claude" else codex_opted_in(project, install)
+    fn = fire if harness == "claude" else codex_fire
+    launcher = project / ".devtools/bin/dvt-python"
+    launcher.parent.mkdir(parents=True, exist_ok=True)
+    launcher.write_text("#!/bin/sh\nexit 1\n")
+    launcher.chmod(0o755)
+    out, = [o for o in fn(project, SUBMIT, {"session_id": s.id, "prompt": "What does this module do?"}) if o]
+    text = json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])["route"]
+    assert f"Run: {hook_python(project)} .devtools/workflow-routing/prompt.py declare" in text
+    assert ".devtools/bin/dvt-python" not in text
+
+
+def _hook_setup():
+    import runpy
+    return runpy.run_path(str(Path(__file__).resolve().parents[1] / "skills/workflow-routing/scripts/hook_setup.py"))
+
+
+def test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off(tmp_path, monkeypatch):
+    """pr-243-r2 F8: with the observer off, an inherited routing observer fails, and PostToolUse may be unlisted."""
+    hs = _hook_setup()
+    root = tmp_path.resolve()
+    definitions = [{"SessionStart": [hs["startup_group"]("claude")], "UserPromptSubmit": [hs["group"]("claude")]}]
+    hooks = {event: [h for group in groups for h in group["hooks"]] for event, groups in definitions[0].items()}
+    view = dict(version=1, checkout=str(root), harness="claude", session="s", definitions=definitions, hooks=hooks)
+    monkeypatch.setenv("DVT_EFFECTIVE_HANDLERS", json.dumps(view))
+    assert hs["effective_handlers"](root, "claude", definitions, "s", guard=False) == view
+    observer = hs["observer_groups"]("claude", "d" * 64)
+    for event in ("PostToolUse", "Stop"):
+        inherited = dict(view, hooks=dict(hooks, **{event: observer[event]["hooks"]}))
+        monkeypatch.setenv("DVT_EFFECTIVE_HANDLERS", json.dumps(inherited))
+        with pytest.raises(ValueError, match="Inspect effective session handlers"):
+            hs["effective_handlers"](root, "claude", definitions, "s", guard=False)
 
 
 # --- Close review round close-r1: F10 and F5 -------------------------------------

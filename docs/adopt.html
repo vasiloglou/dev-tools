@@ -880,7 +880,10 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>Stop</code> observer bound to the companion's digest, and writes the
     installed skill names to <code>.devtools/workflow-routing/skills.json</code>.
     Each prompt's context carries a turn token and the
-    <code>prompt.py declare</code> command that records the turn's route.
+    <code>prompt.py declare</code> command that records the turn's route. The
+    command starts with <code>.devtools/bin/dvt-python</code> under sync delivery,
+    otherwise with the absolute path of the interpreter that ran the hook, so a
+    Claude Code prefix allow rule can admit it.
     <code>declare</code> reads the session from <code>CLAUDE_CODE_SESSION_ID</code>,
     or <code>CODEX_THREAD_ID</code> in Codex, and refuses without either. In
     Codex a skill counts as used when a shell command reads its installed

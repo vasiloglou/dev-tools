@@ -15486,6 +15486,23 @@
         "stdout": ""
       }
     },
+    "1d70aebdb9c5d801156558717e63e3a04d590042123a05387f971c6bb01a1459": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:738 (removed_arm, base). Issue 246, pr-243-r2 F7 and close F2 remainder. The launcher choice moved out of directive into launcher(root, sync): the synced .devtools/bin/dvt-python only under sync delivery, else the hook interpreter's absolute path. Tests test_issue_246_f7_plugin_delivery_ignores_a_leftover_launcher, test_close_f2_directive_prefers_synced_launcher and test_directive_requires_every_turn_and_uses_dvt_python. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1d85688cb4132f242ab49f3c83086dac35b3c568659f1580c9f77008fd0958f4": {
       "base": {
         "argv": [
@@ -33512,6 +33529,23 @@
         "stdout": ""
       }
     },
+    "3faf948455071ab3fa67da57c7c49dcf30e3cb78cccb53928e17cd1ee7552e0b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:530 (removed_arm, base). Issue 246, pr-243-r2 F8. effective_handlers now checks every event and expects a routing observer on PostToolUse and Stop only when the observer is on, so an inherited observer fails; PostToolUse definitions are compared only with the observer on. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3fb52f1df6c82136dbe883b6bb0c364e0a4e80c76e8429d52f5f3adf41b507dc": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -36353,6 +36387,23 @@
     },
     "44dbafcfd95c33e97a72cef1d350a32e55ec5c85e5c5678be8b08d1874be9b76": {
       "disposition": "Phase 5. Probes.install line 1127, column 23, ' '.join. Check guidance order and nonempty explanations and retain the text summary. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "44e2f3b5398d61fad7e3071f067a30da2206ead57da994e0f3f2025d8ebaab4f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:527 (removed_arm, base). Issue 246, pr-243-r2 F8. effective_handlers now checks every event and expects a routing observer on PostToolUse and Stop only when the observer is on, so an inherited observer fails; PostToolUse definitions are compared only with the observer on. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -40855,6 +40906,23 @@
         "stdout": ""
       }
     },
+    "4cd537709dda6a864b2454607b0135021f86737b242a13b087aee9b508d3d4f8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1502 (removed_arm, base). Issue 246, pr-243-r2 F7. context reads the routing config's delivery and passes the chosen launcher to directive and _directive_fits. Tests test_issue_246_f7_plugin_delivery_ignores_a_leftover_launcher and test_close_f2_directive_prefers_synced_launcher. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4cd6c2020d06d84fff549b7967a2f28ae585f3371f75d09407dc0f5e40b022b4": {
       "base": {
         "argv": [
@@ -43745,6 +43813,23 @@
         "stdout": ""
       },
       "disposition": "skills/dev-handoff/scripts/handoff.py main at origin/main 1600-1602, now at 1630-1632. Takeover still inspects the requested Python safety state with the selected target, checkpoint and interpreter. Failed explicit governed entry now returns before that report. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "52d1ed931b4e83122b786cb19eae13cc1ec05408c79969ce5b532c566323b35d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:747 (removed_arm, base). Issue 246, pr-243-r2 F7 and close F2 remainder. The launcher choice moved out of directive into launcher(root, sync): the synced .devtools/bin/dvt-python only under sync delivery, else the hook interpreter's absolute path. Tests test_issue_246_f7_plugin_delivery_ignores_a_leftover_launcher, test_close_f2_directive_prefers_synced_launcher and test_directive_requires_every_turn_and_uses_dvt_python. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -60958,6 +61043,23 @@
         "stdout": ""
       }
     },
+    "72b5a465377779520b3c698e814b908341ce7506cf97ce2a05c578c5f87e8a25": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:517 (removed_arm, base). Issue 246, pr-243-r2 F8. effective_handlers now checks every event and expects a routing observer on PostToolUse and Stop only when the observer is on, so an inherited observer fails; PostToolUse definitions are compared only with the observer on. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "72b82ee2350d9664994c0096f2f1b1d85c0e49cfb5268f55688680297de819bf": {
       "base": {
         "argv": [
@@ -67239,6 +67341,23 @@
         "stdout": ""
       },
       "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7dda440dc5e2a1312033045bbb4215a4e8aec741235df7e6af22fb4ce58fb592": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/setup.py:1397 (removed_arm, base). Issue 246, pr-243-r2 F9. doctor's status names the hooks with one \"and\" (UserPromptSubmit and PostToolUse/Stop observer). Test test_workflow_routing_setup.py observer doctor case. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -82900,6 +83019,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9a558e081b093469730db957d78dd5853929d44847783581e07359e45a41c4ab": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:519 (removed_arm, base). Issue 246, pr-243-r2 F8. effective_handlers now checks every event and expects a routing observer on PostToolUse and Stop only when the observer is on, so an inherited observer fails; PostToolUse definitions are compared only with the observer on. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -100945,6 +101081,23 @@
         "stdout": ""
       }
     },
+    "bb464a5284109936d6ff0b5e6d79247ac0eb7b5586846fd1d9a4e6faab07b33b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:745 (removed_arm, base). Issue 246, pr-243-r2 F7 and close F2 remainder. The launcher choice moved out of directive into launcher(root, sync): the synced .devtools/bin/dvt-python only under sync delivery, else the hook interpreter's absolute path. Tests test_issue_246_f7_plugin_delivery_ignores_a_leftover_launcher, test_close_f2_directive_prefers_synced_launcher and test_directive_requires_every_turn_and_uses_dvt_python. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bb48207b525b5d5919c3f4b6f531f791d0bd92f7b0da46f61d8a9d84ab69ad3a": {
       "base": {
         "argv": [
@@ -118401,6 +118554,23 @@
         "stdout": ""
       }
     },
+    "dc169daf7bad1d3447a86ce7b96452e1bd7cd2d995878fab419885cd4856053e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:739 (removed_arm, base). Issue 246, pr-243-r2 F7 and close F2 remainder. The launcher choice moved out of directive into launcher(root, sync): the synced .devtools/bin/dvt-python only under sync delivery, else the hook interpreter's absolute path. Tests test_issue_246_f7_plugin_delivery_ignores_a_leftover_launcher, test_close_f2_directive_prefers_synced_launcher and test_directive_requires_every_turn_and_uses_dvt_python. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dc285ee28a0568231705dd1d8fa54b4b419495ee6a54360b674d1d7c52950e98": {
       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -120210,6 +120380,23 @@
         "stdout": ""
       }
     },
+    "df760851a2f6ebccec3bf7634572828b4b244a83c16e04a4ed3d3bf727f0fa77": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:528 (removed_arm, base). Issue 246, pr-243-r2 F8. effective_handlers now checks every event and expects a routing observer on PostToolUse and Stop only when the observer is on, so an inherited observer fails; PostToolUse definitions are compared only with the observer on. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "df8a586f5912f0888bffbaaca7eb467440f8f7d0a0b7c349f74f4b1105517a83": {
       "disposition": "Phase 6. Probes.install line 1302, column 16, (project / CONFIG).write_text. Persist that route only inside the fixture. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -121211,6 +121398,23 @@
         "stdout": ""
       }
     },
+    "e1815a1b1becb84ec720aab82afb5bcfdee88b78de1bac4cba7e4a686ce3ff97": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:743 (removed_arm, base). Issue 246, pr-243-r2 F7 and close F2 remainder. The launcher choice moved out of directive into launcher(root, sync): the synced .devtools/bin/dvt-python only under sync delivery, else the hook interpreter's absolute path. Tests test_issue_246_f7_plugin_delivery_ignores_a_leftover_launcher, test_close_f2_directive_prefers_synced_launcher and test_directive_requires_every_turn_and_uses_dvt_python. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e189cf18e4557a69420661ee3c962ea30ba8c9081bbdf706ef2f654c4ac49750": {
       "base": {
         "argv": [
@@ -121656,6 +121860,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e26668d6179a1ab1f4684caf2a8667f612323de79ececbd1a5d02c2916dec878": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/setup.py:1392 (removed_arm, base). Issue 246, pr-243-r2 F9. doctor's status names the hooks with one \"and\" (UserPromptSubmit and PostToolUse/Stop observer). Test test_workflow_routing_setup.py observer doctor case. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -133193,6 +133414,23 @@
         "stdout": ""
       }
     },
+    "f7b4bdbef89ad101231116e5929f9142de65be949e3be690ac8021709d0d1047": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:523 (removed_arm, base). Issue 246, pr-243-r2 F8. effective_handlers now checks every event and expects a routing observer on PostToolUse and Stop only when the observer is on, so an inherited observer fails; PostToolUse definitions are compared only with the observer on. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f7bc9f20b9b09c831e33743bb98f5a706a7931390d3ffb74efdda122b18962b7": {
       "base": {
         "argv": [
@@ -133246,6 +133484,23 @@
     },
     "f7d2639e0f64b2050b3a5f1b8ba6ecb641fe823213df82184649f0e66ac4c382": {
       "disposition": "Probes.install at 877, args.append. Request JSON only for structured checks. Text probes exercise the default renderer. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f7d37a2e68c75abe1975225eeef43b23e74e19e0297c41b84215ab7b57311fdf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:532 (removed_arm, base). Issue 246, pr-243-r2 F8. effective_handlers now checks every event and expects a routing observer on PostToolUse and Stop only when the observer is on, so an inherited observer fails; PostToolUse definitions are compared only with the observer on. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
