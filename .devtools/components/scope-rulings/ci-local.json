@@ -4,5 +4,5 @@
   "owner": "Nikolaos Vasiloglou",
   "root": "devtools/ci_local.sh",
   "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
-  "inventory_sha256": "4f916bbed248ac9f159f940c21e0563dceb55958893a0c10f60b5c7b65db973e"
+  "inventory_sha256": "1e32ceb3ab0f57bf919463c73bc7c0c62f2d97746b0396c3331a9bf1dde68a0d"
 }
