@@ -842,7 +842,7 @@ class _Script:
     """A command's text for shlex, read as a shell reads its lines.
 
     An unquoted, unescaped line break ends a command and reaches shlex as `;`, also
-    where a comment ends at it. A `\` line continuation is dropped, a quoted line
+    where a comment ends at it. A backslash line continuation is dropped, a quoted line
     break stays in its word, and the body of a heredoc is skipped up to its
     delimiter line.
     """
