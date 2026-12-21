@@ -92,14 +92,14 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "ae9bcdde2200106bad932feb4fe715b3c9157077a6249566c6513dff00b689b0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "47d04a6b5a671fcd22bafad0bf42243d096cf54460bce2fdc4637d99882e8ec8"
+CASE_SHA256 = "0db600f182abf193688727bc557df1a0213cb1433ce300490b1277c6d18516a7"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
-    "milestone": {"milestone", "roadmap-preview"},
+    "milestone": {"milestone"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
              "components", "existing-applications", "ownership", "audit", "choices", "governance", "commits",
-             "reach", "upgrade", "handoff", "cleanup"},
+             "reach", "upgrade", "handoff", "cleanup", "roadmap-preview"},
 }
 ROUTER = "skills/workflow-routing/scripts/setup.py"
 CONFIG = ".devtools/workflow-routing.json"
@@ -128,7 +128,7 @@ ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-expo
                   "skills/dependency-exposure/scripts/partition_forecast.py",
                   "skills/dependency-exposure/references/forecast.md"})
 ADDITIONS.update({f"skills/process-roadmap/{name}" for name in (
-    "SKILL.md", "agents/openai.yaml", "scripts/roadmap.py", "references/preview.md",
+    "SKILL.md", "agents/openai.yaml", "scripts/roadmap.py", "references/preview.md", "phase-preview/model.orm.json",
     "examples/derivation-backends.json", "references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py",
 )})
 
@@ -276,11 +276,16 @@ def guidance(files, provider, owners, documents):
                         "process-phase", "dependency-exposure"):
                 guard = ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python", "${CLAUDE_PLUGIN_ROOT}/" + ROUTER,
                          "resolve", "--project", ".", "--harness", "HARNESS"]
-                if name != "process-phase":
-                    guard.extend(["--requested", "phase" if name in (ENTRIES["phase"], "dependency-exposure") else "milestone"])
+                if name == "process-roadmap":
+                    expected = [guard + ["--requested", mode] for mode in ("phase", "milestone")]
+                elif name == "process-phase":
+                    expected = [guard]
+                else:
+                    mode = "phase" if name in (ENTRIES["phase"], "dependency-exposure") else "milestone"
+                    expected = [guard + ["--requested", mode]]
                 commands = [shlex.split(line) for line in body.splitlines()
                             if line.lstrip().lstrip("\"'").startswith(guard[0]) and ROUTER in line]
-                require([args for args in commands if args[1:3] == guard[1:3]] == [guard]
+                require([args for args in commands if args[1:3] == guard[1:3]] == expected
                         and "verbatim" in body and "stop without writing" in body, f"{path}: missing workflow guard")
                 if name == "process-phase":
                     original = "phase" if provider == "dvtp" else "milestone"
@@ -1216,7 +1221,8 @@ class Probes:
             observed((out, err), ("", "error supply a trusted roadmap supervisor\n"))
             require(_snapshot(base) == before, "standalone run changed the fixture")
         success, _ = self.close_cases(path.parent)["worker"]
-        return [["draft-wait", success], ["unknown-output", "missing-supervisor"]]
+        phase_preview, phase_refusal = preview_numbered_phases(self.plugin)
+        return [["draft-wait", success, phase_preview], ["unknown-output", "missing-supervisor", phase_refusal]]
 
     def dispatch(self, path):
         return self.close_cases(path.parent)["dispatch"]
@@ -4026,6 +4032,45 @@ def preview_launch():
                 "import", "--repo", str(project), "--start", "2026-01-01", "--end", "2026-01-02",
                 "--launch-journal", str(root / "journal.json"), "--snapshot", str(root / "snapshot.json")])
             return [capture, accounting]
+
+
+def preview_numbered_phases(plugin):
+    """Replay the installed numbered-phase preview and missing prerequisite refusal."""
+    plugin = Path(plugin).resolve()
+    cli = [plugin / "bin/dvt-python", "-I", "-B", plugin / "skills/process-roadmap/scripts/roadmap.py"]
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp).resolve()
+        project = project_at(base)
+        env = environment(base)
+        route = dict(version=1, workflow="phase", providers={"codex": plugin.name},
+                     delivery={"codex": "plugin", "claude": "disabled"})
+        (project / CONFIG).write_text(json.dumps(route))
+        planning = project / ".planning"
+        planning.mkdir()
+        (planning / "ROADMAP.md").write_text(
+            "# Roadmap\n\n## Phase 17.2: Catalog\n\n- **Slug:** catalog\n"
+            "- **Status:** not_started\n- **Depends on:** none\n\n"
+            "## Phase 17.3: Reader\n\n- **Slug:** reader\n"
+            "- **Status:** not_started\n- **Depends on:** 17.2\n")
+        (planning / "STATE.md").write_text(
+            '---\ncompleted_phases: ""\ncurrent_phase: 17.2\nphase_status: not_started\nbase_branch: main\n---\n')
+        invoke(project, "git", "add", ".", env=env)
+        invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "commit", "-qm", "Numbered phases", env=env)
+        head = invoke(project, "git", "rev-parse", "HEAD", env=env)[0].strip()
+        before = _snapshot(base)
+        out, err = invoke(project, *cli, "--phases", "17.2,17.3", "preview", "--harness", "codex", env=env)
+        observed((out, err), (
+            f"preview phases=17.2,17.3 head={head} live=unavailable free=? authority=unchecked\n"
+            "17.2 state=not_started graph=eligible recorded=- verified=- waiting=- scope=? conflict=- "
+            "slot=? worker=? holds=scope,capacity next=declare-scope\n"
+            "17.3 state=not_started graph=waiting recorded=- verified=- waiting=17.2 scope=? conflict=- "
+            "slot=? worker=? holds=dependency,scope,capacity next=wait\n", ""))
+        require(_snapshot(base) == before, "phase preview changed the fixture")
+        result = invoke(project, *cli, "--phases", "17.3", "preview", "--harness", "codex", env=env, code=2)
+        observed(result, ("", "error missing-prerequisite\n"))
+        require(_snapshot(base) == before, "phase refusal changed the fixture")
+    return "phase-preview", "missing-prerequisite"
 
 
 def preview_accounting(provider):

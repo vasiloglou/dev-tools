@@ -269,6 +269,12 @@ try:
     result = advance(route, selection, supervisor)
 except Blocked as pending:
     supervisor.record_pending(str(pending))</pre>
+<p>For example, take <code>phases=17.2,17.3 run workers=2 auto=true</code>.
+Supply a qualified Codex controller per checkout. For 17.2 call <code>advance_worker</code>
+with <code>scope="roadmap"</code>, <code>phase="17.2"</code>, <code>phases=["17.2"]</code>
+and <code>milestone=None</code>. Enable native verification and capture, keep the approved review
+settings and isolate state and traces. For sync, add <code>coders</code> beside the phase reader,
+workflow router and <code>process-roadmap</code>. Without a qualified host, run and resume exit 2.</p>
 <p>For parallel milestones the application supplies a qualified external supervisor to the installed
 <code>process-roadmap</code> run entry. It launches a separate process in each approved checkout.
 Each worker calls <code>advance_worker</code> with milestone scope, its full ordered plan and its own

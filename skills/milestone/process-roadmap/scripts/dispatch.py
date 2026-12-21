@@ -19,6 +19,7 @@ from contextlib import contextmanager
 from copy import copy, deepcopy
 from functools import lru_cache
 from hashlib import sha256
+import importlib
 import json
 import os
 from pathlib import Path
@@ -26,6 +27,7 @@ import re
 import runpy
 import stat
 import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import uuid
@@ -257,8 +259,8 @@ class Context:
         _, providers = self.routing.project_route(root, harness=self.harness)
         if not providers:
             config, _ = self.routing.saved_route(root)
-            need(config and config["delivery"].get(self.harness) == "sync" and config["workflow"] == "milestone",
-                 "provider authority")
+            need(config and config["delivery"].get(self.harness) == "sync"
+                 and config["workflow"] == getattr(self, "workflow", "milestone"), "provider authority")
             # A synced workflow uses its canonical provider in controller selections.
             return self.routing.NAMESPACES[config["workflow"]]
         need(len(providers) == 1, "provider authority")
@@ -309,6 +311,629 @@ class Context:
                 os.close(fd)
         finally:
             temp.unlink(missing_ok=True)
+
+
+def controller():
+    """Load the controller and its two siblings from this delivery."""
+    skills = HERE.parents[1]
+    if skills.name == "milestone" and skills.parent.name == "skills":
+        skills = skills.parent
+    scripts = skills / "coders/scripts"
+    names = ("usage_accounting", "usage_capture", "usage_controller")
+    for name in names:
+        source = scripts / (name + ".py")
+        need(source.is_file() and source.resolve() == source, "controller", Integration)
+        if name in sys.modules:
+            need(Path(sys.modules[name].__file__).resolve() == source,
+                 "controller", Integration)
+    sys.path.insert(0, str(scripts))
+    try:
+        return importlib.import_module("usage_controller")
+    finally:
+        sys.path.pop(0)
+
+
+class PhaseContext(Context):
+    """Adapt committed roadmap phases to the shared coordinator and v1 owner book."""
+
+    def __init__(self, root, harness, phases, workers, host):
+        need(harness in ("claude", "codex") and type(workers) is int and workers > 0,
+             "invalid invocation", Integration)
+        self.root, self.harness, self.host = Path(root).resolve(), harness, host
+        self.planning, self.plugin = road.delivery(self.root, harness, requested="phase")
+        self.reader = road.phase_reader(self.plugin)
+        self.native, self.execution, self.registration_lock, self.routing = companions()
+        db = road.Snapshot(self.root)
+        need(gitpath(db, "--show-toplevel") == self.root, "invalid root", Integration)
+        self.common = gitpath(db, "--git-common-dir").resolve()
+        self.path = self.common / "dvt-roadmap-reservations.json"
+        base = db.resolve("HEAD")
+        need(base, "missing head", Integration)
+        project = self.native.Checkout(self.root, self.reader, revision=base).project
+        body = dict(road.phase_documents(db, base, self.planning), phases=phases)
+        data = road.read_phase_inputs(body, reader=self.reader)
+        road.require(data["selected"] <= data["rows"].keys(), "unknown-phase")
+        self.selected = {road.ident("roadmap-phase-" + key.replace(".", "-")): key
+                         for key in data["rows"] if key in data["selected"]}
+        self.grant = dict(project=project, base=base, selected=list(self.selected.values()), workers=workers)
+        self.integration = "HEAD"
+        self.initial = data
+        self.db = db
+        self.base_branch = self.reader.parse_frontmatter(body["state"]).get("base_branch")
+
+    workflow = "phase"
+
+    def bind(self, grant, *, starting=False):
+        db = self.db
+        self.name = grant["run_id"]
+        self.integration = road.branch(grant["integration_ref"])
+        self.protected = road.branch("refs/heads/" + self.base_branch)
+        self.routing_files = route_files(self.root, self.harness)
+        schedule = grant["schedule"]
+        need(re.fullmatch(road.RUN_ID, self.name) and type(grant["auto"]) is bool
+             and isinstance(schedule, dict) and set(schedule) == set(self.selected.values())
+             and all(re.fullmatch("[0-9a-f]{64}", value) for value in schedule.values()),
+             "invalid phase grant", Integration)
+        self.graph = [(k, v["edges"]) for k, v in self.initial["rows"].items()]
+        self.grant.update(workflow=self.workflow, provider=self.provider(self.root), harness=self.harness,
+                          common_sha256=checksum(os.fsencode(self.common)), graph_sha256=fingerprint(self.graph),
+                          run_id=self.name, integration_ref=self.integration, auto=grant["auto"],
+                          schedule=deepcopy(schedule))
+        need(fingerprint(grant) == fingerprint(self.grant), "phase grant mismatch", Integration)
+        self.run_authority()
+        self.head = db.resolve(self.integration)
+        need(self.head and (not starting or self.head == self.grant["base"]), "integration start", Integration)
+        self.check_tip(self.head)
+
+    def check_tip(self, expected):
+        db = self.db
+        base = self.grant["base"]
+        need(db.resolve("HEAD", fresh=True) == base and db.resolve(self.protected, fresh=True) == base
+             and db.resolve(self.integration, fresh=True) == expected, "changed phase ref", Held)
+        occupied = db.git("worktree", "list", "--porcelain", "-z", fresh=True).split(b"\0")
+        forbidden = [self.protected, *(os.fsdecode(r[7:]) for r in occupied if r.startswith(b"branch "))]
+        need(all(road.normalized(self.integration) != road.normalized(r) for r in forbidden),
+             "unsafe integration branch", Integration)
+
+    def phase_observation(self):
+        self.run_authority()
+        need(self.routing_files == route_files(self.root, self.harness)
+             and self.provider(self.root) == self.grant["provider"], "route changed", Held)
+        return self.host.phase_observation(self.head)
+
+    def observe(self):
+        self.db = road.Snapshot(self.root)
+        self.head = self.db.resolve(self.integration)
+        need(self.db.ancestor(self.grant["base"], self.head), "integration history", Held)
+        host = self.phase_observation()
+        ev = self.evaluate(self.head, host)
+        if self.integration != "HEAD":
+            self.check_tip(self.head)
+        need(self.db.resolve(self.integration, fresh=True) == self.head, "coordinator revision changed")
+        return ev
+
+    def evaluate(self, head, host):
+        need(isinstance(host, dict) and host.get("head") == head, "stale phase observation")
+        ev = SimpleNamespace(db=self.db, head=head, planning=self.planning,
+                             reader=self.reader, history={}, host=host)
+        body = dict(road.phase_documents(self.db, head, self.planning),
+                    phases=",".join(self.selected.values()))
+        if self.integration != "HEAD":
+            ev.host = dict(host, verify=self.host.verify)
+            ev.landings = self.history(head, host.get("accepted", {}))
+        proof = valid_phase if self.integration != "HEAD" else road.phase_proof
+        ev.report = road.phase_eligibility(body, reader=self.reader, observation=ev, proof=proof)
+        ev.rows = ev.report["rows"]
+        if self.integration != "HEAD":
+            rows, done = ev.history[head]
+            need([(k, v["edges"]) for k, v in rows.items()] == self.graph
+                 and done == self.initial["done"] | ev.landings.keys()
+                 and self.reader.parse_frontmatter(body["state"]).get("base_branch") == self.base_branch,
+                 "integration graph", Held)
+            ev.stale = set()
+            for phase in done & ev.rows.keys():
+                if not valid_phase(ev, phase):
+                    ev.stale.add(phase)
+                    ev.rows[phase].update(holds=["proof"], next="verify")
+        need(road.delivery(self.root, self.harness, requested="phase") == (self.planning, self.plugin),
+             "route changed")
+        return ev
+
+    def history(self, head, accepted):
+        # Only the host's durable, authenticated merges may extend this run.
+        base = self.grant["base"]
+        by_merge = {entry["merge"]: key for key, entry in accepted.items()}
+        prior = base
+        result = {}
+        starts = {base}
+        for merge in self.db.git("rev-list", "--first-parent", "--reverse", f"{base}..{head}").decode().splitlines():
+            history = self.db.git("rev-list", "--parents", "-1", merge).decode().split()
+            need(len(history) == 3, "unrecognized integration", Held)
+            _, parent, topic = history
+            key = by_merge.get(merge)
+            need(key in self.grant["selected"] and parent == prior and key not in result,
+                 "unrecognized integration", Held)
+            entry = accepted[key]
+            need(entry["proof"]["kind"] == "native" and entry["proof"]["transition"] == topic
+                 and entry["start"] in starts
+                 and self.db.ancestor(entry["start"], topic), "integration receipt", Held)
+            starts.add(merge)
+            prior, result[key] = merge, entry
+        need(prior == head, "integration ancestry", Held)
+        return result
+
+    def admit(self, ev, slug, unit):
+        phase = self.selected[slug]
+        row = ev.rows[phase]
+        need(type(row["slot"]) is int, ",".join(row["holds"]) or "capacity")
+        binding = current_binding(self, phase)
+        # The report escapes path names. Only original paths may enter the book.
+        paths = road.phase_scope(ev, phase, row["state"])
+        need(paths and all(road.path_name(p, scope=True) for p in paths), "scope")
+        ref = road.branch(binding["ref"]) if "ref" in binding else None
+        account = native_hash(binding["account"]) if binding.get("account") else None
+        ticket = dict(root=str(self.root), harness=self.harness, grant=self.grant,
+                      project=self.grant["project"], slug=slug, phase=phase, unit=unit, order=[unit],
+                      head=ev.head, tip=ev.head, base=ev.head, paths=paths, inputs=row["verified"],
+                      sources=[], attempt=uuid.uuid4().hex, coordinator_pid=os.getpid(),
+                      binding_id=fingerprint(binding), account_id=account,
+                      ref=ref, checkout=binding.get("checkout"), new=False)
+        if self.integration != "HEAD":
+            self.prepare(ticket, binding, ev)
+        else:
+            with self.locked() as book:
+                available(self, book, ticket, evidence=None)
+                need(ev.db.resolve("HEAD", fresh=True) == ev.head, "coordinator revision changed")
+        return self.launch(ticket)
+
+    def validate_workers(self):
+        identities, directories = set(), []
+        for phase in self.selected.values():
+            binding = scoped_binding(self.host, phase)
+            if binding is None or self.integration == "HEAD":
+                continue
+            self.phase_binding(phase, binding)
+            route = binding["route"]
+            for field in ("agent", "ref"):
+                identity = field, road.normalized(binding[field])
+                need(identity not in identities, "duplicate phase worker", Integration)
+                identities.add(identity)
+            for field in ("repo", "state", "trace_root"):
+                path = route[field]
+                need(str(Path(path).resolve()) == path and not any(road.overlap(path, p) for p in directories),
+                     "overlapping phase directories", Integration)
+                directories.append(path)
+
+    def record_stop(self, slug, ticket, saved, stopped, proofs, waits):
+        stopped.add(slug)
+        proofs[slug] = ticket["inputs"]
+        waits[slug] = "completed" if saved["result"] == "completed" else "wait " + saved["reason"]
+
+    stale_hold = "held stale completion"
+
+    def pending_unit(self, ev, slug, reserved):
+        phase = self.selected[slug]
+        row = ev.rows[phase]
+        unit = None if row["state"] == "complete" else "phase-1"
+        reason = self.stale_hold if phase in getattr(ev, "stale", ()) else None
+        return unit, row["verified"], reason
+
+    def steer(self, active, notices):
+        """Phase workers recheck their inputs at settlement."""
+
+    def reconcile_stale(self, held, waits):
+        if self.integration != "HEAD":
+            final = self.observe()
+            for slug, phase in self.selected.items():
+                if phase in final.stale:
+                    held.add(slug)
+                    waits[slug] = self.stale_hold
+
+    def phase_binding(self, phase, binding):
+        g = self.grant
+        route, selection = binding["route"], binding["selection"]
+        ref = road.branch(binding["ref"])
+        verify = selection["verification"]
+        try:
+            api = controller()
+            api._verify_selection(selection)
+            api._verify_provider(selection["provider"])
+            # Check the full route before setup. The new checkout may not exist yet.
+            api._progress_route(route, measured=False)
+        except Exception:
+            raise Integration("invalid phase controller route") from None
+        need("milestone_budget" not in route and binding["phase"] == phase and binding["run_id"] == self.name
+             and binding["project"] == g["project"] and binding["common_sha256"] == g["common_sha256"]
+             and binding["enforce_paths"] is True and binding["account"] and binding["agent"]
+             and route["producer"] == "controller" and route["repo"] == binding["checkout"] and route["branch"] == ref[11:]
+             and all(road.normalized(ref) != road.normalized(r) for r in (self.integration, self.protected))
+             and selection == dict(scope="roadmap", phase=phase, phases=[phase], milestone=None,
+                                   verification=verify, provider=g["provider"], harness=self.harness)
+             and road.fields(verify, "native", "capture", "review", "refactoring")
+             and all(type(v) is bool for v in verify.values()) and verify["native"] and verify["capture"]
+             and all(type(binding["limits"][k]) is int and binding["limits"][k] >= 0
+                     for k in ("capture", "controller", "repair", "review", "commit")),
+             "invalid phase binding", Integration)
+
+    def prepare(self, t, binding, ev):
+        key = t["phase"]
+        self.phase_binding(key, binding)
+        shared = [f"{self.planning}/{name}.md" for name in ("ROADMAP", "STATE", "DECISIONS", "REQUIREMENTS")]
+        shared.extend(road.path_name(p) for p in binding.get("catalog", []))
+        product = t["paths"]
+        need(product == binding["paths"], "scope")
+        evidence = [f"{self.planning}/{key}-DVT-{kind}.json" for kind in ("VERIFICATION", "COMPLETION")]
+        folder = road.path_name(binding["folder"])
+        need(folder.rpartition("/")[0] == f"{self.planning}/phases"
+             and folder.split("/")[-1].startswith(key + "-"), "phase folder")
+        evidence.append(folder + "/")
+        need(not any(road.overlap(p, self.planning) for p in product)
+             and not any(road.overlap(p, s) for p in product + evidence for s in shared)
+             and not any(road.overlap(p, r) for p in product + evidence + shared
+                         for r in (*self.routing_files, ".devtools/governed-completion.json")), "protected scope")
+        pins = phase_inputs(ev, key)
+        need(not any(road.overlap(p, path) for pin in pins.values() for path in pin["outputs"]
+                     for p in product + evidence + shared), "protected input")
+        new = ev.db.resolve(t["ref"], fresh=True) is None
+        need(not new or binding.get("create") is True, "setup grant")
+        t.update(name=self.name, product=product, paths=product + evidence, shared=shared,
+                 pins=pins, new=new, protected=self.protected)
+        t["binding_id"] = phase_identity(t, binding)
+        checkout(t, absent=new)
+        if not new:
+            clean_checkout(t)
+
+    def current(self, t, *, completed=False):
+        binding = current_binding(self, t["phase"])
+        need(fingerprint(t["grant"]) == fingerprint(self.grant)
+             and phase_identity(t, binding) == t["binding_id"] and self.selected[t["slug"]] == t["phase"]
+             and t["name"] == self.name and t["protected"] == self.protected, "phase authority", Held)
+        ev = self.observe()
+        key = t["phase"]
+        need(t["tip"] in {self.grant["base"], *(r["merge"] for r in ev.landings.values())}
+             and ev.db.ancestor(t["tip"], ev.head) and t["tip"] == t["head"] == t["base"]
+             and phase_inputs(ev, key) == t["pins"] and ev.rows[key]["verified"] == t["inputs"]
+             and (completed or ev.rows[key]["state"] != "complete" and ev.host["gates"].get(key) == "clear"
+                  and road.phase_scope(ev, key, ev.rows[key]["state"]) == t["product"]),
+             "stale phase inputs", Held)
+        return ev
+
+    def launch(self, ticket):
+        t = ticket
+        ev = self.current(t)
+        need(ev.head == t["tip"] and type(ev.rows[t["phase"]]["slot"]) is int, "phase readiness")
+        with self.locked() as book:
+            available(self, book, t, evidence=None)
+            self.check_tip(t["tip"])
+            need(self.db.resolve(t["ref"], fresh=True) == (None if t["new"] else t["tip"]), "topic base")
+            t["generation"] = book["generation"] + 1
+            book["owners"][owner_key(t)] = reservation(t)
+            self.publish(book)
+        try:
+            slot = self.host.reserve(deepcopy(t))
+        except Exception:
+            hold(self, t)
+            raise Held("capacity acknowledgement") from None
+        if slot is None:
+            discard(self, t)
+            raise Wait("account capacity")
+        try:
+            with self.locked() as book:
+                match(book, t)["slot_id"] = fingerprint(slot)
+                self.publish(book)
+            if t["new"]:
+                self.current(t)
+                self.check_tip(t["tip"])
+                checkout(t, absent=True)
+                need(self.db.resolve(t["ref"], fresh=True) is None
+                     and self.host.setup(deepcopy(t)) is True, "checkout setup", Held)
+            self.current(t)
+            phase_checkout(self, t)
+            clean_checkout(t)
+            with self.locked() as book:
+                row = match(book, t)
+                self.check_tip(t["tip"])
+                need(row["state"] == "reserved" and self.db.resolve(t["ref"], fresh=True) == t["tip"],
+                     "changed phase checkout", Held)
+                row["state"] = "active"
+                self.publish(book)
+            handle = self.host.launch(deepcopy(t))
+            need(handle is not None, "launch acknowledgement", Held)
+            return SimpleNamespace(ctx=self, ticket=t, handle=handle, slot=slot)
+        except Exception:
+            hold(self, t)
+            raise Held("dispatch acknowledgement") from None
+
+    def settle(self, launch, event):
+        t = launch.ticket
+        if event.get("attempt") != t["attempt"]:
+            return None
+        stopped = self.host.stopped(launch.handle)
+        if stopped is False:
+            self.current(t)
+            return None
+        need(stopped is True, "uncertain phase stop", Held)
+        return self.finish(t, launch.slot)
+
+    def finish(self, t, slot, *, released=False, recovering=False):
+        with self.locked() as book:
+            row = phase_owner(book, t)
+            need(row["slot_id"] == fingerprint(slot), "slot identity", Held)
+        ev = self.observe()
+        completion = self.host.completion(deepcopy(t))
+        need(isinstance(completion, dict), "missing completion receipt", Held)
+        if completion.get("result") == "wait":
+            current = self.current(t)
+            need(completion.get("attempt") == t["attempt"] and completion.get("settled") is True,
+                 "unsettled phase", Held)
+            unused = (recovering and t["new"] and row["state"] != "active"
+                      and row.get("result", "wait") == "wait"
+                      and not os.path.lexists(t["checkout"]) and self.db.resolve(t["ref"], fresh=True) is None)
+            if not unused:
+                need(audit_phase(self, t, clean=True) == t["tip"], "unsettled phase", Held)
+            with self.locked() as book:
+                saved = match(book, t)
+                self.check_tip(current.head)
+                if unused:
+                    checkout(t, absent=True)
+                    need(not os.path.lexists(t["checkout"]) and not os.path.lexists(self.common / t["ref"]),
+                         "partial setup", Held)
+                need(saved == row and self.db.resolve(t["ref"], fresh=True) == (None if unused else t["tip"]),
+                     "changed phase", Held)
+                saved.update(state="yielding", result="wait", reason=public_reason(t, completion.get("reason", "wait")))
+                self.publish(book)
+        else:
+            integrate_phase(self, t, expected_tip=ev.head, completion=completion)
+            with self.locked() as book:
+                saved = match(book, t)
+                need(saved["state"] == "yielding" and saved["result"] == "completed", "unsettled phase", Held)
+        if released:
+            with self.locked() as book:
+                need(match(book, t) == saved, "reservation changed", Held)
+                del book["owners"][owner_key(t)]
+                self.publish(book)
+        else:
+            release_stopped(self, t, slot, saved)
+        return saved
+
+    def recover(self, op, saved):
+        t = deepcopy(op["ticket"])
+        if op["state"] == "stopped" and op["settled"] is True:
+            return self.finish(t, op["slot"], released=op.get("released") is True, recovering=True)
+        need(op["state"] == "live" and saved["state"] in ("active", "held")
+             and not op.get("released"), "unsettled operation", Held)
+        self.current(t)
+        revision = audit_phase(self, t)
+        with self.locked() as book:
+            row = match(book, t)
+            need(row == saved and self.db.resolve(t["ref"], fresh=True) == revision, "changed operation", Held)
+            row["state"] = "active"
+            self.publish(book)
+            saved.update(row)
+        handle = self.host.attach(deepcopy(t))
+        need(handle is not None, "live attachment", Held)
+        return SimpleNamespace(ctx=self, ticket=t, slot=op["slot"], handle=handle)
+
+
+def phase_identity(t, binding):
+    return fingerprint([binding, {k: v for k, v in t.items() if k not in ("generation", "binding_id")}])
+
+
+def valid_phase(ev, key):
+    # Follow saved input identities as well as the current output blobs. A
+    # replacement at identical bytes still invalidates the original consumer.
+    if not hasattr(ev, "valid"):
+        ev.valid = {}
+    if key not in ev.valid:
+        ev.valid[key] = False
+        pin = road.phase_proof(ev, key)
+        if not pin:
+            return False
+        if key in ev.landings:
+            receipt = ev.landings[key]
+            edges = ev.history[ev.head][0][key]["edges"]
+            if (receipt["proof"] != ev.host["proofs"][key] or set(receipt["pins"]) != set(edges)
+                    or any(not valid_phase(ev, dep) or receipt["pins"][dep] != ev.host["proofs"][dep]
+                           for dep in edges)):
+                return False
+        ev.valid[key] = pin
+    return ev.valid[key]
+
+
+def phase_inputs(ev, key):
+    row = ev.rows[key]
+    need(not row["waiting"] and all(valid_phase(ev, k) for k in row["recorded"]), "stale predecessor", Held)
+    return {k: deepcopy(ev.host["proofs"][k]) for k in row["recorded"]}
+
+
+def phase_checkout(ctx, t):
+    checkout(t)
+    root = Path(t["checkout"])
+    need(ctx.provider(root) == ctx.grant["provider"]
+         and road.delivery(root, ctx.harness, requested="phase") == (ctx.planning, ctx.plugin),
+         "checkout route", Held)
+
+
+def phase_owner(book, t):
+    # An interrupted publication can still own the exact shared files.
+    row = book["owners"].get(owner_key(t))
+    if row and row["paths"] == t["paths"] + t["shared"]:
+        return match(book, dict(t, paths=row["paths"]))
+    return match(book, t)
+
+
+def phase_delta(db, before, after):
+    data = db.git("diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
+                  "--ignore-submodules=none", before, after, "--")
+    paths = {road.path_name(os.fsdecode(p)) for p in data.split(b"\0") if p}
+    for path in paths:
+        for rev in (before, after):
+            entry = db.entry(rev, path)
+            need(not entry or entry[0] in ("100644", "100755") and entry[1], "unsafe phase delta", Held)
+    return paths
+
+
+def audit_phase(ctx, t, *, clean=False):
+    phase_checkout(ctx, t)
+    db = ctx.db
+    revision = db.resolve(t["ref"], fresh=True)
+    prior = t["tip"]
+    need(revision and db.ancestor(prior, revision), "phase ancestry", Held)
+    scope = t["paths"] + t["shared"]
+    live, _ = work_paths(dict(t, paths=scope))
+    need(not clean or not live, "dirty phase checkout", Held)
+    history = []
+    for line in db.git("rev-list", "--parents", "--reverse", f"{prior}..{revision}").decode().splitlines():
+        commit, parent = line.split()
+        paths = phase_delta(db, parent, commit)
+        need(parent == prior and all(road.inside(scope, p) for p in paths), "phase commit scope", Held)
+        history.append(dict(parent=parent, revision=commit, paths=sorted(paths)))
+        prior = commit
+    # Authenticate each stage and its allowed edits, including reverted writes.
+    need(prior == revision and ctx.host.replay(deepcopy(t), history, sorted(live)) is True
+         and db.resolve(t["ref"], fresh=True) == revision, "phase checkpoints", Held)
+    return revision
+
+
+def phase_schedule(ctx, t, tested):
+    db, key = ctx.db, t["phase"]
+    marker = road.document(db.blob(tested, f"{ctx.planning}/{key}-DVT-VERIFICATION.json"))
+    verify = current_binding(ctx, key)["selection"]["verification"]
+    requirements, regression = marker["requirements"], marker["regression"]
+    need(marker["format"] == "roadmap-verification/1" and isinstance(requirements, dict) and requirements
+         and "regression" not in requirements and all(map(ctx.native.run_command, requirements.values()))
+         and ctx.native.run_command(regression) and regression not in requirements.values()
+         and marker["phase"] == key and marker["project"] == t["project"] and marker["planning_dir"] == ctx.planning
+         and marker["base"] == ctx.grant["base"] and marker["base_branch"] == ctx.base_branch
+         and marker["branch"] == t["ref"][11:] and marker["driver"] == ctx.harness
+         and all(marker[k] is verify[k] for k in ("capture", "review", "refactoring"))
+         and fingerprint({k: marker[k] for k in ("requirements", "regression")}) == ctx.grant["schedule"][key],
+         "verification schedule", Held)
+
+
+def phase_result(ctx, t, completion):
+    db, key = ctx.db, t["phase"]
+    topic = audit_phase(ctx, t, clean=True)
+    tested = completion["revision"]
+    need(completion["kind"] == "native" and topic == completion["transition"]
+         and db.git("rev-list", "--parents", "-1", topic).decode().split() == [topic, tested]
+         and db.ancestor(t["tip"], tested), "native phase completion", Held)
+    phase_schedule(ctx, t, tested)
+    documents = road.phase_documents(db, topic, ctx.planning)
+    rows, done = road.phase_records(**documents, reader=ctx.reader)
+    start = road.phase_documents(db, t["tip"], ctx.planning)
+    original, before = road.phase_records(**start, reader=ctx.reader)
+    need(key not in before and done == before | {key} and rows == (original | {key: dict(original[key], state="complete")}),
+         "worker completion set", Held)
+    delta = phase_delta(db, t["tip"], topic)
+    products = {p for p in delta if road.inside(t["product"], p)}
+    need(products == set(completion["outputs"]) and not any(road.inside(t["product"], p)
+         for p in phase_delta(db, tested, topic)), "untested phase delta", Held)
+    return topic, delta
+
+
+def integrate_phase(ctx, ticket, *, expected_tip, completion):
+    t, key = ticket, ticket["phase"]
+    ev = ctx.observe()
+    need(ev.head == expected_tip, "integration moved", Held)
+    prior = ev.landings.get(key)
+    ev = ctx.current(t, completed=bool(prior))
+    need(ev.head == expected_tip, "integration moved", Held)
+    db = ev.db
+    topic, delta = phase_result(ctx, t, completion)
+    shared = set(t["shared"])
+    exclusive = delta - shared
+    # A crash after update-ref must replay the same merge without preparing
+    # another one. The host retains the candidate receipt before publication.
+    if prior:
+        merge = prior["merge"]
+        _, parent, _ = db.git("rev-list", "--parents", "-1", merge).decode().split()
+        if merge != expected_tip:
+            # A later merge can follow a completed book update while release
+            # is still pending. Never roll its writer pins back.
+            need(key not in ev.stale and prior["attempt"] == t["attempt"] and prior["proof"] == completion
+                 and prior["pins"] == t["pins"] and prior["start"] == t["tip"]
+                 and ctx.host.verify_integration(deepcopy(t), parent, topic, merge) is True,
+                 "changed publication", Held)
+            with ctx.locked() as book:
+                row = match(book, t)
+                ctx.check_tip(expected_tip)
+                need(row.get("result") == "completed" and db.resolve(t["ref"], fresh=True) == topic,
+                     "unsettled publication", Held)
+                row["state"] = "yielding"
+                ctx.publish(book)
+            return merge
+    else:
+        parent = expected_tip
+    combined = dict(t, paths=t["paths"] + t["shared"])
+    with ctx.locked() as book:
+        row = phase_owner(book, t)
+        need(row["slot_id"] and row["state"] in ("active", "held", "yielding"), "phase ownership", Held)
+        ctx.check_tip(expected_tip)
+        # Between CAS and the book update the widened row still protects the
+        # parent's writer pins. Replay that exact comparison before replacing them.
+        pending = prior is not None and row.get("result") != "completed"
+        need(not pending or row["paths"] == combined["paths"], "unsettled publication", Held)
+        comparison = dict(combined, tip=parent if pending else expected_tip)
+        available(ctx, book, comparison, evidence=None, exchange=dict(t, paths=row["paths"]))
+        row["paths"] = combined["paths"]
+        ctx.publish(book)
+        reserved = deepcopy(row)
+
+    def require_candidate(ok, reason):
+        # Only a definite rejection before publication can surrender shared paths.
+        if ok is False and not prior:
+            with ctx.locked() as book:
+                row = match(book, combined)
+                ctx.check_tip(expected_tip)
+                need(row == reserved and db.resolve(t["ref"], fresh=True) == topic, "phase reservation", Held)
+                row.update(paths=t["paths"], state="held")
+                ctx.publish(book)
+        need(ok is True, reason, Held)
+
+    if not prior:
+        ctx.run_authority()
+        merge = ctx.host.prepare_integration(deepcopy(t), parent, deepcopy(completion))
+    need(isinstance(merge, str) and road.OID.fullmatch(merge) and db.resolve_object(merge),
+         "integration parents", Held)
+    require_candidate(db.git("rev-list", "--parents", "-1", merge).decode().split() == [merge, parent, topic]
+                      and db.ancestor(t["tip"], parent), "integration parents")
+    changed = phase_delta(db, parent, merge)
+    require_candidate(changed - shared == exclusive and all(road.inside(t["paths"], p)
+                      and db.entry(parent, p) == db.entry(t["tip"], p)
+                      and db.entry(merge, p) == db.entry(topic, p) for p in exclusive), "integration delta")
+    result = ctx.evaluate(merge, ctx.host.phase_observation(merge))
+    receipt = result.landings[key]
+    require_candidate(receipt["attempt"] == t["attempt"] and receipt["start"] == t["tip"]
+                      and receipt["proof"] == completion and receipt["pins"] == t["pins"]
+                      and result.stale <= ev.stale - {key} and phase_inputs(result, key) == t["pins"]
+                      and result.history[merge][1] == ev.history[expected_tip][1] | {key},
+                      "integration evidence")
+    # Host replay binds regenerated shared content, governed comparisons and
+    # command receipts to this exact candidate, independently of worker events.
+    require_candidate(ctx.host.verify_integration(deepcopy(t), parent, topic, merge), "integration replay")
+    current = ctx.current(t, completed=bool(prior))
+    need(current.head == expected_tip and audit_phase(ctx, t, clean=True) == topic, "integration changed", Held)
+    # Shared files are regenerated under reservation against the exact parent.
+    # Both availability checks still enforce any existing writer pins.
+    writers = {}
+    for path in exclusive:
+        entry = db.entry(merge, path)
+        writers[path] = dict(revision=merge, entry=list(entry) if entry else None)
+    ctx.run_authority()
+    with ctx.locked() as book:
+        row = match(book, combined)
+        need(row == reserved and db.resolve(t["ref"], fresh=True) == topic, "phase reservation", Held)
+        available(ctx, book, comparison, evidence=None, exchange=combined)
+        ctx.check_tip(expected_tip)
+        if not prior:
+            need(db.git("update-ref", "--no-deref", ctx.integration, merge, expected_tip, fresh=True) == b"",
+                 "publication race", Held)
+        ctx.check_tip(merge)
+        row.update(paths=t["paths"], state="yielding", result="completed", reason="receipt")
+        book["accepted"].update(writers)
+        ctx.publish(book)
+    return merge
 
 
 def route_files(root, harness):
@@ -558,7 +1183,7 @@ def writer_entry(db, revision, path):
     return entry
 
 
-def refresh(ctx, t, path, pin, *, evidence=None):
+def refresh(ctx, t, path, pin, *, evidence=None, committed_only=False):
     tip = t["tip"]
     entry = writer_entry(ctx.db, tip, path)
     reason = "refresh " + path
@@ -583,7 +1208,7 @@ def refresh(ctx, t, path, pin, *, evidence=None):
             pin.update(revision=revision, entry=actual)
             break
     need(actual == pin["entry"], reason)
-    if t["new"] and not Path(t["checkout"]).exists():
+    if committed_only or t["new"] and not Path(t["checkout"]).exists():
         return
     target = Path(t["checkout"]) / path
     need(target.resolve() == target, reason)
@@ -622,7 +1247,8 @@ def available(ctx, book, t, *, evidence, exchange=False):
             raise Wait("wave capacity") from None
     for path, pin in book["accepted"].items():
         if any(road.overlap(path, p) for p in t["paths"]):
-            refresh(ctx, t, path, pin, evidence=evidence)
+            refresh(ctx, t, path, pin, evidence=evidence,
+                    committed_only=bool(exchange) and isinstance(ctx, PhaseContext))
 
 
 def reservation(t):
@@ -1053,10 +1679,16 @@ def saved_owners(ctx, operations):
     for op in operations:
         t = op["ticket"]
         row = owners.pop(t["slug"], None)
+        phases = isinstance(ctx, PhaseContext)
+        if phases:
+            need(t["phase"] == ctx.selected[t["slug"]] and t["unit"] == "phase-1"
+                 and ctx.db.ancestor(t["head"], ctx.head), "phase operation", Held)
         need(row and op["slot"] is not None and t["root"] == str(ctx.root) and t["name"] == ctx.name
-             and t["head"] == ctx.head and t["harness"] == ctx.harness and t["project"] == ctx.grant["project"]
+             and (phases or t["head"] == ctx.head) and t["harness"] == ctx.harness and t["project"] == ctx.grant["project"]
              and fingerprint(t["grant"]) == fingerprint(ctx.grant), "operation identity", Held)
         identity = reservation(t)
+        if phases and row["paths"] == t["paths"] + t["shared"]:
+            identity["paths"] = row["paths"]
         del identity["state"], identity["slot_id"], identity["notices"]
         slot = fingerprint(op["slot"])
         need(slot not in slots, "duplicate slot", Held)
@@ -1070,7 +1702,9 @@ def saved_owners(ctx, operations):
 
 
 def release_stopped(ctx, t, slot, disposition):
-    ctx.host.release(slot)
+    released = ctx.host.release(slot)
+    if isinstance(ctx, PhaseContext):
+        need(released is not False, "capacity acknowledgement", Held)
     with ctx.locked() as book:
         need(match(book, t) == disposition, "reservation changed", Held)
         del book["owners"][owner_key(t)]
@@ -1178,18 +1812,53 @@ def recover_owner(ctx, op, saved):
     release_stopped(ctx, t, op["slot"], disposition)
 
 
+def scoped_binding(host, name):
+    binding = host.binding(name)
+    if binding is not None:
+        need(isinstance(binding, dict) and binding.get("enforce_paths") is True,
+             "missing host scope enforcement", Integration)
+    return binding
+
+
+class MilestoneDispatch:
+    """Keep the milestone entry points and their original call order."""
+
+    def __init__(self, ctx):
+        self.ctx = ctx
+        self.host = ctx.host
+
+    def recover(self, op, row):
+        return recover_owner(self.ctx, op, row)
+
+    def pending_unit(self, ev, slug, reserved):
+        verified = list(dict.fromkeys(link["output"] for unit in ev.orders[slug]
+                                      for link in ev.links.get((slug, unit), [])))
+        unit = None if reserved else first(ev, slug)
+        return unit, verified, None
+
+    def admit(self, ev, slug, unit):
+        return admit((self.ctx, ev), slug, unit, host=self.host)
+
+    def steer(self, active, notices):
+        steer_changed(self.ctx, active, notices)
+
+    def settle(self, launch, event):
+        return settle(launch, event, host=self.host)
+
+
 def coordinate(ctx, *, operations=None):
-    host = ctx.host
+    phases = isinstance(ctx, PhaseContext)
+    work = ctx if phases else MilestoneDispatch(ctx)
     active, waits, stopped, held = {}, {}, set(), set()
     actions = {}
     notices = set()
     proofs = {slug: [] for slug in ctx.selected}
     # Validate scope integration for the whole selection before writing anything.
-    for slug in ctx.selected:
-        binding = host.binding(slug)
-        if binding is not None:
-            need(isinstance(binding, dict) and binding.get("enforce_paths") is True,
-                 "missing host scope enforcement", Integration)
+    if phases:
+        ctx.validate_workers()
+    else:
+        for slug in ctx.selected:
+            scoped_binding(work.host, slug)
     if operations is not None:
         for op, row in saved_owners(ctx, operations):
             if op is None:
@@ -1197,13 +1866,15 @@ def coordinate(ctx, *, operations=None):
                 waits[row["slug"]] = row["unit"] + " held reservation identity"
                 continue
             try:
-                launch = recover_owner(ctx, op, row)
+                launch = work.recover(op, row)
             except Exception:
                 hold(ctx, op["ticket"], expected=row)
                 held.add(row["slug"])
                 waits[row["slug"]] = row["unit"] + " held uncertain worker effects"
             else:
-                if launch is not None:
+                if phases and isinstance(launch, dict):
+                    ctx.record_stop(row["slug"], op["ticket"], launch, stopped, proofs, waits)
+                elif launch is not None:
                     active[row["attempt"]] = launch
     while True:
         busy = {launch.ticket["slug"] for launch in active.values()}
@@ -1221,8 +1892,11 @@ def coordinate(ctx, *, operations=None):
                     waits[slug] = "held changed observation"
                 pending = []
             for slug in pending:
-                proofs[slug] = list(dict.fromkeys(link["output"] for unit in ev.orders[slug]
-                                                 for link in ev.links.get((slug, unit), [])))
+                unit, proofs[slug], reason = work.pending_unit(ev, slug, slug in owners)
+                if reason:
+                    held.add(slug)
+                    waits[slug] = reason
+                    continue
                 if slug in owners:
                     if owners[slug] == "held":
                         held.add(slug)
@@ -1231,13 +1905,12 @@ def coordinate(ctx, *, operations=None):
                         waits[slug] = "wait reserved milestone"
                         actions[slug] = wait_action("reserved milestone")
                     continue
-                unit = first(ev, slug)
                 if unit is None:
                     waits[slug] = "completed"
                     stopped.add(slug)
                     continue
                 try:
-                    launch = admit((ctx, ev), slug, unit, host=host)
+                    launch = work.admit(ev, slug, unit)
                 except Wait as exc:
                     reason = str(exc)
                     actions[slug] = wait_action(reason)
@@ -1261,14 +1934,14 @@ def coordinate(ctx, *, operations=None):
         if not active:
             break
         try:
-            event = host.wait([launch.handle for launch in active.values()])
-            steer_changed(ctx, active, notices)
+            event = work.host.wait([launch.handle for launch in active.values()])
+            work.steer(active, notices)
             launch = active.get(event.get("attempt"))
             if launch is None:
                 continue
             slug = launch.ticket["slug"]
             try:
-                saved = settle(launch, event, host=host)
+                saved = work.settle(launch, event)
             except Exception:
                 hold(ctx, launch.ticket)
                 held.add(slug)
@@ -1290,6 +1963,8 @@ def coordinate(ctx, *, operations=None):
             for launch in active.values():
                 hold(ctx, launch.ticket)
             raise Held("supervisor acknowledgement") from None
+    if phases:
+        ctx.reconcile_stale(held, waits)
     report = []
     for slug in ctx.selected:
         state = waits.get(slug, "wait")
@@ -1299,8 +1974,67 @@ def coordinate(ctx, *, operations=None):
             action = "none"
         else:
             action = actions.get(slug, "check-authority")
-        report.append(f"{slug} {state} verified={','.join(proofs[slug]) or '-'} next={action}\n")
+        name = ctx.selected[slug] if phases else slug
+        report.append(f"{name} {state} verified={','.join(proofs[slug]) or '-'} next={action}\n")
     return int(bool(held)), "".join(report)
+
+
+def execute_phases(root, phases, *, harness, operation, workers=None, auto=False, run_id=None, supervisor=None):
+    """The host owns private grants and receipts. Status never opens the owner book."""
+    host = supervisor
+    try:
+        starting = operation == "run"
+        need(operation in ("run", "resume", "status") and harness in ("codex", "claude")
+             and (starting and type(workers) is int and workers > 0 and run_id is None and type(auto) is bool
+                  or not starting and workers is None and not auto and re.fullmatch(road.RUN_ID, run_id or "")),
+             "invalid phase request", Integration)
+        required = ["run_grant", "phase_observation", "verify"]
+        if not starting:
+            required.append("saved_run")
+        if operation != "status":
+            required.extend(("binding", "reserve", "release", "setup", "launch", "wait", "stopped",
+                             "replay", "completion", "prepare_integration", "verify_integration"))
+            if not starting:
+                required.append("attach")
+        need((operation == "status" or harness == "codex")
+             and all(callable(getattr(host, method, None)) for method in required),
+             "supply a qualified phase supervisor with a measured Codex route", Integration)
+        ctx = PhaseContext(root, harness, phases, workers if starting else 1, host)
+        need(all(ctx.initial["facts"].values()), "invalid phase selection", Integration)
+        operations = None
+        if starting:
+            grant = host.run_grant()
+            need(isinstance(grant, dict) and grant.get("auto") is auto, "phase delegation", Integration)
+        else:
+            saved = host.saved_run(run_id)
+            need(isinstance(saved, dict) and isinstance(saved.get("grant"), dict),
+                 "unknown phase run", Integration)
+            grant = saved["grant"]
+            need(grant["run_id"] == run_id and type(grant["workers"]) is int and grant["workers"] > 0,
+                 "invalid saved phase run", Integration)
+            ctx.grant["workers"] = grant["workers"]
+            if operation == "resume":
+                operations = saved.get("operations")
+                need(saved.get("exclusive") is True and isinstance(operations, list), "exclusive takeover", Held)
+        try:
+            ctx.bind(grant, starting=starting)
+            ev = ctx.observe()
+        except Wait as exc:
+            if starting:
+                return 0, f"wait {exc}\n"
+            raise
+        if operation == "status":
+            return 0, f"run-id={ctx.name} " + road.render_phases(ev.report, operation=operation)
+        code, report = coordinate(ctx, operations=operations)
+        return code, f"run-id={ctx.name} phases={','.join(ctx.selected.values())}\n" + report
+    except Integration as exc:
+        return 2, f"error {exc}\n"
+    except (Held, Wait) as exc:
+        return 1, f"held {exc}\n"
+    except (KeyError, TypeError, ValueError, OSError, RecursionError):
+        return 2, "error invalid phase request or authority\n"
+    except Exception:
+        return 1, "held phase supervisor unavailable\n"
 
 
 def run(root, name, *, harness, selected=None, workers, supervisor=None):

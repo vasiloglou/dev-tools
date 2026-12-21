@@ -1,0 +1,46 @@
+{
+  "head": "787f2220020265074619205a31cf1705ec66d079",
+  "approval_sha256": "4f67e73ee6d792bd7f88f50eb7b1666f18233bafa783437aaf003884bde425ce",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py -k 'selected_phase_dispatch or selected_phase_ownership or selected_phase_history or selected_phase_integration or selected_phase_regression or selected_phase_recovery or selected_phase_stale'",
+      "exit": 0,
+      "output": "27 passed, 407 deselected in 379.30s (0:06:19)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py -k 'selected_phase_preview or selected_phase_delivery or early_duckdb_preview or resume_journey'",
+      "exit": 0,
+      "output": "15 passed, 419 deselected in 429.40s (0:07:09)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k 'another_phase_can_be_activated_once_the_roadmap_was_finished or progress_roadmap_restart_and_complete'",
+      "exit": 0,
+      "output": "3 passed, 1216 deselected in 22.02s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugin_parity.py -k selected_phase_probe",
+      "exit": 0,
+      "output": "4 passed, 365 deselected in 93.02s (0:01:33)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base origin/main",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "trigger": "After each plugin rebuild and at close on beast-3",
+    "reason": "Verify generated delivery independently of controlled workers"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Moved numbered phase checks and stale input handling into PhaseContext. MilestoneDispatch preserves the milestone entry points. Both use coordinate and the v1 reservation book. The worker and coordinator share the controller loader. The four-worker schedule, hold reporting, resume cases and legacy journey exercise these boundaries."
+  },
+  "round": 1
+}

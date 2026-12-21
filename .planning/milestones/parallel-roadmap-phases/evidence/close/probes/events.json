@@ -1,0 +1,130 @@
+{
+  "base": "be6e4476714a996b49d4382b0420cac9c2af2cfc",
+  "events": [
+    "+17.1",
+    "+17.2",
+    "+17.4",
+    "+17.5",
+    "-17.2",
+    "+17.3",
+    "-17.3",
+    "-17.1",
+    "-17.4",
+    "-17.5",
+    "+17.6",
+    "-17.6"
+  ],
+  "checked": {
+    "17.2": {
+      "start": "be6e4476714a996b49d4382b0420cac9c2af2cfc",
+      "tested": "0b5f1f34bf4c09b8c0acb5cb4e72b81e8f9cd364",
+      "merge": "fc56aef401d9089f49bbd93bd78da1bdf695bfca",
+      "inputs": [
+        "16.5"
+      ],
+      "protected": [
+        "src/p2/out"
+      ],
+      "own": [
+        "src/p2/out"
+      ]
+    },
+    "17.3": {
+      "start": "fc56aef401d9089f49bbd93bd78da1bdf695bfca",
+      "tested": "335c6bb5ae0c828c00e943c6faaec32fc428f6f2",
+      "merge": "fef5312f5bf5bf0e7ea05f13ffd9d97f3a07a951",
+      "inputs": [
+        "17.2"
+      ],
+      "protected": [
+        "src/p2/out",
+        "src/p3/out"
+      ],
+      "own": [
+        "src/p3/out"
+      ]
+    },
+    "17.1": {
+      "start": "be6e4476714a996b49d4382b0420cac9c2af2cfc",
+      "tested": "215bdae107fe22911784e7e00595d8da802e04e8",
+      "merge": "65b94254c7c29000d1946badbce9b7c310d4bb15",
+      "inputs": [
+        "16.5"
+      ],
+      "protected": [
+        "src/p1/out"
+      ],
+      "own": [
+        "src/p1/out"
+      ]
+    },
+    "17.4": {
+      "start": "be6e4476714a996b49d4382b0420cac9c2af2cfc",
+      "tested": "5824072fdef24a65424d82ad51bbc99b2e580535",
+      "merge": "adad1c6805fa91b5a071976f937299cd4d51f217",
+      "inputs": [
+        "16.5"
+      ],
+      "protected": [
+        "src/p4/out"
+      ],
+      "own": [
+        "src/p4/out"
+      ]
+    },
+    "17.5": {
+      "start": "be6e4476714a996b49d4382b0420cac9c2af2cfc",
+      "tested": "30647f5225598e009d39d89c267ed3d0ac1f91ff",
+      "merge": "664df5cf26162e17a121d44b5fd34e45a861ac4c",
+      "inputs": [
+        "16.5"
+      ],
+      "protected": [
+        "src/p5/out"
+      ],
+      "own": [
+        "src/p5/out"
+      ]
+    },
+    "17.6": {
+      "start": "664df5cf26162e17a121d44b5fd34e45a861ac4c",
+      "tested": "ff9ad49a2a4c7d92461ec5fefa40d7a54f24485d",
+      "merge": "1111c2b9e7ab95c7dda88a83cb8f16da7d1631df",
+      "inputs": [
+        "17.1",
+        "17.2",
+        "17.3",
+        "17.4",
+        "17.5"
+      ],
+      "protected": [
+        "src/p1/out",
+        "src/p2/out",
+        "src/p3/out",
+        "src/p4/out",
+        "src/p5/out",
+        "src/p6/out"
+      ],
+      "own": [
+        "src/p6/out"
+      ]
+    }
+  },
+  "regressions": [
+    "regression 17.2",
+    "regression 17.3",
+    "regression 17.1",
+    "regression 17.4",
+    "regression 17.5",
+    "full"
+  ],
+  "restart": [
+    "run-id=run-248 phases=17.1,17.2,17.3,17.4,17.5,17.6",
+    "17.1 completed verified=16.5@be6e4476714a996b49d4382b0420cac9c2af2cfc next=none",
+    "17.2 held stale completion verified=16.5@be6e4476714a996b49d4382b0420cac9c2af2cfc next=reconcile-effects",
+    "17.3 held stale completion verified=- next=reconcile-effects",
+    "17.4 completed verified=16.5@be6e4476714a996b49d4382b0420cac9c2af2cfc next=none",
+    "17.5 completed verified=16.5@be6e4476714a996b49d4382b0420cac9c2af2cfc next=none",
+    "17.6 held stale completion verified=17.1@215bdae107fe22911784e7e00595d8da802e04e8,17.4@5824072fdef24a65424d82ad51bbc99b2e580535,17.5@30647f5225598e009d39d89c267ed3d0ac1f91ff next=reconcile-effects"
+  ]
+}

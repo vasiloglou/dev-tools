@@ -1,0 +1,13 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_______________________ test_r1_merge_parents[inherited] _______________________
+tests/test_governed_completion.py:684: in test_r1_merge_parents
+    ok(staged)
+tests/test_governed_completion.py:170: in ok
+    assert result.returncode == 0, result.stderr
+E   AssertionError: 
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['~/.cache/uv/builds-v0/.tmpXJ6trn/bin/python', '-B', PosixPath('/privat...ect rules are not configured (project_rules is unset or false)\nskip: phase branch checker not installed\n', stderr='').returncode
+=========================== short test summary info ============================
+FAILED tests/test_governed_completion.py::test_r1_merge_parents[inherited] - ...
+1 failed, 1 passed in 19.76s

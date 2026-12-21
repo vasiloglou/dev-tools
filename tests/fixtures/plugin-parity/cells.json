@@ -176,15 +176,16 @@
       }
     },
     "roadmap-preview": {
-      "mode": "milestone",
-      "positive": "Observe a read-only draft preview and replay a verified worker close after confirmed stop in a linked checkout.",
-      "negative": "Refuse an unknown output, a standalone run, changed run authority and denied close reconciliation before unauthorized effects.",
+      "mode": "both",
+      "positive": "Preview a selected phase graph and a draft milestone, then replay a verified worker close in a linked checkout.",
+      "negative": "Refuse a missing prerequisite, unknown output, standalone run, changed authority and denied close reconciliation before effects.",
       "owners": {
         "skills/process-roadmap/SKILL.md": "Which milestone phase can proceed?",
         "skills/process-roadmap/agents/openai.yaml": "allow_implicit_invocation: false",
         "skills/process-roadmap/references/preview.md": "Roadmap preview format v1",
         "skills/process-roadmap/examples/derivation-backends.json": "prepared-derivations",
-        "skills/process-roadmap/references/dispatch.md": "Dispatch authorized milestones",
+        "skills/process-roadmap/references/dispatch.md": "Dispatch authorized roadmap work",
+        "skills/process-roadmap/phase-preview/model.orm.json": "urn:dev-tools:roadmap:phase_preview",
         "skills/process-roadmap/scripts/dispatch.py": "@dispatch",
         "skills/process-roadmap/scripts/worker.py": "@worker",
         "skills/process-roadmap/scripts/roadmap.py": "@roadmap"
@@ -402,12 +403,13 @@
   },
   "documents": {
     "skills/process-roadmap/SKILL.md": {
-      "dvtp": "fc9830fdd0fe7b6bb900234765382e39aff6014b4fa71a988117212c9f776946",
-      "dvtm": "f7d69a5bc66a36d30342a67a2de50481a2d6552a3f5f69918743056b3fbda96d"
+      "dvtp": "5be12697c37a0f5218cd45664e309ea87cbf0b905a6ef7756721c2e06128afc6",
+      "dvtm": "f7416a75b375aa170c89f5fe2b74b0cc3bd7c5d74b3b6dd5b379652b016dccc0"
     },
     "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-    "skills/process-roadmap/references/preview.md": "2e047a15e9d146b1b19b989544f0f0454dfaea9cff319bd800af60947adb3194",
-    "skills/process-roadmap/references/dispatch.md": "d770a4cee257003d95953def57cce569c54b4faeaaadd8e2b7f2ce96c674ff74",
+    "skills/process-roadmap/references/preview.md": "71d40828f1df8974cc8696ba323a4dfdb5a94dc22c9057476f6e9facd48b52c7",
+    "skills/process-roadmap/phase-preview/model.orm.json": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66",
+    "skills/process-roadmap/references/dispatch.md": "cf78f070a8b8526711f6444122548616e5944c76f582c72432cfa5be09f928d2",
     "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
     ".claude-plugin/plugin.json": {
       "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
@@ -648,8 +650,8 @@
   },
   "observations": {
     "roadmap": [
-      ["draft-wait", "verified-worker-close"],
-      ["unknown-output", "missing-supervisor"]
+      ["draft-wait", "verified-worker-close", "phase-preview"],
+      ["unknown-output", "missing-supervisor", "missing-prerequisite"]
     ],
     "dispatch": ["released-after-stop", "run-authority-wait"],
     "worker": ["verified-worker-close", "close-reconciliation-wait"],
