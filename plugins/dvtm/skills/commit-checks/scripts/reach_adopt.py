@@ -145,6 +145,32 @@ def companions(project, mapped, declined, previous, plugin, historic):
     return wanted
 
 
+def held_reader(shadow, writer, mapped, delivered, release):
+    """Ask this release's reader whether it runs from a project copy that no delivery lists."""
+    if writer == shadow/delivered or INDEX in mapped or not writer.is_file():
+        return False
+    receipt = local(shadow, ".devtools-receipt.json")
+    try:
+        listed = json.loads(receipt.read_bytes()).get("files", {}) if receipt.is_file() else {}
+        listed.keys()
+    except (ValueError, AttributeError) as exc:
+        raise ValueError(f"{receipt.relative_to(shadow)}: expected an object with a files object") from exc
+    if writer.relative_to(shadow).as_posix() in listed:
+        return False
+    kept = writer.read_bytes()
+    try:
+        writer.write_bytes(release)
+        done = subprocess.run([sys.executable,"-I","-B",writer,"--root",shadow,"search","component","index"],
+                              cwd=shadow, capture_output=True, text=True)
+    finally:
+        writer.write_bytes(kept)
+    try:
+        verdict = json.loads(done.stderr)  # the reader reports a hold on stderr
+    except ValueError:
+        return False
+    return isinstance(verdict, dict) and verdict.get("cause") == "missing_reader"
+
+
 def prepare(project, shadow, base, head, choices, previous=None):
     """Only the disposable checkout receives the policy, managed files and refreshed index."""
     project, shadow = project.resolve(), shadow.resolve()
@@ -176,6 +202,12 @@ def prepare(project, shadow, base, head, choices, previous=None):
                                           "extra_source_dirs":policy["source_dirs"][1:]}, indent=2)+"\n").encode())
     paths, _, settings = locations(shadow)
     writer = paths[INDEX]
+    delivered = Path(mapped.get("skills/commit-checks", ".devtools/commit-checks"))/"plugin"/INDEX
+    if held_reader(shadow, writer, mapped, delivered, (plugin/INDEX).read_bytes()):
+        raise ValueError(f"{writer.relative_to(shadow)} cannot read this project's component index: no delivery "
+                         "lists that copy, so this release's reader stops there with missing_reader. Delete it and "
+                         "any script_path setting that names it, commit, then retry. The checks then use the "
+                         f"delivered reader at {delivered}")
     if not writer.is_file() or writer.read_bytes() != (plugin/INDEX).read_bytes():
         raise ValueError(f"reconcile component index writer at {writer.relative_to(shadow)}")
     for directory in [settings[INDEX].get("package_dir", "src"), *settings[INDEX].get("extra_source_dirs", [])]:
