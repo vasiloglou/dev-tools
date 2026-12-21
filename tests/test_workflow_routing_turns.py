@@ -1557,3 +1557,77 @@ def test_issue_246_codex_compound_command_keeps_the_other_commands(project, inst
         ("Skill", [skill], "routed"),
         ("Bash", [skill, other], "mismatch"),
     ]
+
+
+def _issue_246_turns(project, install, cases):  # noqa: F811
+    """Run one Codex turn per (command, before_declare) and return (used, verdict) per turn."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    for command, before in cases:
+        token = s.submit("Run the phase.")
+        if before:
+            s.bash(command)
+        codex_declare(s, token, "process-phase")
+        if not before:
+            s.bash(command)
+        s.stop()
+    return [(t["used"], t["verdict"]) for t in report(project)["turns"]]
+
+
+REL = ".agents/skills/process-phase/SKILL.md"
+READ = (["process-phase"], "routed")
+MISSED = ([], "mismatch")
+HIDDEN = (["process-phase"], "unobservable")
+
+
+def test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command(project, install):  # noqa: F811
+    """pr-249-r1 F1: a line continuation or a quoted line break stays inside its command."""
+    cases = [
+        (f"cat \\\n  {REL}", False),
+        (f"cat \\\n{REL}", False),
+        (f"sed -n -e '\n' -e '1,50p' {REL}", False),
+        (f'echo "a\nb"\ncat {REL}', False),
+        (f"cat \"{REL}\" # it's\n", False),
+    ]
+    assert _issue_246_turns(project, install, cases) == [READ] * len(cases)
+
+
+def test_pr249_r1_f2_heredoc_bodies_are_not_commands(project, install):  # noqa: F811
+    """pr-249-r1 F2: the body of a heredoc is data, up to its delimiter line."""
+    cases = [
+        (f"tee notes.md <<'EOF'\ncat {REL}\nEOF", False),
+        (f"git commit -F - <<EOF\ncat {REL}\nEOF\necho done", False),
+        (f"cat <<-EOF | head\n\tcat {REL}\n\tEOF\ncat {REL}", False),
+        (f"cat <<< x\ncat {REL}", False),
+    ]
+    assert _issue_246_turns(project, install, cases) == [MISSED, MISSED, READ, READ]
+
+
+def test_pr249_r1_f3_substitutions_and_writes_are_other_commands(project, install):  # noqa: F811
+    """pr-249-r1 F3: substitutions and file writes keep the Bash row; the outer read and the subshell pop survive."""
+    cases = [
+        (f"cat {REL} <(git commit -m x)", True),
+        (f"cat {REL} `git commit -m x`", True),
+        (f"cat {REL} $(git commit -m x)", True),
+        (f'cat {REL} "$(git commit -m x)"', True),
+        (f"cat {REL} > src/app.py", True),
+        (f"cat {REL} &> out.txt", True),
+        (f"cat {REL} >/dev/null 2>&1", True),
+        (f"cat <(echo x) {REL}", False),
+        (f"(cd /tmp)>/dev/null\ncat {REL}", False),
+    ]
+    assert _issue_246_turns(project, install, cases) == [HIDDEN] * 6 + [READ] * 3
+
+
+def test_pr249_r1_f4_shell_flags_name_options_and_dry_runs(project, install):  # noqa: F811
+    """pr-249-r1 F4: an attached -o names an option; -n and noexec run no script."""
+    cases = [
+        (f"sh -oerrexit -c 'cat {REL}'", False),
+        (f"zsh -opipefail -c 'cat {REL}'", False),
+        (f"bash -n -c 'cat {REL}'", False),
+        (f"bash -nc 'cat {REL}'", False),
+        (f"bash -o noexec -c 'cat {REL}'", False),
+        (f"sh -onoclobber a b c 'cat {REL}'", False),
+    ]
+    assert _issue_246_turns(project, install, cases) == [READ, READ] + [MISSED] * 4

@@ -832,24 +832,96 @@ READERS = frozenset({"cat", "head", "tail", "sed", "nl", "less", "more", "bat"})
 SHELLS = frozenset({"bash", "sh", "zsh"})
 
 
-SEPARATORS = ";|&()\n"
-PUNCTUATION = SEPARATORS + "<>"
+PUNCTUATION = ";|&()<>"
 SHELL_ARG_OPTIONS = frozenset({"--rcfile", "--init-file"})
+_ATOMS = re.compile(r"<<<|&>>?|[<>]&|>\||<<-?|<>|>>|[<>]|&&|\|\||\|&|;;?|[&|()]")
+_WORD_END = frozenset(" \t\r\n;|&()<>")
 
 
 class _Script:
-    """A command's text for shlex, which hands back the line break a comment ends at."""
+    """A command's text for shlex, read as a shell reads its lines.
+
+    An unquoted, unescaped line break ends a command and reaches shlex as `;`, also
+    where a comment ends at it. A `\` line continuation is dropped, a quoted line
+    break stays in its word, and the body of a heredoc is skipped up to its
+    delimiter line.
+    """
 
     def __init__(self, text):
-        self.text, self.at, self.newline = text, 0, False
+        self.text, self.at = text, 0
+        self.quote, self.escaped, self.prev = None, False, ""
+        self.heredocs, self.newline = [], False
+
+    def _line_end(self):
+        for delimiter, tabs in self.heredocs:
+            while self.at < len(self.text):
+                stop = self.text.find("\n", self.at)
+                stop = len(self.text) if stop < 0 else stop + 1
+                line, self.at = self.text[self.at:stop].rstrip("\n"), stop
+                if (line.lstrip("\t") if tabs else line) == delimiter:
+                    break
+        self.heredocs, self.prev = [], ";"
+        return ";"
+
+    def _heredoc(self):
+        at = self.at + 1
+        tabs = self.text[at:at + 1] == "-"
+        at += tabs
+        while self.text[at:at + 1] in (" ", "\t"):
+            at += 1
+        word, quote = [], None
+        while at < len(self.text):
+            ch = self.text[at]
+            if quote:
+                quote = None if ch == quote else quote
+                if quote:
+                    word.append(ch)
+            elif ch in "'\"":
+                quote = ch
+            elif ch == "\\":
+                at += 1
+                word.append(self.text[at:at + 1])
+            elif ch in _WORD_END:
+                break
+            else:
+                word.append(ch)
+            at += 1
+        if word:
+            self.heredocs.append(("".join(word), tabs))
 
     def read(self, size=1):
         if self.newline:
             self.newline = False
-            return "\n"
-        chunk = self.text[self.at:self.at + size]
-        self.at += len(chunk)
-        return chunk
+            return self._line_end()
+        while True:
+            ch = self.text[self.at:self.at + 1]
+            self.at += len(ch)
+            if not ch or self.quote == "'":
+                if ch == "'":
+                    self.quote = None
+                return ch
+            if self.escaped:
+                self.escaped = False
+                return ch
+            if ch == "\\":
+                if self.text[self.at:self.at + 1] == "\n":
+                    self.at += 1
+                    continue
+                self.escaped = True
+                return ch
+            if self.quote == '"':
+                if ch == '"':
+                    self.quote = None
+                return ch
+            if ch in "'\"":
+                self.quote = ch
+            elif ch == "\n":
+                return self._line_end()
+            elif (ch == "<" and self.prev != "<" and self.text[self.at:self.at + 1] == "<"
+                  and self.text[self.at + 1:self.at + 2] != "<"):
+                self._heredoc()
+            self.prev = ch
+            return ch
 
     def readline(self):
         stop = self.text.find("\n", self.at)
@@ -860,28 +932,67 @@ class _Script:
 
 
 def _split_simple(command):
+    """Split a shell command into simple commands, `(` and `)` marks, and `other` marks.
+
+    A process substitution `<(...)` or `>(...)` and a command substitution `$(...)`
+    are other commands: they add an `other` mark, and the command around them goes
+    on after their `)`. A redirection stays in its command as a token of its own.
+    """
     lex = shlex.shlex(_Script(command), posix=True, punctuation_chars=PUNCTUATION)
     lex.whitespace = " \t\r"
     lex.whitespace_split = True
-    commands, current = [], []
+    commands, current, parens = [], [], []
+
+    def flush():
+        nonlocal current
+        if current:
+            commands.append(("cmd", current))
+            current = []
+
     for tok in list(lex):
-        if tok and all(ch in SEPARATORS for ch in tok):
-            if current:
-                commands.append(("cmd", current))
-                current = []
-            for ch in tok:
-                if ch in "()":
-                    commands.append((ch, None))
-        else:
+        if not tok or not all(ch in PUNCTUATION for ch in tok):
             current.append(tok)
-    if current:
-        commands.append(("cmd", current))
+            continue
+        atoms = _ATOMS.findall(tok)
+        for i, atom in enumerate(atoms):
+            if atom == "(":
+                substituted = i > 0 and atoms[i - 1] in ("<", ">")
+                if not substituted and current and current[-1].endswith("$"):
+                    substituted = True
+                    current[-1] = current[-1][:-1]
+                    if not current[-1]:
+                        current.pop()
+                if substituted:
+                    commands.append(("other", None))
+                    parens.append(current)
+                    current = []
+                else:
+                    flush()
+                    parens.append(None)
+                commands.append(("(", None))
+            elif atom == ")":
+                flush()
+                commands.append((")", None))
+                outer = parens.pop() if parens else None
+                if outer is not None:
+                    current = outer
+            elif "<" in atom or ">" in atom:
+                if not (atom in ("<", ">") and atoms[i + 1:i + 2] == ["("]):
+                    current.append(atom)
+            else:
+                flush()
+    flush()
     return commands
 
 
 def _shell_script(rest):
-    """The script of a `bash ... -c SCRIPT` call, or None when it runs no -c script."""
-    i, has_c = 0, False
+    """The script a `bash ... -c SCRIPT` call runs, or None when it runs no -c script.
+
+    In a cluster of short options, `o` takes the rest of the cluster as the option's
+    name, or the next argument when nothing follows it. `-n` and `-o noexec` read a
+    script without running it, so they run none.
+    """
+    i, has_c, runs = 0, False, True
     while i < len(rest):
         arg = rest[i]
         if arg in ("-", "--"):
@@ -889,12 +1000,23 @@ def _shell_script(rest):
             break
         if arg.startswith("--"):
             i += 2 if arg in SHELL_ARG_OPTIONS else 1
-        elif arg[:1] in "-+" and len(arg) > 1:
-            has_c = has_c or (arg[0] == "-" and "c" in arg[1:])
-            i += 1 + sum(ch in "oO" for ch in arg[1:])
-        else:
+            continue
+        if arg[:1] not in "-+" or len(arg) < 2:
             break
-    return rest[i] if has_c and i < len(rest) else None
+        i += 1
+        for j, ch in enumerate(arg[1:], 1):
+            if ch in "oO":
+                name = arg[j + 1:]
+                if not name:
+                    name = rest[i] if i < len(rest) else ""
+                    i += 1
+                if arg[0] == "-" and name == "noexec":
+                    runs = False
+                break
+            if arg[0] == "-":
+                has_c = has_c or ch == "c"
+                runs = runs and ch != "n"
+    return rest[i] if has_c and runs and i < len(rest) else None
 
 
 def _codex_skill_command(root, command, cwd=None, _depth=0):
@@ -912,19 +1034,26 @@ def _codex_skill_command(root, command, cwd=None, _depth=0):
         return [], True
     skills, found, other, stack = None, [], False, []
     for kind, tokens in items:
+        if kind == "other":
+            other = True
+            continue
         if kind == "(":
             stack.append(cur)
             continue
         if kind == ")":
             cur = stack.pop() if stack else cur
             continue
-        args, skip = [], False
+        args, redirect = [], None
         for tok in tokens:
-            if skip:
-                skip = False
-            elif tok and all(ch in "<>|&" for ch in tok):
-                skip = tok != "<"
+            if redirect is not None:
+                duplicate = redirect in (">&", "<&") and (tok.isdigit() or tok == "-")
+                if ">" in redirect and not duplicate and tok != "/dev/null":
+                    other = True
+                redirect = None
+            elif tok and all(ch in "<>|&-" for ch in tok) and ("<" in tok or ">" in tok):
+                redirect = tok if tok != "<" else None
             else:
+                other = other or "`" in tok or "$(" in tok
                 args.append(tok)
         while args and "=" in args[0] and args[0].split("=", 1)[0].isidentifier():
             args.pop(0)
