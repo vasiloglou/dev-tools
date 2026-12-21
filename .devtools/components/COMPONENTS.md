@@ -823,7 +823,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +15 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-21. The catalog covers numbered phase preview and dispatch, milestone preview, the archive guide and both routing guides with the Claude Code expansion rule. The startup probe omits PostToolUse when its observer is off. Issue 246 Codex group: renewed again for the workflow-routing page; the checks are unchanged.
+- reread: 2026-12-21. The catalog pins the revised design and repair guidance in both plugins. preview_numbered_phases still exercises numbered phase preview and dispatch. Issue 246 Codex group: renewed again for the workflow-routing page; the checks are unchanged.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax and the reviewed workflow entry and first-search probes. Pin the catalog and runner that exercise delegated usage in both packages, including the isolated accounting preview. Verify the runner and catalog pins covering external launch accounting. Verify the paired roadmap instructions.
@@ -837,7 +837,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-21. check_behavior verifies the runner and catalog digests for numbered phases and the revised routing guides. It requires all 208 paths. The hand-off ignored_inventory classifies local files and cannot establish coverage of committed exports. Issue 246 Codex group: renewed again for the workflow-routing page; the checks are unchanged.
+- reread: 2026-12-21. check_behavior verifies the runner and catalog digests for numbered phases and the revised repair guidance. It requires all 208 paths. Issue 246 Codex group: renewed again for the workflow-routing page; the checks are unchanged.
 
 ## Taking the skills into a project
 
@@ -1196,7 +1196,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-21. Both plugins deliver the numbered phase model and Claude Code routing changes. CI and release verify the same runner and catalog across all 208 paths. The release flow is unchanged. Issue 246 Codex group: renewed again for the workflow-routing page; the checks are unchanged.
+- reread: 2026-12-21. Both plugins include numbered phases and the revised repair guidance. CI and release verify the same runner and catalog across all 208 paths. Issue 246 Codex group: renewed again for the workflow-routing page; the checks are unchanged.
 
 ### subsystem.rule_check
 - does: For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
