@@ -61,6 +61,7 @@ from importlib import metadata, util
 import posixpath
 import re
 import runpy
+import stat
 import subprocess
 import time
 import tempfile
@@ -3401,7 +3402,7 @@ def scope_refresh(root, names=()):
     except IndexHold as error:
         print(f'scope-refresh: {error.cause} at {error}; nothing written', file=sys.stderr)
         return 2
-    chosen = [r for r in (names or sorted(stale)) if r in stale]
+    chosen = [r for r in dict.fromkeys(names or sorted(stale)) if r in stale]
     if not chosen:
         print('nothing to refresh')
         return 0
@@ -3418,7 +3419,8 @@ def scope_refresh(root, names=()):
     try:
         replace_all(root, writes)
     except OSError as error:
-        print(f'scope-refresh: {error}; every file restored', file=sys.stderr)
+        restored = '' if 'not restored' in str(error) else '; every file restored'
+        print(f'scope-refresh: {error}{restored}', file=sys.stderr)
         return 2
     print('\n'.join(lines))
     print('scope.json sha256', hashlib.sha256(writes[name]).hexdigest())
@@ -3428,22 +3430,43 @@ def scope_refresh(root, names=()):
 
 
 def replace_all(root, writes):
-    """Write every file or none: stage each beside its target, replace in order, restore on failure."""
+    """Write every file or none: stage each beside its target, replace in order, restore on failure.
+    Raises OSError naming any file it could not restore."""
     staged, done = {}, []
+
+    def stage(path, data):
+        fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.scope-refresh-')
+        try:
+            with os.fdopen(fd, 'wb') as stream:
+                stream.write(data)
+            os.chmod(temporary, stat.S_IMODE(path.stat().st_mode))
+        except BaseException:
+            Path(temporary).unlink(missing_ok=True)
+            raise
+        return Path(temporary)
+
     try:
         for name, data in writes.items():
             path = safe_index_path(root, name, kind='file')
-            fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.scope-refresh-')
-            staged[name] = (path, Path(temporary), path.read_bytes())
-            with os.fdopen(fd, 'wb') as stream:
-                stream.write(data)
+            before = path.read_bytes()
+            staged[name] = (path, stage(path, data), before)
         for name, (path, temporary, _) in staged.items():
             os.replace(temporary, path)
             done.append(name)
-    except BaseException:
+    except BaseException as error:
+        lost = []
         for name in done:
             path, _, before = staged[name]
-            path.write_bytes(before)
+            restore = None
+            try:
+                restore = stage(path, before)
+                os.replace(restore, path)
+            except OSError:
+                lost.append(name)
+                if restore is not None:
+                    restore.unlink(missing_ok=True)
+        if lost:
+            raise OSError(f'{error}; not restored: {", ".join(lost)}') from error
         raise
     finally:
         for path, temporary, _ in staged.values():

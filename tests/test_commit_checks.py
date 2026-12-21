@@ -3068,6 +3068,83 @@ def test_scope_refresh_rolls_back_a_failed_write(scoped):
     assert not list(root.rglob(".scope-refresh-*"))
 
 
+# Review phase-1-r1 regressions.
+INJECT = (
+    "import os, pathlib, runpy, sys\n"
+    "real_replace, real_read = os.replace, pathlib.Path.read_bytes\n"
+    "calls = {}\n"
+    "def replace(src, dst, *a, **k):\n"
+    "    name = pathlib.Path(dst).name\n"
+    "    calls[name] = calls.get(name, 0) + 1\n"
+    "    if name == 'scope.json' or (FAIL_RESTORE and name == 'gen.json' and calls[name] == 2):\n"
+    "        raise OSError('injected ' + name)\n"
+    "    return real_replace(src, dst, *a, **k)\n"
+    "def read(self):\n"
+    "    if FAIL_READ and self.name == 'scope.json' and sys._getframe(1).f_code.co_name == 'replace_all':\n"
+    "        raise OSError('injected read')\n"
+    "    return real_read(self)\n"
+    "os.replace, pathlib.Path.read_bytes = replace, read\n"
+    "module = runpy.run_path(sys.argv[1])\n"
+    "sys.exit(module['main'](['--root', sys.argv[2], 'scope-refresh']))\n")
+
+
+def inject(root, fail_restore=False, fail_read=False):
+    script = f"FAIL_RESTORE, FAIL_READ = {fail_restore}, {fail_read}\n" + INJECT
+    return run(root, sys.executable, "-c", script, root / SCOPED_INDEX, root, code=2)
+
+
+def test_scope_refresh_reports_a_file_it_could_not_restore(scoped):
+    """F1: a failed restore is named, never reported as restored; the other files are restored."""
+    root, base, old = scoped
+    put(root, "vendor/paths/c.py", "z = 1\n")
+    put(root, "vendor/gen/a.py", "x = 9\n")
+    before = scope_files(root)
+    out = inject(root, fail_restore=True)
+    assert "every file restored" not in out and "rulings/gen.json" in out, out
+    after = scope_files(root)
+    assert {k for k in before if before[k] != after[k]} == {"rulings/gen.json"}
+    assert not list(root.rglob(".scope-refresh-*"))
+
+
+def test_scope_refresh_read_failure_leaves_no_temporary_file(scoped):
+    """F2: a target that cannot be read while staging leaves nothing behind."""
+    root, base, old = scoped
+    put(root, "vendor/paths/c.py", "z = 1\n")
+    before = scope_files(root)
+    assert "injected read" in inject(root, fail_read=True)
+    assert scope_files(root) == before
+    assert not list(root.rglob(".scope-refresh-*"))
+
+
+def test_scope_refresh_keeps_file_modes(scoped):
+    """F3: the rewritten files keep their modes."""
+    root, base, old = scoped
+    put(root, "vendor/paths/c.py", "z = 1\n")
+    for path in (root / "catalog/scope.json", root / "rulings/paths.json"):
+        path.chmod(0o664)
+    refresh(root)
+    for path in (root / "catalog/scope.json", root / "rulings/paths.json"):
+        assert path.stat().st_mode & 0o777 == 0o664, path
+
+
+def test_scope_pin_symlinked_member_is_refused(scoped):
+    """A paths pin keeps the path refusals of a content pin though it reads no bytes."""
+    root, base, old = scoped
+    put(root, "outside.py", "y = 1\n")
+    (root / "vendor/paths/b.py").unlink()
+    (root / "vendor/paths/b.py").symlink_to(root / "outside.py")
+    code, cause = workflow_check(root)
+    assert code != 0 and cause in ("unsafe_path", "ambiguous_scope"), (code, cause)
+
+
+def test_scope_refresh_repeated_exclusion_is_one(scoped):
+    """F4: naming an exclusion twice refreshes it once."""
+    root, base, old = scoped
+    put(root, "vendor/paths/c.py", "z = 1\n")
+    out = refresh(root, "--exclusion", "vendor/paths", "--exclusion", "vendor/paths")
+    assert out.count("refreshed vendor/paths:") == 1, out
+
+
 def test_scope_approval_plugin_job_admission_wiring(tmp_path):
     """PR 241: the Plugin checks admission step takes the approval from the repository variable alone."""
     import textwrap
