@@ -310,44 +310,45 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 | `expect(ok)` | function | 357 | (no docstring) |
 | `StatusMismatch` | class(Incompatible) | 362 | The server has a different lifecycle vocabulary. |
 | `options(shape)` | function | 366 | (no docstring) |
-| `project(doc, node, pattern, outbound, *, depth)` | function | 373 | Return a comparable semantic projection or reject a missing guarantee. |
-| `contract(doc, envelope, standalone, pattern, outbound, request)` | function | 465 | (no docstring) |
-| `protocol_facts(docs)` | function | 483 | (no docstring) |
-| `require(ok, correction)` | function | 521 | (no docstring) |
-| `at_checkout(repo, branch, project, *, directory)` | function | 531 | (no docstring) |
-| `outside_git(directory)` | function | 549 | (no docstring) |
-| `safe_name(name)` | function | 557 | (no docstring) |
-| `validate(route, work)` | function | 585 | (no docstring) |
-| `check_directories(route, roots)` | function | 603 | (no docstring) |
-| `replace_file(root, relative, data, authorize_edit)` | function | 614 | Replace at an anchored parent descriptor, including across authority rechecks. |
-| `save(state, book)` | function | 681 | (no docstring) |
-| `budget_balance(book, action)` | function | 685 | Count every reservation, including interrupted work. Never refund an uncertain launch. |
-| `milestone_usage(route)` | function | 703 | Return only aggregate charges and remaining authority to the trusted supervisor. |
-| `capacity(book)` | function | 713 | Every attempt consumes a startup. Older grants charge every attempt as a turn too. |
-| `ledger(state, limit, *, settling, max_startups, budget)` | function | 721 | (no docstring) |
-| `Peer` | class | 814 | Nonblocking newline framing with one deadline across all reads and writes. |
-| `Peer.ready(self, write)` | method | 826 | (no docstring) |
-| `Peer.send(self, message)` | method | 833 | (no docstring) |
-| `Peer.read(self)` | method | 843 | (no docstring) |
-| `Peer.call(self, method, **params)` | method | 857 | (no docstring) |
-| `connect(cli, repo, env, deadline)` | function | 877 | (no docstring) |
-| `catalog(peer, method, **params)` | function | 899 | (no docstring) |
-| `feature_list(peer, session)` | function | 913 | (no docstring) |
-| `server_list(peer, session, discovered)` | function | 925 | (no docstring) |
-| `agreement(observed, expected)` | function | 940 | (no docstring) |
-| `trace_ready(trace, route, session)` | function | 944 | Return false only for an absent rollout or an unfinished first line. |
-| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 969 | (no docstring) |
-| `write_request(peer, message, event, work, authorize_now)` | function | 1035 | (no docstring) |
-| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 1048 | (no docstring) |
-| `route_digest(route, project, cli, inode, mtime_ns)` | function | 1138 | (no docstring) |
-| `route_id(route, cli, project)` | function | 1143 | (no docstring) |
-| `check_location(route, project)` | function | 1148 | (no docstring) |
-| `check_audit(receipt, number, row)` | function | 1153 | (no docstring) |
-| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 1162 | (no docstring) |
-| `settle(route, work, confirm, *, prior_route)` | function | 1178 | Record a trusted private audit of the exact last reservation, without dispatch. |
-| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1229 | Reserve one launch, mediate its writes and return only measured public evidence. |
-| `advance(route, selection, supervisor)` | function | 1692 | Advance one selected workflow under fresh authority in the supervisor's process. |
-| `main(argv)` | function | 1710 | (no docstring) |
+| `project(doc, node, pattern, outbound, *, depth)` | function | 375 | Return a comparable semantic projection or reject a missing guarantee. |
+| `check_envelope(envelope)` | function | 469 | (no docstring) |
+| `contract(doc, envelope, standalone, pattern, outbound, request)` | function | 474 | (no docstring) |
+| `protocol_facts(docs)` | function | 494 | (no docstring) |
+| `require(ok, correction)` | function | 533 | (no docstring) |
+| `at_checkout(repo, branch, project, *, directory)` | function | 543 | (no docstring) |
+| `outside_git(directory)` | function | 561 | (no docstring) |
+| `safe_name(name)` | function | 569 | (no docstring) |
+| `validate(route, work)` | function | 597 | (no docstring) |
+| `check_directories(route, roots)` | function | 615 | (no docstring) |
+| `replace_file(root, relative, data, authorize_edit)` | function | 626 | Replace at an anchored parent descriptor, including across authority rechecks. |
+| `save(state, book)` | function | 693 | (no docstring) |
+| `budget_balance(book, action)` | function | 697 | Count every reservation, including interrupted work. Never refund an uncertain launch. |
+| `milestone_usage(route)` | function | 715 | Return only aggregate charges and remaining authority to the trusted supervisor. |
+| `capacity(book)` | function | 725 | Every attempt consumes a startup. Older grants charge every attempt as a turn too. |
+| `ledger(state, limit, *, settling, max_startups, budget)` | function | 733 | (no docstring) |
+| `Peer` | class | 826 | Nonblocking newline framing with one deadline across all reads and writes. |
+| `Peer.ready(self, write)` | method | 838 | (no docstring) |
+| `Peer.send(self, message)` | method | 845 | (no docstring) |
+| `Peer.read(self)` | method | 855 | (no docstring) |
+| `Peer.call(self, method, **params)` | method | 869 | (no docstring) |
+| `connect(cli, repo, env, deadline)` | function | 889 | (no docstring) |
+| `catalog(peer, method, **params)` | function | 911 | (no docstring) |
+| `feature_list(peer, session)` | function | 925 | (no docstring) |
+| `server_list(peer, session, discovered)` | function | 937 | (no docstring) |
+| `agreement(observed, expected)` | function | 952 | (no docstring) |
+| `trace_ready(trace, route, session)` | function | 956 | Return false only for an absent rollout or an unfinished first line. |
+| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 981 | (no docstring) |
+| `write_request(peer, message, event, work, authorize_now)` | function | 1047 | (no docstring) |
+| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 1060 | (no docstring) |
+| `route_digest(route, project, cli, inode, mtime_ns)` | function | 1150 | (no docstring) |
+| `route_id(route, cli, project)` | function | 1155 | (no docstring) |
+| `check_location(route, project)` | function | 1160 | (no docstring) |
+| `check_audit(receipt, number, row)` | function | 1165 | (no docstring) |
+| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 1174 | (no docstring) |
+| `settle(route, work, confirm, *, prior_route)` | function | 1190 | Record a trusted private audit of the exact last reservation, without dispatch. |
+| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1241 | Reserve one launch, mediate its writes and return only measured public evidence. |
+| `advance(route, selection, supervisor)` | function | 1704 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 1722 | (no docstring) |
 
 ## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
 Components: commits.audit

@@ -1454,3 +1454,21 @@ def test_codex_protocol_exports(case, version, digest):
     variants.append(variants[0])
     with pytest.raises(ValueError):
         controller.protocol_facts(docs)
+
+
+@pytest.mark.parametrize("constraint", ["config", "envelope", "id", "selector"])
+def test_codex_outbound_constraints(case, constraint):
+    docs = schemas()
+    if constraint == "config":
+        config = docs["v2/ThreadStartParams.json"]["properties"]["config"]
+        config.update(properties={"features": {"type": "string"}})
+    elif constraint == "envelope":
+        docs["ClientRequest.json"]["oneOf"][0]["maxProperties"] = 1
+    elif constraint == "id":
+        docs["ClientRequest.json"]["definitions"]["RequestId"]["enum"] = ["1"]
+    else:
+        docs["DynamicToolCallResponse.json"]["oneOf"][0]["properties"] = {"contentItems": {"maxItems": 0}}
+    install_probe(Path(case.route["executable"]).resolve(), "0.177.4", docs)
+    with pytest.raises(case.controller.Blocked, match="Missing or incompatible Codex capability"):
+        case.drive()
+    assert not case.events("launch") and not list(case.state.iterdir())

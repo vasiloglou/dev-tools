@@ -364,6 +364,8 @@ class StatusMismatch(Incompatible):
 
 
 def options(shape):
+    if "enum" in shape:
+        expect(isinstance(shape["enum"], list) and shape["enum"])
     if "const" in shape:
         expect("enum" not in shape)
         return [shape["const"]]
@@ -389,6 +391,7 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
         if "oneOf" in shape:
             # DynamicToolCallResponse couples its union to an exclusive property selector.
             expect(pattern == CONTRACTS["item/tool/call"][2] and
+                   all(v.keys() <= {"title", "description", "required"} for v in shape["oneOf"]) and
                    sum(set(v["required"]) <= pattern.keys() for v in shape["oneOf"]) == 1)
             variants = [v for v in variants if "contentItems" in v.get("properties", {})]
         else:
@@ -456,14 +459,20 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
         if kind != "string" or not values or len(values) != len(STATUSES) or set(values) != STATUSES:
             raise StatusMismatch
     elif pattern == "config":
-        expect(kind == "object" and shape.get("additionalProperties", True) is True and not shape.get("required"))
+        expect(kind == "object" and shape.get("additionalProperties", True) is True
+               and not shape.get("required") and values is None and not shape.get("properties"))
     else:
         expect(kind == pattern and values is None)
     return nullable, kind, sorted(values) if values else None
 
 
+def check_envelope(envelope):
+    expect(envelope.get("type") == "object" and
+           envelope.keys() <= {"type", "title", "description", "required", "properties", "additionalProperties"})
+
+
 def contract(doc, envelope, standalone, pattern, outbound, request):
-    expect(envelope.get("type") == "object")
+    check_envelope(envelope)
     keys = {"method", "params"} | ({"id"} if request else set())
     required = set(envelope.get("required", []))
     expect(keys <= required and (not outbound or required == keys))
@@ -471,6 +480,8 @@ def contract(doc, envelope, standalone, pattern, outbound, request):
     expect(keys <= props.keys())
     if request:
         ids = resolve_shape(doc, props["id"])
+        if "anyOf" in ids:
+            expect(ids.keys() <= {"anyOf", "description", "title"})
         variants = [resolve_shape(doc, v) for v in ids.get("anyOf", [ids])]
         expect(any(v.get("type") == "integer" and not v.keys() - {"type", "format", "title", "description"}
                    for v in variants))
@@ -503,7 +514,8 @@ def protocol_facts(docs):
             pass
     try:
         initialized = methods(docs.get("ClientNotification.json", {})).get("initialized", {})
-        expect(initialized.get("type") == "object" and initialized.get("required") == ["method"])
+        check_envelope(initialized)
+        expect(initialized.get("required") == ["method"])
         for method, (name, params, response) in CONTRACTS.items():
             outbound = method != "item/tool/call"
             envelope = (commands if outbound else requests).get(method, {})
