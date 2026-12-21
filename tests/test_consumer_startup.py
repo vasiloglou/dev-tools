@@ -110,9 +110,15 @@ def verify_release_change(w, release, workflow, client):
     return version
 
 
-def remaining_entry_diagnostics(text, docs_dir="docs/components"):
+def remaining_entry_diagnostics(text, docs_dir="docs/components", verified=False):
+    """The entry diagnostics without the component-index warning. An unverified index gives exactly
+    one such warning; a verified one gives none (issue 261)."""
     lines = text.splitlines(keepends=True)
-    warning, = [line for line in lines if line.startswith(f"{docs_dir}/COMPONENTS.md: ")]
+    warnings = [line for line in lines if line.startswith(f"{docs_dir}/COMPONENTS.md: ")]
+    if verified:
+        assert not warnings, warnings
+        return text
+    warning, = warnings
     assert re.search(r": (missing_catalog|starter_with_source|entry_gap|unassigned|stale_output|"
                      r"missing_proof|stale_proof|unsupported_source|ambiguous_scope)\. .+retry search", warning)
     return "".join(line for line in lines if line != warning)
@@ -214,10 +220,10 @@ def consent(w, decision="allow", *extra, code=0):
     return setup(w, "permission", "--harness", w.client, "--decision", decision, *extra, code=code)
 
 
-def enter(w, docs_dir="docs/components"):
+def enter(w, docs_dir="docs/components", verified=False):
     result = setup(w, "resolve", "--harness", w.client, "--requested", w.workflow)
     assert result.stdout == w.workflow + "\n"
-    return remaining_entry_diagnostics(result.stderr, docs_dir)
+    return remaining_entry_diagnostics(result.stderr, docs_dir, verified)
 
 
 def invocation(w):
@@ -560,7 +566,7 @@ def test_t6_silence_never_arms_a_governed_turn(tmp_path):
         consent(world, decision)
         event(world)
         expected = "Monitoring off by local choice. Check mandatory evidence at entry.\n" if decision == "decline" else ""
-        assert enter(world, docs_dir) == expected
+        assert enter(world, docs_dir, verified=True) == expected  # procedural() verified this index
         proof = dict(session=SESSION, journal=str(box / "private-marker/absent.json"))
         refused(cli(project, release / FEATURE_COMMAND.with_name("governed.py"),
                     "enter", *args, data=proof, turn="unarmed"), "fresh")
