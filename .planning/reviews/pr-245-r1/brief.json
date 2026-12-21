@@ -1,0 +1,37 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The guard now validates the committed manifest and recomputes the identity using the optional prerequisite digest.",
+    "It retains branch and committed-file checks and requires integer version 1.",
+    "Both formats now allow the write.",
+    "Updated the adoption guide and rebuilt both plugins at 0.2.100.",
+    "Both installed plugins rejected valid prerequisite-bound approvals."
+  ],
+  "created": "2026-12-21T05:38:47.893423+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-245-r1/diff.patch",
+      "sha256": "3f1b37fd3aca18ae6289eedeaaac0de8cff8d28b29e77683b761dd14b5ac0212"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "97bd12936e8436e25abbc84e3a932ff40d1de17a5c1f36bdc07b51daf4192e92"
+    }
+  ],
+  "head": "f0902fa62634322b2298b965129e5e91035560f1",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "3215b1d28d1f0c27a2ec017c5e8fa95af6d464c9",
+    "head": "f0902fa62634322b2298b965129e5e91035560f1",
+    "number": 245,
+    "title": "Honor prerequisite-bound roadmap approvals in the write guard",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/245"
+  },
+  "question": "Does the roadmap write guard implement the approval contract for both plan-set formats in issue #244, and what regressions or omissions does this change introduce? Read only. Run no tests or project code on this Mac. Describe concrete inputs for the driver to reproduce on beast-3.",
+  "subject": "pr",
+  "version": 1
+}

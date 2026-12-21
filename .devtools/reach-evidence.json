@@ -10389,6 +10389,23 @@
         "stdout": ""
       }
     },
+    "14126b783f5abf83adcfdea9b15a1e1b856bb79f6aa9e7f149c81e91f6715867": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 244, roadmap_gate at 9a98cf00 line 789. Retain committed roadmap fact lookup and branch checks before reading the plan-set pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1418bc1cbd508370b80c31b11a38e9fdb22e4801b4f92dd55bee8175a0c291f2": {
       "base": {
         "argv": [
@@ -12235,6 +12252,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "17ab2c9689ee8e0c3e28845761aaf1e5d65c9da9931e2e9e0ebc266d1e2a3e27": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 244, roadmap_gate at 9a98cf00 line 836. Validate the pointer before reading its manifest and compare it with the identity recomputed from the plans and optional prerequisite digest. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -114539,6 +114573,23 @@
         "stdout": ""
       }
     },
+    "d9f29640547b1ed3ddf5a6914592a57ebf521d307b668353acbba9ad3f378dd7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 244, roadmap_gate at 9a98cf00 line 801. Retain the approved plan inventory and committed byte checks for both manifest formats. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d9fb90fff10372eedb0b7b3938136afceb64a48c952f513f740c024fbf067fd0": {
       "base": {
         "argv": [
@@ -125416,6 +125467,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "eec4f7a28bd9caf67632616852de360488aeed8837d33e26b561ea2994e1a17f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 244, roadmap_gate at 9a98cf00 line 841. Keep exact manifest fields and require integer version 1. Accept prerequisites_sha256 only as a lowercase SHA-256 digest bound to the pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
