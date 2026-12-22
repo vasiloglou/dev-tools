@@ -315,6 +315,28 @@ class HistoricalUsageTest(unittest.TestCase):
         self.assertEqual(report["coverage"]["observations"], 1)
         self.assertEqual(report["totals"]["fresh_input"]["known"], 10)
 
+    def test_claude_malformed_rows_follow_the_matching_file(self):
+        sibling = self.base / "project-two"
+        git(self.repo, "init", "-q", str(sibling))
+        folder = re.sub(r"[^A-Za-z0-9-]", "-", str(sibling))
+        trace = rows(self.claude / "projects" / folder / "other.jsonl", claude_message(sibling))
+        config = self.backfill_config()
+        config.write_text(json.dumps({**json.loads(config.read_text()), "claude_root": str(self.claude)}))
+        before = self.cli()
+        saved = self.backfill(config)
+        self.assertEqual(before["coverage"]["sources"]["claude"]["matched_files"], 0)
+        with trace.open("a") as stream:
+            stream.write("{truncated\n")
+        self.assertEqual(self.cli(), before)
+        self.assertEqual(self.backfill(config), saved)
+
+        # A later project row makes this a mixed transcript. Keep its diagnostic.
+        with trace.open("a") as stream:
+            stream.write(json.dumps(claude_message(self.repo, request="local", count=13)) + "\n")
+        mixed = self.backfill(config)["report"]
+        self.assertEqual(mixed["coverage"]["issues"]["malformed_rows"], 1)
+        self.assertEqual(mixed["totals"]["fresh_input"]["known"], 13)
+
     def test_claude_import_scopes_each_assistant_row_in_a_shared_transcript(self):
         foreign = self.base / "other"
         git(self.repo, "init", "-q", str(foreign))

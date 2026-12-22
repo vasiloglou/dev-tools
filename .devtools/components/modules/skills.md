@@ -139,84 +139,84 @@ Recover bounded project token observations from authorized local traces.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `serialize(value)` | function | 32 | (no docstring) |
-| `digest(value)` | function | 36 | (no docstring) |
-| `git(repo, *args)` | function | 42 | (no docstring) |
-| `worktree_roots(repo)` | function | 46 | (no docstring) |
-| `project_identity(worktree)` | function | 54 | (no docstring) |
-| `historical_map(repo, path)` | function | 59 | (no docstring) |
-| `git_owner(folder)` | function | 80 | (no docstring) |
-| `scope(cwd, roots, mappings, checksum)` | function | 87 | (no docstring) |
-| `unresolved_local_scope(cwd, roots)` | function | 101 | (no docstring) |
-| `source_paths(harness, root, roots, mappings)` | function | 108 | (no docstring) |
-| `decode(raw)` | function | 125 | (no docstring) |
-| `wanted_time(value, start, end)` | function | 132 | (no docstring) |
-| `counter(usage, key)` | function | 145 | (no docstring) |
-| `codex_observation(payload, metadata, issues, *, partial)` | function | 152 | (no docstring) |
-| `claude_observation(row, issues)` | function | 181 | (no docstring) |
-| `normalized(harness, observation, at, basis)` | function | 202 | (no docstring) |
-| `read_file(harness, path, roots, mappings, start, end, issues, *, window_fingerprint, native_session…` | function | 220 | (no docstring) |
-| `review_patterns()` | function | 345 | (no docstring) |
-| `review_inventory(repo)` | function | 353 | (no docstring) |
-| `equivalent(first, second)` | function | 381 | (no docstring) |
-| `select_evidence(files, issues)` | function | 386 | (no docstring) |
-| `summarize(events)` | function | 401 | (no docstring) |
-| `read_capture_state(path)` | function | 408 | (no docstring) |
-| `private_directory(path)` | function | 424 | (no docstring) |
-| `private_regular(info)` | function | 431 | (no docstring) |
-| `private_object(path)` | function | 437 | (no docstring) |
-| `delegated_time(value)` | function | 445 | (no docstring) |
-| `read_delegated(path, *, create)` | function | 452 | (no docstring) |
-| `read_launches(path, *, create)` | function | 476 | (no docstring) |
-| `launch_response_proof(row)` | function | 490 | (no docstring) |
-| `validate_launch_rows(attempt, scope)` | function | 494 | (no docstring) |
-| `validate_launches(state)` | function | 544 | (no docstring) |
-| `resolve_capture_bindings(captured, issues)` | function | 597 | (no docstring) |
-| `merge_capture(journal, repo, roots, observations, start, end, issues, *, state)` | function | 612 | (no docstring) |
-| `summary_tokens(harness, amounts)` | function | 664 | (no docstring) |
-| `validate_delegated(state)` | function | 680 | (no docstring) |
-| `delegated_model(row)` | function | 738 | (no docstring) |
-| `reconcile_native(rows, issues)` | function | 758 | (no docstring) |
-| `native_amount(row, bucket)` | function | 784 | (no docstring) |
-| `has_trace_gaps(problems)` | function | 795 | (no docstring) |
-| `merge_delegated(state, observations, *, project, start, end, driver_state, driver_source, issues)` | function | 799 | (no docstring) |
-| `native_families(state, project, driver_state, driver_source)` | function | 809 | (no docstring) |
-| `native_coverage(state, scopes, families, selected, rejected, start, end, *, unique_drivers)` | function | 847 | (no docstring) |
-| `reconcile_summaries(proposals)` | function | 932 | (no docstring) |
-| `combine_coverage(rows, *, by_source)` | function | 952 | (no docstring) |
-| `coverage_status(row)` | function | 974 | (no docstring) |
-| `launch_origin(row)` | function | 980 | (no docstring) |
-| `launch_inputs(scopes, native, driver, native_source, driver_source)` | function | 984 | Select independently bound records before including any of their observations. |
-| `reconcile_launch_rows(rows, issues)` | function | 1026 | (no docstring) |
-| `launch_proposals(attempt, retained, rejected, history, in_window, gaps)` | function | 1082 | Resolve each structured total against the call IDs its adapter actually covered. |
-| `cumulative_proposals(proposals)` | function | 1135 | Reduce overlapping totals to a single maximal proven membership per bucket. |
-| `attempt_tokens(rows, adjustments)` | function | 1189 | (no docstring) |
-| `merge_launches(state, observations, *, project, start, end, native_state, driver_state, driver_sour…` | function | 1201 | (no docstring) |
-| `build_snapshot(args, *, window_fingerprints)` | function | 1347 | (no docstring) |
-| `delegated_totals(events, summaries, *, level, milestone, phase, launch)` | function | 1424 | (no docstring) |
-| `mark_summary_detail(group, rows, summaries, *, launch)` | function | 1463 | (no docstring) |
-| `report(snapshot)` | function | 1472 | (no docstring) |
-| `write_private(path, snapshot)` | function | 1513 | (no docstring) |
-| `shape(value, required, optional)` | function | 1575 | (no docstring) |
-| `count_map(value, allowed)` | function | 1581 | (no docstring) |
-| `validate_observations(rows, start, end, *, native, launch)` | function | 1587 | (no docstring) |
-| `validate_native_snapshot(snapshot)` | function | 1645 | (no docstring) |
-| `validate_launch_snapshot(snapshot)` | function | 1678 | (no docstring) |
-| `read_snapshot(path, expected)` | function | 1749 | (no docstring) |
-| `validate_snapshot(snapshot, raw)` | function | 1761 | (no docstring) |
-| `direct_model(provider, model)` | function | 1809 | (no docstring) |
-| `ttl_minutes(ttl)` | function | 1817 | (no docstring) |
-| `read_prices(path)` | function | 1821 | (no docstring) |
-| `price_event(row, rates)` | function | 1856 | (no docstring) |
-| `usd(amount)` | function | 1882 | (no docstring) |
-| `price_summary(events, rates)` | function | 1886 | (no docstring) |
-| `scope_totals(events, rates)` | function | 1908 | (no docstring) |
-| `rollup(events, rates, *, native)` | function | 1942 | (no docstring) |
-| `replay(args)` | function | 1996 | (no docstring) |
-| `backfill_settings(repo, path)` | function | 2017 | Read the owner's bounded settings outside every project worktree. |
-| `backfill_coverage(settings, verified_report)` | function | 2052 | (no docstring) |
-| `verified_backfill(settings)` | function | 2103 | Retain immutable backfill versions and replay using the saved digest. |
-| `main(argv) -> int` | function | 2120 | (no docstring) |
+| `serialize(value)` | function | 36 | (no docstring) |
+| `digest(value)` | function | 40 | (no docstring) |
+| `git(repo, *args)` | function | 46 | (no docstring) |
+| `worktree_roots(repo)` | function | 50 | (no docstring) |
+| `project_identity(worktree)` | function | 58 | (no docstring) |
+| `historical_map(repo, path)` | function | 63 | (no docstring) |
+| `git_owner(folder)` | function | 84 | (no docstring) |
+| `scope(cwd, roots, mappings, checksum)` | function | 91 | (no docstring) |
+| `unresolved_local_scope(cwd, roots)` | function | 105 | (no docstring) |
+| `source_paths(harness, root, roots, mappings)` | function | 112 | (no docstring) |
+| `decode(raw)` | function | 129 | (no docstring) |
+| `wanted_time(value, start, end)` | function | 136 | (no docstring) |
+| `counter(usage, key)` | function | 149 | (no docstring) |
+| `codex_observation(payload, metadata, issues, *, partial)` | function | 156 | (no docstring) |
+| `claude_observation(row, issues)` | function | 185 | (no docstring) |
+| `normalized(harness, observation, at, basis)` | function | 206 | (no docstring) |
+| `read_file(harness, path, roots, mappings, start, end, issues, *, window_fingerprint, native_session…` | function | 224 | (no docstring) |
+| `review_patterns()` | function | 349 | (no docstring) |
+| `review_inventory(repo)` | function | 357 | (no docstring) |
+| `equivalent(first, second)` | function | 385 | (no docstring) |
+| `select_evidence(files, issues)` | function | 390 | (no docstring) |
+| `summarize(events)` | function | 405 | (no docstring) |
+| `read_capture_state(path)` | function | 412 | (no docstring) |
+| `private_directory(path)` | function | 428 | (no docstring) |
+| `private_regular(info)` | function | 435 | (no docstring) |
+| `private_object(path)` | function | 441 | (no docstring) |
+| `delegated_time(value)` | function | 449 | (no docstring) |
+| `read_delegated(path, *, create)` | function | 456 | (no docstring) |
+| `read_launches(path, *, create)` | function | 480 | (no docstring) |
+| `launch_response_proof(row)` | function | 494 | (no docstring) |
+| `validate_launch_rows(attempt, scope)` | function | 498 | (no docstring) |
+| `validate_launches(state)` | function | 548 | (no docstring) |
+| `resolve_capture_bindings(captured, issues)` | function | 601 | (no docstring) |
+| `merge_capture(journal, repo, roots, observations, start, end, issues, *, state)` | function | 616 | (no docstring) |
+| `summary_tokens(harness, amounts)` | function | 668 | (no docstring) |
+| `validate_delegated(state)` | function | 684 | (no docstring) |
+| `delegated_model(row)` | function | 742 | (no docstring) |
+| `reconcile_native(rows, issues)` | function | 762 | (no docstring) |
+| `native_amount(row, bucket)` | function | 788 | (no docstring) |
+| `has_trace_gaps(problems)` | function | 799 | (no docstring) |
+| `merge_delegated(state, observations, *, project, start, end, driver_state, driver_source, issues)` | function | 803 | (no docstring) |
+| `native_families(state, project, driver_state, driver_source)` | function | 813 | (no docstring) |
+| `native_coverage(state, scopes, families, selected, rejected, start, end, *, unique_drivers)` | function | 851 | (no docstring) |
+| `reconcile_summaries(proposals)` | function | 936 | (no docstring) |
+| `combine_coverage(rows, *, by_source)` | function | 956 | (no docstring) |
+| `coverage_status(row)` | function | 978 | (no docstring) |
+| `launch_origin(row)` | function | 984 | (no docstring) |
+| `launch_inputs(scopes, native, driver, native_source, driver_source)` | function | 988 | Select independently bound records before including any of their observations. |
+| `reconcile_launch_rows(rows, issues)` | function | 1030 | (no docstring) |
+| `launch_proposals(attempt, retained, rejected, history, in_window, gaps)` | function | 1086 | Resolve each structured total against the call IDs its adapter actually covered. |
+| `cumulative_proposals(proposals)` | function | 1139 | Reduce overlapping totals to a single maximal proven membership per bucket. |
+| `attempt_tokens(rows, adjustments)` | function | 1193 | (no docstring) |
+| `merge_launches(state, observations, *, project, start, end, native_state, driver_state, driver_sour…` | function | 1205 | (no docstring) |
+| `build_snapshot(args, *, window_fingerprints)` | function | 1351 | (no docstring) |
+| `delegated_totals(events, summaries, *, level, milestone, phase, launch)` | function | 1431 | (no docstring) |
+| `mark_summary_detail(group, rows, summaries, *, launch)` | function | 1470 | (no docstring) |
+| `report(snapshot)` | function | 1479 | (no docstring) |
+| `write_private(path, snapshot)` | function | 1520 | (no docstring) |
+| `shape(value, required, optional)` | function | 1582 | (no docstring) |
+| `count_map(value, allowed)` | function | 1588 | (no docstring) |
+| `validate_observations(rows, start, end, *, native, launch)` | function | 1594 | (no docstring) |
+| `validate_native_snapshot(snapshot)` | function | 1652 | (no docstring) |
+| `validate_launch_snapshot(snapshot)` | function | 1685 | (no docstring) |
+| `read_snapshot(path, expected)` | function | 1756 | (no docstring) |
+| `validate_snapshot(snapshot, raw)` | function | 1768 | (no docstring) |
+| `direct_model(provider, model)` | function | 1816 | (no docstring) |
+| `ttl_minutes(ttl)` | function | 1824 | (no docstring) |
+| `read_prices(path)` | function | 1828 | (no docstring) |
+| `price_event(row, rates)` | function | 1863 | (no docstring) |
+| `usd(amount)` | function | 1889 | (no docstring) |
+| `price_summary(events, rates)` | function | 1893 | (no docstring) |
+| `scope_totals(events, rates)` | function | 1915 | (no docstring) |
+| `rollup(events, rates, *, native)` | function | 1949 | (no docstring) |
+| `replay(args)` | function | 2003 | (no docstring) |
+| `backfill_settings(repo, path)` | function | 2024 | Read the owner's bounded settings outside every project worktree. |
+| `backfill_coverage(settings, verified_report)` | function | 2059 | (no docstring) |
+| `verified_backfill(settings)` | function | 2110 | Retain immutable backfill versions and replay using the saved digest. |
+| `main(argv) -> int` | function | 2127 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture

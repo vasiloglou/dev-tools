@@ -340,6 +340,18 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(run["observations"][0]["role"], "subagent")
         self.assertEqual(run["observations"][0]["tokens"]["fresh_input"], 13)
 
+    def test_claude_subagent_hook_scopes_mixed_transcript_by_row(self):
+        self.arm("phase-1")
+        self.hook("claude", "UserPromptSubmit", session="parent")
+        child = self.traces / "parent/subagents/agent-child.jsonl"
+        child.parent.mkdir(parents=True)
+        with mock.patch.object(self, "repo", self.base):
+            self.claude_prompt(child, "foreign", session="child-session", usage=900)
+        self.claude_prompt(child, "local", session="child-session", usage=13)
+        self.hook("claude", "SubagentStop", session="parent", path=child, agent="child")
+        row, = self.state()["runs"][0]["observations"]
+        self.assertEqual((row["role"], row["tokens"]["fresh_input"]), ("subagent", 13))
+
     def test_parent_usage_cannot_be_relabelled_and_late_children_are_visible(self):
         self.arm("phase-1")
         self.hook("codex", "UserPromptSubmit")

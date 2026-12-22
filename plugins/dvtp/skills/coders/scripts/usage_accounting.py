@@ -17,6 +17,10 @@ import sys
 import tempfile
 
 HARNESSES = ("codex", "claude")
+# Compiled by devtools.build_plugins.claude_scope_tables for standalone use.
+# Keys are the delegated and matched facts respectively.
+CLAUDE_FILE_SCOPE = {False: False, True: True}
+CLAUDE_IMPORT_DIAGNOSTICS = {False: False, True: True}
 BUCKETS = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
 WRITERS = {"agy": "agy-step-v1", "codex": "0.174.0-alpha.17", "claude": "2.1.334"}
 SHA = re.compile(r"[0-9a-f]{64}")
@@ -242,7 +246,7 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
                     return None, observations
             # Only a delegated trace needs file-level child corroboration. Ordinary
             # Claude transcripts can span checkouts, so scope each row below.
-            if harness == "claude" and native_session is not None:
+            if harness == "claude" and CLAUDE_FILE_SCOPE[native_session is not None]:
                 prefix = [first]
                 for line in stream:
                     try:
@@ -1370,16 +1374,19 @@ def build_snapshot(args, *, window_fingerprints=False):
         if root is None:
             continue
         manifest = set()
-        source_issues = Counter()
         for path in source_paths(harness, root, roots, mappings):
+            source_issues = Counter()
             fingerprint, observed = read_file(harness, path, roots, mappings, args.start, args.end, source_issues,
                                               window_fingerprint=window_fingerprints,
                                               partial=bool(delegated or launch))
+            # A matching directory prefix alone cannot attribute a broken line.
+            if harness == "claude" and not CLAUDE_IMPORT_DIAGNOSTICS[fingerprint is not None]:
+                source_issues.pop("malformed_rows", None)
+            issues.update(source_issues)
             if fingerprint:
                 manifest.add(fingerprint)
             observations.extend(observed)
         sources[harness] = {"writer": WRITERS[harness], "fingerprints": sorted(manifest)}
-        issues.update(source_issues)
     capture = None
     state, native_source = None, None
     driver_state, driver_source = None, None

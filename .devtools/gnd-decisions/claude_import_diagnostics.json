@@ -1,0 +1,27 @@
+{
+  "consumer": "devtools/build_plugins.py:claude_import_diagnostics",
+  "when": {
+    "matched": true
+  },
+  "rule": {
+    "id": "claude_import_diagnostics",
+    "type": "guarded",
+    "remedy": "matched=true",
+    "antecedent": [
+      {
+        "fact_type": "request",
+        "bind": {
+          "subject": "$subject"
+        }
+      }
+    ],
+    "consequent": {
+      "atom": {
+        "fact_type": "matched",
+        "bind": {
+          "subject": "$subject"
+        }
+      }
+    }
+  }
+}

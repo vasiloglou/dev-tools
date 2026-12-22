@@ -1,6 +1,40 @@
 {
   "rows": {
-    "68844ebc214bb7350c940ab0c7589a184725c36fcabe268be256c17cea76934c": {
+    "7837b34c5df1b66d3281a63540acc012258d7828a1b3f3be39d0407940f9b3e2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 build_snapshot at base line 1355. Keep path validation and launch scope checks before importing traces. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dc78bc86e7b01948c0ff48d39b37c56f77048b5200e9878702ff50fd2b36992e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 build_snapshot at base line 1403. Keep launch reconciliation after collecting file-specific diagnostics. Only matched Claude files contribute malformed row counts. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7fb81d1e2d3c1aeb060273fdc182d7446707e41b2fe143db8d3ae6e51589ae86": {
       "base": {
         "argv": [
           "--check"
@@ -17,7 +51,7 @@
         "stdout": ""
       }
     },
-    "c8accae60e137c45a86d581f68f9ce4669920e2b44113e98e21b5fbba10fff5f": {
+    "9ec860cf935a131ed82c04240a8c26468dabb37f5f1263042fbb933081d4a5f9": {
       "base": {
         "argv": [
           "--check"
@@ -34,7 +68,7 @@
         "stdout": ""
       }
     },
-    "a4576c7a28f3cd8b238f8469b5e9e7b76ec2426b16ca870321f9a20393c98542": {
+    "265713499e4382e84255a1f9ddcdb184e42d1d84eeaf6620704d1f389dd1f5be": {
       "base": {
         "argv": [
           "--check"
@@ -51,7 +85,7 @@
         "stdout": ""
       }
     },
-    "3eac8f35219fdf7c2d24d3f8dac142ded72ab447899d78ddf98da40f9b880983": {
+    "09ceae4677b2fa91da86acea6bdea7595bb003efb7797fa05f40fe63bd7755ee": {
       "base": {
         "argv": [
           "--check"
@@ -68,7 +102,7 @@
         "stdout": ""
       }
     },
-    "ffead3d34b3c6d9bf66761d435821585d2681ffacc50e0453ce958a9eca80697": {
+    "b17241d18c27fcfdf65f85797df516b4473035b8ecfcfb80195c00ab1e058574": {
       "base": {
         "argv": [
           "--check"
@@ -85,7 +119,7 @@
         "stdout": ""
       }
     },
-    "b6a6452ebc51cc32c440103c40da684f0aaf11a49255686782936c8ce763ec5d": {
+    "3eb01702d891b297d28b49b96e0b6b05446b3518e086b4b9d7f08f68a0684ecb": {
       "base": {
         "argv": [
           "--check"
@@ -102,7 +136,7 @@
         "stdout": ""
       }
     },
-    "9d6960dfb0118f2280829f9bd61e11b4d006a0f18f9c5b8864e6319d67947748": {
+    "810f4170034427392c128a52b229d511c7ccae6599ca3a85d01606bd8bc41fb3": {
       "base": {
         "argv": [
           "--check"
@@ -119,7 +153,7 @@
         "stdout": ""
       }
     },
-    "a58ccd0f7d5b16e5fbb27dd30ba2cddf5b28c7c0d306d93b81b961c6d57cebe0": {
+    "30d1e95c82d9b93f64d1e063576766ad4fd54f5d9ad60fc6ef174ea7deb59569": {
       "base": {
         "argv": [
           "--check"
@@ -136,7 +170,7 @@
         "stdout": ""
       }
     },
-    "c2831bf7ee7a2e5f63c10be68f30036cef9cbeb0e77a2f0a95c1b80e280ebc5b": {
+    "efb0e8bb3269571d4e87791ec7ada6b2017aa78e4383daff8892ca305eef9f30": {
       "base": {
         "argv": [
           "--check"
@@ -153,7 +187,7 @@
         "stdout": ""
       }
     },
-    "3f954615048ad11fc463e0c7adb66204101db1d8f558f306b944b964049f9161": {
+    "b9fbd88532233e05d95dc7e7a6a1702107c296963dc949c7684f3f8a2638de5b": {
       "base": {
         "argv": [
           "--check"

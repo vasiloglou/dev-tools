@@ -304,6 +304,26 @@ GND_CONSUMERS = (
 )
 
 
+def claude_file_scope(delegated: bool) -> bool:
+    """Does a Claude trace require file-level child corroboration?"""
+    from rules_check import decide
+    return decide("claude_file_scope", delegated=delegated)
+
+
+def claude_import_diagnostics(matched: bool) -> bool:
+    """Can this Claude file contribute malformed rows to a project import?"""
+    from rules_check import decide
+    return decide("claude_import_diagnostics", matched=matched)
+
+
+def claude_scope_tables() -> dict[str, dict[bool, bool]]:
+    """Compile both GND guards for the standalone reader, which runs without GND."""
+    return {
+        "CLAUDE_FILE_SCOPE": {flag: claude_file_scope(flag) for flag in (False, True)},
+        "CLAUDE_IMPORT_DIAGNOSTICS": {flag: claude_import_diagnostics(flag) for flag in (False, True)},
+    }
+
+
 def toolchain_outputs() -> dict[Path, bytes]:
     declaration = ROOT / "devtools/toolchain.json"
     shipped_declaration = ROOT / "skills/commit-checks/references/toolchain.json"

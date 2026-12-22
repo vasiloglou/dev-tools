@@ -30,6 +30,15 @@ SPEC.loader.exec_module(build_plugins)
 PLUGINS = sorted(build_plugins.PLUGINS)
 
 
+def test_claude_scope_rules_match_standalone_reader(monkeypatch):
+    monkeypatch.chdir(ROOT)
+    monkeypatch.syspath_prepend(str(ROOT / "plugins/dvtm/skills/components/scripts"))
+    expected = build_plugins.claude_scope_tables()
+    for root in (ROOT, *(ROOT / "plugins" / name for name in PLUGINS)):
+        reader = runpy.run_path(str(root / "skills/coders/scripts/usage_accounting.py"))
+        assert {name: reader[name] for name in expected} == expected
+
+
 def markdown(plugin: str):
     return sorted((ROOT / "plugins" / plugin).rglob("*.md"))
 
