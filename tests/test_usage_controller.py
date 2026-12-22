@@ -1557,6 +1557,12 @@ def test_inspect_codex_protocol_close(case, side, variant, answer):
     assert not case.events("launch") and not case.events("turn/start") and not list(case.state.iterdir())
 
 
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_runtime_guide(side):
+    guide = SCRIPTS.parents[2] / "plugins" / side / "skills/coders/SKILL.md"
+    assert "Node symlinks into any registered worktree" in guide.read_text()
+
+
 @pytest.mark.parametrize("source", ["current", "parent", "linked-node"])
 def test_probe_runtime_prefix(case, monkeypatch, source):
     # A package manager can itself be Git-managed. Only the external runtime is trusted.

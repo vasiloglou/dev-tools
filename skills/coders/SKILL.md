@@ -141,7 +141,7 @@ Set `installed_plugin_root` and `approved_checkout` to the trusted installation 
 python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex
 ```
 
-Plain inspection leaves the CLI unchecked. To check the protocol, select a trusted absolute executable and a trusted runtime PATH outside the checkout.
+Plain inspection leaves the CLI unchecked. To check the protocol, select a trusted absolute executable and a trusted runtime PATH outside the checkout. The probe skips PATH entries and Node symlinks into any registered worktree of this project. If the runtime check fails, use a Node installation outside those worktrees.
 
 ```sh
 python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex --executable "$absolute_codex"
