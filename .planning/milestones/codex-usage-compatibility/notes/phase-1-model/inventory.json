@@ -1,0 +1,81 @@
+{
+  "ambiguities": [],
+  "census": [
+    {
+      "disposition": "frontier",
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "reference_ids": [
+        "frontier:usage-accounting"
+      ]
+    },
+    {
+      "disposition": "frontier",
+      "path": "skills/coders/scripts/usage_capture.py",
+      "reference_ids": [
+        "frontier:usage-capture"
+      ]
+    },
+    {
+      "disposition": "frontier",
+      "path": "skills/coders/scripts/usage_controller.py",
+      "reference_ids": [
+        "frontier:usage-controller"
+      ]
+    },
+    {
+      "disposition": "frontier",
+      "path": "tests/test_usage_controller.py",
+      "reference_ids": [
+        "frontier:test-usage-controller"
+      ]
+    }
+  ],
+  "evidence": [],
+  "frontier": [
+    {
+      "detail": "Python syntax exceeds the static observation cap",
+      "frontier_id": "frontier:usage-accounting",
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "reason": "parse-error",
+      "sha256": "2540f8be8a129ac3af6aebc009918d82f77dd39e6e7bf2ae071d06187f2e0465"
+    },
+    {
+      "detail": "dynamic namespace construction cannot be recovered statically",
+      "frontier_id": "frontier:usage-capture",
+      "path": "skills/coders/scripts/usage_capture.py",
+      "reason": "dynamic-construct",
+      "sha256": "fd29f2cd9a222d48bf3f4b7ca854ffdce5cd88c226ca2b40098cdf41fa61a707"
+    },
+    {
+      "detail": "dynamic namespace construction cannot be recovered statically",
+      "frontier_id": "frontier:usage-controller",
+      "path": "skills/coders/scripts/usage_controller.py",
+      "reason": "dynamic-construct",
+      "sha256": "63d66db8ec7f307d4798fe5b753eaa5a0384120945505e45293f75f5367061db"
+    },
+    {
+      "detail": "dynamic namespace construction cannot be recovered statically",
+      "frontier_id": "frontier:test-usage-controller",
+      "path": "tests/test_usage_controller.py",
+      "reason": "dynamic-construct",
+      "sha256": "33dd817c5b4717c0d8adfe443adc1ab9145f104cef629aec049c8b3a0da7c25b"
+    }
+  ],
+  "scope": {
+    "excluded_roots": [],
+    "max_file_bytes": 2097152,
+    "max_files": 10000,
+    "max_total_bytes": 33554432,
+    "repository_root": "/private/tmp/dev-tools-256.XaW5TI/recovery",
+    "selected_roots": [
+      {
+        "category": "source",
+        "path": "skills/coders/scripts"
+      },
+      {
+        "category": "test",
+        "path": "tests"
+      }
+    ]
+  }
+}

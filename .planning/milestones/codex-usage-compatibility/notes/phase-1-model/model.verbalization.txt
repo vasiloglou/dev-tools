@@ -1,0 +1,29 @@
+=== Header ===
+Complete deterministic ORM review; version=2 model_id=null source={"kind":"codebase"}
+
+=== Object Types ===
+[object-type:decision] Decision is a value of type String. canonical={"id":"decision","kind":"value","name":"Decision","primitive":"String"}
+[object-type:reading] Reading is a value of type String. canonical={"id":"reading","kind":"value","name":"Reading","primitive":"String"}
+[object-type:signal] Signal is a value of type String. canonical={"id":"signal","kind":"value","name":"Signal","primitive":"String"}
+
+=== Fact Types ===
+[fact-type:allowed] Decision is allowed. reading="{Decision} is allowed" canonical={"id":"allowed","reading":"{Decision} is allowed"}
+[role:allowed:decision] decision is played by Decision. canonical={"object_type":"decision","role_name":"decision"}
+[fact-type:observed] Signal has Reading. reading="{Signal} has {Reading}" canonical={"id":"observed","reading":"{Signal} has {Reading}"}
+[role:observed:signal] signal is played by Signal. canonical={"object_type":"signal","role_name":"signal"}
+[role:observed:reading] reading is played by Reading. canonical={"object_type":"reading","role_name":"reading"}
+
+=== Operations ===
+[operation:codex_protocol] Decision is allowed. Parameters: decision: decision. source=user-supplied status=confirmed canonical={"id":"codex_protocol","parameters":[{"name":"decision","object_type":"decision"}],"provenance":{"added_at_step":"7d"},"reading":"{Decision} is allowed","source":"user-supplied","status":"confirmed"}
+[operation-precondition:codex_protocol:pin] Before this operation may fire, observed(signal="banner", reading="0.177.4") must hold. [from user-supplied, confirmed; modality=alethic] index=0 canonical={"id":"pin","modality":"alethic","provenance":{"added_at_step":"7d"},"require":[{"bind":{"reading":"0.177.4","signal":"banner"},"fact_type":"observed"}],"source":"user-supplied","status":"confirmed"}
+[operation-effect:codex_protocol:0] assert allowed(decision=decision). canonical={"assert":{"bind":{"decision":"$decision"},"fact_type":"allowed"}}
+[operation-frame:codex_protocol] Deltas to the fact types this operation touches are graded alethic. modality=alethic canonical={"modality":"alethic"}
+[operation:codex_route_identity] Decision is allowed. Parameters: decision: decision. source=user-supplied status=confirmed canonical={"id":"codex_route_identity","parameters":[{"name":"decision","object_type":"decision"}],"provenance":{"added_at_step":"7d"},"reading":"{Decision} is allowed","source":"user-supplied","status":"confirmed"}
+[operation-precondition:codex_route_identity:version] Before this operation may fire, observed(signal="banner", reading="0.177.4") must hold. [from user-supplied, confirmed; modality=alethic] index=0 canonical={"id":"version","modality":"alethic","provenance":{"added_at_step":"7d"},"require":[{"bind":{"reading":"0.177.4","signal":"banner"},"fact_type":"observed"}],"source":"user-supplied","status":"confirmed"}
+[operation-precondition:codex_route_identity:header] Before this operation may fire, observed(signal="session", reading="equal") and observed(signal="cwd", reading="equal") and observed(signal="provider", reading="openai") and observed(signal="cli", reading="0.177.4") must hold. [from user-supplied, confirmed; modality=alethic] index=1 canonical={"id":"header","modality":"alethic","provenance":{"added_at_step":"7d"},"require":[{"bind":{"reading":"equal","signal":"session"},"fact_type":"observed"},{"bind":{"reading":"equal","signal":"cwd"},"fact_type":"observed"},{"bind":{"reading":"openai","signal":"provider"},"fact_type":"observed"},{"bind":{"reading":"0.177.4","signal":"cli"},"fact_type":"observed"}],"source":"user-supplied","status":"confirmed"}
+[operation-effect:codex_route_identity:0] assert allowed(decision=decision). canonical={"assert":{"bind":{"decision":"$decision"},"fact_type":"allowed"}}
+[operation-frame:codex_route_identity] Deltas to the fact types this operation touches are graded alethic. modality=alethic canonical={"modality":"alethic"}
+[operation:codex_usage_evidence] Decision is allowed. Parameters: decision: decision. source=user-supplied status=confirmed canonical={"id":"codex_usage_evidence","parameters":[{"name":"decision","object_type":"decision"}],"provenance":{"added_at_step":"7d"},"reading":"{Decision} is allowed","source":"user-supplied","status":"confirmed"}
+[operation-precondition:codex_usage_evidence:proof] Before this operation may fire, observed(signal="turn", reading="equal") and observed(signal="terminal", reading="completed") and observed(signal="error", reading="absent") and observed(signal="minimum_observations", reading="1") and observed(signal="issues", reading="0") and observed(signal="model", reading="equal") must hold. [from user-supplied, confirmed; modality=alethic] index=0 canonical={"id":"proof","modality":"alethic","provenance":{"added_at_step":"7d"},"require":[{"bind":{"reading":"equal","signal":"turn"},"fact_type":"observed"},{"bind":{"reading":"completed","signal":"terminal"},"fact_type":"observed"},{"bind":{"reading":"absent","signal":"error"},"fact_type":"observed"},{"bind":{"reading":"1","signal":"minimum_observations"},"fact_type":"observed"},{"bind":{"reading":"0","signal":"issues"},"fact_type":"observed"},{"bind":{"reading":"equal","signal":"model"},"fact_type":"observed"}],"source":"user-supplied","status":"confirmed"}
+[operation-effect:codex_usage_evidence:0] assert allowed(decision=decision). canonical={"assert":{"bind":{"decision":"$decision"},"fact_type":"allowed"}}
+[operation-frame:codex_usage_evidence] Deltas to the fact types this operation touches are graded alethic. modality=alethic canonical={"modality":"alethic"}

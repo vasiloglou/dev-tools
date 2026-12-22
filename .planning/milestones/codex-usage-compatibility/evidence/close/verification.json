@@ -1,0 +1,91 @@
+{
+  "head": "2419a8667fdef145ffb5cbb202eeef6433ec291a",
+  "approval_sha256": "4636ecc0581e15ce9346e29a3140b4dea94631845a5de93b4295a21a0c6766e7",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py -k inspect_codex_protocol",
+      "exit": 0,
+      "output": "52 passed, 191 deselected in 35.49s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py",
+      "exit": 0,
+      "output": "243 passed in 214.85s (0:03:34)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py tests/test_process_roadmap_dispatch.py tests/test_usage_journey.py",
+      "exit": 0,
+      "output": "266 passed in 236.96s (0:03:56)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base $(git merge-base origin/main HEAD)",
+      "exit": 0,
+      "output": "No output"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "enforced cumulative: 1 obligations, 0 missing / 17 commits checked"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py::test_codex_route_identity",
+      "exit": 0,
+      "output": "9 passed in 5.31s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py::test_codex_usage_evidence",
+      "exit": 0,
+      "output": "29 passed in 31.37s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_codex_compatibility_diagnostics",
+      "exit": 0,
+      "output": "7 passed in 11.77s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py::test_codex_protocol_exports",
+      "exit": 0,
+      "output": "2 passed in 2.96s"
+    }
+  ],
+  "slow": {
+    "command": "bash devtools/ci_local.sh parity",
+    "trigger": "Focused paired installation check on beast-3 at phase verification and close",
+    "reason": "Both plugins ship the controller and supervisor guidance"
+  },
+  "round": 1,
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "No code changed after record 002. The phase factored out require_stable and check_envelope. The remaining model design question is carried under F6."
+  },
+  "sweep": {
+    "- Close sweep. What evidence distinguishes configuration drift from a protocol mismatch?": {
+      "answer": "O1 and O2 change the schema at the same CLI version and refuse before a server starts. O4 and the downstream preflight cases vary effective flags, registrations or capabilities after a compatible probe. Order alone has no effect. Only confirmed configuration drift can trigger one authorized retry with capacity. The two historical inventory refusals do not establish their cause."
+    },
+    "- Close sweep. Which protocol checks ran on real executables and which versions have measured turn evidence?": {
+      "answer": "Both installed copies invoked only --version and the experimental schema export with 0.177.4 and 0.179.0 on beast-3. See evidence/close/observations.json for four results and independent call counts. The O3 tests exercise synthetic qualification and edits. Only 0.177.4 has earlier live evidence in unattended-phase-progress/evidence/phase-2/pilot.md. The owner excepted the development driver capture for phase 1. No live qualification here."
+    },
+    "- F6, owner at the next controller milestone. Should the contract tables become finer model observations and the temporary directory policy be generalized? The three approved operations and the private probe boundary limit this phase.": {
+      "deferred": "Both binary checks now call require_stable. Moving the host contract tables into the model and generalizing the private temporary directory would change the three-operation design approved at ddbeaab2. See phase-1-r1 F6.",
+      "owner": "dev-tools owner",
+      "target": "Next controller milestone, design review before the spec gate"
+    },
+    "- cost-source, next planning decision or close. Why did source add 4918 lines against 635, and how can we narrow the next addition?": {
+      "answer": "The 82e30640 to f74aa1af comparison in evidence/phase-1/cost.json includes 1,700 lines of reach evidence and 1,482 lines of roadmap dispatch, roadmap and worker code alone. Against frozen 80cd27ce the controller adds 603 lines. Freeze the integration base before the next estimate and separate generated inventory from handwritten changes."
+    },
+    "- cost-tests, next planning decision or close. Why did tests add 2232 lines against 610, and how can we narrow the next addition?": {
+      "answer": "The original comparison includes 1,443 lines in test_process_roadmap.py alone. The six Python test files in git diff --numstat 80cd27ce..2419a866 add 543 lines. Estimate against the integrated parent and count imported tests separately. See evidence/phase-1/cost.json and record 002."
+    },
+    "What evidence distinguishes configuration drift from a protocol mismatch?": {
+      "answer": "O1 and O2 change the schema at the same CLI version and refuse before a server starts. O4 and the downstream preflight cases vary effective flags, registrations or capabilities after a compatible probe. Order alone has no effect. Only confirmed configuration drift can trigger one authorized retry with capacity. The two historical inventory refusals do not establish their cause."
+    },
+    "Which protocol checks ran on real executables and which versions have measured turn evidence?": {
+      "answer": "Both installed copies invoked only --version and the experimental schema export with 0.177.4 and 0.179.0 on beast-3. See evidence/close/observations.json for four results and independent call counts. The O3 tests exercise synthetic qualification and edits. Only 0.177.4 has earlier live evidence in unattended-phase-progress/evidence/phase-2/pilot.md. The owner excepted the development driver capture for phase 1. No live qualification here."
+    }
+  }
+}

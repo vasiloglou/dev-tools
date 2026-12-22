@@ -1,0 +1,116 @@
+[
+  {
+    "operation": "codex_protocol",
+    "signal": "completion_thread",
+    "before": "required",
+    "after": "optional",
+    "original_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d",
+    "baseline": {
+      "case": "test_inspect_codex_protocol[P10-dvtp]",
+      "exit": 0,
+      "stderr_empty": true,
+      "verdict": "matched"
+    },
+    "negative": {
+      "case": "test_inspect_codex_protocol[P10-dvtp]",
+      "exit": 0,
+      "stderr_empty": true,
+      "verdict": "matched"
+    },
+    "mutation": {
+      "case": "test_inspect_codex_protocol[P10-dvtp]",
+      "exit": 1,
+      "stderr_empty": true,
+      "verdict": "assertion rejected"
+    },
+    "bypass": {
+      "case": "test_inspect_codex_protocol[P10-dvtp]",
+      "exit": 1,
+      "stderr_empty": true,
+      "verdict": "assertion rejected"
+    },
+    "rollback": {
+      "case": "test_inspect_codex_protocol[P10-dvtp]",
+      "exit": 0,
+      "stderr_empty": true,
+      "verdict": "matched"
+    },
+    "restored_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d"
+  },
+  {
+    "operation": "codex_route_identity",
+    "signal": "banner",
+    "before": "equal",
+    "after": "different",
+    "original_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d",
+    "baseline": {
+      "case": "test_codex_usage_evidence[0.179.0]",
+      "exit": 0,
+      "stderr_empty": true,
+      "verdict": "matched"
+    },
+    "negative": {
+      "case": "test_codex_route_identity[banner]",
+      "exit": 0,
+      "stderr_empty": true,
+      "verdict": "matched"
+    },
+    "mutation": {
+      "case": "test_codex_usage_evidence[0.179.0]",
+      "exit": 1,
+      "stderr_empty": true,
+      "verdict": "assertion rejected"
+    },
+    "bypass": {
+      "case": "test_codex_route_identity[banner]",
+      "exit": 1,
+      "stderr_empty": true,
+      "verdict": "assertion rejected"
+    },
+    "rollback": {
+      "case": "test_codex_usage_evidence[0.179.0]",
+      "exit": 0,
+      "stderr_empty": true,
+      "verdict": "matched"
+    },
+    "restored_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d"
+  },
+  {
+    "operation": "codex_usage_evidence",
+    "signal": "minimum_observations",
+    "before": "1",
+    "after": "2",
+    "original_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d",
+    "baseline": {
+      "case": "test_codex_usage_evidence[0.179.0]",
+      "exit": 0,
+      "stderr_empty": true,
+      "verdict": "matched"
+    },
+    "negative": {
+      "case": "test_codex_usage_evidence[trace-model]",
+      "exit": 0,
+      "stderr_empty": true,
+      "verdict": "matched"
+    },
+    "mutation": {
+      "case": "test_codex_usage_evidence[0.179.0]",
+      "exit": 1,
+      "stderr_empty": true,
+      "verdict": "assertion rejected"
+    },
+    "bypass": {
+      "case": "test_codex_usage_evidence[trace-model]",
+      "exit": 1,
+      "stderr_empty": true,
+      "verdict": "assertion rejected"
+    },
+    "rollback": {
+      "case": "test_codex_usage_evidence[0.179.0]",
+      "exit": 0,
+      "stderr_empty": true,
+      "verdict": "matched"
+    },
+    "restored_sha256": "a7a380cb3305f9435cecaabc923ee84a11e3f1b1a41ca2a0f213de16707b368d"
+  }
+]

@@ -16,7 +16,7 @@ import pytest
 
 from fixture_git import git_path
 from test_release_plugins import (
-    CELLS, COPIED, MIGRATION, ROOT, RUNNER, SIDES, break_route, drop_export, git, output_state,
+    CELLS, COPIED, MIGRATION, PROTOCOL, ROOT, RUNNER, SIDES, break_route, drop_export, git, output_state,
     paired_addition, rebuild, review_append,
 )
 
@@ -45,7 +45,8 @@ def repo(tmp_path):
     for name in COPIED:
         shutil.copytree(ROOT / name, tmp_path / name, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
     (tmp_path / CELLS).parent.mkdir(parents=True)
-    for name in (".gitignore", "CONTRIBUTING.md", CELLS):
+    (tmp_path / PROTOCOL).parent.mkdir(parents=True)
+    for name in (".gitignore", "CONTRIBUTING.md", CELLS, PROTOCOL):
         shutil.copy2(ROOT / name, tmp_path / name)
     git(tmp_path, "init", "-q", "--template=", "-b", "main")
     return tmp_path
@@ -1639,7 +1640,7 @@ try:
     code = 0
 except SystemExit as result:
     code = result.code or 0
-if sys.argv[1:2] == ["inspect"] and code == {broken_status}:
+if "--executable" in sys.argv and code == {broken_status}:
     code = {1 if broken_status == 0 else 0}
 raise SystemExit(code)
 """)

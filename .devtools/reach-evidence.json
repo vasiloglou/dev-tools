@@ -1,5 +1,22 @@
 {
   "rows": {
+    "60e6225d823011866534c807bf5faf5bac412c2d7edcbad62981694aa9752412": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 256. The drive arm at base lines 815\u2013817 still verifies the thread, rejects reused sessions and measures the turn. A new pre-connect identity check handles a changed executable after reservation. Replay both plugin builds and test the refusal in test_codex_route_identity[retarget].",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "00002eb642afd184dddb9ce105ef4a33c5aaf0bb60389531dbb54615868ed95e": {
       "base": {
         "argv": [

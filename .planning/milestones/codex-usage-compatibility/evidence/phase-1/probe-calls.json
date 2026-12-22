@@ -1,0 +1,74 @@
+[
+  {
+    "side": "dvtp",
+    "banner": "codex-cli 0.177.4",
+    "commands": [
+      [
+        "--version"
+      ],
+      [
+        "app-server",
+        "generate-json-schema",
+        "--experimental",
+        "--out",
+        "schema"
+      ]
+    ],
+    "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308",
+    "exit": 0
+  },
+  {
+    "side": "dvtp",
+    "banner": "codex-cli 0.179.0",
+    "commands": [
+      [
+        "--version"
+      ],
+      [
+        "app-server",
+        "generate-json-schema",
+        "--experimental",
+        "--out",
+        "schema"
+      ]
+    ],
+    "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d",
+    "exit": 0
+  },
+  {
+    "side": "dvtm",
+    "banner": "codex-cli 0.177.4",
+    "commands": [
+      [
+        "--version"
+      ],
+      [
+        "app-server",
+        "generate-json-schema",
+        "--experimental",
+        "--out",
+        "schema"
+      ]
+    ],
+    "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308",
+    "exit": 0
+  },
+  {
+    "side": "dvtm",
+    "banner": "codex-cli 0.179.0",
+    "commands": [
+      [
+        "--version"
+      ],
+      [
+        "app-server",
+        "generate-json-schema",
+        "--experimental",
+        "--out",
+        "schema"
+      ]
+    ],
+    "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d",
+    "exit": 0
+  }
+]

@@ -1,0 +1,343 @@
+{
+  "base": "b5a909389a92a603404908c29993f4a46f9f833f",
+  "head": "da68ac78d72c7875149f875e44aabd0b59d534c6",
+  "host": "beast-3",
+  "python": "3.11.18",
+  "parity": {
+    "command": "bash devtools/ci_local.sh parity",
+    "exit": 0,
+    "output": "plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=bc7c31a220cde795b15b483fbaccea8033dff91df17d52ebcc78eeb2e8780d6b"
+  },
+  "supplemental": {
+    "mutation": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugin_parity.py -k 'controller or progress or opposite_provider'",
+      "exit": 0,
+      "output": "21 passed, 348 deselected in 97.68s (0:01:37)"
+    },
+    "release": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_release_plugins.py::test_parity_behavior_before_tag",
+      "exit": 0,
+      "output": "12 passed in 153.80s (0:02:33)"
+    },
+    "audit": {
+      "command": "\"$P/bin/dvt-python\" \"$P/skills/process-phase/scripts/phase_tool.py\" reader-audit --source skills/coders/scripts/usage_controller.py --reader read_protocol --consumer probe_codex --format json --body-parameter directory",
+      "exit": 0,
+      "output": "ok=True"
+    },
+    "proof": {
+      "command": "cd ../recovery && \"$DVT_PYTHON\" challenge_close.py ../final",
+      "exit": 0,
+      "output": "codex_usage_evidence verified"
+    },
+    "changed": {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+      "exit": 0,
+      "output": "changed against origin/main (b5a9093): 104 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    "reach": {
+      "command": "\"$P/bin/dvt-python\" \"$P/skills/commit-checks/scripts/reach_gate.py\" phase --target origin/main --state .planning/milestones/codex-usage-compatibility/notes/reach-start.json",
+      "exit": 0,
+      "output": "evidence_ok=True"
+    },
+    "status": {
+      "command": "uv run --no-project --python 3.11 python devtools/release_plugins.py status",
+      "exit": 1,
+      "output": "0.2.112 is ready: after the merge, run `release_plugins.py tag` on main"
+    },
+    "integration": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k 'issue_246 and (observer or journal_is_read_only or plugin_cache_read)'",
+      "exit": 0,
+      "output": "11 passed, 83 deselected in 9.42s"
+    },
+    "repairs": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py -k 'inspect_codex_protocol_close or probe_runtime_prefix' --tb=short",
+      "exit": 0,
+      "output": "36 passed, 242 deselected in 14.03s"
+    }
+  },
+  "inspections": [
+    {
+      "provider": "dvtp",
+      "version": "0.177.4",
+      "wall_seconds": 0.415,
+      "exit": 0,
+      "stdout": "Codex CLI 0.177.4 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+      "stderr": "",
+      "executable_sha256": "6d04966587a2a8e4673cb93d1e2ea42c750b272b30abfa03c69e70a32012dd53",
+      "controller_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015",
+      "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308"
+    },
+    {
+      "provider": "dvtp",
+      "version": "0.179.0",
+      "wall_seconds": 0.506,
+      "exit": 0,
+      "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+      "stderr": "",
+      "executable_sha256": "f9b71b1aa583ce0044f5b064997068db96696706e1922eff0dd071e25d9e6004",
+      "controller_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015",
+      "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d"
+    },
+    {
+      "provider": "dvtm",
+      "version": "0.177.4",
+      "wall_seconds": 0.303,
+      "exit": 0,
+      "stdout": "Codex CLI 0.177.4 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+      "stderr": "",
+      "executable_sha256": "6d04966587a2a8e4673cb93d1e2ea42c750b272b30abfa03c69e70a32012dd53",
+      "controller_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015",
+      "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308"
+    },
+    {
+      "provider": "dvtm",
+      "version": "0.179.0",
+      "wall_seconds": 0.381,
+      "exit": 0,
+      "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+      "stderr": "",
+      "executable_sha256": "f9b71b1aa583ce0044f5b064997068db96696706e1922eff0dd071e25d9e6004",
+      "controller_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015",
+      "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d"
+    }
+  ],
+  "replay": [
+    {
+      "side": "dvtp",
+      "banner": "codex-cli 0.177.4",
+      "commands": [
+        [
+          "--version"
+        ],
+        [
+          "app-server",
+          "generate-json-schema",
+          "--experimental",
+          "--out",
+          "schema"
+        ]
+      ],
+      "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308",
+      "exit": 0
+    },
+    {
+      "side": "dvtp",
+      "banner": "codex-cli 0.179.0",
+      "commands": [
+        [
+          "--version"
+        ],
+        [
+          "app-server",
+          "generate-json-schema",
+          "--experimental",
+          "--out",
+          "schema"
+        ]
+      ],
+      "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d",
+      "exit": 0
+    },
+    {
+      "side": "dvtm",
+      "banner": "codex-cli 0.177.4",
+      "commands": [
+        [
+          "--version"
+        ],
+        [
+          "app-server",
+          "generate-json-schema",
+          "--experimental",
+          "--out",
+          "schema"
+        ]
+      ],
+      "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308",
+      "exit": 0
+    },
+    {
+      "side": "dvtm",
+      "banner": "codex-cli 0.179.0",
+      "commands": [
+        [
+          "--version"
+        ],
+        [
+          "app-server",
+          "generate-json-schema",
+          "--experimental",
+          "--out",
+          "schema"
+        ]
+      ],
+      "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d",
+      "exit": 0
+    }
+  ],
+  "review_history": {
+    "exit": 1,
+    "unreviewed": [
+      ".devtools/components/COMPONENTS.md",
+      ".devtools/components/modules/skills.md",
+      ".devtools/components/scope-rulings/ci-local.json",
+      ".devtools/components/scope.json",
+      ".devtools/components/verification.json",
+      ".devtools/reach-evidence.json",
+      "devtools/PLUGIN_VERSION",
+      "devtools/ci_local.sh",
+      "devtools/plugin_parity.py",
+      "devtools/release_plugins.py",
+      "plugins/dvtm/.claude-plugin/plugin.json",
+      "plugins/dvtm/skills/coders/scripts/usage_controller.py",
+      "plugins/dvtp/.claude-plugin/plugin.json",
+      "plugins/dvtp/skills/coders/scripts/usage_controller.py",
+      "skills/coders/scripts/usage_controller.py",
+      "tests/fixtures/plugin-parity/cells.json",
+      "tests/test_usage_controller.py"
+    ]
+  },
+  "reader_audit": {
+    "source": "skills/coders/scripts/usage_controller.py",
+    "reader": "read_protocol",
+    "consumer": "probe_codex",
+    "inspected": {
+      "read_protocol": 266,
+      "schema_files": 274,
+      "protocol_facts": 579,
+      "project": 419,
+      "expect": 394,
+      "properties": 412,
+      "options": 403,
+      "resolve_shape": 316,
+      "contract": 559,
+      "check_envelope": 547,
+      "methods": 341,
+      "time_left": 108,
+      "probe_codex": 236
+    },
+    "sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015"
+  },
+  "model_challenges": [
+    {
+      "operation": "codex_protocol",
+      "signal": "completion_thread",
+      "before": "required",
+      "after": "optional",
+      "original_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015",
+      "baseline": {
+        "case": "test_inspect_codex_protocol[P1-dvtp]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "negative": {
+        "case": "test_inspect_codex_protocol[P10-dvtp]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "mutation": {
+        "case": "test_inspect_codex_protocol[P10-dvtp]",
+        "exit": 1,
+        "stderr_empty": true,
+        "verdict": "assertion rejected"
+      },
+      "bypass": {
+        "case": "test_inspect_codex_protocol[P10-dvtp]",
+        "exit": 1,
+        "stderr_empty": true,
+        "verdict": "assertion rejected"
+      },
+      "rollback": {
+        "case": "test_inspect_codex_protocol[P10-dvtp]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "rollback_positive": {
+        "case": "test_inspect_codex_protocol[P1-dvtp]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "restored_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015"
+    },
+    {
+      "operation": "codex_route_identity",
+      "signal": "banner",
+      "before": "equal",
+      "after": "different",
+      "original_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015",
+      "baseline": {
+        "case": "test_codex_usage_evidence[0.179.0]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "negative": {
+        "case": "test_codex_route_identity[banner]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "mutation": {
+        "case": "test_codex_usage_evidence[0.179.0]",
+        "exit": 1,
+        "stderr_empty": true,
+        "verdict": "assertion rejected"
+      },
+      "bypass": {
+        "case": "test_codex_route_identity[banner]",
+        "exit": 1,
+        "stderr_empty": true,
+        "verdict": "assertion rejected"
+      },
+      "rollback": {
+        "case": "test_codex_usage_evidence[0.179.0]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "restored_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015"
+    },
+    {
+      "operation": "codex_usage_evidence",
+      "signal": "minimum_observations",
+      "before": "1",
+      "after": "2",
+      "original_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015",
+      "baseline": {
+        "case": "test_codex_usage_evidence[0.179.0]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "negative": {
+        "case": "test_codex_usage_evidence[trace-model]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "mutation": {
+        "case": "test_codex_usage_evidence[0.179.0]",
+        "exit": 1,
+        "stderr_empty": true,
+        "verdict": "assertion rejected"
+      },
+      "bypass": {
+        "case": "test_codex_usage_evidence[trace-model]",
+        "exit": 1,
+        "stderr_empty": true,
+        "verdict": "assertion rejected"
+      },
+      "rollback": {
+        "case": "test_codex_usage_evidence[0.179.0]",
+        "exit": 0,
+        "stderr_empty": true,
+        "verdict": "matched"
+      },
+      "restored_sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015"
+    }
+  ]
+}

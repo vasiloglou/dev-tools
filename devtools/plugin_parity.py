@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "ae9bcdde2200106bad932feb4fe715b3c9157077a6249566c6513dff00b689b0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "c5e8654352a27e7765fb1547f04a9733592ae53ad591c6bb1512d9d9e36b8fb6"
+CASE_SHA256 = "e3c4ca9c3b4d6bbc2c7c0e6bdc65c6fb820d0e48fb86934d4737047ce5111d6c"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1776,6 +1776,31 @@ print(sys.argv[1])
         before = self.worktree()
         out, _ = command(path, *args, "codex")
         _, err = command(path, *args, "claude", code=1, reason="Select the supported Codex client.")
+        # The frozen no-turn export is copied beside the worker, outside both installations.
+        fixture = Path(__file__).with_name("protocol.json")
+        cli = fixture.with_name("probe-codex")
+        cli.write_text(f"""#!{sys.executable} -I
+import json, sys
+from pathlib import Path
+if sys.argv[1:] == ["--version"]:
+    print("codex-cli 0.179.0")
+else:
+    assert sys.argv[1:] == ["app-server","generate-json-schema","--experimental","--out","schema"]
+    for name, doc in json.loads(Path({str(fixture)!r}).read_bytes())["documents"].items():
+        target = Path("schema") / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(doc))
+""")
+        cli.chmod(0o700)
+        selected_cli = [*args, "codex", "--executable", str(cli)]
+        checked, _ = command(path, *selected_cli)
+        data = json.loads(fixture.read_bytes())
+        docs = data["documents"]
+        for params in (docs["ServerNotification.json"]["definitions"]["TurnCompletedNotification"],
+                       docs["v2/TurnCompletedNotification.json"]):
+            params["required"].remove("threadId")
+        fixture.write_text(json.dumps(data))
+        _, unsupported = command(path, *selected_cli, code=1, reason="Unsupported Codex turn event format.")
         require(self.worktree() == before, "controller inspect changed the checkout")
         tool = load(path)
         route = dict(repo=str(self.root), branch=invoke(self.root, "git", "branch", "--show-current")[0].strip())
@@ -1798,7 +1823,7 @@ print(sys.argv[1])
                     error=tool["Blocked"])
             walks[harness] = [positive, revoked, observed([host.decisions, host.stages], [[], []])]
         require(self.worktree() == before, "progress probe changed the checkout")
-        return [out.strip(), walks], err.strip()
+        return [out.strip(), checked.strip(), walks], [err.strip(), unsupported.strip()]
 
     def _launch_capture(self, path, private):
         launch = _LaunchFixture(self.root, private, "codex-exec")
@@ -4135,6 +4160,11 @@ def installed_probes(provider, requests):
         plugin = install(root, provider)
         project = project_at(root)
         runner = shutil.copyfile(__file__, root / "probe.py")
+        if any(probe == "usage_controller" for probe, _ in requests.values()):
+            schema = (ROOT / "tests/fixtures/codex-protocol/0.179.0.json").read_bytes()
+            require(digest(schema) == "46316fd838fd66bafdc5c43b54834f7614743549c4c0a8a4d07551aa70828547",
+                    "unreviewed controller protocol input")
+            (root / "protocol.json").write_bytes(schema)
         python = fixture_python(root)
         before = _snapshot(plugin)
         # Keep new Git files and directories private even on group-sharing hosts.

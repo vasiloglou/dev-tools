@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COPIED = ["devtools", "skills", "agents", "plugins", ".claude-plugin", "docs", "examples", ".github"]
 RUNNER = "devtools/plugin_parity.py"
 CELLS = "tests/fixtures/plugin-parity/cells.json"
+PROTOCOL = "tests/fixtures/codex-protocol/0.179.0.json"
 INVENTORY = "devtools/plugin_inventory.json"
 READER = "skills/components/references/reader-brief.md"
 SIDES = ("dvtp", "dvtm")
@@ -81,7 +82,7 @@ def install_checker(root):
 
 def output_state(root):
     """Include the materialized toolchain inputs, modes and links as well as both packages."""
-    files = [root / "CONTRIBUTING.md", root / CELLS]
+    files = [root / "CONTRIBUTING.md", root / CELLS, root / PROTOCOL]
     for name in COPIED:
         files.extend((root / name).rglob("*"))
     return {str(p.relative_to(root)): (p.lstat().st_mode, p.readlink() if p.is_symlink()
@@ -142,6 +143,8 @@ def repo(split_repo):
     # historical trees alone and use a supported, unreleased fixture version.
     (tmp_path / CELLS).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / CELLS, tmp_path / CELLS)
+    (tmp_path / PROTOCOL).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / PROTOCOL, tmp_path / PROTOCOL)
     (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.96\n")
     subprocess.run([sys.executable, str(tmp_path / "devtools/build_plugins.py")], cwd=tmp_path, check=True,
                    capture_output=True)
@@ -467,7 +470,7 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
             shutil.rmtree(root / "plugins")
             shutil.copytree(ROOT / "plugins", root / "plugins", ignore=shutil.ignore_patterns("__pycache__"))
             (root / CELLS).parent.mkdir(parents=True, exist_ok=True)
-            for name in (RUNNER, CELLS, INVENTORY, ".claude-plugin/marketplace.json", ".github/workflows/gates.yml"):
+            for name in (RUNNER, CELLS, PROTOCOL, INVENTORY, ".claude-plugin/marketplace.json", ".github/workflows/gates.yml"):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / name, root / name)
         (root / "devtools/PLUGIN_VERSION").write_text("0.2.1\n")

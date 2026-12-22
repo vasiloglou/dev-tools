@@ -961,3 +961,73 @@ def test_review3_installed_manifest_even_at_renamed_root(case, monkeypatch, dama
     with pytest.raises(case.controller.Blocked):
         walk()
     assert host.decisions == before and not case.events("launch")
+
+
+@pytest.mark.parametrize("fault", ["changed", "protocol", "host", "mcp-reordered", "mcp-changed",
+                                   "unknown-effective", "changed-stage"])
+def test_codex_compatibility_diagnostics(case, monkeypatch, fault):
+    from test_usage_controller import omit_thread, schemas
+
+    case.fault = "mcp-disabled"
+    host, run = setup_walk(case, monkeypatch, selection("direct", "phase-1"))
+    cli = Path(case.route["executable"]).resolve()
+    message = "Progress pending at implementation. Reconcile the checkpoint and current authority."
+    if fault == "changed":
+        cli.write_text(cli.read_text() + "\n")
+        message = "Qualify the changed Codex route."
+    elif fault == "protocol":
+        documents = schemas("0.177.4")
+        omit_thread(documents)
+        cli.with_suffix(".json").write_text(json.dumps(documents))
+        message = "Unsupported Codex turn event format."
+    elif fault == "host":
+        def unavailable(*args):
+            raise ValueError(PRIVATE)
+        host.work = unavailable
+    else:
+        case.fault = fault
+    if fault == "mcp-reordered":
+        assert run()["status"] == "completed"
+        return
+    with pytest.raises(case.controller.Blocked) as error:
+        run()
+    if fault == "mcp-changed":
+        assert "Configuration drift" in str(error.value)
+    else:
+        assert str(error.value) == message
+    case.verify_private(str(error.value))
+    assert len(case.events("turn/start")) == 1
+    assert not any(stage == "requalification" for _, stage in host.decisions)
+
+
+def test_route_refusal_preserves_retry(case, desktop_route):
+    _, host = desktop_route
+    case.route["max_startups"] = 5
+    case.drive(milestone="roadmap.01.1", phase="phase-01")
+    case.fault = "mcp-disabled"
+    link = Path(case.route["executable"])
+    cli = link.resolve()
+    other = shutil.copy2(cli, cli.with_name("other"))
+    decisions = []
+
+    def authorize(route, selected, unit, stage, work=None):
+        case.edit, case.edit_path = stage == "implementation", "01.1.txt"
+        if stage == "requalification":
+            decisions.append(stage)
+            if len(decisions) == 3:
+                link.unlink()
+                link.symlink_to(other)
+        return True
+
+    host.authorize = authorize
+    with pytest.raises(case.controller.Blocked, match="Qualify the changed Codex route"):
+        case.controller.advance(case.route, host.selected, host)
+    assert [r["status"] for r in review_attempts(case)] == ["qualified", "refused", "refused"]
+    assert len(case.events("turn/start")) == 1
+    link.unlink()
+    link.symlink_to(cli)
+    assert case.controller.advance(case.route, host.selected, host) == {"status": "completed"}
+    rows = review_attempts(case)
+    assert [r["charge"] for r in rows] == ["turn", "startup", "startup", "startup", "turn"]
+    assert rows[1]["work_sha256"] == rows[3]["requalifies"] == rows[4]["work_sha256"]
+    assert len(case.events("turn/start")) == 3

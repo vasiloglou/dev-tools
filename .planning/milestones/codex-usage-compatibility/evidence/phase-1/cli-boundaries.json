@@ -1,0 +1,74 @@
+[
+  {
+    "side": "dvtm",
+    "case": "missing",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtm",
+    "case": "nonexecutable",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtm",
+    "case": "directory",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtm",
+    "case": "wrong-client",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtm",
+    "case": "not-git",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtm",
+    "case": "missing-argument",
+    "exit": 2,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtp",
+    "case": "missing",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtp",
+    "case": "nonexecutable",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtp",
+    "case": "directory",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtp",
+    "case": "wrong-client",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtp",
+    "case": "not-git",
+    "exit": 1,
+    "client_calls": 0
+  },
+  {
+    "side": "dvtp",
+    "case": "missing-argument",
+    "exit": 2,
+    "client_calls": 0
+  }
+]

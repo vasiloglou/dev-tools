@@ -1,0 +1,12 @@
+DECISIONS = {
+    "codex_protocol": {
+        "pin": {"banner": "0.177.4"},
+    },
+    "codex_route_identity": {
+        "version": {"banner": "0.177.4"},
+        "header": {"session": "equal", "cwd": "equal", "provider": "openai", "cli": "0.177.4"},
+    },
+    "codex_usage_evidence": {
+        "proof": {"turn": "equal", "terminal": "completed", "error": "absent", "minimum_observations": "1", "issues": "0", "model": "equal"},
+    },
+}

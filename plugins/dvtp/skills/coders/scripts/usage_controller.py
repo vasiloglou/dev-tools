@@ -4,6 +4,7 @@
 import argparse
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -14,6 +15,7 @@ import signal
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from copy import deepcopy
@@ -23,10 +25,9 @@ import usage_capture as capture
 import usage_accounting as history
 
 
-VERSION = "0.177.4"
 REQUIRED_OFF = {"hooks", "apps", "plugins"}
 # Keep only local shell facilities and protections. Discover available keys on the
-# pinned server so a newly enabled optional capability cannot enter a prompt.
+# selected server so a newly enabled optional capability cannot enter a prompt.
 LOCAL_FEATURES = {"shell_tool", "unified_exec", "credential_masking", "safe_image_decoder",
                   "use_linux_sandbox_bwrap", "windows_sandbox_service", "secret_auth_storage",
                   "sqlite", "enable_request_compression", "remote_models", "responses_websockets",
@@ -54,6 +55,565 @@ class BudgetStop(Blocked):
 
 class ConfigurationDrift(Blocked):
     """Only verified, disabled configurations can reach this comparison."""
+
+
+# Generated from phase-1-model/codex-protocol/model.orm.yaml by bind.py.
+DECISIONS = {
+    "codex_protocol": {
+        "requests": {"unknown_requests": "0"},
+        "events": {"started": "valid", "completed": "valid", "completion_thread": "required", "statuses": "exact"},
+        "capabilities": {"contracts": "compatible"},
+    },
+    "codex_route_identity": {
+        "version": {"banner": "equal"},
+        "header": {"session": "equal", "cwd": "equal", "provider": "openai", "cli": "equal"},
+        "binary": {"identity": "stable"},
+        "thread": {"thread_version": "equal"},
+    },
+    "codex_usage_evidence": {
+        "proof": {"turn": "equal", "terminal": "completed", "error": "absent", "minimum_observations": "1", "issues": "0", "model": "equal"},
+    },
+}
+
+
+def admits(operation, group, **facts):
+    """Evaluate the generated positive ground requirements at this boundary."""
+    required = DECISIONS[operation][group]
+    return required.keys() == facts.keys() and all(
+        (type(facts[k]) is int and facts[k] >= int(value)) if k == "minimum_observations"
+        else str(facts[k]) == value for k, value in required.items())
+
+
+REASONS = {
+    "path": "Select a trusted absolute Codex executable.",
+    "runtime": "Check the Codex executable and its runtime.",
+    "banner": "Unrecognized Codex CLI version.",
+    "timeout": "Codex protocol check timed out.",
+    "schema": "Invalid Codex schema export.",
+    "events": "Unsupported Codex turn event format.",
+    "requests": "Unsupported Codex server request.",
+    "capabilities": "Missing or incompatible Codex capability.",
+    "export": "Codex schema export failed.",
+    "version": "Select the approved executable version.",
+    "changed": "Qualify the changed Codex route.",
+}
+
+
+class Compatibility(Blocked):
+    def __init__(self, reason):
+        self.reason = reason
+        super().__init__(REASONS[reason])
+
+
+def time_left(deadline):
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise Compatibility("timeout")
+    return left
+
+
+def identity(executable):
+    try:
+        path = Path(executable)
+        if path.is_absolute():
+            cli = path.resolve(strict=True)
+            info = cli.stat()
+            if stat.S_ISREG(info.st_mode) and os.access(cli, os.X_OK):
+                return cli, info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+    except (OSError, RuntimeError, ValueError):
+        pass
+    raise Compatibility("path")
+
+
+def unchanged(executable, original):
+    try:
+        same = identity(executable) == original
+    except Compatibility:
+        same = False
+    require_stable(same)
+
+
+def require_stable(same):
+    if not admits("codex_route_identity", "binary", identity="stable" if same else "changed"):
+        raise Compatibility("changed")
+
+
+def run_probe(argv, env, deadline, budget):
+    output = bytearray()
+    time_left(deadline)
+    with subprocess.Popen(argv, cwd=env["HOME"], env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True) as proc:
+        streams = [proc.stdout, proc.stderr]
+        try:
+            while streams:
+                ready, _, _ = select.select(streams, [], [], time_left(deadline))
+                for stream in ready:
+                    chunk = os.read(stream.fileno(), min(65536, budget + 1))
+                    if not chunk:
+                        streams.remove(stream)
+                    budget -= len(chunk)
+                    if budget < 0:
+                        raise Compatibility("schema")
+                    if stream is proc.stdout:
+                        output.extend(chunk)
+            code = proc.wait(timeout=time_left(deadline))
+        except subprocess.TimeoutExpired:
+            raise Compatibility("timeout") from None
+        finally:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            except PermissionError:
+                # Darwin can deny a group signal after the child exits.
+                if proc.poll() is None:
+                    proc.kill()
+        if code:
+            raise Compatibility("runtime" if code == 127 or argv[1] == "--version" else "export")
+    return bytes(output), budget
+
+
+def export_codex(executable, deadline, expected_version):
+    """Transfer ownership of a completed private export to the reader."""
+    original = identity(executable)
+    try:
+        home = tempfile.TemporaryDirectory(dir="/tmp")
+        try:
+            version = export_schema(executable, original, Path(home.name).resolve(), deadline, expected_version)
+            return home, original, version
+        except BaseException:
+            home.cleanup()
+            raise
+    except (OSError, RuntimeError, ValueError):
+        raise Compatibility("runtime") from None
+
+
+def export_schema(executable, original, home, deadline, expected_version):
+    cli = original[0]
+    # The caller supplies the trusted runtime PATH. A package manager can
+    # itself be Git-managed. Expose only its Node, never the whole checkout.
+    paths = []
+    checkout = Path.cwd().resolve()
+    try:
+        roots = history.worktree_roots(checkout)
+    except subprocess.CalledProcessError:
+        raise Compatibility("runtime") from None
+    if checkout not in roots:
+        raise Compatibility("runtime")
+    for entry in os.get_exec_path():
+        if not os.path.isabs(entry):
+            continue
+        path = Path(entry).resolve()
+        if any(path.is_relative_to(root) for root in roots):
+            continue
+        node = path / "node"
+        if node.is_symlink() and any(node.resolve().is_relative_to(root) for root in roots):
+            continue
+        if any((q / ".git").exists() for q in (path, *path.parents)):
+            runtime = home / "runtime"
+            if node.is_file() and os.access(node, os.X_OK) and not runtime.exists():
+                runtime.mkdir()
+                (runtime / "node").symlink_to(node.resolve())
+                paths.append(str(runtime))
+        else:
+            paths.append(str(path))
+    env = dict(HOME=str(home), PATH=os.pathsep.join(paths) or os.defpath)
+    unchanged(executable, original)
+    banner, budget = run_probe([cli, "--version"], env, deadline, 65536)
+    unchanged(executable, original)
+    match = re.fullmatch(rb"codex-cli ([!-~]+)\n?", banner)
+    if not match or not history.VERSION.fullmatch(version := match[1].decode("ascii")):
+        raise Compatibility("banner")
+    if expected_version is not None and not admits(
+            "codex_route_identity", "version", banner=agreement(version, expected_version)):
+        raise Compatibility("version")
+    run_probe([cli, "app-server", "generate-json-schema", "--experimental", "--out", "schema"],
+              env, deadline, budget)
+    unchanged(executable, original)
+    return version
+
+
+def probe_codex(executable, *, deadline, expected_version=None):
+    deadline = min(deadline, time.monotonic() + 10)
+    directory, original, version = export_codex(executable, deadline, expected_version)
+    facts = read_protocol(directory, deadline=deadline)
+    for group, observations in facts.items():
+        if not admits("codex_protocol", group, **observations):
+            raise Compatibility(group)
+    time_left(deadline)
+    return original[0], original, version
+
+
+def unique_object(pairs):
+    result = dict(pairs)
+    # A property map can itself name a field "$ref". Only string references
+    # designate a location. An unconsumed root reference needs no expansion.
+    ref = result.get("$ref")
+    if isinstance(ref, str) and ref != "#" and not ref.startswith("#/"):
+        raise ValueError
+    if len(result) != len(pairs):
+        raise ValueError
+    return result
+
+
+def finite(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError
+    return number
+
+
+def read_protocol(directory, *, deadline):
+    """Consume a private export, or inspect a completed directory without taking ownership."""
+    if isinstance(directory, tempfile.TemporaryDirectory):
+        with directory as home:
+            return schema_files(Path(home).resolve() / "schema", deadline)
+    return schema_files(directory, deadline)
+
+
+def schema_files(directory, deadline):
+    """Read every file once. Schema links are document-local and never open paths."""
+    documents = {}
+    budget = 16 << 20
+    try:
+        if directory.resolve(strict=True) != directory or not directory.is_dir():
+            raise ValueError
+        pending = [directory]
+        while pending:
+            for path in pending.pop().iterdir():
+                time_left(deadline)
+                info = path.lstat()
+                if stat.S_ISDIR(info.st_mode):
+                    pending.append(path)
+                    continue
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or len(documents) >= 1024:
+                    raise ValueError
+                with path.open("rb") as source:
+                    raw = source.read(budget + 1)
+                budget -= len(raw)
+                if budget < 0:
+                    raise ValueError
+                document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                                      parse_float=finite, parse_constant=finite)
+                if not isinstance(document, dict):
+                    raise ValueError
+                documents[path.relative_to(directory).as_posix()] = document
+        time_left(deadline)
+        return protocol_facts(documents)
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RuntimeError):
+        raise Compatibility("schema") from None
+
+
+SERVER_REQUESTS = {
+    "item/commandExecution/requestApproval", "item/fileChange/requestApproval",
+    "item/tool/requestUserInput", "mcpServer/elicitation/request", "item/permissions/requestApproval",
+    "item/tool/call", "account/chatgptAuthTokens/refresh", "attestation/generate",
+    "applyPatchApproval", "execCommandApproval",
+}
+STATUSES = {"completed", "interrupted", "failed", "inProgress"}
+
+
+def resolve_shape(doc, shape):
+    seen = set()
+    while isinstance(shape, dict) and ("$ref" in shape or "allOf" in shape):
+        if id(shape) in seen or len(seen) >= 48:
+            raise ValueError
+        seen.add(id(shape))
+        if shape.keys() - {"$ref", "allOf", "description", "title", "default"}:
+            raise ValueError
+        if "allOf" in shape:
+            if "$ref" in shape:
+                raise ValueError
+            shape, = shape["allOf"]
+            continue
+        pointer = shape["$ref"]
+        if not pointer.startswith("#/") or len(pointer.split("/")) > 48:
+            raise ValueError
+        shape = doc
+        for key in pointer[2:].split("/"):
+            if "~" in key.replace("~0", "").replace("~1", ""):
+                raise ValueError
+            key = key.replace("~1", "/").replace("~0", "~")
+            shape = shape[int(key) if isinstance(shape, list) and key.isdecimal() else key]
+    return shape
+
+
+def methods(doc):
+    result = {}
+    for item in doc.get("oneOf", []):
+        item = resolve_shape(doc, item)
+        tag = resolve_shape(doc, item["properties"]["method"])
+        names = tag.get("enum", [tag.get("const")])
+        if (not isinstance(names, list) or not names or tag.get("type", "string") != "string"
+                or tag.keys() - {"type", "enum", "const", "description", "title", "deprecated"}
+                or "enum" in tag and "const" in tag):
+            raise ValueError
+        for name in names:
+            if not isinstance(name, str) or not name or name in result:
+                raise ValueError
+            result[name] = item
+    return result
+
+
+# Project only consumed paths. '?' marks an optional inbound property.
+# Outbound objects must accept exactly the supplied keys, including nested inputs.
+TURN = {"id": "string", "status": "statuses", "?error": "object?"}
+PAGE = {"cursor": "string?", "threadId": "string?"}
+FEATURE = {"name": "string", "enabled": "boolean", "stage": "stage"}
+SERVER = {"name": "string", "?pluginId": "string?", "?runtimeStatus": "=disabled",
+          "tools": "object", "resources": "array", "resourceTemplates": "array",
+          "?serverCapabilities": "open", "?toolsError": "string?"}
+CONTRACTS = {
+    "initialize": ("v1/Initialize", {"clientInfo": {"name": "string", "version": "string"},
+                                    "capabilities": {"experimentalApi": True}}, {"userAgent": "string"}),
+    "account/read": ("v2/GetAccount", {"refreshToken": False},
+                     {"?account": {"type": "=chatgpt", "email": "string?"}}),
+    "experimentalFeature/list": ("v2/ExperimentalFeatureList", PAGE,
+                                 {"data": [FEATURE], "?nextCursor": "string?"}),
+    "mcpServerStatus/list": ("v2/ListMcpServerStatus", dict(PAGE, detail="=full"),
+                             {"data": [SERVER], "?nextCursor": "string?"}),
+    "thread/start": ("v2/ThreadStart", dict(cwd="string", model="string", modelProvider="=openai",
+                     approvalPolicy="=never", sandbox="=read-only", allowProviderModelFallback=False,
+                     ephemeral=False, config="config", dynamicTools=[dict(type="=function", name="string",
+                     description="string", inputSchema="open")]),
+                     dict(cwd="string", model="string", modelProvider="=openai", approvalPolicy="=never",
+                          sandbox={"type": "=readOnly", "?networkAccess": False},
+                          thread={"id": "string", "cwd": "string", "cliVersion": "string", "?path": "string?"})),
+    "turn/start": ("v2/TurnStart", dict(threadId="string", input=[dict(type="=text", text="string")]),
+                   dict(turn=TURN)),
+    "item/tool/call": ("DynamicToolCall", dict(threadId="string", turnId="string", tool="string",
+                       callId="string", arguments="open"),
+                       dict(success=True, contentItems=[dict(type="=inputText", text="string")])),
+}
+
+
+class Incompatible(Exception):
+    """A consumed schema cannot establish its required contract."""
+
+
+def expect(ok):
+    if not ok:
+        raise Incompatible
+
+
+class StatusMismatch(Incompatible):
+    """The server has a different lifecycle vocabulary."""
+
+
+def options(shape):
+    if "enum" in shape:
+        expect(isinstance(shape["enum"], list) and shape["enum"])
+    if "const" in shape:
+        expect("enum" not in shape)
+        return [shape["const"]]
+    return shape.get("enum")
+
+
+def properties(shape):
+    # Missing structure is a contract mismatch, not a malformed JSON document.
+    fields = shape.get("properties")
+    expect(isinstance(fields, dict))
+    return fields
+
+
+def project(doc, node, pattern, outbound=False, *, depth=0):
+    """Return a comparable semantic projection or reject a missing guarantee."""
+    if depth > 48:
+        raise ValueError
+    shape = resolve_shape(doc, node)
+    if pattern == "open":
+        expect(shape is True or isinstance(shape, dict) and not shape.keys() - {'description', 'title', 'default'})
+        return ()
+    expect(isinstance(shape, dict))
+    expect(not shape.keys() - {"title", "description", "$schema", "definitions", "default", "type",
+                               "properties", "required", "items", "enum", "const", "additionalProperties",
+                               "oneOf", "anyOf", "deprecated"})
+    nullable = False
+    if "anyOf" in shape or "oneOf" in shape:
+        # Constraints alongside a union apply to the whole instance. A branch's
+        # declared properties cannot satisfy a closed outer object.
+        expect(shape.get("additionalProperties", True) is True)
+        expect(not shape.keys() & {"enum", "const", "type", "properties", "required", "items"})
+    if "anyOf" in shape:
+        variants = [resolve_shape(doc, v) for v in shape["anyOf"]]
+        if "oneOf" in shape:
+            # DynamicToolCallResponse couples its union to an exclusive property selector.
+            expect(pattern == CONTRACTS["item/tool/call"][2] and
+                   all("required" in v and v.keys() <= {"title", "description", "required"}
+                       for v in shape["oneOf"]) and
+                   sum(set(v["required"]) <= pattern.keys() for v in shape["oneOf"]) == 1)
+            variants = [v for v in variants if "contentItems" in v.get("properties", {})]
+        else:
+            nullable = {"type": "null"} in variants
+            variants = [v for v in variants if v != {"type": "null"}]
+        expect(len(variants) == 1)
+        if nullable:
+            expect(len(shape["anyOf"]) == 2)
+        # Inspect the selected branch through the same constraint checks as a direct field.
+        if isinstance(pattern, str) and pattern.endswith("?"):
+            expect(nullable or not outbound)
+            pattern = pattern[:-1]
+        elif not outbound:
+            expect(not nullable or pattern in ("=disabled", CONTRACTS["account/read"][2]["?account"]))
+        branch = project(doc, variants[0], pattern, outbound, depth=depth + 1)
+        return (nullable, *branch[1:]) if nullable else branch
+    if "oneOf" in shape:
+        variants = [resolve_shape(doc, v) for v in shape["oneOf"]]
+        if isinstance(pattern, dict):
+            expect("type" in pattern)
+            tag = pattern["type"][1:]
+            # A branch without a required, finite tag can also match the sent
+            # object. Prove the alternatives disjoint before selecting one.
+            by_tag = {}
+            for variant in variants:
+                expect(isinstance(variant, dict) and variant.get("type") == "object")
+                required = variant.get("required")
+                expect(isinstance(required, list) and "type" in required)
+                selector = resolve_shape(doc, properties(variant).get("type", {}))
+                expect(isinstance(selector, dict) and selector.get("type", "string") == "string")
+                choices = options(selector)
+                expect(choices)
+                for choice in choices:
+                    expect(isinstance(choice, str) and choice not in by_tag)
+                    by_tag[choice] = variant
+            expect(tag in by_tag)
+            variants = [by_tag[tag]]
+        else:
+            # Flatten only disjoint string alternatives. Object alternatives
+            # cannot match a string literal such as the approval policy.
+            strings = [v for v in variants if v.get("type") == "string"]
+            expect(strings and (len(strings) == len(variants) or
+                   isinstance(pattern, str) and pattern.startswith("=") and
+                   all(v.get("type") in ("string", "object") for v in variants)))
+            if len(strings) == 1:
+                variants = strings
+            else:
+                values = []
+                for variant in strings:
+                    expect(variant.keys() <= {"type", "enum", "const", "title", "description", "deprecated"})
+                    choices = options(variant)
+                    expect(choices and all(isinstance(value, str) for value in choices))
+                    values.extend(choices)
+                expect(len(values) == len(set(values)))
+                variants = [dict(type="string", enum=values)]
+        expect(len(variants) == 1)
+        return project(doc, variants[0], pattern, outbound, depth=depth + 1)
+    kind = shape.get("type")
+    if isinstance(kind, list):
+        expect(len(kind) == 2 and "null" in kind)
+        nullable = True
+        kind, = [k for k in kind if k != "null"]
+    if isinstance(pattern, str) and pattern.endswith("?"):
+        expect(nullable or not outbound)
+        pattern = pattern[:-1]
+    elif not outbound and pattern != "=disabled":
+        expect(not nullable)
+    values = options(shape)
+    if isinstance(pattern, dict):
+        expect(kind == "object" and values is None)
+        required = set(shape.get("required", []))
+        fields = {k.lstrip("?") for k in pattern}
+        mandatory = {k for k in pattern if not k.startswith("?")}
+        expect(required <= fields if outbound else mandatory <= required)
+        if pattern == CONTRACTS["turn/start"][1]:
+            expect(fields <= required)
+        result = {}
+        props = properties(shape)
+        for name, child in pattern.items():
+            key = name.lstrip("?")
+            expect(key in props)
+            result[key] = (key in required, project(doc, props[key], child, outbound, depth=depth+1))
+        return nullable, result
+    if isinstance(pattern, list):
+        expect(kind == "array" and values is None and "items" in shape)
+        return nullable, project(doc, shape["items"], pattern[0], outbound, depth=depth+1)
+    if isinstance(pattern, bool):
+        expect(kind == "boolean" and (values is None or any(v is pattern for v in values)))
+    elif pattern.startswith("="):
+        expect(kind == "string" and (values is None or pattern[1:] in values))
+    elif pattern == "stage":
+        expect(kind == "string" and values and set(PINNED_STAGES.values()) <= set(values))
+    elif pattern == "statuses":
+        if kind != "string" or not values or len(values) != len(STATUSES) or set(values) != STATUSES:
+            raise StatusMismatch
+    elif pattern == "config":
+        expect(kind == "object" and shape.get("additionalProperties", True) is True
+               and not shape.get("required") and values is None and not shape.get("properties"))
+    else:
+        expect(kind == pattern and values is None)
+    return nullable, kind, sorted(values) if values else None
+
+
+def check_envelope(doc, envelope):
+    # Dispatch is a oneOf at the document root. Permit annotations and
+    # unrelated optional metadata (e.g. emittedAtMs), never silently drop
+    # a constraint on the envelope itself.
+    expect(doc.keys() <= {"oneOf", "title", "description", "$schema", "definitions", "deprecated",
+                          "default", "type", "properties", "additionalProperties"})
+    expect(doc.get("type", "object") == "object" and doc.get("additionalProperties", True) is True)
+    expect(not {"id", "method", "params"}.intersection(doc.get("properties", {})))
+    expect(envelope.get("type") == "object" and
+           envelope.keys() <= {"type", "title", "description", "required", "properties", "additionalProperties"})
+
+
+def contract(doc, envelope, standalone, pattern, outbound, request):
+    check_envelope(doc, envelope)
+    keys = {"method", "params"} | ({"id"} if request else set())
+    required = set(envelope.get("required", []))
+    expect(keys <= required and (not outbound or required == keys))
+    props = properties(envelope)
+    expect(keys <= props.keys())
+    if request:
+        ids = resolve_shape(doc, props["id"])
+        if "anyOf" in ids:
+            expect(ids.keys() <= {"anyOf", "description", "title"})
+        variants = [resolve_shape(doc, v) for v in ids.get("anyOf", [ids])]
+        expect(any(v.get("type") == "integer" and not v.keys() - {"type", "format", "title", "description"}
+                   for v in variants))
+    left = project(doc, props["params"], pattern, outbound)
+    right = project(standalone, standalone, pattern, outbound)
+    expect(left == right)
+    return left[1]
+
+
+def protocol_facts(docs):
+    server = docs.get("ServerRequest.json", {})
+    client = docs.get("ClientRequest.json", {})
+    notices = docs.get("ServerNotification.json", {})
+    requests = methods(server)
+    commands = methods(client)
+    events = methods(notices)
+    facts = dict(started="invalid", completed="invalid", completion_thread="optional", statuses="exact")
+    for kind in ("started", "completed"):
+        standalone = docs.get("v2/Turn" + kind.title() + "Notification.json", {})
+        thread = "?threadId" if kind == "completed" else "threadId"
+        try:
+            fields = contract(notices, events.get("turn/" + kind, {}), standalone,
+                              {thread: "string", "turn": TURN}, False, False)
+            if kind == "completed" and fields["threadId"][0]:
+                facts["completion_thread"] = "required"
+            facts[kind] = "valid"
+        except StatusMismatch:
+            facts["statuses"] = "different"
+        except Incompatible:
+            pass
+    try:
+        notifications = docs.get("ClientNotification.json", {})
+        initialized = methods(notifications).get("initialized", {})
+        check_envelope(notifications, initialized)
+        expect(initialized.get("required") == ["method"])
+        for method, (name, params, response) in CONTRACTS.items():
+            outbound = method != "item/tool/call"
+            envelope = (commands if outbound else requests).get(method, {})
+            contract(client if outbound else server, envelope, docs.get(name + "Params.json", {}),
+                     params, outbound, True)
+            reply = docs.get(name + "Response.json", {})
+            project(reply, reply, response, not outbound)
+        contracts = "compatible"
+    except Incompatible:
+        contracts = "incompatible"
+    return dict(requests=dict(unknown_requests=len(requests.keys() - SERVER_REQUESTS)), events=facts,
+                capabilities=dict(contracts=contracts))
 
 
 def require(ok, correction):
@@ -111,7 +671,7 @@ def _route_fields(route):
                 "Supply the approved milestone budget and enforceable costs.")
     require(all(isinstance(route[k], str) and route[k].strip() for k in ROUTE - {"reviews", "max_turns", "timeout"})
             and history.MODEL.fullmatch(route["model"]) and route["model"].startswith(("gpt-", "codex-", "o"))
-            and "/" not in route["model"] and route["version"] == VERSION and route["producer"] == "controller"
+            and "/" not in route["model"] and history.VERSION.fullmatch(route["version"]) and route["producer"] == "controller"
             and Path(route["executable"]).is_absolute()
             and type(route["reviews"]) is int and route["reviews"] >= 0
             and type(route["max_turns"]) is int and route["max_turns"] > 0
@@ -356,6 +916,7 @@ class Peer:
         self.proc = process
         self.deadline = deadline
         self.serial = 0
+        self.early_start = None
         self.buffer = bytearray()
         for stream in (process.stdin, process.stdout):
             os.set_blocking(stream.fileno(), False)
@@ -397,6 +958,10 @@ class Peer:
         while True:
             message = self.read()
             if "method" in message and "id" not in message:
+                if message["method"] == "turn/started":
+                    require(method == "turn/start" and self.early_start is None, "Unexpected turn entry.")
+                    require(isinstance(message.get("params"), dict), "Missing turn entry.")
+                    self.early_start = message["params"]
                 require(message["method"] not in {"turn/completed", "item/tool/call", "error"},
                         "Unexpected lifecycle before response.")
                 continue
@@ -470,6 +1035,10 @@ def server_list(peer, session=None, discovered=None):
     return servers
 
 
+def agreement(observed, expected):
+    return "equal" if observed == expected else "different"
+
+
 def trace_ready(trace, route, session):
     """Return false only for an absent rollout or an unfinished first line."""
     require(trace.resolve() == trace and trace.is_relative_to(route["trace_root"]), "Unconfirmed native trace.")
@@ -488,14 +1057,17 @@ def trace_ready(trace, route, session):
         return False
     header = history.decode(line)
     meta = header["payload"]
-    require(header["type"] == "session_meta" and meta["id"] == session and meta["cwd"] == route["repo"]
-            and meta["cli_version"] == VERSION and meta["model_provider"] == "openai", "Unconfirmed native session.")
+    require(header["type"] == "session_meta" and admits(
+        "codex_route_identity", "header", session=agreement(meta["id"], session),
+        cwd=agreement(meta["cwd"], route["repo"]), cli=agreement(meta["cli_version"], route["version"]),
+        provider=meta["model_provider"]), "Unconfirmed native session.")
     return True
 
 
 def verified_thread(peer, route, qualification, previous, row, persist):
-    peer.call("initialize", clientInfo=dict(name="dvt_controller", version="1"),
+    init = peer.call("initialize", clientInfo=dict(name="dvt_controller", version="1"),
               capabilities=dict(experimentalApi=True))
+    require(isinstance(init.get("userAgent"), str) and init["userAgent"], "Unconfirmed server identity.")
     peer.send(dict(method="initialized"))
     account = peer.call("account/read", refreshToken=False)["account"]
     require(account["type"] == "chatgpt" and isinstance(account.get("email"), str) and account["email"],
@@ -524,6 +1096,8 @@ def verified_thread(peer, route, qualification, previous, row, persist):
     require(isinstance(session, str) and str(uuid.UUID(session)) == session, "Unconfirmed new session.")
     row.update(session=session, status="reserved")
     persist()
+    require(admits("codex_route_identity", "thread", thread_version=agreement(thread.get("cliVersion"), route["version"])),
+            "Unconfirmed thread version.")
     require(result["cwd"] == thread["cwd"] == route["repo"] and result["model"] == route["model"]
             and result["modelProvider"] == "openai" and result["approvalPolicy"] == "never"
             and result["sandbox"]["type"] == "readOnly" and result["sandbox"]["networkAccess"] is False,
@@ -578,7 +1152,16 @@ def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now
     row["status"] = "uncertain"
     persist()
     turn = peer.call("turn/start", threadId=session, input=[dict(type="text", text=work["prompt"])])["turn"]
-    require(turn["status"] == "inProgress" and capture.SLUG.fullmatch(turn["id"]), "Unconfirmed turn entry.")
+    require(turn["status"] == "inProgress" and turn.get("error") is None and capture.SLUG.fullmatch(turn["id"]),
+            "Unconfirmed turn entry.")
+
+    def started(params):
+        entry = params["turn"]
+        require(params["threadId"] == session and entry["id"] == turn["id"]
+                and entry["status"] == "inProgress" and entry.get("error") is None, "Foreign turn entry.")
+
+    if peer.early_start is not None:
+        started(peer.early_start)
     key = history.digest(json.dumps([history.digest(str(repo)), "codex", capture.identifier("codex", session),
                                     capture.identifier("codex", turn["id"]), None]))
     require(all(run["id"] != key for run in history.read_capture_state(journal)["runs"]), "Reused turn.")
@@ -599,6 +1182,10 @@ def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now
         remaining = peer.deadline - time.monotonic()
         require(remaining > 0, "Controller deadline reached waiting for the native trace.")
         time.sleep(min(0.025, remaining))
+    def authorize_write(parent):
+        authorize_now(parent)
+        require(trace_ready(trace, route, session), "Unconfirmed native session.")
+
     events = ["reserved", "entry"]
     calls = set()
     while True:
@@ -610,11 +1197,10 @@ def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now
             calls.add(call)
             require(capture.check_phase(*check, None, False, current_turn=turn["id"]) == key, "Restore the active entry.")
             require(trace_ready(trace, route, session), "Unconfirmed native session.")
-            write_request(peer, message, event, work, authorize_now)
+            write_request(peer, message, event, work, authorize_write)
             events.append("edit")
         elif method == "turn/started":
-            start = message["params"]
-            require(start["threadId"] == session and start["turn"]["id"] == turn["id"], "Foreign turn entry.")
+            started(message["params"])
         elif method == "turn/completed":
             end = message["params"]
             require(end["threadId"] == session and end["turn"]["id"] == turn["id"], "Foreign terminal event.")
@@ -627,16 +1213,19 @@ def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now
             require(status == "completed" and end["turn"].get("error") is None, "Unconfirmed terminal state.")
             # The matching terminal settles dispatch even if measurement fails.
             # Keep that known gap until a new authorized turn verifies the unit.
-            require(trace_ready(trace, route, session), "Unconfirmed native session.")
-            report("Stop")
             row["status"] = "gap"
             persist()
+            require(trace_ready(trace, route, session), "Unconfirmed native session.")
+            report("Stop")
             try:
                 proof = json.loads(capture.check_phase(*check, key, False))
             except ValueError:
                 raise Blocked("Completion evidence unavailable. Reverify in an authorized recovery.") from None
             run, = [r for r in history.read_capture_state(journal)["runs"] if r["id"] == key]
-            require(not proof["trace_issues"] and all(r["model"] == route["model"] for r in run["observations"]),
+            require(admits("codex_usage_evidence", "proof", turn=agreement(proof["id"], key),
+                           terminal=proof["status"], error="absent" if end["turn"].get("error") is None else "present",
+                           minimum_observations=proof["observations"], issues=len(proof["trace_issues"]),
+                           model="equal" if all(r["model"] == route["model"] for r in run["observations"]) else "different"),
                     "Unconfirmed native usage for the approved model.")
             return dict(status="qualified" if row["journal"] == "qualification.json" else "completed",
                         observed=proof["observations"], events=events + ["stop", "completed"])
@@ -735,6 +1324,12 @@ def settle(route, work, confirm, *, prior_route=None):
         raise Blocked("Inspect the pending reservation and private settlement evidence.") from None
 
 
+def last_attempt(rows):
+    """A proven pre-connect refusal costs a startup but leaves drift pending."""
+    return next(row for row in reversed(rows)
+                if not (row["status"] == "refused" and row.get("pending_retry")))
+
+
 def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadline=None):
     """Reserve one launch, mediate its writes and return only measured public evidence."""
     try:
@@ -754,12 +1349,10 @@ def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadl
             require(time.monotonic() < deadline, "Controller deadline reached.")
 
         authorize_now()
-        cli = Path(route["executable"]).resolve(strict=True)
+        cli, original, _ = probe_codex(route["executable"], deadline=deadline, expected_version=route["version"])
         env = {key: os.environ[key] for key in ENV if key in os.environ}
-        version = subprocess.check_output([cli, "--version"], env=env, stdin=subprocess.DEVNULL,
-                                          stderr=subprocess.DEVNULL, timeout=deadline - time.monotonic())
-        require(version.strip() == f"codex-cli {VERSION}".encode(), "Select the approved executable version.")
-        fingerprint = route_id(route, cli, project)
+        unchanged(route["executable"], original)
+        fingerprint = route_digest(route, project, cli, original[2], original[4])
         purpose = work["purpose"]
         check_directories(route)
         limits = route.get("milestone_budget")
@@ -790,7 +1383,7 @@ def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadl
                        trace_root=route["trace_root"], model=route["model"], journal=name, status="reserved",
                        charge="turn")
             if requalify_for is not None:
-                previous = rows[-1]
+                previous = last_attempt(rows)
                 require(work == dict(requalify_for, purpose="qualification", files=[], prompt="Reply ready without editing.")
                         and previous.get("drift") and previous["status"] == "refused"
                         and previous["journal"] == "implementation.json" and previous["route"] == fingerprint
@@ -810,6 +1403,19 @@ def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadl
 
             persist()
             at_checkout(repo, route["branch"], project)
+            try:
+                unchanged(route["executable"], original)
+                if limits and time.time() >= book["budget"]["start"] + limits["seconds"]:
+                    raise BudgetStop("Milestone budget expired.")
+                require(time.monotonic() < deadline, "Controller deadline reached.")
+            except Blocked:
+                row["status"] = "refused"
+                if "requalifies" in row:
+                    row["pending_retry"] = row.pop("requalifies")
+                if "max_startups" in book:
+                    row["charge"] = "startup"
+                persist()
+                raise
             with connect(cli, repo, env, deadline) as peer:
                 try:
                     session, trace = verified_thread(peer, route, qualification, previous, row, persist)
@@ -1043,15 +1649,17 @@ class _Progress:
     def runway(self, unit, recovery):
         route = self.route
         check_location(route, self.project)
-        fingerprint = route_id(route, Path(route["executable"]).resolve(strict=True), self.project)
         with ledger(Path(route["state"]), route["max_turns"], settling=True) as book:
             rows = book["attempts"]
             latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
             qual = latest.get("qualification.json", {})
-            require(qual.get("status") == "qualified" and qual["route"] == fingerprint
+            require(qual.get("status") == "qualified"
                     and book.get("max_startups") == route.get("max_startups") and capacity(book)
                     and all(r["status"] not in INCONCLUSIVE for r in rows),
                     "Reconcile qualification and remaining controller capacity.")
+            cli, _, inode, _, mtime = identity(route["executable"])
+            fingerprint = route_digest(route, self.project, cli, inode, mtime)
+            require_stable(qual["route"] == fingerprint)
             last = latest.get("implementation.json", {})
             require((last.get("status") == "gap") == recovery, "Reconcile the pending measured unit.")
             if recovery:
@@ -1095,8 +1703,9 @@ class _Progress:
         before = self.runway(unit, stage == "recovery")
         key = history.digest(history.serialize(work))
         # A previous process may already have recorded this exact refusal.
-        retry = ("max_startups" in self.route and before[-1]["status"] == "refused"
-                 and before[-1].get("drift") and before[-1]["work_sha256"] == key)
+        previous = last_attempt(before)
+        retry = ("max_startups" in self.route and previous["status"] == "refused"
+                 and previous.get("drift") and previous["work_sha256"] == key)
         if not retry:
             try:
                 result = launch(stage, work)
@@ -1199,6 +1808,8 @@ def advance(route, selection, supervisor):
         raise Blocked(f"Milestone budget exhausted at {walk.boundary}. Escalate unresolved blockers.") from None
     except ConfigurationDrift:
         raise
+    except Compatibility as problem:
+        raise Blocked(REASONS[problem.reason]) from None
     except Exception:
         stage = walk.boundary if walk else "admission"
         raise Blocked(f"Progress pending at {stage}. Reconcile the checkpoint and current authority.") from None
@@ -1209,6 +1820,7 @@ def main(argv=None):
     inspect = parser.add_subparsers(dest="command", required=True).add_parser("inspect")
     inspect.add_argument("--repo", required=True, type=Path)
     inspect.add_argument("--client", required=True)
+    inspect.add_argument("--executable", type=Path)
     args = parser.parse_args(argv)
     if args.client != "codex":
         print("Select the supported Codex client.", file=sys.stderr)
@@ -1217,7 +1829,15 @@ def main(argv=None):
     elif Path.cwd().resolve() != args.repo.resolve():
         print("Checkout mismatch. Change directory to the target checkout root.", file=sys.stderr)
     else:
-        print("Codex checkout available. Qualification pending.")
+        if args.executable is None:
+            print("Codex checkout available. CLI unchecked. Use --executable PATH to check the protocol. Qualification pending.")
+            return 0
+        try:
+            _, _, version = probe_codex(args.executable, deadline=time.monotonic() + 10)
+        except Compatibility as problem:
+            print(problem, file=sys.stderr)
+            return 1
+        print(f"Codex CLI {version} protocol checked. Account, effective features, native header and usage unverified. Qualification pending.")
         return 0
     return 1
 

@@ -1,0 +1,66 @@
+[
+  {
+    "side": "dvtp",
+    "variation": "baseline",
+    "expected": 0,
+    "exit": 0,
+    "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": ""
+  },
+  {
+    "side": "dvtp",
+    "variation": "request-limit",
+    "expected": 1,
+    "exit": 0,
+    "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": ""
+  },
+  {
+    "side": "dvtp",
+    "variation": "tool-result",
+    "expected": 1,
+    "exit": 0,
+    "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": ""
+  },
+  {
+    "side": "dvtp",
+    "variation": "pagination",
+    "expected": 1,
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Missing or incompatible Codex capability.\n"
+  },
+  {
+    "side": "dvtm",
+    "variation": "baseline",
+    "expected": 0,
+    "exit": 0,
+    "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": ""
+  },
+  {
+    "side": "dvtm",
+    "variation": "request-limit",
+    "expected": 1,
+    "exit": 0,
+    "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": ""
+  },
+  {
+    "side": "dvtm",
+    "variation": "tool-result",
+    "expected": 1,
+    "exit": 0,
+    "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": ""
+  },
+  {
+    "side": "dvtm",
+    "variation": "pagination",
+    "expected": 1,
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Missing or incompatible Codex capability.\n"
+  }
+]

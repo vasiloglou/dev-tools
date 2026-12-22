@@ -1,0 +1,46 @@
+[
+  {
+    "provider": "dvtp",
+    "version": "0.177.4",
+    "wall_seconds": 0.149,
+    "exit": 0,
+    "stdout": "Codex CLI 0.177.4 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": "",
+    "executable_sha256": "6d04966587a2a8e4673cb93d1e2ea42c750b272b30abfa03c69e70a32012dd53",
+    "controller_sha256": "df1766e22527eead5b0df96f3b565dc779f5508c83a742226efc0cfca36b2cd7",
+    "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308"
+  },
+  {
+    "provider": "dvtp",
+    "version": "0.179.0",
+    "wall_seconds": 0.201,
+    "exit": 0,
+    "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": "",
+    "executable_sha256": "f9b71b1aa583ce0044f5b064997068db96696706e1922eff0dd071e25d9e6004",
+    "controller_sha256": "df1766e22527eead5b0df96f3b565dc779f5508c83a742226efc0cfca36b2cd7",
+    "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d"
+  },
+  {
+    "provider": "dvtm",
+    "version": "0.177.4",
+    "wall_seconds": 0.154,
+    "exit": 0,
+    "stdout": "Codex CLI 0.177.4 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": "",
+    "executable_sha256": "6d04966587a2a8e4673cb93d1e2ea42c750b272b30abfa03c69e70a32012dd53",
+    "controller_sha256": "df1766e22527eead5b0df96f3b565dc779f5508c83a742226efc0cfca36b2cd7",
+    "export_sha256": "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308"
+  },
+  {
+    "provider": "dvtm",
+    "version": "0.179.0",
+    "wall_seconds": 0.205,
+    "exit": 0,
+    "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+    "stderr": "",
+    "executable_sha256": "f9b71b1aa583ce0044f5b064997068db96696706e1922eff0dd071e25d9e6004",
+    "controller_sha256": "df1766e22527eead5b0df96f3b565dc779f5508c83a742226efc0cfca36b2cd7",
+    "export_sha256": "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d"
+  }
+]
