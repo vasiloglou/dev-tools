@@ -126,8 +126,13 @@ def stdio_server(options):
             result = dict(userAgent="codex-cli/" + options["version"], platformFamily="unix", platformOs="macos")
         elif method == "account/read":
             result = dict(account=dict(type="apiKey" if fault == "api" else "chatgpt",
-                                       email=options["account"], planType="pro"), requiresOpenaiAuth=True)
+                                       email=options["account"], planType="pro"), requiresOpenaiAuth=True,
+                          userId=options.get("user", "user-a"),
+                          workspaceRouting=dict(backendOrigin="https://example.invalid", accountRoutingOverride="NO_CONSTRAINT",
+                                                chatgptAccountId=options.get("workspace", "workspace-a")))
         elif method == "thread/start":
+            if options.get("automatic"):
+                options["edit"] = bool(params["dynamicTools"])
             cwd = str(repo.parent if fault == "cwd" else repo)
             meta = dict(id=session, cwd=cwd, cli_version=options["version"], model_provider="openai")
             if fault == "header-version":
@@ -349,7 +354,7 @@ def case(tmp_path, monkeypatch):
             os._exit(23)  # Forked fixture worker dies at the transport boundary.
         if c.fault != "replay":
             c.session, c.turn = str(uuid.uuid4()), str(uuid.uuid4())
-        options = dict(c.route, log=str(c.log), session=c.session, turn=c.turn, account=c.account,
+        options = dict(c.route, **getattr(c, "identity", {}), log=str(c.log), session=c.session, turn=c.turn, account=c.account,
                        text=EDIT, private=PRIVATE, fault=c.fault, edit=c.edit, edit_path=c.edit_path)
         return real_popen([sys.executable, "-I", "-S", "-c", fake, json.dumps(options)], *rest, **kwargs)
 
