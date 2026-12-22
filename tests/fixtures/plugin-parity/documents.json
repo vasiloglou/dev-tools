@@ -1,12 +1,12 @@
 {
   "skills/process-roadmap/SKILL.md": {
-    "dvtp": "348f7c413a2f5bc132ec5e0c2d8ef8c34eb62a0bc32d8e5ce60442cc21e38cb3",
-    "dvtm": "8a967b27f3d63dae37445b7cf0309764e9ef9e448b5fdc2818be17ab625eea5c"
+    "dvtp": "d60d552e39eac88ebf11b873b2a2b51cb996344074522e752bfd41e62ebfacfc",
+    "dvtm": "5e508702e0b35a91982b9e20ed8389062177dfa48d61b1979c410c7aac2156a8"
   },
   "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap/references/preview.md": "71d40828f1df8974cc8696ba323a4dfdb5a94dc22c9057476f6e9facd48b52c7",
   "skills/process-roadmap/phase-preview/model.orm.json": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66",
-  "skills/process-roadmap/references/dispatch.md": "34b1c59eb1293730f4e7ccd5588eac302e0c9add8a799eea34eb7e657fcfc021",
+  "skills/process-roadmap/references/dispatch.md": "34e6ecfcdd040343d8b2ad8a0ae71d9a495d46c5672503d13fd005af3083befa",
   "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
   ".claude-plugin/plugin.json": {
     "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
@@ -119,7 +119,7 @@
   "skills/process-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
   "skills/process-phase/references/artifact-formats.md": "aa19e02f847f5634f9baa91b1612829446e5b26dd81af495e6e1e2237d22e49a",
   "skills/process-phase/references/close.md": "0e19f1f13efded2508ad2ac0a02f0486ff5429207c3376e77c4ed47fd66506d5",
-  "skills/process-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
+  "skills/process-phase/references/discuss.md": "3121f25c98dcb4a5b9df4af1910d48f7477247b2624a4b1eddfd54f1b8fca877",
   "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
   "skills/process-phase/references/implement.md": {
     "dvtp": "6612812d10e588cda7c81ab672aacd99acff39b10a21d3c3a2afb0700526dfc2",
@@ -128,8 +128,8 @@
   "skills/process-phase/references/milestone-record-format.md": "2857a5158d69cd1fa3d8ad0e2bf305acdb13ea8188d0a507c948b8323c16bb86",
   "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
   "skills/process-phase/references/plan.md": {
-    "dvtp": "f2ff5b521dafacc3a120b90c411455e0f1a90b5653ccc0057941e7418abd6850",
-    "dvtm": "5e24b40b436e994daf2bf2fda1d39450940d43629abec030c831eb8bf8980228"
+    "dvtp": "3262ae2ffc168279a490ebd631461abe1c714d0fbd87c3ffcb88120b0bc5cab2",
+    "dvtm": "8af830c64382ddfc7cb3691cdd473a772a1ce9f7f204746d7d6ab0fac527f689"
   },
   "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
   "skills/process-phase/references/review-convergence.md": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978",
@@ -137,8 +137,8 @@
   "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
   "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
   "skills/process-phase/references/specify.md": {
-    "dvtp": "67a24b8c993941cc917179900133ac85253d2477051b9534d6b592e9bbd63000",
-    "dvtm": "1ce3ebf2c60cda278e70ea53131cca603688f49226e73b912aa54cab2bb4b658"
+    "dvtp": "8734cc4d0531dd673a0988bca02a89588eb67e8239525ae18861cbf32ee5e8f9",
+    "dvtm": "4cc2c0eb1bef299dd677a27a4f019b5bf418f63c68f4c2071aa47d88576b83cd"
   },
   "skills/process-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
   "skills/process-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
@@ -172,13 +172,13 @@
   "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
   "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
   "skills/process-roadmap-phase/SKILL.md": {
-    "dvtp": "09432873985c82b3a7d53a497291f042084ad7243c736162b61d953e2b6639ef",
-    "dvtm": "1de8d8adf4c0d504abfdb04b4aca5236904ca81cf1afa7d41d630069cc9d2193"
+    "dvtp": "070912b8547f7898591212cacfb2cdf248543cf0d8eda9cc939f2736d06a118c",
+    "dvtm": "4209461a3f5a3f7c166fb90ce9b4d7932a82002364e423979f2d580791108fea"
   },
   "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap-phase/references/artifact-formats.md": "aa19e02f847f5634f9baa91b1612829446e5b26dd81af495e6e1e2237d22e49a",
   "skills/process-roadmap-phase/references/close.md": "0e19f1f13efded2508ad2ac0a02f0486ff5429207c3376e77c4ed47fd66506d5",
-  "skills/process-roadmap-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
+  "skills/process-roadmap-phase/references/discuss.md": "3121f25c98dcb4a5b9df4af1910d48f7477247b2624a4b1eddfd54f1b8fca877",
   "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
   "skills/process-roadmap-phase/references/implement.md": {
     "dvtp": "6612812d10e588cda7c81ab672aacd99acff39b10a21d3c3a2afb0700526dfc2",
@@ -186,12 +186,12 @@
   },
   "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
   "skills/process-roadmap-phase/references/plan.md": {
-    "dvtp": "f2ff5b521dafacc3a120b90c411455e0f1a90b5653ccc0057941e7418abd6850",
-    "dvtm": "5e24b40b436e994daf2bf2fda1d39450940d43629abec030c831eb8bf8980228"
+    "dvtp": "3262ae2ffc168279a490ebd631461abe1c714d0fbd87c3ffcb88120b0bc5cab2",
+    "dvtm": "8af830c64382ddfc7cb3691cdd473a772a1ce9f7f204746d7d6ab0fac527f689"
   },
   "skills/process-roadmap-phase/references/specify.md": {
-    "dvtp": "67a24b8c993941cc917179900133ac85253d2477051b9534d6b592e9bbd63000",
-    "dvtm": "1ce3ebf2c60cda278e70ea53131cca603688f49226e73b912aa54cab2bb4b658"
+    "dvtp": "8734cc4d0531dd673a0988bca02a89588eb67e8239525ae18861cbf32ee5e8f9",
+    "dvtm": "4cc2c0eb1bef299dd677a27a4f019b5bf418f63c68f4c2071aa47d88576b83cd"
   },
   "skills/process-roadmap-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
   "skills/process-roadmap-phase/references/verify.md": {

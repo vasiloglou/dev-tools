@@ -3090,6 +3090,7 @@ def resume_draft(api, ctx, producer, draft):
            dict(ticket=draft.ticket, slot=draft.slot, state="live")]
     with pytest.raises(Attached):
         api.coordinate(ctx, operations=ops)
+    del ctx.host.poll_workers  # The reattachment-only poll stub raises Attached.
     ctx.host.regression_stopped = lambda ticket: True
 
 
@@ -3326,6 +3327,10 @@ def test_named_draft(story, dispatch_api, provider, monkeypatch, adopt):
     ctx = dispatch_api.Context(s.root, NAME, "codex", [a, b], 2, host)
     launch = dispatch_api.admit((ctx, ctx.observe()), a, P1, host=host)
     t = launch.ticket
+    prepared = []
+    host.prepare_draft = lambda source, slug, unit, pin: prepared.append((slug, unit, pin)) or True
+    dispatch_api.prepare_successors(ctx, ctx.observe(), t, set())
+    assert prepared == [(b, P1, None)]
     root = Path(t["checkout"])
     for output in t["outputs"]:
         write(root, output["path"], encoded({"fixture": output["id"]}).decode())
@@ -3411,6 +3416,55 @@ def test_named_draft(story, dispatch_api, provider, monkeypatch, adopt):
         dict(ticket=t, slot=launch.slot, state="stopped", settled=True, detached=True),
         dict(ticket=draft.ticket, slot=draft.slot, state="stopped", settled=False)])
     assert code == 0 and attached == [t["attempt"]] and not host.account.active, report
+
+
+def test_active_preparation_and_storage(dispatch_api, monkeypatch, tmp_path):
+    api = dispatch_api
+    times = iter(["0:01", "0:02", "0:02"])
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw:
+                        SimpleNamespace(stdout=f"77 42 {next(times)}\n88 12 0:18\n"))
+    launch = SimpleNamespace(handle=SimpleNamespace(pid=42))
+    sample = dict(stage="preparation", idle_seconds=1210, elapsed_seconds=1400)
+    api.preparation_activity(launch, sample)
+    live = api.preparation_activity(launch, sample)
+    assert api.intervention(live, None) == "preparation-budget"
+    launch.last_activity -= 1201
+    assert api.intervention(api.preparation_activity(launch, sample), None) == "stalled"
+    assert api.intervention(sample, None) == "stalled"
+
+    # Model the 19.1 layout with a persistent checkout and a disposable ledger.
+    stable = Path.home().resolve()
+    ctx = SimpleNamespace(root=stable, common=stable, host=SimpleNamespace(run_dir=tmp_path))
+    binding = dict(checkout=stable, route=dict(state=stable, trace_root=stable))
+    with pytest.raises(api.Integration, match="persistent"):
+        api.durable_storage(ctx, binding)
+    ctx.host.run_dir = stable
+    api.durable_storage(ctx, binding)
+    binding["route"]["state"] = tmp_path
+    with pytest.raises(api.Integration, match="persistent"):
+        api.durable_storage(ctx, binding)
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_prepare_while_only_worker_busy(numbered, provider, dispatch_api):
+    s = numbered(provider=provider)
+    api = dispatch_api
+    parent, child = NUMBERED[1:3]
+    host = numbered_integration(s, api, (parent, child))
+    host.run_grant().update(workers=1, auto=True, provider=provider)
+    for key in (parent, child):
+        host.binding(key)["selection"]["provider"] = provider
+    seen = []
+    host.prepare_draft = lambda t, slug, key, rev: seen.append((t["phase"], key, rev, len(host.tickets)))
+    code, report = host.execute()
+    assert code == 0, report
+    assert seen == [(parent, child, None, 1)]
+    assert [t["phase"] for t in host.tickets] == [parent, child]
+    db = api.Database(s.root)
+    try:
+        assert "STATE.md" in api.road.phase_children(db, s.head, ".planning")
+    finally:
+        db.close()
 
 
 def test_worker_intervention(dispatch_api):

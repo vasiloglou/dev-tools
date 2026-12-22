@@ -33,6 +33,13 @@ conflict or error and stop without writing. Keep all invocation restrictions and
 Choose the form first. Use the current client's selected provider and saved workflow.
 Reject mixed forms before starting either protocol. Invoke this skill explicitly.
 
+Start supervised runs in a private, persistent directory under
+`~/.local/state/dev-tools-usage/`. Keep the isolated clone, worker checkouts,
+launcher, reservations and capture state there across restarts. Supply the
+directory as `host.run_dir`. Reconcile prior effects before resuming.
+Use `prepare_draft` at admission to queue authorized, read-only successor
+preparation even with one coder. Keep the worker limit for implementation.
+
 Keep the strongest authorized reasoning model as the silent driver. It may
 assign smaller approved models to bounded edits. Respect model and spending
 limits. Never launch another agent just to select tools. Use the shared
