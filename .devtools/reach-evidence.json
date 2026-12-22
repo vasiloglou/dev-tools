@@ -1,5 +1,39 @@
 {
   "rows": {
+    "d72b57efaca8fede681c3b9508fe76ad8208b32a3619eaf1cbfdddbf17ec8477": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Supervisor recovery. execute_phases at base line 2075. Check attach when recovering a live worker. A stopped worker instead needs verified history, a stopped regression and a saved ticket to restart. Replay the plugin build at both revisions. test_selected_phase_recovery_checkpoint exercises the stopped path.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f16f6364146ead28d7c54b2ee155628b0f4dd12ee228a66abd7e5f629b51d28b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Supervisor recovery. execute_phases at base line 2070. Keep saved_run for status and ordinary resume. A legacy supervisor without that method can pass the authenticated inventory directly on resume. Replay the plugin build at both revisions. test_selected_phase_recovery_checkpoint exercises the stopped path.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "60e6225d823011866534c807bf5faf5bac412c2d7edcbad62981694aa9752412": {
       "base": {
         "argv": [
