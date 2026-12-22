@@ -74,7 +74,7 @@ from typing import NamedTuple
 
 VERSION = "1.0.0"
 # Refresh after reviewing changes to skills/commit-checks/scripts/governed.py.
-GOVERNED_SHA256 = "7ac9337c00d22768b882e144f875008fbc2a599616a8e9f6bb237c25b53bbe03"
+GOVERNED_SHA256 = "8a7b57d3177148e305bad999e55324a0be3628bc9bd0838d79c956b6af6ca208"
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = SCRIPT_DIR.parent / "templates"
 GATES_FILE = SCRIPT_DIR / "gates.json"
