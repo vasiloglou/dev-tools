@@ -351,50 +351,52 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 | `settle(route, work, confirm, *, prior_route)` | function | 1325 | Record a trusted private audit of the exact last reservation, without dispatch. |
 | `last_attempt(rows)` | function | 1381 | A proven pre-connect refusal costs a startup but leaves drift pending. |
 | `qualification_scope(qualified, work)` | function | 1387 | (no docstring) |
-| `remaining_launches(route, work, authorize)` | function | 1426 | Read-only lookup for a live grant. Never infer consent from the journal. |
-| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1434 | Reserve one launch, mediate its writes and return only measured public evidence. |
-| `QualificationBlocked` | class(Blocked) | 1647 | (no docstring) |
-| `insist(condition, reason)` | function | 1653 | (no docstring) |
-| `qualification_root()` | function | 1658 | (no docstring) |
-| `sealed(key, domain, *values)` | function | 1662 | (no docstring) |
-| `read_account(response, *, key)` | function | 1667 | (no docstring) |
-| `qualification_identity(response, route, *, key)` | function | 1691 | (no docstring) |
-| `proof_object(pairs)` | function | 1696 | (no docstring) |
-| `read_digest(value)` | function | 1701 | Decode one canonical SHA-256 field from private state. |
-| `read_qualification(body, combination, *, key)` | function | 1707 | (no docstring) |
-| `select_qualification(body, combination, facts, *, key)` | function | 1734 | (no docstring) |
-| `check_reservation(row, number, reservations)` | function | 1740 | (no docstring) |
-| `private_file(fd, directory)` | function | 1765 | (no docstring) |
-| `proof_lock(directory, name, deadline)` | function | 1773 | (no docstring) |
-| `QualificationStore` | class | 1796 | (no docstring) |
-| `QualificationStore.read(self, name)` | method | 1800 | (no docstring) |
-| `QualificationStore.current(self)` | method | 1808 | (no docstring) |
-| `QualificationStore.replace(self, name, data)` | method | 1813 | (no docstring) |
-| `QualificationStore.load(self)` | method | 1832 | (no docstring) |
-| `QualificationStore.commit(self, record)` | method | 1846 | (no docstring) |
-| `QualificationStore.lock(self, deadline)` | method | 1856 | (no docstring) |
-| `private_store(route, deadline)` | function | 1861 | (no docstring) |
-| `publish_qualification(root, record, proof, *, key, generation)` | function | 1887 | (no docstring) |
-| `current_identity(peer, route, key)` | function | 1903 | (no docstring) |
-| `proof_binding(key, original, protocol, routing)` | function | 1907 | (no docstring) |
-| `pending_gaps(rows)` | function | 1916 | A no-edit qualification cannot settle the local work recovery. |
-| `Admission` | class | 1927 | One precharged connection. Never keep the ledger locked over a host callback. |
-| `Admission.check(self)` | method | 1936 | (no docstring) |
-| `Admission.reserve(self)` | method | 1941 | (no docstring) |
-| `Admission.persist(self)` | method | 1974 | (no docstring) |
-| `Admission.refuse(self, status)` | method | 1985 | (no docstring) |
-| `Admission.open(self, store)` | method | 1992 | (no docstring) |
-| `Admission.owner(self, row)` | method | 2011 | (no docstring) |
-| `Admission.record(self)` | method | 2014 | (no docstring) |
-| `Admission.confirm(self)` | method | 2035 | (no docstring) |
-| `Admission.room(self, retry)` | method | 2042 | (no docstring) |
-| `Admission.thread(self, work, qualification, generation)` | method | 2054 | (no docstring) |
-| `Admission.measured(self, work, authorize, *, dispatch)` | method | 2065 | (no docstring) |
-| `Admission.qualify(self, walk, unit, record, retry, target)` | method | 2075 | (no docstring) |
-| `clear_qualification(route, supervisor)` | function | 2120 | Clear only the combination observed on this authorized connection. |
-| `matches_variant(record, inventory)` | function | 2154 | (no docstring) |
-| `advance(route, selection, supervisor)` | function | 2539 | Advance one selected workflow under fresh authority in the supervisor's process. |
-| `main(argv)` | function | 2557 | (no docstring) |
+| `remaining_launches(route, work, authorize)` | function | 1427 | Read-only lookup for a live grant. Never infer consent from the journal. |
+| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1435 | Reserve one launch, mediate its writes and return only measured public evidence. |
+| `QualificationBlocked` | class(Blocked) | 1648 | (no docstring) |
+| `insist(condition, reason)` | function | 1654 | (no docstring) |
+| `qualification_root()` | function | 1659 | (no docstring) |
+| `sealed(key, domain, *values)` | function | 1663 | (no docstring) |
+| `read_account(response, *, key)` | function | 1668 | (no docstring) |
+| `qualification_identity(response, route, *, key)` | function | 1692 | (no docstring) |
+| `proof_object(pairs)` | function | 1697 | (no docstring) |
+| `read_digest(value)` | function | 1702 | Decode one canonical SHA-256 field from private state. |
+| `read_qualification(body, combination, *, key)` | function | 1708 | (no docstring) |
+| `select_qualification(body, combination, facts, *, key)` | function | 1735 | (no docstring) |
+| `check_reservation(row, number, reservations)` | function | 1747 | (no docstring) |
+| `private_file(fd, directory)` | function | 1772 | (no docstring) |
+| `proof_lock(directory, name, deadline)` | function | 1780 | (no docstring) |
+| `QualificationStore` | class | 1803 | (no docstring) |
+| `QualificationStore.read(self, name)` | method | 1807 | (no docstring) |
+| `QualificationStore.current(self)` | method | 1815 | (no docstring) |
+| `QualificationStore.replace(self, name, data)` | method | 1820 | (no docstring) |
+| `QualificationStore.load(self)` | method | 1839 | (no docstring) |
+| `QualificationStore.commit(self, record)` | method | 1853 | (no docstring) |
+| `QualificationStore.lock(self, deadline)` | method | 1863 | (no docstring) |
+| `private_store(route, deadline)` | function | 1868 | (no docstring) |
+| `publish_qualification(root, record, proof, *, key, generation)` | function | 1894 | (no docstring) |
+| `current_identity(peer, route, key)` | function | 1919 | (no docstring) |
+| `proof_binding(key, original, protocol, routing)` | function | 1923 | (no docstring) |
+| `pending_gaps(rows)` | function | 1932 | A no-edit qualification cannot settle the local work recovery. |
+| `Admission` | class | 1943 | One precharged connection. Never keep the ledger locked over a host callback. |
+| `Admission.check(self)` | method | 1952 | (no docstring) |
+| `Admission.reserve(self)` | method | 1957 | (no docstring) |
+| `Admission.persist(self)` | method | 1990 | (no docstring) |
+| `Admission.refuse(self, status)` | method | 2009 | (no docstring) |
+| `Admission.open(self, store)` | method | 2016 | (no docstring) |
+| `Admission.owner(self, row)` | method | 2035 | (no docstring) |
+| `Admission.record(self)` | method | 2038 | (no docstring) |
+| `Admission.confirm(self)` | method | 2069 | (no docstring) |
+| `Admission.room(self, retry)` | method | 2076 | (no docstring) |
+| `Admission.thread(self, work, qualification, generation)` | method | 2088 | (no docstring) |
+| `Admission.measured(self, work, authorize, *, dispatch)` | method | 2101 | (no docstring) |
+| `Admission.qualify(self, walk, unit, record, retry, target)` | method | 2111 | (no docstring) |
+| `clear_qualification(route, supervisor)` | function | 2157 | Clear only the combination observed on this authorized connection. |
+| `binding_status(record, binding)` | function | 2194 | (no docstring) |
+| `inventory_status(record, inventory)` | function | 2200 | (no docstring) |
+| `matches_variant(record, inventory, binding)` | function | 2207 | (no docstring) |
+| `advance(route, selection, supervisor)` | function | 2614 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 2632 | (no docstring) |
 
 ## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
 Components: commits.audit
@@ -1801,36 +1803,36 @@ Coordinate milestone workers through the invoking application's trusted supervis
 | `work_paths(t, *, revision)` | function | 1370 | Inspect staged, unstaged, untracked and committed names, including both rename ends. |
 | `clean_checkout(t)` | function | 1393 | (no docstring) |
 | `admit(snapshot, slug, unit, *, host)` | function | 1401 | Reserve, debit and dispatch one candidate. Return the parent's private launch handle. |
-| `public_reason(t, reason)` | function | 1480 | (no docstring) |
-| `Worker` | class | 1490 | Child-side checks and atomic publication. Each instance belongs to one attempt. |
-| `Worker.enter(self, ticket)` | method | 1504 | (no docstring) |
-| `Worker.current(self, *, allow_commit)` | method | 1517 | Check the fresh binding, checkout, owner generation and relevant immutable pins. |
-| `Worker.scope(self, paths)` | method | 1536 | Check proposed literal file destinations before delegating work or writing inputs. |
-| `Worker.audit(self, *, allow_commit)` | method | 1554 | (no docstring) |
-| `Worker.receipt_writers(ctx, t, ev, revision, *, allow_dirty)` | method | 1559 | Verify the authorized commit and recover its exact written paths. |
-| `Worker.accept(self)` | method | 1581 | Replay the just-attested record in the coordinator checkout before crediting it. |
-| `Worker.exchange(self, unit)` | method | 1601 | Use the existing slot for the immediate successor, or raise Wait before its effects. |
-| `Worker.finish(self, status, reason)` | method | 1642 | Persist the local disposition before reporting an event. Never release the slot here. |
-| `settle(ticket, event, *, host)` | function | 1662 | Settle a parent's launch after confirmed stop. Event contents confer no release authority. |
-| `owner_state(row)` | function | 1694 | (no docstring) |
-| `wait_action(reason)` | function | 1705 | (no docstring) |
-| `steer_changed(ctx, active, sent)` | function | 1718 | (no docstring) |
-| `saved_owners(ctx, operations)` | function | 1751 | Pair the entire private inventory with the selected local reservations. |
-| `release_stopped(ctx, t, slot, disposition)` | function | 1783 | (no docstring) |
-| `retire_unused(ctx, t, saved, binding, slot)` | function | 1793 | Release a settled attempt with no commit. Admission rechecks all gates. |
-| `recover_owner(ctx, op, saved)` | function | 1828 | (no docstring) |
-| `scoped_binding(host, name)` | function | 1894 | (no docstring) |
-| `MilestoneDispatch` | class | 1902 | Keep the milestone entry points and their original call order. |
-| `MilestoneDispatch.recover(self, op, row)` | method | 1909 | (no docstring) |
-| `MilestoneDispatch.pending_unit(self, ev, slug, reserved)` | method | 1912 | (no docstring) |
-| `MilestoneDispatch.admit(self, ev, slug, unit)` | method | 1918 | (no docstring) |
-| `MilestoneDispatch.steer(self, active, notices)` | method | 1921 | (no docstring) |
-| `MilestoneDispatch.settle(self, launch, event)` | method | 1924 | (no docstring) |
-| `coordinate(ctx, *, operations)` | function | 1928 | (no docstring) |
-| `execute_phases(root, phases, *, harness, operation, workers, auto, run_id, supervisor)` | function | 2059 | The host owns private grants and receipts. Status never opens the owner book. |
-| `run(root, name, *, harness, selected, workers, supervisor)` | function | 2118 | (no docstring) |
-| `resume(root, name, *, harness, supervisor)` | function | 2122 | (no docstring) |
-| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 2126 | Return (exit code, public report). Never print host exceptions or private credentials. |
+| `public_reason(t, reason)` | function | 1481 | (no docstring) |
+| `Worker` | class | 1491 | Child-side checks and atomic publication. Each instance belongs to one attempt. |
+| `Worker.enter(self, ticket)` | method | 1505 | (no docstring) |
+| `Worker.current(self, *, allow_commit)` | method | 1518 | Check the fresh binding, checkout, owner generation and relevant immutable pins. |
+| `Worker.scope(self, paths)` | method | 1537 | Check proposed literal file destinations before delegating work or writing inputs. |
+| `Worker.audit(self, *, allow_commit)` | method | 1555 | (no docstring) |
+| `Worker.receipt_writers(ctx, t, ev, revision, *, allow_dirty)` | method | 1560 | Verify the authorized commit and recover its exact written paths. |
+| `Worker.accept(self)` | method | 1582 | Replay the just-attested record in the coordinator checkout before crediting it. |
+| `Worker.exchange(self, unit)` | method | 1602 | Use the existing slot for the immediate successor, or raise Wait before its effects. |
+| `Worker.finish(self, status, reason)` | method | 1643 | Persist the local disposition before reporting an event. Never release the slot here. |
+| `settle(ticket, event, *, host)` | function | 1663 | Settle a parent's launch after confirmed stop. Event contents confer no release authority. |
+| `owner_state(row)` | function | 1695 | (no docstring) |
+| `wait_action(reason)` | function | 1706 | (no docstring) |
+| `steer_changed(ctx, active, sent)` | function | 1719 | (no docstring) |
+| `saved_owners(ctx, operations)` | function | 1752 | Pair the entire private inventory with the selected local reservations. |
+| `release_stopped(ctx, t, slot, disposition)` | function | 1784 | (no docstring) |
+| `retire_unused(ctx, t, saved, binding, slot)` | function | 1794 | Release a settled attempt with no commit. Admission rechecks all gates. |
+| `recover_owner(ctx, op, saved)` | function | 1829 | (no docstring) |
+| `scoped_binding(host, name)` | function | 1895 | (no docstring) |
+| `MilestoneDispatch` | class | 1903 | Keep the milestone entry points and their original call order. |
+| `MilestoneDispatch.recover(self, op, row)` | method | 1910 | (no docstring) |
+| `MilestoneDispatch.pending_unit(self, ev, slug, reserved)` | method | 1913 | (no docstring) |
+| `MilestoneDispatch.admit(self, ev, slug, unit)` | method | 1919 | (no docstring) |
+| `MilestoneDispatch.steer(self, active, notices)` | method | 1922 | (no docstring) |
+| `MilestoneDispatch.settle(self, launch, event)` | method | 1925 | (no docstring) |
+| `coordinate(ctx, *, operations)` | function | 1929 | (no docstring) |
+| `execute_phases(root, phases, *, harness, operation, workers, auto, run_id, supervisor)` | function | 2060 | The host owns private grants and receipts. Status never opens the owner book. |
+| `run(root, name, *, harness, selected, workers, supervisor)` | function | 2119 | (no docstring) |
+| `resume(root, name, *, harness, supervisor)` | function | 2123 | (no docstring) |
+| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 2127 | Return (exit code, public report). Never print host exceptions or private credentials. |
 
 ## skills.milestone.process-roadmap.scripts.roadmap — `skills/milestone/process-roadmap/scripts/roadmap.py`
 Components: milestone.preview

@@ -1395,6 +1395,7 @@ def _runway(route, project, work):
     check_location(route, project)
     with ledger(Path(route["state"]), route["max_turns"], settling=True) as book:
         rows = book["attempts"]
+        require(book["version"] == 1, "Check automatic capacity through the supervisor.")
         latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
         qual = latest.get("qualification.json", {})
         require(qual.get("status") == "qualified"
@@ -1677,12 +1678,12 @@ def read_account(response, *, key):
            and plan in ("free", "go", "plus", "pro", "prolite", "promax", "team", "self_serve_business_prolite",
                         "self_serve_business_usage_based", "business", "ent26", "hc_consumption", "law", "finserv",
                         "enterprise_cbp_automation", "enterprise_cbp_usage_based", "enterprise", "edu", "edu_plus",
-                        "edu_pro", "sci", "sci_plus"), "identity")
+                        "edu_pro", "sci", "sci_plus", "unknown"), "identity")
     try:
         endpoint = urlsplit(origin)
         insist(endpoint.scheme == "https" and endpoint.hostname and endpoint.username is None
                and (endpoint.port is None or endpoint.port > 0) and not any(c.isspace() for c in origin)
-               and not endpoint.fragment and not endpoint.query and endpoint.path in ("", "/"), "identity")
+               and not endpoint.fragment and not endpoint.query and "\\" not in origin, "identity")
     except ValueError:
         raise QualificationBlocked("identity") from None
     return user, workspace, sealed(key, "routing", plan, origin, override, account["email"])
@@ -1733,7 +1734,13 @@ def read_qualification(body, combination, *, key):
 
 def select_qualification(body, combination, facts, *, key):
     record = read_qualification(body, combination, key=key)
-    insist(admits(REUSE, "admit", **facts))
+    generation = record["generation"] if record else 1
+    insist(admits(REUSE, "admit",
+                  authority="current" if facts["authority"] else "expired",
+                  identity="confirmed" if facts["identity"] else "changed",
+                  generation="current" if facts["generation"] in (None, generation) else "stale",
+                  integrity="verified" if facts["integrity"] else "corrupt",
+                  recovery="clear" if facts["recovery"] else "pending"))
     return record
 
 
@@ -1885,15 +1892,24 @@ def private_store(route, deadline):
 
 
 def publish_qualification(root, record, proof, *, key, generation):
-    row, count, producer = proof
+    row, state, producer = proof
+    book = history.decode((state / "controller.json").read_bytes())
+    journal = history.read_capture_state(state / row["journal"])
+    run, = [r for r in journal["runs"] if r["id"] == row["run"]]
+    count = len(run["observations"])
+    reconciled = (book["attempts"].count(row) == 1 and count == row["observed"]
+                  and run["session"] == capture.identifier("codex", row["session"])
+                  and run["turn"] == capture.identifier("codex", row["turn"]))
     insist(admits(PUBLICATION, "publish",
                   producer="owned" if producer == record["producer"] else "foreign",
                   generation="current" if generation == record["generation"] else "stale",
                   identity="confirmed" if row["account"] == record["combination"] else "changed",
-                  terminal="completed" if row["status"] == "qualified" else "failed",
-                  journal="observed" if row.get("run") else "missing", minimum_observations=count,
-                  issues=0, write="none" if row["journal"] == "qualification.json" else "work",
-                  model="same", ledger="reconciled"))
+                  terminal=run["status"] if row["status"] == "qualified" else "failed",
+                  journal=run["measurement"], minimum_observations=count,
+                  issues=sum(bool(v) for v in run["issues"].values()),
+                  write="none" if row["journal"] == "qualification.json" else "work",
+                  model="same" if all(r["model"] == row["model"] for r in run["observations"]) else "changed",
+                  ledger="reconciled" if reconciled else "missing"))
     variant = dict(row["configuration"], observations=count, proof=sealed(key, "measurement", row))
     record["variants"].append(variant)
     record["producer"] = None
@@ -1976,7 +1992,15 @@ class Admission:
         # bytes too, including after every callback and any concurrent settlement.
         fd = os.open(self.state / "controller.lock", os.O_RDWR | os.O_NOFOLLOW)
         with os.fdopen(fd, "rb") as lock:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            # A short-lived reader must not interrupt the paid driver. Bound
+            # this wait by the same absolute deadline as the connection.
+            while True:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    insist(time.monotonic() < self.deadline, "timeout")
+                    time.sleep(0.01)
             insist(lock.read(2) == b"1" and (self.state / "controller.json").read_bytes() == self.saved,
                    "pending")
             save(self.state, self.book)
@@ -2013,9 +2037,19 @@ class Admission:
 
     def record(self):
         store = self.store
-        self.confirm()
-        data = select_qualification(store.load(), store.combo, dict(authority="current", identity="confirmed",
-                                    generation="current", integrity="verified", recovery="clear"), key=store.key)
+        self.check()
+        identity = current_identity(self.peer, self.route, store.key)
+        facts = dict(authority=self.authorized and time.monotonic() < self.deadline,
+                     identity=identity == self.identity, generation=self.row.get("generation"),
+                     integrity=store.read("key") == store.key and
+                     (self.state / "controller.json").read_bytes() == self.saved,
+                     recovery=self.stage == "clear" or self.recovering == pending_gaps(self.before))
+        try:
+            data = select_qualification(store.load(), store.combo, facts, key=store.key)
+        except QualificationBlocked:
+            if identity != self.identity:
+                raise QualificationBlocked("identity") from None
+            raise
         if data is None:
             return dict(version=1, generation=1, combination=store.combo, binding=self.binding,
                         producer=None, variants=[])
@@ -2023,7 +2057,7 @@ class Admission:
             prior = next((r for r in reversed(self.before) if self.owner(r) == data["producer"]), None)
             insist(prior is not None, "pending")
             if prior["status"] == "qualified" and prior.get("verified") == self.binding == data["binding"]:
-                publish_qualification(store, data, (prior, prior["observed"], self.owner(prior)),
+                publish_qualification(store, data, (prior, self.state, self.owner(prior)),
                                       key=store.key, generation=prior["generation"])
             elif prior["status"] == "refused" or prior.get("settlement"):
                 data["producer"] = None
@@ -2054,6 +2088,8 @@ class Admission:
     def thread(self, work, qualification, generation):
         self.check()
         row = self.row
+        if qualification and self.retry:
+            row.update(requalifies=row["work_sha256"], charge="startup")
         row.update(status="reserved", purpose=work["purpose"], journal=work["purpose"] + ".json"
                    if qualification else "implementation.json", generation=generation,
                    account=self.identity[0], work_sha256=history.digest(history.serialize(work)))
@@ -2077,21 +2113,21 @@ class Admission:
         work = dict(self.work, purpose="qualification", prompt=QUALIFY_PROMPT, files=[], reviews=0)
         stage = "requalification" if retry else "qualification"
         enough = self.room(retry)
+        binding = binding_status(record, self.binding)
+        capacity = "both" if enough else "low"
         if retry:
-            insist(admits(REUSE, "requalify", binding="compatible", inventory="changed",
-                          retry="available" if target else "missing", capacity="both" if enough else "low"),
-                    "capacity")
-
+            insist(admits(REUSE, "requalify", binding=binding, inventory=inventory_status(record, target),
+                          retry="available" if target and "max_startups" in self.book else "missing",
+                          capacity=capacity), "capacity")
         else:
-            insist(admits(REUSE, "qualify", binding="absent", capacity="both" if enough else "low"), "capacity")
+            insist(admits(REUSE, "qualify", binding=binding, capacity=capacity), "capacity")
 
         def authorized(parent=None):
             walk.authorize(unit, stage, work)
             self.check()
 
         authorized()
-        if retry:
-            self.row.update(requalifies=self.row["work_sha256"], charge="startup")
+        self.retry = retry
         self.thread(work, True, record["generation"])
         if target:
             insist(target == self.row["configuration"], "inventory")
@@ -2104,16 +2140,17 @@ class Admission:
             return send_turn()
 
         try:
-            result = self.measured(work, authorized, dispatch=submit)
+            self.measured(work, authorized, dispatch=submit)
         except Exception:
-            if self.row["status"] in ("gap", "reserved") and admits(PUBLICATION, "withhold", attempt="failed"):
+            outcome = "failed" if self.row["status"] in ("gap", "reserved") else "uncertain"
+            if admits(PUBLICATION, "withhold", attempt=outcome):
                 record["producer"] = None
                 store.commit(record)
             else:
-                insist(admits(PUBLICATION, "hold", attempt="uncertain"))
+                insist(admits(PUBLICATION, "hold", attempt=outcome))
             raise
         self.confirm()
-        publish_qualification(store, record, (self.row, result["observed"], producer),
+        publish_qualification(store, record, (self.row, self.state, producer),
                               key=store.key, generation=self.row["generation"])
 
 
@@ -2129,14 +2166,17 @@ def clear_qualification(route, supervisor):
             insist(supervisor.authorize_clear(request, stage) is True
                    and history.serialize(request) == history.serialize(route) == history.serialize(source),
                    "authority")
+            return True
 
         project = at_checkout(Path(route["repo"]), route["branch"])
         check_directories(route, history.worktree_roots(Path(route["repo"])))
-        authorize("discovery")
+
+        approved = authorize("discovery")
         work = dict(milestone=route.get("milestone_budget", {}).get("milestone", "clear"),
                     phase="phase-1", purpose="qualification")
         deadline = time.monotonic() + route["timeout"]
         admission = Admission(route, project, work, "clear", deadline)
+        admission.authorized = approved
         with private_store(route, deadline) as store, admission.open(store), store.lock(admission.deadline):
             record = admission.record()
             authorize("clear-qualification")
@@ -2151,9 +2191,22 @@ def clear_qualification(route, supervisor):
         raise QualificationBlocked("evidence") from None
 
 
-def matches_variant(record, inventory):
-    equal = any(all(item[k] == value for k, value in inventory.items()) for item in record["variants"])
-    return admits(REUSE, "reuse", binding="compatible", inventory="match" if equal else "changed")
+def binding_status(record, binding):
+    if not record["variants"]:
+        return "absent"
+    return "compatible" if record["binding"] == binding else "changed"
+
+
+def inventory_status(record, inventory):
+    for item in record["variants"]:
+        if all(item[k] == inventory[k] for k in ("flags", "registrations", "capabilities")):
+            return "match"
+    return "changed"
+
+
+def matches_variant(record, inventory, binding):
+    return admits(REUSE, "reuse", binding=binding_status(record, binding),
+                  inventory=inventory_status(record, inventory))
 
 
 class _Progress:
@@ -2188,6 +2241,9 @@ class _Progress:
         args = deepcopy(approved)
         allowed = self.host.authorize(*args)
         self.current()
+        if getattr(self, "auto", False):
+            insist(allowed is True and history.serialize(args) == history.serialize(approved), "authority")
+            return True
         require(allowed is True and history.serialize(args) == history.serialize(approved),
                 f"Renew current authority for {stage}.")
         return True
@@ -2347,12 +2403,21 @@ class _Progress:
     def automatic(self, unit, stage, prepare):
         try:
             return self.supervised(unit, stage, prepare)
-        except Exception as exc:
-            reason = (exc.reason if isinstance(exc, QualificationBlocked) else
-                      "capacity" if isinstance(exc, BudgetStop) else
-                      "authority" if isinstance(exc, Blocked) else "evidence")
+        except Compatibility:
+            self.notice("blocked", "evidence")
+            raise
+        except (QualificationBlocked, BudgetStop) as exc:
+            reason = exc.reason if isinstance(exc, QualificationBlocked) else "capacity"
             self.notice("blocked", reason)
             raise QualificationBlocked(reason) from None
+        except Blocked:
+            # Preserve the outer workflow stage for a failed operation.
+            if self.boundary in ("qualification", "requalification", "discovery"):
+                self.notice("blocked", "evidence")
+            raise
+        except Exception:
+            self.notice("blocked", "evidence")
+            raise QualificationBlocked("evidence") from None
 
     def supervised(self, unit, stage, prepare):
         preview = deepcopy(self.host.preview_work(unit, stage))
@@ -2375,7 +2440,7 @@ class _Progress:
                 require(self.host.reconcile(unit) is True, "Reconcile the workflow before dispatch.")
 
                 def authorized(parent=None):
-                    self.authorize(unit, stage, work)
+                    attempt.authorized = self.authorize(unit, stage, work)
                     self.eligible(repair=stage == "repair")
                     attempt.check()
                     if parent is not None and parent != Path(self.route["repo"]):
@@ -2386,7 +2451,7 @@ class _Progress:
                         current = attempt.record()
                         insist(current["generation"] == attempt.row["generation"]
                                and current["binding"] == attempt.binding
-                               and matches_variant(current, attempt.row["configuration"]), "evidence")
+                               and matches_variant(current, attempt.row["configuration"], attempt.binding), "evidence")
                         attempt.confirm()
                         return send_turn()
 
@@ -2404,8 +2469,8 @@ class _Progress:
         expected = None
         performed = False
         for _ in range(3):
-            self.authorize(unit, "discovery")
             attempt = Admission(self.route, self.project, preview, stage, deadline)
+            attempt.authorized = self.authorize(unit, "discovery")
             with attempt.open(store):
                 deadline = attempt.deadline
                 with store.lock(deadline):
@@ -2417,25 +2482,30 @@ class _Progress:
                     retry = next((r for r in reversed(previous) if r.get("work_sha256") == key and
                                   r.get("drift") and r["status"] == "refused"), None)
                     retried = any(r.get("requalifies") == key for r in previous)
-                    if retry:
-                        insist(retry.get("account") == store.combo and retry["route"] == attempt.row["route"]
-                               and retry.get("binding") == attempt.binding
-                               and retry["generation"] == record["generation"], "identity")
                     invalid = record["binding"] != attempt.binding
+                    if retry:
+                        insist(retry.get("account") == store.combo and retry["route"] == attempt.row["route"],
+                               "identity")
+                        if retry["generation"] != record["generation"] or invalid:
+                            retry = None  # A cleared generation needs ordinary qualification capacity.
+                        else:
+                            insist(retry.get("binding") == attempt.binding, "identity")
                     if invalid:
-                        self.notice("invalidated", "binding")
-                        record.update(binding=attempt.binding, variants=[], generation=record["generation"] + 1)
-                        store.commit(record)
+                        # Leave the durable head alone until a producer has a
+                        # grant, both slots and a verified restricted thread.
+                        record = dict(record, binding=attempt.binding, variants=[], generation=record["generation"] + 1)
                     if not record["variants"]:
                         insist(not performed and not retry, "pending")
                         attempt.qualify(self, unit, record, False, None)
+                        if invalid:
+                            self.notice("invalidated", "binding")
                         expected = attempt.identity, attempt.binding, record["generation"]
                         performed = True
                         self.notice("performed", "binding" if invalid else
                                     "cleared" if record["generation"] > 1 else "first-use")
                         continue
                     expected = identity
-                    if retry and not retried and not matches_variant(record, retry["configuration"]):
+                    if retry and not retried and not matches_variant(record, retry["configuration"], attempt.binding):
                         insist("max_startups" in self.route, "inventory")
                         attempt.qualify(self, unit, record, True, retry["configuration"])
                         performed = True
@@ -2443,7 +2513,7 @@ class _Progress:
                         continue
                     attempt.thread(preview, False, record["generation"])
                     inventory = attempt.row["configuration"]
-                    if not matches_variant(record, inventory):
+                    if not matches_variant(record, inventory, attempt.binding):
                         insist(not retried and not performed and retry is None, "inventory")
                         attempt.row.update(drift=[k for k in inventory if inventory[k] != record["variants"][-1][k]],
                                            binding=attempt.binding)
@@ -2488,10 +2558,12 @@ class _Progress:
 
     def run(self):
         self.authorize(None, "admission")
+        pending = False
         self.auto = self.verify["capture"]
         if self.verify["capture"] and (Path(self.route["state"]) / "controller.lock").exists():
             with ledger(Path(self.route["state"]), self.route["max_turns"], settling=True) as book:
                 self.auto = book["version"] == 2
+                pending = self.auto and any(r["status"] in INCONCLUSIVE for r in book["attempts"])
                 limits = self.route.get("milestone_budget")
                 require(book.get("budget", {}).get("limits") == limits
                         and (not limits or limits["milestone"] == self.selection["milestone"]),
@@ -2509,6 +2581,9 @@ class _Progress:
             require(self.host.reconcile(target) is True, "Reconcile the completed workflow boundary.")
             require(self.state() == checkpoint, "Verify the reconciled completion receipt.")
             return
+        if pending:
+            self.notice("blocked", "pending")
+            raise QualificationBlocked("pending")
         remaining = self.phases[len(self.prefix):]
         if direct:
             require(remaining[:1] == [target], "Complete the named phase prerequisites.")

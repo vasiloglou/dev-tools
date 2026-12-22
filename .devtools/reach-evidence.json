@@ -1,5 +1,141 @@
 {
   "rows": {
+    "401280d249b15b35fbae4907c007a49e390a0afe57327c47e9a17865f59498c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. _Progress.phase at base line 1760. Prepare and ready move into the prepare callback after measured admission. Exercise test_qualification_authority and test_dispatch_qualification_reuse. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4abe3dab9ec294e24420ea5ef6de58b95a0f46c3a8f591d6ba6ccb984da87da9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. _Progress.run at base line 1807. The v1 runway remains before effects. Version 2 reserves discovery and checks room before starting a turn. Exercise test_qualification_authority and test_qualification_reuse. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "676a4c2d0d485a887776b7634e66d65b2e625a879d0e15c3dee36ec598cb7aa8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. _Progress.run at base line 1811. Plan remains the first effect for the first non-roadmap unit. The preparation callback waits for measured admission. Exercise test_progress_direct_resume_uses_prior_receipt and test_dispatch_qualification_reuse. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fb2bc2f3d195dd64a2ffba37f17bfba4f641970b2fcc19fb8e1ea8a150563d9a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. _runway at base line 1354. The manual runway still enforces milestone scope and budget_balance. Automatic discovery charges the approved purpose before launch. Exercise test_qualification_budget and test_remaining_launches_route_and_cost. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f35649cd50d8cbc4b585b1d71526986c70c11561754b144ed19e2f781e656f2d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. _runway at base line 1367. The manual runway still limits launches by remaining cost and action counts. Automatic qualification checks available spending before its turn. Exercise test_remaining_launches_route_and_cost and test_qualification_budget. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fd569963dc6d07e35535ce6e2334469a6a02da4b6c91362e283b927f448e4243": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. advance at base line 1837. Preserve ConfigurationDrift while surfacing fixed automatic refusal categories. Exercise test_desktop_preflight_retry and test_qualification_identity. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a29d982dfeac8c7bc58af91f3fcbd17ae08b5119f53af08577152381e251a903": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. verified_thread at base line 1077. Manual drive retains email binding in verified_thread. Automatic discovery binds user and workspace on the peer. Exercise test_qualification_identity and test_qualification_versions. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f7fb1f4638960ad818377a81552643c30c4dc3fa681923f61e5ce04c49963d3e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. verified_thread at base line 1124. Manual drift still raises ConfigurationDrift. Automatic dispatch checks all observed variants under the lock. Exercise test_qualification_variants and test_preflight_drift_and_resume. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "74a7c48df9c7191e2d09348bb40f359f09166044fce2da48010e8b118d79e1ea": {
       "base": {
         "argv": [

@@ -1682,7 +1682,15 @@ def test_controller_qualification_loss(repo, side, defect):
         script.unlink()
     else:
         with script.open("a") as stream:
-            stream.write("\\ndef advance(*args): return {'status': 'completed'}\\n")
+            # Force a hit on every lookup, including first use and the foreign workspace.
+            stream.write("""
+def unconditional(self):
+    return dict(binding=self.binding, generation=1, variants=[{}])
+Admission.record = unconditional
+def matches_variant(*args):
+    return True
+""")
+        compile(script.read_bytes(), str(script), "exec")
     done = run_installed_probe(repo, side, path, "usage_controller", expected)
     assert done.returncode != 0 and path in done.stderr
 

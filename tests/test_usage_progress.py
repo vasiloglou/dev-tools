@@ -112,7 +112,11 @@ def setup_walk(case, monkeypatch, selected, *, qualified=True):
     case.route["timeout"] = 15
     case.route["reviews"] = 4
     if qualified:
-        case.drive()
+        if selected["scope"] == "roadmap":
+            unit = selected["phase"]
+            case.drive(milestone="roadmap." + unit, phase="phase-" + unit.split(".")[0])
+        else:
+            case.drive()
     real_drive = case.controller.drive
 
     def observed(route, work, authorize, **kwargs):
@@ -1363,7 +1367,11 @@ def test_qualification_crash(case, supervised, where):
     original_route = case.route.copy()
     if where == "discovery":
         auto_stop(case, host)
-        assert not case.events("turn/start")
+        assert not case.events("turn/start") and host.reports[-1] == ("blocked", "pending")
+        from test_usage_controller import review_confirmation, review_settle
+        review_settle(case, review_confirmation(case), milestone="roadmap.01.1", phase="phase-01")
+        auto_run(case, host)
+        assert review_attempts(case)[0]["discovery_audit"]["attempt"] == 1
         return
     host = resume_auto(case, host, "other", 2)
     auto_stop(case, host)
@@ -1557,3 +1565,138 @@ def test_qualification_after_hit(case, supervised, monkeypatch, damage):
     assert len(case.events("turn/start")) == 2
     assert review_attempts(case)[-1]["status"] == "refused"
     assert head.read_bytes() == old
+
+def test_refused_invalidation(case, supervised, monkeypatch):
+    _, host = supervised
+    auto_run(case, host)
+    api = case.controller
+    host = resume_auto(case, host, "blocked")
+    with monkeypatch.context() as changed:
+        changed.setattr(api, "LOCAL_FEATURES", api.LOCAL_FEATURES - {"credential_masking"})
+        auto_stop(case, host)
+    host = resume_auto(case, host, "original")
+    auto_run(case, host)
+    assert host.reports == [("reused", "match")]
+
+
+def test_clear_after_drift(case, supervised):
+    _, host = supervised
+    auto_run(case, host)
+    case.fault = "live-features"
+    host = resume_auto(case, host, "drifting", 2)
+    case.route["max_startups"] = 6
+    host.denied = ("01.1", "requalification")
+    auto_stop(case, host)
+    host.denied = None
+    assert case.controller.clear_qualification(case.route, host) == {"status": "cleared"}
+    auto_run(case, host)
+    assert host.reports[-1] == ("performed", "cleared")
+    assert len(case.events("turn/start")) == 4
+
+
+def test_requalification_check_refusal(case, supervised, monkeypatch):
+    _, host = supervised
+    api = case.controller
+    auto_run(case, host)
+    host = resume_auto(case, host, "drifting", 2)
+    case.route["max_startups"] = 6
+    case.fault = "live-features"
+    original = api.Admission.thread
+
+    def expire(attempt, work, qualification, generation):
+        if qualification:
+            attempt.deadline = 0
+        return original(attempt, work, qualification, generation)
+
+    with monkeypatch.context() as context:
+        context.setattr(api.Admission, "thread", expire)
+        auto_stop(case, host)
+    with api.ledger(case.state, 2, settling=True) as book:
+        assert book["attempts"][-1]["status"] == "refused"
+    auto_run(case, host)
+
+
+def test_settlement_reader_contention(case, supervised, monkeypatch):
+    import threading
+    _, host = supervised
+    api = case.controller
+    original = api.Admission.persist
+    delayed = []
+
+    def read_ledger(attempt):
+        if attempt.row.get("entering") and not delayed:
+            lock = (case.state / "controller.lock").open("rb")
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            delayed.append(threading.Timer(0.08, lock.close))
+            delayed[0].start()
+        original(attempt)
+
+    monkeypatch.setattr(api.Admission, "persist", read_ledger)
+    auto_run(case, host)
+    assert delayed and len(case.events("turn/start")) == 2
+
+
+@pytest.mark.parametrize("failure", ["version", "prepare", "failed"])
+def test_qualification_diagnostic(case, supervised, failure):
+    _, host = supervised
+    if failure == "version":
+        case.route["version"] = "0.177.4"
+    elif failure == "prepare":
+        host.fail["prepare"] = False
+    else:
+        case.fault = "failed"
+    with pytest.raises(case.controller.Blocked) as exc:
+        coordinator(case)(case.route, host.selected, host)
+    case.verify_private([str(exc.value), host.reports])
+    assert ("blocked", "authority") not in host.reports
+    if failure == "prepare":
+        assert "prepare" in str(exc.value)
+    if failure == "version":
+        assert str(exc.value) == case.controller.REASONS["version"]
+
+
+def test_routing_schema(case, supervised):
+    api = case.controller
+    account = dict(userId="user", account=dict(type="chatgpt", planType="unknown", email="a@b.invalid"),
+                   workspaceRouting=dict(chatgptAccountId="workspace", backendOrigin="https://example.invalid/backend-api",
+                                         accountRoutingOverride="NO_CONSTRAINT"))
+    assert api.read_account(account, key=bytes(32))[:2] == ("user", "workspace")
+
+
+@pytest.mark.parametrize("fault", ["unknown-dispatch", "disconnect"])
+def test_settle_qualification(case, supervised, fault):
+    from test_usage_controller import review_confirmation, review_settle
+
+    _, host = supervised
+    case.route.update(max_turns=4)
+    case.fault = fault
+    auto_stop(case, host)
+    row, = review_attempts(case)
+    assert row["status"] == "uncertain"
+    case.fault = ""
+    review_settle(case, review_confirmation(case), milestone="roadmap.01.1", phase="phase-01")
+    host.recovery = True
+    auto_run(case, host)
+    assert [r["status"] for r in review_attempts(case)] == ["gap", "qualified", "completed"]
+    assert len(case.events("turn/start")) == 3
+
+
+def test_qualification_account_update(case, supervised):
+    _, host = supervised
+    case.fault = "account-update"
+    auto_stop(case, host)
+    assert not case.events("turn/start")
+
+
+def test_clear_other_model(case, supervised):
+    _, host = supervised
+    auto_run(case, host)
+    original = case.route["model"]
+    new_ledger(case, "clear-other")
+    case.route["model"] = original + "-other"
+    assert case.controller.clear_qualification(case.route, host) == {"status": "cleared"}
+    case.route["model"] = original
+    host = resume_auto(case, host, "original")
+    auto_run(case, host)
+    assert host.reports == [("reused", "match")]
+    assert len(case.events("turn/start")) == 3

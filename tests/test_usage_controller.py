@@ -127,6 +127,8 @@ def stdio_server(options):
             result = dict(userAgent="codex-cli/" + options["version"], platformFamily="unix", platformOs="macos")
         elif method == "account/read":
             reads += 1
+            if fault == "account-update":
+                send(method="account/updated", params={})
             result = dict(account=dict(type="apiKey" if fault == "api" else "chatgpt",
                                        email=options["account"], planType=options.get("plan", "pro")), requiresOpenaiAuth=True,
                           userId=options["private"] if reads == options.get("switch") else options.get("user", "user-a"),
@@ -739,7 +741,7 @@ def test_t06_late_write(case):
     assert not any(r["message"].get("result", {}).get("success") for r in case.events("reply"))
 
 
-@pytest.mark.parametrize("fault", ["external-mcp", "unknown-effective", "changed-stage"])
+@pytest.mark.parametrize("fault", ["external-mcp", "unknown-effective", "changed-stage", "account-update"])
 def test_extension_refused_before_dispatch(case, fault):
     case.fault = fault
     with pytest.raises(case.controller.Blocked):

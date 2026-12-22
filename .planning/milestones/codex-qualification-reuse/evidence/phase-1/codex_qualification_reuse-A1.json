@@ -1,5 +1,5 @@
 {
   "story": "A1",
-  "missing_workspace": false,
-  "absent_observations": false
+  "changed_inventory": false,
+  "empty_at_publication": false
 }

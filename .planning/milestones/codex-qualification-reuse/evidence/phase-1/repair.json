@@ -15,7 +15,7 @@
       },
       "observations": {
         "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-cases.json",
-        "sha256": "d5df26234616678a05b60f1d8459aa5e8cd828616c50de7302df1192b74e084b"
+        "sha256": "17e5ea4de060572336ef87d415fb3103929dfa6c09d70ef56dc318775e9a1806"
       }
     },
     {
@@ -32,7 +32,7 @@
       },
       "observations": {
         "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-cases.json",
-        "sha256": "9e8f03ef0bf531d3804cb0757009e95d87f1dff27fb2c5bbc1e9faa822fb0cc4"
+        "sha256": "0bf891d7abe3bc6e972ae264f3956860004a4d9d71c82abcfcf9359237455656"
       }
     }
   ]

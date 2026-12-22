@@ -1,6 +1,6 @@
 # Policy replay
 
-The recovery snapshot uses the approved entry revision. The additive qualification model keeps the earlier protocol, route and usage decisions intact. The two changed models are negative controls. The test reads the same typed requirements as the shipped bindings, substitutes each decision in an isolated installation, applies the original and changed input and then restores the original. The bypass must disagree with the independent expected refusal. A1 holds a single work turn after a real synthetic qualification. B3 reads the head after durable local success. The crash test separately checks replay of a stranded producer.
+The recovery snapshot uses the approved entry revision. The additive qualification model keeps the earlier protocol, route and usage decisions intact. The two changed models are negative controls. The test reads the same typed requirements as the shipped bindings, substitutes each decision in an isolated installation, applies the original and changed input and then restores the original. The bypass must disagree with the independent expected refusal. A1 holds a single work turn after a real synthetic qualification. B3 reads the head after durable local success. C4 changes the peer inventory on the second ledger. B4 substitutes an empty observation list only at publication after a completed synthetic turn. Each changed input must reach and fail its named decision. The native zero-observation and missing-identity cases run separately in the controller suite. The crash test separately checks replay of a stranded producer.
 
 Run from a disposable project root on the test host with both providers rebuilt. The following command extracts the fixture to a temporary directory. The case files and replay results are regenerated under evidence/phase-1.
 
@@ -45,7 +45,7 @@ def bindings(model):
                        for group in op["preconditions"]} for op in model["operations"]}
 
 
-def trial(case, host, reuse, change):
+def trial(case, host, reuse, change, monkeypatch):
     if reuse:
         # Seed only a measured qualification under the selected policy. Withhold
         # work even on the original so the second ledger is the only work test.
@@ -56,9 +56,23 @@ def trial(case, host, reuse, change):
         assert len(case.events("turn/start")) == 1
         host = resume_auto(case, host, "candidate")
         if change:
-            case.identity["workspace"] = None
+            case.fault = "mcp-disabled"
     elif change:
-        case.fault = "no-observation"
+        api = case.controller
+        publish = api.publish_qualification
+        read = api.history.read_capture_state
+
+        def empty(path):
+            journal = deepcopy(read(path))
+            journal["runs"][-1]["observations"] = []
+            return journal
+
+        def challenge(*args, **kwargs):
+            with monkeypatch.context() as scoped:
+                scoped.setattr(api.history, "read_capture_state", empty)
+                return publish(*args, **kwargs)
+
+        monkeypatch.setattr(api, "publish_qualification", challenge)
     try:
         auto_run(case, host)
         completed = True
@@ -99,12 +113,26 @@ def test_effect(case, supervised, reuse, challenge, monkeypatch):
         monkeypatch.setattr(api, "admits", lambda name, action, **facts:
                             (name, action) == (op, group) or decide(name, action, **facts))
     change = challenge == "changed_input"
-    result = trial(case, host, reuse, change)
+    seen = []
+    decide_case = api.admits
+
+    def observe(name, action, **facts):
+        allowed = decide_case(name, action, **facts)
+        if (name, action) == (op, group):
+            seen.append((facts[signal], allowed))
+        return allowed
+
+    monkeypatch.setattr(api, "admits", observe)
+    result = trial(case, host, reuse, change, monkeypatch)
+    if change:
+        assert ("changed" if reuse else 0, False) in seen
+    else:
+        assert ("match" if reuse else 1, challenge != "changed_model") in seen
     expected = challenge in ("original", "restored")
     assert (result != expected) == (challenge == "bypass")
-    scenario = ("C2" if change else "A1") if reuse else ("B4" if change else "B3")
-    inp = save(op + "-" + scenario, dict(story=scenario, missing_workspace=reuse and change,
-                                         absent_observations=not reuse and change))
+    scenario = ("C4" if change else "A1") if reuse else ("B4" if change else "B3")
+    inp = save(op + "-" + scenario, dict(story=scenario, changed_inventory=reuse and change,
+                                         empty_at_publication=not reuse and change))
     rule = pin(changed_path if mutation else original)
     outcome = dict(exit=int(not result), output=result)
     save(op + "-" + challenge + "-" + host.selected["provider"],
@@ -114,7 +142,7 @@ def test_effect(case, supervised, reuse, challenge, monkeypatch):
 def test_packet():
     decisions = []
     for choice, invariant, stories in (
-        ("reuse", "One work slot suffices only on an exact inventory match.", ("A1", "C2")),
+        ("reuse", "One work slot suffices only on an exact inventory match.", ("A1", "C4")),
         ("publication", "Durable success requires positive observed native usage.", ("B3", "B4")),
     ):
         name = "codex_qualification_" + choice
