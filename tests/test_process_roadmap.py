@@ -2856,8 +2856,9 @@ def numbered_supervisor(s, api, keys=NUMBERED[:1]):
     graph = [(BASE_PHASE, []), *zip(NUMBERED, [[BASE_PHASE], [BASE_PHASE], ["17.2"],
                                              [BASE_PHASE], [BASE_PHASE], list(NUMBERED[:5])])]
     common = digest(os.fsencode((s.root / ".git").resolve()))
+    provider = json.loads(s.config.read_text())["providers"][s.harness]
     grant = dict(workflow="phase", project=s.project, common_sha256=common, base=s.head,
-                 provider="dvtp", harness=s.harness, selected=list(keys), workers=1, auto=True,
+                 provider=provider, harness=s.harness, selected=list(keys), workers=1, auto=True,
                  run_id="run-248", integration_ref="refs/heads/integration", graph_sha256=api.fingerprint(graph),
                  schedule={})
     bindings, schedules, operations = {}, {}, []
@@ -2867,7 +2868,7 @@ def numbered_supervisor(s, api, keys=NUMBERED[:1]):
         route = dict(repo=tree, branch=branch, producer="controller", state=tree + "-state",
                      trace_root=tree + "-traces", executable=sys.executable, version="0.177.4",
                      model=MODEL, reviews=2, max_turns=4, timeout=30)
-        selection = dict(scope="roadmap", phase=key, phases=[key], milestone=None, provider="dvtp",
+        selection = dict(scope="roadmap", phase=key, phases=[key], milestone=None, provider=provider,
                          harness=s.harness, verification=dict(native=True, capture=True, review=True, refactoring=True))
         bindings[key] = dict(project=s.project, common_sha256=common, phase=key, run_id=grant["run_id"],
                              agent="worker-" + key, account="fixture", enforce_paths=True, create=True, checkout=tree,
@@ -2945,7 +2946,7 @@ def phase_marker(s, host, key):
     return dict(project=s.project, phase=key, planning_dir=".planning", **host.schedules[key],
                 format="roadmap-verification/1", driver="codex", branch=binding["route"]["branch"],
                 base=s.head, base_branch="main", capture=verify["capture"], review=verify["review"],
-                refactoring=verify["refactoring"], dec="DEC-1", context_sha256=digest(b"fixture"))
+                refactoring=verify["refactoring"], dec="DEC-000", context_sha256=digest(b"fixture"))
 
 
 def numbered_integration(s, api, keys=NUMBERED[:1], *, reverse=False):
@@ -2967,7 +2968,9 @@ def numbered_integration(s, api, keys=NUMBERED[:1], *, reverse=False):
         key, root = ticket["phase"], Path(ticket["checkout"])
         product = f"src/p{key[-1]}/out"
         unit = dict(project=s.project, phase=key, planning_dir=".planning")
-        approval = write(root, f".planning/{key}-DVT-VERIFICATION.json", json.dumps(phase_marker(s, host, key)))
+        approval = write(root, f".planning/{key}-DVT-VERIFICATION.json", json.dumps(dict(phase_marker(s, host, key), dec=ticket["dec"])))
+        with (root / ".planning/DECISIONS.md").open("a") as register:
+            register.write(f"| {ticket['dec']} | today | verification {key} {digest(approval.read_bytes())} | ok | owner approved |\n")
         write(root, product, key)
         commit(root, "tested revision")
         tested = git(root, "rev-parse", "HEAD")
@@ -2997,6 +3000,9 @@ def numbered_integration(s, api, keys=NUMBERED[:1], *, reverse=False):
             git(s.root, "worktree", "add", "-q", "--detach", root, parent)
             git(root, "checkout", topic, "--", *proof["outputs"], host.binding(key)["folder"],
                 f".planning/{key}-DVT-VERIFICATION.json")
+            decisions = ".planning/DECISIONS.md"
+            with (root / decisions).open("a") as register:
+                register.write(git(root, "show", topic + ":" + decisions).splitlines()[-1] + "\n")
             complete(root, key)
             git(root, "add", ".planning")
             tree = git(root, "write-tree")
@@ -3249,7 +3255,7 @@ def test_downstream_draft(numbered, dispatch_api, provider, monkeypatch):
                 assert any("component index exited 0" in line for line in proof["policy"])
             if name == "ready":
                 write(target, binding["folder"] + f"/{child}-01-PLAN.md", "<tasks>\n### build\n- **files:** note.txt\n</tasks>\n")
-                write(target, f".planning/{child}-DVT-VERIFICATION.json", json.dumps(phase_marker(s, host, child)))
+                write(target, f".planning/{child}-DVT-VERIFICATION.json", json.dumps(dict(phase_marker(s, host, child), dec=normal.ticket["dec"])))
                 commit(target, "approved plan")
             if name == "gates":
                 assert Path("note.txt").read_text() == "measured"
@@ -3454,6 +3460,66 @@ def test_worker_intervention(dispatch_api):
     assert dispatch_api.wait_event(ctx, active, sent, []) == (dict(attempt="draft"), None)
 
 
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_four_digit_decisions(numbered, provider):
+    s = numbered(provider)
+    api = SimpleNamespace(**runpy.run_path(str(s.entry.with_name("dispatch.py"))))
+    register = s.roadmap.with_name("DECISIONS.md")
+    history = "".join(f"| DEC-{i:03d} | original |\n" for i in range(1000))
+    register.write_text(history)
+    phase_save(s, "fill three-digit register")
+    assert phase_call(s, "preview").count("state=not_started") == 6
+    host = numbered_integration(s, api, NUMBERED)
+    host.run_grant()["workers"] = 2
+    host.wait = lambda handles: dict(attempt=handles[-1])
+    from unittest.mock import patch
+    with patch.dict(sys.modules):
+        for name in ("usage_controller", "usage_capture", "usage_accounting"):
+            sys.modules.pop(name, None)
+        code, report = host.execute()
+    assert code == 0, report
+    assert host.tickets[0]["tip"] == host.tickets[1]["tip"]
+    ids = [t["dec"] for t in host.tickets]
+    assert ids == [f"DEC-{i}" for i in range(1000, 1006)]
+    merged = git(s.root, "show", "integration:.planning/DECISIONS.md")
+    assert merged.startswith(history)
+    reader = api.road.phase_reader(True)
+    assigned = {t["phase"]: t["dec"] for t in host.tickets}
+    assert reader.DEC_ROW.findall(merged[len(history):]) == [assigned[k] for k in host.released]
+    assert reader.DEC_ID.fullmatch("DEC-9999")
+    for bad in ("DEC-01", "DEC-0001", "DEC-10000", "DEC-1000x", "DEC-１２３"):
+        assert not reader.DEC_ID.fullmatch(bad)
+    register.write_text(history + "| DEC-999 | duplicate |\n")
+    phase_save(s, "duplicate decision")
+    phase_call(s, "preview", error="duplicate-decision")
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_decision_boundaries(numbered, provider):
+    s = numbered(provider)
+    api = SimpleNamespace(**runpy.run_path(str(s.entry.with_name("dispatch.py"))))
+    reader = api.road.phase_reader(True)
+    native = api.companions()[0]
+    marker = "verification 17.1 " + digest(b"selection")
+    row = f"| DEC-9999 | today | {marker} | ok | owner approved |"
+    assert native.Milestone.owner_row(reader, row.encode(), "DEC-9999", marker) == row
+    with pytest.raises(native.Refusal):
+        native.Milestone.owner_row(reader, (row + "\n" + row).encode(), "DEC-9999", marker)
+    register = "".join(f"| DEC-{i:03d} | taken |\n" for i in range(9999))
+    files = {".planning/DECISIONS.md": register.encode()}
+    ctx = SimpleNamespace(reader=reader, planning=".planning", head=s.head,
+                          db=SimpleNamespace(blob=lambda revision, path: files.get(path)))
+    ticket = dict(tip=s.head, phase="17.1")
+    assert api.reserve_decision(ctx, dict(owners={}), ticket) == "DEC-9999"
+    with pytest.raises(api.Wait):
+        api.reserve_decision(ctx, dict(owners={"sibling": dict(dec="DEC-9999")}), ticket)
+    files[".planning/DECISIONS.md"] += row.encode()
+    assert api.road.decision_shortage(ctx, NUMBERED) == "decision IDs needed=6 free=0"
+    files[".planning/17.1-DVT-VERIFICATION.json"] = b'{"dec":"DEC-0999"}'
+    with pytest.raises(api.road.Invalid, match="invalid-decision"):
+        api.road.decision_shortage(ctx, NUMBERED)
+
+
 def test_selected_phase_dispatch_bound(numbered, dispatch_api):
     s = numbered()
     a, b, c = NUMBERED[:3]
@@ -3508,7 +3574,10 @@ def test_selected_phase_integration_rejected(numbered, dispatch_api):
 
 @pytest.mark.parametrize("state", ["stopped", "live"])
 def test_selected_phase_recovery(numbered, dispatch_api, state):
-    s = numbered()
+    s = numbered("dvtm" if state == "live" else "dvtp")
+    write(s.root, ".planning/DECISIONS.md", "| DEC-001 | legacy |\n| DEC-1005 | approved |\n")
+    write(s.root, ".planning/17.1-DVT-VERIFICATION.json", json.dumps(dict(dec="DEC-1005")))
+    phase_save(s, "resume approved decision")
     host = numbered_supervisor(s, dispatch_api)
     events = []
 
@@ -3535,6 +3604,7 @@ def test_selected_phase_recovery(numbered, dispatch_api, state):
     book = dispatch_api.companions()[1].roadmap_book
     row, = book(s.root / ".git")["owners"].values()
     assert row["state"] == "held" and row["attempt"] == attempt
+    assert row["dec"] == op["ticket"]["dec"] == "DEC-1005"
     op.update(state="stopped", settled=True, slot="wrong")
     assert host.execute("resume")[0] == 1
     assert events == [("reserve", attempt), ("launch", attempt)]

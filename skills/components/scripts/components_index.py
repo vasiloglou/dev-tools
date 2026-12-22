@@ -1607,8 +1607,8 @@ def phase_register(root, tree):
     register = view_file(root, tree, name)
     if register is None and view_file(root, tree, (planning / 'STATE.md').as_posix()) is None:
         return name, None
-    # Same row grammar as phase_tool.DEC_ROW, including its DEC-NNN width.
-    return name, set(re.findall(r'^\|\s*(DEC-\d{3})\s*\|', (register or b'').decode('utf-8'), re.M))
+    # Same row grammar as phase_tool.DEC_ROW, including canonical three- and four-digit IDs.
+    return name, re.findall(r'^\|\s*(DEC-(?:[1-9][0-9]{3}|[0-9]{3}))\s*\|', (register or b'').decode('utf-8'), re.M)
 
 
 def ontology_receipt_current(root, tree, head, catalogue, binding):
@@ -1699,7 +1699,7 @@ def search_facts(root, files, revision, docs=None, *, tree=None, baseline=False)
         register, decision_ids = phase_register(root, tree)
     for identifier, row in records:
         reason = row['reason']
-        if decision_ids is not None and str(row.get('decision', '')) not in decision_ids:
+        if decision_ids is not None and decision_ids.count(str(row.get('decision', ''))) != 1:
             if baseline:
                 continue
             raise SearchFinding(f'override {identifier} needs a decision id in {register}')

@@ -481,7 +481,7 @@ def authorities(root, head, target, workflow, folder, phase, exception, today):
     elif preferences.get("declined"):
         facts["reachability"] = dict(source=PREFERENCE, decision="decline")
     if exception:
-        require(workflow == "phase" and phase and re.fullmatch(r"DEC-\d{3}", exception))
+        require(workflow == "phase" and phase and re.fullmatch(r"DEC-(?:[1-9][0-9]{3}|[0-9]{3})", exception))
         if hook_exception(root, folder, phase, exception):
             facts["hook"] = dict(source=exception, decision="decline", phase=phase)
         else:

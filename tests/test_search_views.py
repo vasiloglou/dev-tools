@@ -142,7 +142,7 @@ def test_range_compares_a_merge_with_its_first_parent(checkout):
     ]
 
 
-@pytest.mark.parametrize("layout,decision", [("plugin", None), ("sync", "DEC-09"), ("plugin", "DEC-1234")])
+@pytest.mark.parametrize("layout,decision", [("plugin", None), ("sync", "DEC-09"), ("plugin", "DEC-0123")])
 def test_override_requires_a_real_row_in_the_configured_phase_register(checkout, layout, decision):
     repo, config, _ = checkout
     script = repo.parent / "install/skills/components/scripts/components_index.py"
@@ -163,7 +163,7 @@ def test_override_requires_a_real_row_in_the_configured_phase_register(checkout,
     settings.write_text(json.dumps({"planning_dir": "planning"}))
     register = repo / "planning/DECISIONS.md"
     register.parent.mkdir()
-    register.write_text("| DEC-001 | Accepted |\n| DEC-09 | Two digits |\n| DEC-1234 | Four digits |\n")
+    register.write_text("| DEC-001 | Accepted |\n| DEC-09 | Two digits |\n| DEC-0123 | Noncanonical |\n| DEC-1234 | Four digits |\n")
     record = repo / "catalog/overrides/temporary.json"
     record.parent.mkdir()
     fields = {"version": 1, "reason": "temporary fixture", "files": ["app/old.py"], "decision": decision}
@@ -172,7 +172,7 @@ def test_override_requires_a_real_row_in_the_configured_phase_register(checkout,
     git(repo, "commit", "-qm", "relocated register")
     # The worktree can change its settings and repair the record independently.
     settings.write_text("{}")
-    record.write_text(json.dumps(dict(fields, decision="DEC-001")))
+    record.write_text(json.dumps(dict(fields, decision="DEC-1234")))
     for args in [("--staged",), ("--range", "HEAD~1..HEAD")]:
         done = subprocess.run([sys.executable, script, "facts", "--search", *args], cwd=repo, capture_output=True, text=True)
         assert done.returncode == 1 and "decision id in planning/DECISIONS.md" in done.stderr, done

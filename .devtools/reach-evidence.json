@@ -1,5 +1,413 @@
 {
   "rows": {
+    "c756b935208d298407c37dee276d6992dbbc919a1ce59755aeab1096df0ee843": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 command_overrides at base line 616. Resolve canonical decision references without accepting a prefix or ambiguous override. Replay the package build on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c0953f5546c96f22a2b2dc62c3240b11a9d35cebb58ddbf013013148b622834b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 search_facts at base line 1703. Resolve canonical decision references without accepting a prefix or ambiguous override. Replay the package build on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "68ca0326bcdddfde5781f370791f0b19770774b8a917907b7a8ae87749f83f5a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 search_facts at base line 1704. Resolve canonical decision references without accepting a prefix or ambiguous override. Replay the package build on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "64071b9eac6e51ccf8aaebf0e6261043f37be8a7b18cbe24dceb0326b09bfa0f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 integrate_phase at base line 990. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dc79a82f1da1195af24432925fcafb9681f1acc2da48292b1d7c401886439a20": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 integrate_phase at base line 1033. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8acf3b89bd47382f7c786ef01f5d5b87cd9e72529b446cb4cbf7b6344611406e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1965. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a10ee5e84cd7571c02e4c50bfb61d0c1e7449e4d88f807d7a2a481a05921f5a8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1967. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6db0540ff329e70274f431077780a1138f4c84372863f505d8e011345fe34bf2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1968. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f3d27db72b93294d32eb0af23570a9aa29a4804ccd20b177299a45092c721448": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1972. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6df2f8e9375a6aad846bc6cf7d830dc8061f94536bcca0fc62e950c02bdb5f2b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1974. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bc2b414664110f4b644f15d449b5d487346a724f0713d1f4b00364df4a5908f9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1975. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "64fd032d9baf0033a4027af5529b34357ef2f141d4bd7477f74f2fba92a07be8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1977. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dd4f412b8d4073f451f3ce6c135193872cbc2d3c72430f8bd019d0b0c7867840": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1982. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e7b79dba456fd687ee3e32fd0a8ff9ac04afb21a3ccb2a57da59482bb2e554fe": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1985. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b4b4a5b18031991214ddded8ad02f204fa1c839aec5ee873127757028497c8ae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1987. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c6524e1a309005c2d98f3a755c8b92f754753af69208091a2ceb88ff35da72b6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1994. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f0c620791161435db94c24e15535e02b92343c2d1559fb754b263c9e1754eae2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 1998. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "aaf0bc1821ec3d638d66a7e92cb4899b937a174f1e5e431a03c8045ea4110491": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 2029. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "36f90743775c5262666f33555c6ff45b3e3e96efd7ef2ec6dd81855853aa31fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 launch_reserved at base line 2042. Reserve IDs with worker ownership and check the merged register. test_four_digit_decisions covers both deliveries.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "84299667b6932117946db6194f4f72dcc81a7db4cdca6ce58a31f2748c69e364": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 _require_trial_decision at base line 3803. Parse canonical IDs in Prove and reject repeated decisions. test_prove_parser_contract_scalars covers mixed widths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ed84dfda7a8e6a5f79b74ceca1548aa9e9f1e0c697f6d3f9319b14471197c7c6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 _trial_decisions at base line 3796. Parse canonical IDs in Prove and reject repeated decisions. test_prove_parser_contract_scalars covers mixed widths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8ab75646fc88f147e4d0ba6a8cb09d1739d291373641f6be47188f8faad3e619": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 check_rule_decs at base line 3538. Resolve canonical decision references without accepting a prefix or ambiguous override. Replay the package build on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a869b5cafbb15576163b1a8d3349ea53c4293af7863be5e8e85105735de2f4b7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 require_dec at base line 7709. Resolve canonical decision references without accepting a prefix or ambiguous override. Replay the package build on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d531c79d6f8a475dfabe7b8e240f302cfa565f7f6ec00bb5040710be1ba3b8be": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#276 require_dec at base line 7714. Resolve canonical decision references without accepting a prefix or ambiguous override. Replay the package build on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b951da2a2e7004002ab4ee9befb3ac0e48a5e44abdd18e8b225613c0a746719c": {
       "disposition": "0.2.121 _Progress.phase removed_arm L2795. Reuse measured work through ordinary project checks. test_downstream_draft checks the coding launch count.",
       "head": {

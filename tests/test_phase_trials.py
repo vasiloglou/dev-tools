@@ -2516,6 +2516,7 @@ def test_prove_parser_contract_scalars():
     assert api["is_trial_branch"]("trial/04/007", "04")
     for branch in ("trial/04/７７７", "trial/04/007/", "trial/4/007"):
         assert not api["is_trial_branch"](branch, "04")
+    assert api["_trial_decisions"]("| DEC-1000 |\n| DEC-0001 |\n| DEC-9999 |\n| DEC-9999 |") == {"DEC-1000"}
     assert api["_trial_decisions"]("| DEC-007 |\n| DEC-07 |\n|DEC-００７|\n|DEC-008") == {"DEC-007"}
     for size in (40, 41, 63, 64, 65):
         assert api["_pin_digest"]("a" * size) == (size == 64)

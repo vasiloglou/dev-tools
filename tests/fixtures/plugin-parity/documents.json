@@ -6,7 +6,7 @@
   "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap/references/preview.md": "71d40828f1df8974cc8696ba323a4dfdb5a94dc22c9057476f6e9facd48b52c7",
   "skills/process-roadmap/phase-preview/model.orm.json": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66",
-  "skills/process-roadmap/references/dispatch.md": "cebb2e76cf356bebdf02be87d80cdd152dae51bf9558ad7d318d0aac6187eb31",
+  "skills/process-roadmap/references/dispatch.md": "34b1c59eb1293730f4e7ccd5588eac302e0c9add8a799eea34eb7e657fcfc021",
   "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
   ".claude-plugin/plugin.json": {
     "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
@@ -117,7 +117,7 @@
   },
   "skills/process-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
   "skills/process-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
-  "skills/process-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
+  "skills/process-phase/references/artifact-formats.md": "aa19e02f847f5634f9baa91b1612829446e5b26dd81af495e6e1e2237d22e49a",
   "skills/process-phase/references/close.md": "0e19f1f13efded2508ad2ac0a02f0486ff5429207c3376e77c4ed47fd66506d5",
   "skills/process-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
   "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
@@ -176,7 +176,7 @@
     "dvtm": "1de8d8adf4c0d504abfdb04b4aca5236904ca81cf1afa7d41d630069cc9d2193"
   },
   "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-  "skills/process-roadmap-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
+  "skills/process-roadmap-phase/references/artifact-formats.md": "aa19e02f847f5634f9baa91b1612829446e5b26dd81af495e6e1e2237d22e49a",
   "skills/process-roadmap-phase/references/close.md": "0e19f1f13efded2508ad2ac0a02f0486ff5429207c3376e77c4ed47fd66506d5",
   "skills/process-roadmap-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
   "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",

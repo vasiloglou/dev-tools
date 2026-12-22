@@ -85,7 +85,7 @@ def roadmap_book(common):
                 and not value.endswith("//"))
 
     oid = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
-    attempts = set()
+    attempts, decisions = set(), set()
     for key, owner in saved["owners"].items():
         require(isinstance(owner, dict)
                 and {"slug", "project", "unit", "generation", "attempt", "paths", "ref", "tip", "base",
@@ -113,7 +113,8 @@ def roadmap_book(common):
             isinstance(item, list) and len(item) == 6 and hex_id(item[1], oid)
             and all(literal(value) for value in item) for item in notices),
             code, "invalid roadmap steering coordinates")
-        require(owner.keys() <= required | {"receipt", "result", "reason", "notices"}
+        require(owner.keys() <= required | {"receipt", "result", "reason", "notices", "dec"}
+                and ("dec" not in owner or hex_id(owner["dec"], r"DEC-(?:[1-9][0-9]{3}|[0-9]{3})"))
                 and (owner["state"] not in ("active", "yielding") or owner["slot_id"])
                 and (owner["state"] != "yielding" or owner.get("result") in ("wait", "completed")
                      and isinstance(owner.get("reason"), str)), code, "invalid roadmap disposition")
@@ -122,6 +123,9 @@ def roadmap_book(common):
             require(isinstance(pin, dict) and pin.keys() == {"revision", "path", "sha256"}
                     and hex_id(pin["revision"], oid) and literal(pin["path"])
                     and hex_id(pin["sha256"], r"[0-9a-f]{64}"), code, "invalid roadmap receipt")
+        if "dec" in owner:
+            require(owner["dec"] not in decisions, code, "duplicate reserved decision")
+            decisions.add(owner["dec"])
         attempts.add(owner["attempt"])
     for path, pin in saved["accepted"].items():
         require(literal(path) and isinstance(pin, dict) and pin.keys() == {"revision", "entry"}

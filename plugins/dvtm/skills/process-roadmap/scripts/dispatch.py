@@ -892,6 +892,9 @@ def verify_manifests(ctx, ticket, revision, *, parent=None):
 def phase_schedule(ctx, t, tested):
     db, key = ctx.db, t["phase"]
     marker = road.document(db.blob(tested, f"{ctx.planning}/{key}-DVT-VERIFICATION.json"))
+    dec = marker.get("dec")
+    need(isinstance(dec, str) and ctx.reader.DEC_ID.fullmatch(dec) and dec == t.get("dec", dec),
+         "verification decision", Held)
     verify = current_binding(ctx, key)["selection"]["verification"]
     requirements, regression = marker["requirements"], marker["regression"]
     need(marker["format"] == "roadmap-verification/1" and isinstance(requirements, dict) and requirements
@@ -997,6 +1000,10 @@ def integrate_phase(ctx, ticket, *, expected_tip, completion):
     require_candidate(changed - shared == exclusive and all(road.inside(t["paths"], p)
                       and db.entry(parent, p) == db.entry(t["tip"], p)
                       and db.entry(merge, p) == db.entry(topic, p) for p in exclusive), "integration delta")
+    if "dec" in t:
+        used, assigned = road.phase_decisions(ctx, merge, [key])
+        previous, _ = road.phase_decisions(ctx, parent, [])
+        require_candidate(assigned.get(key) == t["dec"] and previous <= used, "integration decisions")
     verify_manifests(ctx, t, merge, parent=parent)
     result = ctx.evaluate(merge, ctx.host.phase_observation(merge))
     receipt = result.landings[key]
@@ -1196,7 +1203,7 @@ def owner_key(t):
 
 def match(book, t):
     row = book["owners"].get(owner_key(t))
-    need(row and all(row[k] == t[k] for k in ("attempt", "unit", "tip", "base", "generation",
+    need(row and row.get("dec") == t.get("dec") and all(row[k] == t[k] for k in ("attempt", "unit", "tip", "base", "generation",
                                               "binding_id", "paths", "ref")), "reservation changed", Held)
     return row
 
@@ -1361,6 +1368,8 @@ def available(ctx, book, t, *, evidence, exchange=False):
 def reservation(t):
     keys = ("attempt", "unit", "ref", "tip", "base", "paths", "binding_id", "generation",
             "account_id", "project", "slug")
+    if "dec" in t:
+        keys += ("dec",)
     # Exchange happens in the child. Keep only public proof coordinates
     # for advisory notifications, never the private launch ticket.
     notices = [[src["output"], src["record"]["revision"], src["path"], *comparison]
@@ -1957,6 +1966,18 @@ def check_draft(ctx, t, *, admitted=False):
     return binding
 
 
+def reserve_decision(ctx, book, t):
+    """Choose under the same lock as worker ownership, including held workers."""
+    used, assigned = road.phase_decisions(ctx, t["tip"], [t["phase"]])
+    reserved = {row["dec"] for row in book["owners"].values() if "dec" in row}
+    dec = assigned.get(t["phase"])
+    if dec is None:
+        taken = used | reserved
+        dec = next((f"DEC-{i:03d}" for i in range(ctx.reader.DEC_LIMIT) if f"DEC-{i:03d}" not in taken), None)
+    need(dec and dec not in reserved, "decision-ids")
+    return dec
+
+
 def launch_reserved(ctx, t, ev=None, source=None):
     """Reserve paths once under lock, then claim the account slot outside it."""
     host, draft = ctx.host, t.get("draft")
@@ -1964,7 +1985,10 @@ def launch_reserved(ctx, t, ev=None, source=None):
     if draft:
         checkout(t, absent=True)
         ctx.run_authority()
-    elif not phase:
+    elif phase:
+        binding = current_binding(ctx, t["phase"])
+        need(phase_identity(t, binding) == t["binding_id"], "phase authority", Held)
+    else:
         observed = verified_refs(ctx, t, ctx.observe())
     with ctx.locked() as book:
         available(ctx, book, t, evidence=ev)
@@ -1973,6 +1997,8 @@ def launch_reserved(ctx, t, ev=None, source=None):
                  and ctx.db.resolve(source["ref"], fresh=True) == t["tip"], "draft base")
         elif phase:
             ctx.check_tip(t["tip"])
+            t["dec"] = reserve_decision(ctx, book, t)
+            t["binding_id"] = phase_identity(t, binding)
         else:
             check_refs(ctx, t, observed=observed)
         need(ctx.db.resolve(t["ref"], fresh=True) == (None if t["new"] else t["tip"]), "topic base")

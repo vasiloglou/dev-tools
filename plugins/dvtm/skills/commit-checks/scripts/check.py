@@ -611,8 +611,8 @@ def command_overrides(root, paths, phase, planning):
             raise ValueError(f"{name}: override needs command, all affected files and a reason")
         decision = row.get("decision", "")
         if phase or register.exists() or (root / planning / "STATE.md").is_file():
-            known = re.findall(r"^\|\s*(DEC-\d{3})\s*\|", register.read_text() if register.is_file() else "", re.M)
-            if decision not in known:
+            known = re.findall(r"^\|\s*(DEC-(?:[1-9][0-9]{3}|[0-9]{3}))\s*\|", register.read_text() if register.is_file() else "", re.M)
+            if known.count(decision) != 1:
                 raise ValueError(f"{name}: override needs an existing decision id in {planning}/DECISIONS.md")
         records[command] = f"override {name}: {command}: {reason} {decision}".rstrip()
     return records
