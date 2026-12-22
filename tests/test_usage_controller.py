@@ -125,6 +125,10 @@ def stdio_server(options):
             continue
         if method == "initialize":
             result = dict(userAgent="codex-cli/" + options["version"], platformFamily="unix", platformOs="macos")
+        elif method == "config/read":
+            result = dict(config=dict(model=options.get("configured_model")))
+        elif method == "model/list":
+            result = dict(data=[dict(model=model, isDefault=True)], nextCursor=None)
         elif method == "account/read":
             reads += 1
             if fault == "account-update":

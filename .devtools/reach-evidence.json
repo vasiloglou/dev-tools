@@ -1,5 +1,90 @@
 {
   "rows": {
+    "48bca91f477add9ce6651538ae253d8140c6087a39b0d444790e4d587679a014": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 270. Admission.qualify at base d9ad05cc moved its measurement and publication into Admission.publish_measurement for both callers. Replay both builds. Base line 2187 measures the no-edit turn. Exercise test_evidence_issue_start and test_evidence_issue_to_work.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5b209b37118acfec5235094ba04a7a0ce7132f1da3ee3631f71635a780aab146": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 270. Admission.qualify at base d9ad05cc moved its measurement and publication into Admission.publish_measurement for both callers. Replay both builds. Base line 2189-2195 distinguish a failed measurement from an uncertain outcome. Exercise test_evidence_issue_no_proof and test_settle_qualification.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "342797a67bea0b0969e81dd3b73b9247e112f8c8778a42f0af4ccd1a9bc001d2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 270. Admission.qualify at base d9ad05cc moved its measurement and publication into Admission.publish_measurement for both callers. Replay both builds. Base line 2191-2192 release the producer marker on a known failure. Exercise test_qualification_replacement and test_evidence_issue_no_proof.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6773d5e74d3913d4446f67efb1517f10948559d5e263870f5014182c099a78e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 270. Admission.qualify at base d9ad05cc moved its measurement and publication into Admission.publish_measurement for both callers. Replay both builds. Base line 2194 retains the producer marker on an unknown dispatch. Exercise test_settle_qualification.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "455c49d8a9ee7564443d3a3051e5cb61571ce05cab2575899a7768dc76c8619c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 270. Admission.qualify at base d9ad05cc moved its measurement and publication into Admission.publish_measurement for both callers. Replay both builds. Base line 2182-2184 confirm identity before sending the turn. Exercise test_qualification_peer_switch and test_evidence_issue_blocked.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "81bb5e1f41c9d60941edd7639b851a369bf95b238360d4cf7f88de7df11a3e53": {
       "base": {
         "argv": [

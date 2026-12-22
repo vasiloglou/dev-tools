@@ -884,7 +884,7 @@ def ledger(state, limit, *, settling=False, max_startups=None, budget=None, auto
             if book["version"] == 2:
                 check_reservation(row, number, reservations)
             if book["version"] == 2 and "journal" not in row:
-                require(row["stage"] in ("implementation", "repair", "recovery", "clear")
+                require(row["stage"] in ("implementation", "repair", "recovery", "clear", "issue-start")
                         and row["purpose"] in ("implementation", "recovery", "qualification")
                         and not {"session", "turn", "run"}.intersection(row)
                         and ((row["status"] == "discovering" and settling and row is book["attempts"][-1]
@@ -904,6 +904,12 @@ def ledger(state, limit, *, settling=False, max_startups=None, budget=None, auto
                         "Reconcile inconsistent settlement evidence.")
                 check_audit(settlement["receipt"], number, original)
             status = row["status"]
+            if status == "reused":
+                require(book["version"] == 2 and row["stage"] == "issue-start"
+                        and row["purpose"] == "qualification" and row["charge"] == "startup"
+                        and "max_startups" in book and not {"turn", "run", "observed"}.intersection(row)
+                        and read_digest(row["verified"]), "Reconcile the no-turn issue start.")
+                continue
             if row.get("charge") == "startup":
                 require("max_startups" in book and (status == "refused" or
                         row["purpose"] == "qualification" and "requalifies" in row),
@@ -1785,7 +1791,7 @@ def check_reservation(row, number, reservations):
            and all(type(row[k]) is str and row[k] for k in fields)
            and re.fullmatch("[0-9a-f]{32}", row["reservation"]) and row["reservation"] not in reservations
            and read_digest(row["work_sha256"]) and read_digest(row["route"])
-           and row["stage"] in ("implementation", "repair", "recovery", "clear")
+           and row["stage"] in ("implementation", "repair", "recovery", "clear", "issue-start")
            and row["charge"] in ("startup", "turn"))
     reservations.add(row["reservation"])
     if "discovery_audit" in row:
@@ -1997,8 +2003,10 @@ class Admission:
 
     def reserve(self):
         route = self.route
-        self.cli, self.original, _, self.protocol = probe_codex(
+        self.cli, self.original, version, self.protocol = probe_codex(
             route["executable"], deadline=self.deadline, expected_version=route["version"], with_facts=True)
+        if self.stage == "issue-start":
+            route["version"] = version
         self.check()
         with ledger(self.state, route["max_turns"], max_startups=route.get("max_startups"),
                     budget=self.limits, automatic=True) as book:
@@ -2022,7 +2030,7 @@ class Admission:
                             work_sha256=history.digest(history.serialize(self.work)), purpose=self.work["purpose"],
                             milestone=self.work["milestone"], phase=self.work["phase"], repo=route["repo"],
                             branch=route["branch"], project=self.project, trace_root=route["trace_root"],
-                            model=route["model"], stage=self.stage, charge="turn")
+                            model=route["model"] or "pending", stage=self.stage, charge="turn")
             self.book = book
             rows.append(self.row)
             save(self.state, book)
@@ -2062,7 +2070,10 @@ class Admission:
             with connect(self.cli, Path(self.route["repo"]), env, self.deadline) as peer:
                 self.peer = peer
                 initialize(peer)
-                self.identity = current_identity(peer, self.route, store.key)
+                response = peer.call("account/read", refreshToken=False)
+                if self.stage == "issue-start":
+                    self.bind_issue_model(peer)
+                self.identity = qualification_identity(response, self.route, key=store.key)
                 store.combo, routing = self.identity
                 insist(all(r.get("account", store.combo) == store.combo for r in self.recovering), "identity")
                 self.binding = proof_binding(store.key, self.original, self.protocol, routing)
@@ -2072,6 +2083,21 @@ class Admission:
         finally:
             if self.row["status"] in ("discovering", "starting", "reserved"):
                 self.refuse()
+
+    def bind_issue_model(self, peer):
+        route = self.route
+        if route["model"] is None:
+            config = peer.call("config/read", includeLayers=False)["config"]
+            route["model"] = config.get("model")
+            if route["model"] is None:
+                defaults = [item["model"] for item in catalog(peer, "model/list") if item.get("isDefault") is True]
+                require(len(defaults) == 1, "Select one exact Codex model.")
+                route["model"] = defaults[0]
+        require(isinstance(route["model"], str) and history.MODEL.fullmatch(route["model"])
+                and route["model"].startswith(("gpt-", "codex-", "o")), "Select one exact Codex model.")
+        validate(route, self.work)
+        self.row.update(model=route["model"], route=route_id(route, self.cli, self.project))
+        self.persist()
 
     def owner(self, row):
         return sealed(self.store.key, "producer", row["reservation"], row["route"])
@@ -2150,7 +2176,6 @@ class Admission:
         return result
 
     def qualify(self, walk, unit, record, retry, target):
-        store = self.store
         work = dict(self.work, purpose="qualification", prompt=QUALIFY_PROMPT, files=[], reviews=0)
         stage = "requalification" if retry else "qualification"
         enough = self.room(retry)
@@ -2173,6 +2198,10 @@ class Admission:
         self.thread(work, True, candidate["generation"])
         if target:
             insist(target == self.row["configuration"], "inventory")
+        self.publish_measurement(record, work, authorized)
+
+    def publish_measurement(self, record, work, authorized):
+        store = self.store
         producer = self.owner(self.row)
         # Mark the attempt on the old binding. A refusal or audited failure
         # can then remove only the marker, even after a process restart.
@@ -2196,6 +2225,57 @@ class Admission:
         self.confirm()
         publish_qualification(store, record, (self.row, self.state, producer),
                               key=store.key, generation=self.row["generation"])
+
+
+def start_evidence_issue(root, issue, model=None):
+    """Authorize one no-edit measurement for this issue only. Never start work."""
+    import shutil
+
+    require(re.fullmatch(r"[1-9][0-9]{0,17}", issue), "Supply a positive issue number.")
+    home = Path.home() / ".codex"
+    require(Path(os.environ.get("CODEX_HOME", home)).resolve() == home.resolve(),
+            "Use the signed-in default Codex home for evidence-lane qualification.")
+    require((home / "sessions").is_dir(), "Open the signed-in CLI to initialize its native session directory.")
+    cli = shutil.which("codex")
+    require(cli and Path(cli).is_absolute() and all(
+        not Path(cli).resolve().is_relative_to(tree) and not Path(cli).is_relative_to(tree)
+        for tree in history.worktree_roots(root)), REASONS["path"])
+    try:
+        branch = history.git(root, "symbolic-ref", "--short", "HEAD").decode().strip()
+    except subprocess.CalledProcessError:
+        raise QualificationBlocked("checkout") from None
+    project = at_checkout(root, branch)
+    parent = qualification_root().parent
+    require(outside_git(parent.parent), "Keep qualification state outside Git checkouts.")
+    parent.mkdir(mode=0o700, exist_ok=True)
+    insist(parent.resolve() == parent and parent.stat().st_uid == os.getuid()
+           and not parent.stat().st_mode & 0o022 and outside_git(parent))
+    state = tempfile.mkdtemp(prefix="issue-start-", dir=parent)
+    route = dict(repo=str(root), branch=branch, executable=cli, version=None, model=model,
+                 producer="controller", state=state, trace_root=str(home / "sessions"),
+                 max_turns=1, max_startups=1, timeout=120, reviews=0)
+    work = dict(milestone="issue-" + issue, phase="phase-1", purpose="qualification",
+                prompt=QUALIFY_PROMPT, files=[], reviews=0)
+    check_directories(route, history.worktree_roots(root))
+    deadline = time.monotonic() + route["timeout"]
+    attempt = Admission(route, project, work, "issue-start", deadline)
+    attempt.authorized = True
+    with private_store(route, deadline) as store, attempt.open(store), store.lock(deadline):
+        record = attempt.record()
+        candidate = qualification_candidate(record, attempt.binding)
+        attempt.retry = False
+        # Prepare a read-only thread to check the effective inventory even on
+        # a hit. Only the miss path can send turn/start.
+        attempt.thread(work, True, candidate["generation"])
+        if matches_variant(record, attempt.row["configuration"], attempt.binding):
+            attempt.confirm()
+            attempt.row.update(status="reused", charge="startup", verified=attempt.binding)
+            attempt.persist()
+            outcome = "reused"
+        else:
+            attempt.publish_measurement(record, work, attempt.check)
+            outcome = "performed"
+    return dict(qualification=outcome, version=route["version"], model=route["model"])
 
 
 def clear_qualification(route, supervisor):

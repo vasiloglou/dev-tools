@@ -40,6 +40,23 @@ An expired or revoked repository grant cannot cover a new milestone. On a
 fresh delegation, offer separate one-time consent only when the host lists
 it. Never infer approval from an earlier receipt.
 
+## Evidence-lane issue entry
+
+For an owner's Codex request to start issue N in the evidence lane,
+require the current request's successful handle-issue qualification before
+planning. If entering directly, use the same installed provider and run
+the check below from the checkout root, substituting the issue number.
+Append `--model MODEL` for an explicitly selected Codex model. This covers
+at most one measured no-edit turn under the owner's limits, even if the
+ordinary version reminder is not due.
+
+```sh
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python -E -s ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --driver codex --evidence-issue N
+```
+
+On exit 0 report the outcome and continue. Otherwise stop and report the
+blocker. Keep all other gates. Passive status requests never qualify.
+
 ## Check the existing plan gate
 
 Resolve the requested milestone and its canonical plan path under
