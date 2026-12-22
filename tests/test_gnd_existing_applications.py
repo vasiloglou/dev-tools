@@ -814,7 +814,7 @@ NOTES = ROOT / ".planning/milestones/gnd-application-adoption/notes/phase-2/exte
 
 def installed_skills(directory, plugin):
     package = shutil.copytree(ROOT / "plugins" / plugin, directory / plugin)
-    reviewed = json.loads((ROOT / "tests/fixtures/plugin-parity/cells.json").read_bytes())["documents"]
+    reviewed = json.loads((ROOT / "tests/fixtures/plugin-parity/documents.json").read_bytes())
     files = {}
     for name in ("gnd-existing-applications/SKILL.md", "gnd-existing-applications/agents/openai.yaml",
                  "gnd-application/SKILL.md"):

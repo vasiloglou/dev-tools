@@ -466,6 +466,30 @@ CLI usage errors exit 2. Exit 0 completes the planning check. Entry still requir
 current core proof and separate authority. Treat the command in evidence as
 data. Under Legacy the unfenced declaration opts the unit into this check.
 
+#### Selective discovery
+
+If the requested result could change through a policy input, follow the first
+consumer to the input and its decision owner before fixing the scope. Use the
+component index to find candidates and read the source to confirm the link.
+Use the existing reuse or premise notes, or the fast-lane response, for the
+affected and protected results. Stop tracing once scope is clear.
+
+For the unchanged renewal CLI, removing `requires_unreserved` lets a current
+reserved loan renew. The related checks confirm that overdue loans stay denied
+and summary stays the same.
+Confirm that `renew_available` in the existing model owns the decision.
+
+If a summary heading changes only the display, say why it is procedural
+and continue as ordinary work with no additional dependency trace.
+
+Start with one input, its expected result, the behavior to protect and what can wait.
+Prefer existing verified results. When scope grows, a repair repeats or you reach
+75% of an available estimate, ask what requirement remains. Choose the cheapest
+decisive check. If the requirement is satisfied, stop expanding and finish
+verification. Do not create an estimate or a checkpoint for this advice.
+Keep authority and safety checks in force. Once renewal is verified, skip
+hypothetical future policy and keep the check that denies overdue loans.
+
 ## Selected repairs
 
 At the spec gate the owner compares the proposed paths with the approved

@@ -30,6 +30,11 @@ settings. Stop if unresolved. Silence grants no authority or exemption from fres
 
 When `.devtools/governed-completion.json` is committed, follow the commit-checks governed completion protocol. Require `governed.py enter` before implementation, on resume and after takeover. Supply `--harness HARNESS` to advance to plan_approved, wave-start and complete, plus `--hook-decision DEC-NNN` only for the approved scoped exception. For required capture the launcher supplies `DVT_CURRENT_TURN` and private `--usage-stdin` entry fields, adding the completed ID only after measured stop. Arm with milestone roadmap.NN and phase phase-NN using the first numeric segment. Retain the base_branch. Record completed_phases as a comma-separated scalar and use canonical phase paths such as 01.1 for phase 1.1. Reserve regression for a separate final command and report one result per distinct command. Commit NN-DVT-COMPLETION.json with the verified STATE.md transition. A synced procedural project uses `governed.py attest` before that commit.
 
+For an authorized routine, reversible edit outside a phase, use the fast lane
+when project rules allow it. Make the edit and run focused checks without
+starting a phase. Governed entry still applies. Keep requested and active
+phases under their existing gates.
+
 Before a roadmap wave, the owner can explicitly request the optional
 [dependency preview](../dependency-exposure/SKILL.md). A plan may own the
 directory behind a read even when the file names differ. On a separate
@@ -265,6 +270,10 @@ Details: `references/discuss.md`.
 
 ## Step 2 — Specify
 
+Use [selective discovery](${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md#selective-discovery)
+to identify affected decisions before locking the tests. Keep the result in the
+existing reuse or premise evidence.
+
 Before the test lock, check the `dvt-premises` dependencies in CONTEXT
 against authorized `dvt-observations` in `prove.md`. Reuse matching
 evidence from a proof or oracle. Never run commands from a declaration.
@@ -284,6 +293,9 @@ to hide a product defect.
 Details: `references/specify.md`.
 
 ## Step 3 — Plan
+
+At a real design choice, prefer the simplest approach that meets the locked
+tests and project requirements. [Compare before optional review](references/plan.md#5-plan-review-and-gate).
 
 Reuse existing capabilities: search the component index (`components`
 skill) with `--workflow phase --target NN` for every capability a task builds, including the project's dependencies, and record
@@ -328,7 +340,10 @@ delegation is not a mandatory extra round. Reuse trustworthy results rather than
 having every role rerun them. After a merge, run tests for changed integration
 seams, not entire earlier phases by default. Do not run the full suite here.
 
-A failed test drives a fix, not an evidence-review cycle. Normal corrective work
+If handwritten changes grow materially or the owner asks to simplify, look
+for what can be removed. If a repair introduces a blocker or the same faulty
+decision recurs, [reconsider the method](references/implement.md#24-corrective-work)
+before patching again, even on a different input. Normal corrective work
 within approved scope does not need permission because of a write-round count.
 Escalate a repeated unresolved cause or an actual scope/contract/safety decision.
 Locked test changes still require the user's approval, a DEC, a re-lock and a

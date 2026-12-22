@@ -190,7 +190,7 @@ def test_parity_bootstrap_history(tmp_path, case):
         assert (READER if case == "deletion" else "process-milestone-phase") in done.stderr
 
 
-@pytest.mark.parametrize("fault", ["healthy", "route", "empty", "missing", "hollow",
+@pytest.mark.parametrize("fault", ["healthy", "route", "empty", "missing", "hollow", "documents",
                                   "forged", "incomplete", "skipped", "fixture", "disabled", "tolerated", "needs"])
 def test_parity_behavior_callers(repo, fault):
     """Run the actual PR step and the command in the local clone's gate list."""
@@ -227,6 +227,8 @@ def test_parity_behavior_callers(repo, fault):
                 assert "required PR step" in done.stderr
             elif fault == "needs":
                 assert "unreviewed PR workflow" in done.stderr
+            elif fault == "documents":
+                assert "wrong document digest paths" in done.stderr
             elif fault in ("fixture", "hollow", "forged"):
                 assert "unreviewed" in done.stderr
         assert (output_state(repo), git(repo, "show-ref")) == before

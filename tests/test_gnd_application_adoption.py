@@ -697,6 +697,20 @@ def test_installed_adoption_policy(tmp_path, plugin):
     skill = (package / "skills/gnd-existing-applications/SKILL.md").read_text()
     for check in ("first adoption", "gnd recovery verify", "extension applies", "no fallback"):
         assert check in skill
+    skills = package / "skills"
+    rules = (skills / "components/references/rules.md").read_text()
+    advice = rules.partition("\n#### Selective discovery\n")[2].partition("\n#")[0]
+    advice = " ".join(advice.split())
+    assert "75% of an available estimate, ask what requirement remains" in advice
+    assert "If the requirement is satisfied, stop expanding and finish verification." in advice
+    link = "[selective discovery](${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md#selective-discovery)"
+    for name, heading in (
+        ("start-milestone", "Choose the first useful result"),
+        ("process-milestone-phase", "Step 1 — Prepare the spec for its gate"),
+        ("process-roadmap-phase", "Step 2 — Specify"),
+    ):
+        text = (skills / name / "SKILL.md").read_text()
+        assert link in text.partition(f"\n## {heading}\n")[2].partition("\n#")[0], name
 
 
 def test_policy_change(tmp_path, candidate):
@@ -732,6 +746,23 @@ def test_policy_model_owns_decision(tmp_path, policy_trial, control):
     else:
         observe_transition(root, tmp_path / "error", LOAN, UNAVAILABLE, stale=True, policy=True)
     assert run_library(root, command="summary", loan=LOAN) == CASES["summary"][3:]
+
+
+def test_display_only_change(tmp_path, policy_trial):
+    root = policy_trial[0]
+    denied = [1, "denied reserved\n", ""]
+    overdue = dict(LOAN, overdue=True)
+    summary = CASES["summary"][3:]
+    assert run_library(root, command="renew", loan=LOAN) == denied
+    display = shutil.copytree(root, tmp_path / "display")
+    formatter = display / "src/summary.py"
+    original = formatter.read_text()
+    heading = "return f\""
+    assert original.count(heading) == 1
+    formatter.write_text(original.replace(heading, heading + "Loan summary: "))
+    assert run_library(display, command="summary", loan=LOAN) == [0, "Loan summary: " + summary[1], ""]
+    assert run_library(display, command="renew", loan=LOAN) == denied
+    assert run_library(display, command="renew", loan=overdue) == CASES["overdue-reserved"][3:]
 
 
 @pytest.mark.parametrize("case", ["current-free", "current-reserved"])

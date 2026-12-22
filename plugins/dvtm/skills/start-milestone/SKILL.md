@@ -145,6 +145,8 @@ the first commit and Incremental thereafter. Legacy requires an explicit
 selection. Use `adoption --preview incremental` or `--preview native` to
 review overrides. If a milestone sync omits the reader, follow the
 workflow-routing skill's sync instructions.
+Use [selective discovery](${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md#selective-discovery)
+when identifying decisions affected by the plan.
 For Incremental or Native, have the owner review the affected decision IDs,
 first consumer, input baseline and application action. On resume or amendment
 use the selection bound by the first plan ruling.

@@ -16,7 +16,7 @@ import pytest
 
 from fixture_git import git_path
 from test_release_plugins import (
-    CELLS, COPIED, MIGRATION, PROTOCOL, ROOT, RUNNER, SIDES, break_route, drop_export, git, output_state,
+    CELLS, COPIED, DOCUMENTS, MIGRATION, PROTOCOL, ROOT, RUNNER, SIDES, break_route, drop_export, git, output_state,
     paired_addition, rebuild, review_append,
 )
 
@@ -46,7 +46,7 @@ def repo(tmp_path):
         shutil.copytree(ROOT / name, tmp_path / name, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
     (tmp_path / CELLS).parent.mkdir(parents=True)
     (tmp_path / PROTOCOL).parent.mkdir(parents=True)
-    for name in (".gitignore", "CONTRIBUTING.md", CELLS, PROTOCOL):
+    for name in (".gitignore", "CONTRIBUTING.md", CELLS, DOCUMENTS, PROTOCOL):
         shutil.copy2(ROOT / name, tmp_path / name)
     git(tmp_path, "init", "-q", "--template=", "-b", "main")
     return tmp_path
@@ -1261,6 +1261,25 @@ def test_parity_truncated_guidance(repo, name, body):
     done = gate(repo)
     assert done.returncode == 1 and source.name in done.stderr and "unreviewed content" in done.stderr, done.stderr
     assert output_state(repo) == before
+
+
+def test_parity_requires_regular_document_fixture(repo):
+    path = repo / DOCUMENTS
+    path.unlink()
+    path.symlink_to(ROOT / DOCUMENTS)
+    with pytest.raises(ValueError, match="regular documents.json"):
+        runpy.run_path(str(repo / RUNNER))["catalog"]()
+
+
+def test_parity_document_identity_is_pinned(repo):
+    path = repo / DOCUMENTS
+    docs = json.loads(path.read_bytes())
+    name = "skills/components/references/review.md"
+    # Both installed copies still match. Only the shared identity has changed.
+    docs[name] = dict.fromkeys(SIDES, docs[name])
+    path.write_text(json.dumps(docs))
+    with pytest.raises(ValueError, match="wrong document identity"):
+        runpy.run_path(str(repo / RUNNER))["catalog"]()
 
 
 @pytest.mark.parametrize("side", SIDES)

@@ -86,14 +86,18 @@ answer goes in the triage note with the component id or the file.
 ## 3. Recommend one route
 
 Give the owner the class, the evidence from steps 1 and 2, and one recommended
-route with the reason. The owner chooses; nothing below starts before they do.
+route with the reason. Wait for the owner's choice unless they already chose
+or delegated that route. A triage request alone grants no permission to edit.
 
 - **Fix it in its own pull request.** For a `defect` with a clear cause and one
-  purpose. Branch from the default branch, write the test that fails without the
-  fix and see it fail for the reported reason. Follow **GND-first** in
-  `{{devtools:skill_root}}/components/references/rules.md`. Classify the change
-  before coding and verify the declared decisions against the final diff.
-  Make the fix, run the project's required checks
+  purpose. Use the fast lane for a routine, reversible fix outside a phase
+  when project rules allow it. Use focused checks without starting a milestone
+  or adding a record. Branch from the default branch. For a behavior defect,
+  see a regression test fail for the reported reason. For a typo, check the
+  affected text. Follow [GND-first]({{devtools:skill_root}}/components/references/rules.md#gnd-first)
+  and [selective discovery]({{devtools:skill_root}}/components/references/rules.md#selective-discovery).
+  Classify the change before coding and verify the declared decisions against
+  the final diff. Make the smallest fix, run the project's required checks
   and update the page or reference that describes the
   behaviour in the same change. The commit says what prompted it: the issue,
   and for a wording change the sentence that was misread. The pull request body

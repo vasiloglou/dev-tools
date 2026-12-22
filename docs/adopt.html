@@ -943,6 +943,12 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     why the edit is procedural. In the evidence lane, use the approved plan’s
     <code>--milestone NAME</code> or <code>--phase NN</code> for both adoption and verification.
     If the plan is missing or rejected, stop and ask the owner. Never switch lanes to proceed.</p>
+  <p id="selective-discovery">Before setting the scope, follow a relevant policy input to its
+    decision owner. For example, keep the renewal command and loan fixed. Removing
+    <code>requires_unreserved</code> from the model's <code>renew_available</code> operation
+    lets a current reserved loan renew. Overdue loans still get denied and the summary
+    stays the same. A summary heading that only changes the display is ordinary work
+    and needs no additional dependency trace. Stop exploring policy once checks confirm renewal and overdue denial.</p>
   <p>The fast lane needs only one line.
     For example, to allow renewal only when unreserved, run
     <code>phase_tool.py adoption --fast-lane renew --permit first --rule renew library.py:renew reserved=false</code> to

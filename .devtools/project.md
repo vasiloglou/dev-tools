@@ -41,7 +41,10 @@ bypassed. Phase-branch registration is a local observation at advance and comple
 
 ## Which lane a piece of work takes
 
-The owner says which. Where the owner has not said, propose one of these and wait:
+Follow the owner's choice. When the owner authorizes a routine, reversible
+edit outside an active phase and no evidence-lane condition applies, default
+to the fast lane. Without edit authority or when the lane is unclear, propose
+a route and wait. Commit and GitHub permissions stay separate.
 
 - **Fast lane.** A fix, a wording change, a page of the site, a contributor's pull
   request: branch, test, pull request, as `CONTRIBUTING.md` says. No milestone and no

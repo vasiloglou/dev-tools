@@ -88,11 +88,12 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
+DOCUMENTS = "tests/fixtures/plugin-parity/documents.json"
 WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "ae9bcdde2200106bad932feb4fe715b3c9157077a6249566c6513dff00b689b0"
 # The independent case review includes owner assignments, both controls,
-# applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "e3c4ca9c3b4d6bbc2c7c0e6bdc65c6fb820d0e48fb86934d4737047ce5111d6c"
+# applicability, document identities and the observed answers for every probe.
+CASE_SHA256 = "fa4c83b44ca3173cf1fcdcfce77a92267e010417647370ee43bda965b2da536c"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -198,6 +199,17 @@ def catalog():
         documents = {p for p, label in owners.items() if not label.startswith("@") and label != "sha256"}
         probes = {label[1:] for label in owners.values() if label.startswith("@")}
         require(documents == cases["documents"].keys(), "incomplete document controls")
+        # Pin the coverage and provider split here. Review byte expectations with the source diff.
+        path = ROOT / DOCUMENTS
+        require(path.resolve() == path and path.is_file(), "expected a regular documents.json")
+        raw_documents = path.read_bytes()
+        expected = builder.json_object(raw_documents)
+        require(documents == expected.keys(), "wrong document digest paths")
+        for name, kind in cases["documents"].items():
+            require((kind == "shared" and isinstance(expected[name], str))
+                    or (kind == "per-provider" and isinstance(expected[name], dict)),
+                    f"wrong document identity for {name}")
+        cases["documents"] = expected
         require(probes == cases["observations"].keys(), "incomplete observation controls")
         baseline = "".join(f"{p}\n" for p in sorted(owners.keys() - ADDITIONS))
         require(ADDITIONS <= owners.keys() and digest(baseline.encode()) == UNION, "missing or unreviewed export")
@@ -214,6 +226,7 @@ def catalog():
         guidance(packages[provider], provider, owners, cases["documents"])
     inputs = {side: {p: (file.git_mode, digest(file.data)) for p, file in package.items()}
               for side, package in packages.items()}
+    inputs[Path(DOCUMENTS).name] = digest(raw_documents)
     for path in (Path(__file__), Path(builder.__file__), ROOT / CASES, ROOT / WORKFLOW, ROOT / builder.INVENTORY,
                  builder.MARKETPLACE, builder.VERSION_FILE):
         inputs[path.name] = digest(path.read_bytes())
