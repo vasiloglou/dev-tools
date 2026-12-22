@@ -1,5 +1,2490 @@
 {
   "rows": {
+    "b951da2a2e7004002ab4ee9befb3ac0e48a5e44abdd18e8b225613c0a746719c": {
+      "disposition": "0.2.121 _Progress.phase removed_arm L2795. Reuse measured work through ordinary project checks. test_downstream_draft checks the coding launch count.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "32135bdcd02d6af6b0c5e9a17532ed757b9f9f00ae39bd02c1bb50676c52f571": {
+      "disposition": "0.2.121 _Progress.phase removed_arm L2797. Reuse measured work through ordinary project checks. test_downstream_draft checks the coding launch count.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f7ac221cb50ae71f692b065829780df15519bb064d580d04054c2c6801ecb6ad": {
+      "disposition": "0.2.121 _Progress.phase.prepare removed_arm L2789. Reuse measured work through ordinary project checks. test_downstream_draft checks the coding launch count.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "39d83c52e59a696860232d2e0266da1420888bc129ddbfc21a4690ad30525751": {
+      "disposition": "0.2.121 MilestoneDispatch deleted_definition L1961. Named work now uses the shared coordinator directly. test_named_draft exercises adoption to close.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7ec89fc47775473e95d34146b63a726ec10d4b36d314779eb8fe69fa6e90cfe6": {
+      "disposition": "0.2.121 MilestoneDispatch.__init__ deleted_definition L1964. Named work now uses the shared coordinator directly. test_named_draft exercises adoption to close.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f38a93b9715026ca876dfaae5d1664feec12eea7d7ac7ef098d2f825d902ccfc": {
+      "disposition": "0.2.121 MilestoneDispatch.admit deleted_definition L1977. Named work now uses the shared coordinator directly. test_named_draft exercises adoption to close.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "be704860867f659efcd4ecc19b005d2dd86258e3fd7cfaede4999d5c49a23e74": {
+      "disposition": "0.2.121 MilestoneDispatch.pending_unit deleted_definition L1971. Named work now uses the shared coordinator directly. test_named_draft exercises adoption to close.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b4b6c91f807cf24fbffb9c6ac0de4a7d91cc8fee77ceed4e0c786b31828f93e7": {
+      "disposition": "0.2.121 MilestoneDispatch.recover deleted_definition L1968. Named work now uses the shared coordinator directly. test_named_draft exercises adoption to close.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9f7797d5781f522fb58949874828e89a24a334b9e842a652c6f960ef52f5a49d": {
+      "disposition": "0.2.121 MilestoneDispatch.settle deleted_definition L1983. Named work now uses the shared coordinator directly. test_named_draft exercises adoption to close.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d4ca9f58a936186e2e6c754ce18a346c5cf9656e778da3fa3f1f3248c56cd134": {
+      "disposition": "0.2.121 MilestoneDispatch.steer deleted_definition L1980. Named work now uses the shared coordinator directly. test_named_draft exercises adoption to close.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5fd480798e90a3282e4aed8df1e57250770c545ed01e0399cdeb2ff5f5e5968f": {
+      "disposition": "0.2.121 PhaseContext.finish removed_arm L725. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "392ecdf6b8917979c91f5604d5ead9d7c55389a47ada5dbdbc93f59808cc7993": {
+      "disposition": "0.2.121 PhaseContext.finish removed_arm L730. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e947c897963b297a2f478fb6f60b542f85a541f1d5606c8595519ffb2cd219dc": {
+      "disposition": "0.2.121 PhaseContext.launch removed_lines L632. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f96312c0131505f147bf12c8b10192092dde2a4d3ba1dbdd10727e0435c86906": {
+      "disposition": "0.2.121 PhaseContext.launch removed_arm L644. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5df9258f20a3ea298537af8bc98bde6e10c99ab9e85bbf0e472650081a64c022": {
+      "disposition": "0.2.121 PhaseContext.launch removed_arm L646. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6685493df0a5678cd8cb19032b9f50bef089e6891a555583c8d41f2ae44485a9": {
+      "disposition": "0.2.121 PhaseContext.launch removed_arm L649. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3fb110957c3355631d95f9b2e8cb0a78ada196adb6a60e1214769658438c533a": {
+      "disposition": "0.2.121 PhaseContext.launch removed_arm L652. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ea605860a7ddf278f4833219b4c06a8987f776e1e715d67807c9500fafbaa42a": {
+      "disposition": "0.2.121 PhaseContext.launch removed_arm L656. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b57e14ed39ce3030fbc7cbf9275f439c0decc97d0be48f25176afe2a0d52d124": {
+      "disposition": "0.2.121 PhaseContext.launch removed_arm L675. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "73c47a4abe7b64df237ced46652f1465afd453ae2fb314a8a52c5577b2d1afd7": {
+      "disposition": "0.2.121 PhaseContext.steer deleted_definition L548. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "112d6f17be5446747b0def950e0f2eb305e62ea67b0b51048c3139e734375687": {
+      "disposition": "0.2.121 admit removed_lines L1459. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5b2d405beaf0fbee65d1b795d3552e10a33fff825dff44d3095affdd675ab771": {
+      "disposition": "0.2.121 admit removed_arm L1477. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "542b3855fa7feba7598747eebfab693dfa37a37282e296332f0e7cfeac026a41": {
+      "disposition": "0.2.121 admit removed_arm L1479. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fe8bf977fb376b998d596dca2c2a74b1433d1ae0ac88c020e3812bb86b6f36c1": {
+      "disposition": "0.2.121 admit removed_arm L1482. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2e5bda3d15166c1d2acdc82e708cf0208fc23526bfe8d7afdabda2022c1e3728": {
+      "disposition": "0.2.121 admit removed_arm L1486. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7b76bd6e68a9f37145a4d82c6486bf9d4c4ab6d13c614455455af0a1a5faf897": {
+      "disposition": "0.2.121 admit removed_arm L1492. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b1215a4e249897753c5a61c89604eaf284b6380eb763aba42e3130cd1b5fa82d": {
+      "disposition": "0.2.121 admit removed_arm L1516. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "afb6a5b45f7d33f70b976f438215aae02b875ec5616a7d30fc1baa01020c2265": {
+      "disposition": "0.2.121 admit removed_arm L1517. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "68b89463c7c3dad98760e4bf49bc079e4f08372269bd879a0ea0b6b55e4ba2d5": {
+      "disposition": "0.2.121 admit removed_arm L1520. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9e6ec7b9bfd526dc90673aae0b9850dcd4de007fef202242dc31a2787f5ef093": {
+      "disposition": "0.2.121 admit removed_arm L1523. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cc0f5351bbfed40b3b69b33ff452c775163e92fe8227f429573d540e4d6624f6": {
+      "disposition": "0.2.121 admit removed_arm L1527. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d69486cda07fce7013b1456d698ae42a18ad8937164b3ac9e9c30a1833d6ed80": {
+      "disposition": "0.2.121 controller removed_arm L320. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dc0e33de7b52a043db9a7b8004b0c63bad01023abe07bc4b7117eced5893264d": {
+      "disposition": "0.2.121 release_stopped removed_arm L1845. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8aa2539d35b7457719573f4fcd69626b1058dcbd7da84286d1b6f207c44077e3": {
+      "disposition": "0.2.121 settle removed_arm L1736. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1a551160dff2a0c09cdc60dcd3e4f06c77f819202bfe27a28edf5fc4c05ba00e": {
+      "disposition": "0.2.121 settle removed_arm L1744. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c8829c5270f4ac81d6186336ddb9e06332438c49e2d7ce64d7b91020868bad3e": {
+      "disposition": "0.2.121 wait_event removed_arm L2007. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a80f3825c06a252dbe8136f18f022a578d48d68521679fd9ddead8d30875958f": {
+      "disposition": "0.2.121 wait_event removed_arm L2009. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "220bb22b73322f7b3fd19fd271f59f8949898a7dd0d590e08c6edc18ce576a0e": {
+      "disposition": "0.2.121 wait_event removed_arm L2017. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b90424450af20efab9d5f8ea322f4e2006a881f5309d367f71fdfe2321e67578": {
+      "disposition": "0.2.121 wait_event removed_arm L2019. Use shared admission and settlement for provisional and ordinary work. test_downstream_draft covers dispatch and recovery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2220794054aa48f254bb62c3ac0d0490471851a8f7e917a5c4765105f81dcde7": {
+      "disposition": "0.2.121 PhaseSupervisor.authorize deleted_definition L593. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c9d66d2f8162cc540482f9f5e19616975a3c0faf80dbba5cdebb52d335f1a69a": {
+      "disposition": "0.2.121 PhaseSupervisor.reconcile deleted_definition L614. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f89715bb9a775e92e4ff36b15fbdc1972b8350a5d8cb721c63596e4917261a5e": {
+      "disposition": "0.2.121 PhaseSupervisor.review deleted_definition L621. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c6d75b4e6a7a81157e3f1cfc04d497618a5481a12c56fb56811b9f962d9a6174": {
+      "disposition": "0.2.121 Supervisor.authorize removed_arm L350. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ce6b2a99fbda48a2245d390c342c3abe4d901d7f4674ca99c71d1cbda808b7df": {
+      "disposition": "0.2.121 Supervisor.authorize removed_arm L352. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "59dce7b61bc1eee842821dd4428297c570b541752f3690974bd16661155de4a6": {
+      "disposition": "0.2.121 Supervisor.authorize removed_arm L354. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ea86c010fc0ff1858cfdc158a1a4a8fb71f037c16d9a9e5f4fbe01ffb4001612": {
+      "disposition": "0.2.121 Supervisor.authorize removed_arm L360. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c1754ce6e6aba9c1b5568431fc18807287304d7f3c68dbc1639c3456bf4d11aa": {
+      "disposition": "0.2.121 Supervisor.authorize removed_arm L368. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "42b0ffb5736ff00ff619b0aeebba3247f8b02537dd7359f3b90a5a302a26af0d": {
+      "disposition": "0.2.121 Supervisor.authorize removed_arm L370. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ecc9629530cf9df3c15e98e39b3690c282f591bf4c3f97cec717bf7418b742fa": {
+      "disposition": "0.2.121 Supervisor.authorize removed_arm L374. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e27872c994b7d0b33caa11dfeec7b4673790f92908646e31756cbdf7d4563dc2": {
+      "disposition": "0.2.121 Supervisor.authorize removed_arm L376. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9baaed0acca2512243339ebc01f9fa99b892ed8d390eca6b3d7a379909f528ec": {
+      "disposition": "0.2.121 Supervisor.authorize removed_arm L377. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5853834f820ac1928b166af49dcc51629ea63cfb3335524de55b4e02de8149a9": {
+      "disposition": "0.2.121 Supervisor.prepare_inputs removed_arm L414. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2655d60d5c63ed5d11d728895a472d821ffdcd22ed389793faba91c34b7d182e": {
+      "disposition": "0.2.121 Supervisor.stage removed_arm L523. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b8b632ceb8f2b017a3783a6644c22e4909685f24d59f6c022d058de6d03b83ae": {
+      "disposition": "0.2.121 Supervisor.stage removed_arm L536. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0ea3732292de3829f03fc98c74b0f78015bf4fdd0342886aa32d27b9c7beb324": {
+      "disposition": "0.2.121 Supervisor.stage removed_arm L542. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f4717925c5db30bbdde92b900e5bb0f672d2b92ab54beff5b92bb84bdab0b906": {
+      "disposition": "0.2.121 advance_worker removed_arm L674. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "80b107f85de1c1b85e367a5b811601db19d2c3555fa5931756382081b82f511b": {
+      "disposition": "0.2.121 advance_worker removed_arm L690. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "af2391b0fbb5959e27a3822aa4622c22b003c30b17fefe2d212ac2746c721e39": {
+      "disposition": "0.2.121 advance_worker removed_arm L699. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "43b71eecd7eb271d64b1dc87aa4b0c7bdf43470d9c3b0e376e90195e1b81f04c": {
+      "disposition": "0.2.121 advance_worker removed_arm L701. Share worker authorization and preparation across both routes. test_named_draft checks adoption and acceptance after commit validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "23df58605e2c052db69a666aba52deb06c0166e823618c94b172f6936d34cfa8": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "a31a5b95684d869ba19a2210c3f269380a4e8c32f79a249f72a71adfb608674c": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "4d5472290a0038d1216c061a92b103cb97b8a60e10366aa9106e8e5168670efa": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "3fc465eae3b4066cd2bf2d827ddf3d9a120b8ee68f5f5e36f12e885c26f5237e": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "dd3ab5d21a7a7b97d6eb01cc7c17688710f7fafcbf9cdcd22fe370e72a9c6cc2": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "8a6240898d235e88c66982a1bfcd6738cba50cf42c4af92cbe1b417c9b604c67": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "f830753c3b8c52ec06ebb8b1b5bb98fbcc1a816769be2116263ef2da4a3b7fed": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "dd58daf845fccafa1badf80b060b5c2a6860a46ddc65998d68d6dcaa80b0ffe4": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "70bf014dccb099adb131156941f1c073a7a8f19362bc479a8ee511dec685e038": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "e2c4f193d1aa26da7ea6d21cb3a3ae7038d897f9be8edb0e0ff12569db43a19b": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "fc65b5adedc03f3b393ff88a5b2c97f2611e541b92f1951375a00f432ef404eb": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "9c36be0de67d2f8fe371ebca74ff41d3124c277faa00bbe3c6d206ba055b4d6e": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "e44f45b03994bff4951816788cba98b348681b2f80915847fbc8796394d53502": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "5cb9da0692f16be11b0020274a9fd549213f1383b8c3040cb1a28ab6b3c03011": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "694cb56fcdb6dbfb53974dcbb2e65f42489bbfac26553921b65b0d3a8318d8b3": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "456d2d14a5b74988633dd984146912d5db8b9d574de82b688e0fe3cb7f4b8ebd": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "1356c762c5dd5a954af741ab961a08c54e12cd245dacffae634d998988293d7e": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "b7fef04a3c51a0ba2f1672cac70ee892eadb3864d763893bf773d3cccf1b5418": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "e08335a3bdf2a8d4b5ffeba05b708d989b569393d3d82fad1aac0594d1c4fa7d": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "79d40723794aefbbf2b9afe190356595d1d864ddc49750ebe3dab6f3362c94b3": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "5efab74412af2b94effbe11e1f128efc2954041e023ff735c481c0774fe49c6e": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "4165c75170b4cca8da8ccdfc1099e6fb238594950afe0e9b585070a6c989c770": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "93d01c78084b5898562682c10e9f0dd2b52a26582407caf8f8f4f9101536cc78": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "37340ee27677cad026d26757d76b605dad2a0d32a6f4e83e3966f7d81d0c89fe": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "ac4a42f8ee0deea1a1a1c98b217ab1595ca33e530ec0fea86da4c3ad94680d61": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "ec70706994b0050d94c1fd16d5a48bf2a3b0de83feec9dca7390b95892cb1bbd": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "e2ef3c3899115e4dc6bec8957f87283029dbac103214a659a2ad30a452b71847": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "a99fc569b14ca9e1ccba075fad7fbb496de2aa3f68034a0d2b27282cd51fb449": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "c449e0f1f2f07799f315f99b33d2bcf1a3f15b79f20328d13990026c65d249b6": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "6f7797ba503d84fee60f56a0ec3b11f3e42f85891130188c7d63361cd5ab666c": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "13d04e3ebd4dbe331b23040b93ea54e1227f9f1ea636971aa59df7a689a6279f": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "942d809a7238e5387620da81392c40c99ccf39d33d3352c6b7f758edef7bb538": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "22845dea184a6a8f4bdd6ebdc64fcc0e4481f6ffda1c43df8bdfe183ce6a255e": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "e4766af7aacfbb838c2b150e97c70169e7881c8ebc31ae0f3d1bdf36681a886a": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "ab4da00ddcb8688c87f6dd7d2982ada12b321b4bc53a6a543d82222e75443692": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "98ee29cddcbae7e924a64b1fcdda7432c6290c1a8a5ed590b4983e985c6b880c": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "8b7954b619b11777f05d1f61beea4fd065b07690811bdd1df8c80099b9b4eb83": {
+      "disposition": "0.2.121 coordinate growth L2246. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "af3d03b112dc8200796c645110dce9eab911ca2031bcf99fb33c390af07f3e98": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "db32a84c335eb01a4fa258ad102e3ca716dc7b6afa0372d0789f08f0f1481159": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "1216ec2998d05b297568d6e4784cb8a04514c9560341e28a783c7b0e3687393a": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "3829efe1b310b6f7b583bd9abff990ae8aedead392de1ac97ca88dcd180ef819": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "e21f4e5438f89bf2b4030ae4403601fc3a691e51d24162448bd1d99226ae639e": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "24aeb4a1dae9e4bf45f1a0414b4842fd6945fa81d94d860f673fa1ef07fb9742": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "ad6ae4493ea2fb68f5e3aa9d70e7ca3b805631a0b3432e74b6288814cec10c8f": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "16cb805cc71c89dd857d157a12cb262cf70c59055d3f2a45d5a56322b0f9cc95": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "f53ffff00fe55306546827e36e7568ba45b947fe14c594959601506b446b59da": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "dfc2b5a127f214cb63af5a6ad1ad6532929b581a13e922355ae99a7917cb96d1": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "e0572fc67a906f9ca09ce3bf5ad780fddf0cdbec9594146b7a552b3a17968194": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "85a503880a18146ab86bba41554a9b3aba6807b9543534d6ef00f474960a3bff": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "e727b22855a2ba2013a7f269b201b8d553285162c938cc360a9d3a2d90617945": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "c1d44ab3f7af47e5ae85c0192bc8a24d9d078111a7e6b39056607bf5d307b009": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "2fa2d4e6a722761cd311fbb3e2e612b43401e63ea4f1a118760f90ea6fbe152f": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "855a66fef594b26d0480bc18f39c67ce53afce72a21f56ca09e00a43640fdd2d": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "689d50f17936140137b71a3280be69dc8a31baba443c70d444e4dce9811a266f": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "f949b2df07e3cdeff87d70b5f8b5a673386a97daf49baf8b6dea947257da4ea0": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "4e420032e0b7a7b8d6122d28486414232808f17abee37a46897499dd669c7491": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
+    "deb29e12aeabe2d9132cdb022b759e4480b470c5b32174a59504f850bee82013": {
+      "disposition": "0.2.121 wait_event growth L2198. Trace the stalled worker through one intervention and a hold on continued inactivity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "focus": {
+        "entry": {
+          "path": "devtools/tests/dispatch_replay.py",
+          "name": "stalled_worker"
+        },
+        "head": {
+          "args": [],
+          "expect": [
+            1,
+            "build held stalled worker verified=- next=reconcile-effects\n",
+            [
+              "stalled"
+            ]
+          ]
+        }
+      }
+    },
     "ecac258a83259af7f7bc2d5ac6b6bffe15a2e9d1b50e9d463d9f7be1621a8b9b": {
       "base": {
         "argv": [

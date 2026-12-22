@@ -1,6 +1,6 @@
 ---
 name: process-roadmap-phase
-description: Runs one roadmap phase through the .planning/ contract, test first. Steps are Orient, Discuss, Specify, Plan, Implement with focused red/green tests, Verify with one final full regression run, and Close. Explicit auto=true delegates routine approvals for the named phase. Manual runs use the human gates. Reuse valid test results; no repeated replay or evidence-review loops. phase_tool.py owns every status transition. Use when the user explicitly invokes /process-phase to start, resume or advance a phase, or asks what comes next on the roadmap. Explicit invocation only. Not for ad-hoc fixes outside the roadmap or for amending MANIFESTO.md outside a phase close.
+description: Runs one roadmap phase through the .planning/ contract, test first. Steps are Orient, Discuss, Specify, Plan, Implement with focused red/green tests, Verify with one regression at integration, and Close. Explicit auto=true delegates routine approvals for the named phase. Manual runs use the human gates. Reuse valid test results; no repeated replay or evidence-review loops. phase_tool.py owns every status transition. Use when the user explicitly invokes /process-phase to start, resume or advance a phase, or asks what comes next on the roadmap. Explicit invocation only. Not for ad-hoc fixes outside the roadmap or for amending MANIFESTO.md outside a phase close.
 argument-hint: "[NN|next] [--step discuss|specify|plan|implement|verify|close] [--mode guided|fast] [auto=true|auto=false]"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py *) Bash(${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py *) Bash(${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/coder_pool.py *) Bash(${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py *) Bash(${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(agy *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
@@ -178,13 +178,12 @@ tests, data safety and approval boundaries remain in force.
    handoff, reviewer, report, status transition or commit containing only those
    same tested bytes does not justify another run. Unrelated edits do not
    invalidate focused results.
-3. **One final full regression run:** once fixes and focused tests are complete,
-   run the default full suite once in Verify. Do not also run it at Orient,
-   Implement, a fresh verifier handoff or Close. Reuse it for golden,
-   architecture and skill checks it already covers.
-   For supervised parallel phases with an approved `integrated_regression`
-   schedule, use the affected regression in each phase marker and run the full
-   suite once on the combined candidate. This exception applies throughout Verify.
+3. **One regression at integration.** For a supervised group, default to an
+   approved `integrated_regression` schedule. Use focused checks and an
+   affected regression in each phase marker. Run the combined command once
+   on the integrated candidate. For a standalone phase or a stricter project,
+   keep the required final suite in Verify. Never repeat valid results at
+   handoff, on resume or at Close.
    Check generated files, architecture and dependencies before expensive runs.
 4. **No replay/review loops:** replay fixtures may be ordinary tests. Express
    required end-to-end outcomes as tests and run only the relevant tests for a
@@ -338,6 +337,10 @@ only with permission to execute project tests. Show the result at the first
 checkpoint. If it fails, hold later product work and recover the prototype.
 On success, retain the receipt and the original case through each addition.
 
+Use the first locked case on real input to measure the public result.
+Report expected and observed output through existing supervisor progress.
+If only helper tests succeed, fix the first end-to-end blocker before expanding.
+
 Implement each task through focused red → green → refactor. The supervisor
 coordinates existing coder tooling, checks scope and commits; code review or
 delegation is not a mandatory extra round. Reuse trustworthy results rather than
@@ -368,7 +371,7 @@ Details: `references/implement.md`; template: `templates/SUMMARY.md`.
 ## Step 5 — Verify
 
 Use the current session, or hand off the existing results without making a fresh
-verifier mandatory. Run **one final full regression suite** on the finished code.
+verifier mandatory. Follow the approved regression schedule above.
 Reuse focused/acceptance results and default-suite coverage; run only required
 tests not yet covered, including relevant slow tests, before that final run.
 Complete remaining cheap static checks once and record a concise result in

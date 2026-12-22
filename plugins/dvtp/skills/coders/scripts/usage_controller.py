@@ -2468,6 +2468,104 @@ def matches_variant(record, inventory, binding):
                   inventory=inventory_status(record, inventory))
 
 
+class Checks:
+    """Run the shared tools once at the boundary where their inputs exist."""
+
+    def __init__(self, walk, unit, config):
+        self.cfg, self.walk, self.unit = deepcopy(config), walk, unit
+        self.root = Path(walk.route["repo"])
+        ticket = getattr(walk.host, "ticket", None) or getattr(walk.host, "t", {})
+        self.base = ticket.get("tip") or config.get("base") or self.head()
+        self.skills = Path(__file__).resolve().parents[2]
+        self.phase = ("phase/process-phase" if (self.skills / "phase").exists() else "process-roadmap-phase")
+        self.index = "components/scripts/components_index.py"
+        self.pins, self.report = {}, {}
+        if unit is not None:
+            self.policy()
+
+    def head(self):
+        return history.git(self.root, "rev-parse", "HEAD").decode().strip()
+
+    def run(self, name, tool, *args, red=False):
+        argv = [sys.executable, "-I", "-B", self.skills / tool, *args] if tool else self.cfg["test"]
+        result = subprocess.run(argv, cwd=self.root, stdin=subprocess.DEVNULL, capture_output=True,
+                                timeout=self.walk.route["timeout"])
+        require(result.returncode == int(red) and (not red or self.cfg["red"].strip()
+                and self.cfg["red"].encode() in result.stdout + result.stderr), "Check failed: " + name)
+        output = result.stdout.decode()
+        self.report[name] = "verified"
+        if name == "commit checks":
+            self.report["policy"] = [line for line in output.splitlines()
+                                     if line.startswith(("skip:", "reachability:")) or " exited " in line]
+        return output
+
+    def policy(self):
+        self.walk.authorize(self.unit, "tools")
+        c = self.cfg
+        require(c.get("test") and c.get("test_files") and c.get("query", "").strip(), "Supply the focused MVP checks.")
+        if c.get("mvp_case"):
+            require(c["mvp_case"] in c["test"], "Use the approved case in the focused command.")
+        for name in ("ontology", "broader-tests", "extra-review"):
+            if name == "ontology" and name in c:
+                continue
+            choice = c.get("skip", {}).get(name, {})
+            require(all(isinstance(choice.get(k), str) and choice[k].strip() for k in ("reason", "risk")),
+                    "Explain the optional choice for " + name)
+            self.report[name] = choice
+        rules = c.get("adoption", [])
+        subject = (["--phase", self.unit] if self.walk.roadmap else
+                   ["--milestone", self.walk.selection["milestone"]]) if rules else []
+        require(("--rule" in rules and any(rules[i:i+2] == subject for i in range(len(rules))))
+                or not rules and c.get("procedural", "").strip(), "Identify this unit's GND decision or procedural scope.")
+        self.run("adoption", self.phase + "/scripts/phase_tool.py", "adoption", *rules, *(["--verify"] if rules else []))
+
+    def search(self):
+        c = self.cfg
+        matches = self.run("search", self.index, "search", "--", c["query"])
+        if "ontology" in c:
+            snapshot, concept = c["ontology"]
+            matches += self.run("ontology", self.index, "search", "--ontology", snapshot, "--", concept)
+        require(self.walk.host.stage("reuse", self.unit, matches) is True, "Supply component matches to the coder.")
+
+    def brief(self, work):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "brief"
+            path.write_text(work["prompt"])
+            self.run("brief", self.index, "brief", "--check", path)
+
+    def test(self, red=False):
+        paths = self.cfg["test_files"]
+        require(paths and all((self.root / p).resolve() == self.root / p and not Path(p).is_absolute()
+                              for p in paths), "Pin focused tests in this checkout.")
+        pins = {p: history.digest((self.root / p).read_bytes()) for p in paths}
+        require(not self.pins or self.pins == pins, "Restore the approved tests.")
+        self.pins = pins
+        getattr(self.walk.host, "pins", {}).update(pins)
+        self.walk.authorize(self.unit, "test-first" if red else "focused")
+        self.run("red" if red else "green", None, red=red)
+
+    def commits(self, base, tip):
+        require(history.git(self.root, "merge-base", base, tip).decode().strip() == base, "Restore the approved base.")
+        self.run("commit checks", "commit-checks/scripts/check.py", "--range", base + ".." + tip)
+        require(tip == self.head(), "Recheck changed candidate.")
+
+    def finish(self, provisional):
+        if not provisional:
+            self.walk.authorize(self.unit, "tools")
+            tip = self.head()
+            planning = getattr(getattr(self.walk.host, "ctx", None), "planning", ".planning")
+            if self.walk.roadmap and any((self.root / planning).glob(f"phases/{self.unit}-*/{self.unit}-DEDUP-CONTRACT.json")):
+                require(self.cfg.get("dedup", "").startswith(self.unit + "-"), "Require this phase's dedup audit.")
+            require(tip != self.base, "Supply the tested candidate.")
+            if "dedup" in self.cfg:
+                self.run("dedup", self.phase + "/scripts/phase_tool.py", "check", "--dedup", self.cfg["dedup"],
+                         "--base", self.base, "--candidate", tip)
+            else:
+                self.report["duplicate leads"] = self.run("dedup search", self.index, "review", "--all")
+            self.commits(self.base, tip)
+        require(self.walk.host.stage("tools", self.unit, deepcopy(self.report)) is True, "Report tool choices.")
+
+
 class _Progress:
     """Run one approved walk. Durable checkpoints and all workflow effects belong to the host."""
 
@@ -2481,6 +2579,7 @@ class _Progress:
         _progress_route(self.route, self.verify["capture"])
         self.expected_recovery = None if self.verify["capture"] else False
         self.host = host
+        self.checks = None
         require(all(callable(getattr(host, name, None)) for name in
                     ("authorize", "state", "receipt", "reconcile", "work", "stage", "review")),
                 "Supply the trusted supervisor operations.")
@@ -2563,16 +2662,23 @@ class _Progress:
             return ok
 
     def effect(self, unit, stage, evidence=None):
+        if stage in ("gates", "affected-gates") and self.checks:
+            self.checks.test()
         self.authorize(unit, stage)
         self.eligible(repair=None if stage == "affected-gates" else stage == "repair")
         # A review, repair or host checkpoint may have invalidated the original proof.
-        proof = _measured_proof(*evidence) if evidence else None
+        proof = _measured_proof(*evidence) if evidence else getattr(self, "adopted", None)
         if stage in {"diff", "close-review", "close-recovery"}:
             ok = self.review(stage, unit)
         else:
             expected = proof if stage == "attest" else None
             supplied = deepcopy(expected)
+            closing = self.checks and stage in ("local-close", "close")
+            if closing:
+                parent = self.checks.head()
             ok = self.host.stage(stage, unit, supplied)
+            if closing and ok is True and (tip := self.checks.head()) != parent:
+                self.checks.commits(parent, tip)
             require(supplied == expected, "Restore the verified completion proof.")
         self.current()
         if stage == "close-review" and "milestone_budget" in self.route and ok == "repair-evidence":
@@ -2580,6 +2686,10 @@ class _Progress:
             return ok
         require(ok is True, f"Reconcile the {stage} checkpoint.")
 
+        if stage == "close":
+            accept = getattr(type(self.host), "accept_close", None)
+            if callable(accept):
+                accept(self.host)
         if stage in {"complete", "local-close"}:
             self.prefix.append(unit)
         saved = self.state(repair=None if stage in {"diff", "repair"} else False)
@@ -2607,6 +2717,8 @@ class _Progress:
         require((work["milestone"], work["phase"]) == self.binding(unit) and work["purpose"] == purpose,
                 "Restore the authorized measured unit.")
         validate(self.route, work)
+        if self.checks:
+            self.checks.brief(work)
 
         deadline = time.monotonic() + self.route["timeout"]
 
@@ -2683,6 +2795,8 @@ class _Progress:
         insist((preview["milestone"], preview["phase"]) == self.binding(unit)
                and preview["purpose"] == ("recovery" if stage == "recovery" else "implementation"), "authority")
         validate(self.route, preview)
+        if self.checks:
+            self.checks.brief(preview)
         deadline = time.monotonic() + self.route["timeout"]
         self.authorize(unit, "work-intent")
         self.authorize(unit, "discovery")
@@ -2783,20 +2897,45 @@ class _Progress:
                 return
         raise QualificationBlocked("inventory")
 
-    def phase(self, unit, *, first):
-        def prepare():
-            if first and not self.roadmap:
+    def project_checks(self, unit, provisional=False):
+        config = getattr(self.host, "checks", None)
+        root = Path(self.route["repo"])
+        require(config or not provisional and not any((root / p).exists() for p in (
+            ".devtools/gnd-adoption.json", ".devtools/governed-completion.json",
+            ".devtools/components_index.settings.json", ".devtools/components/COMPONENTS.md", "docs/components/COMPONENTS.md")),
+            "Supply project checks before development.")
+        return Checks(self, unit, config.get(unit, config)) if config else None
+
+    def phase(self, unit, *, first, provisional=False):
+        self.checks = self.project_checks(unit, provisional)
+
+        def prepare(reuse=False):
+            if first and not self.roadmap and not provisional:
                 self.effect(None, "plan")
             for stage in ("prepare", "ready"):
                 self.effect(unit, stage)
+            if self.checks and not reuse and action == "implementation":
+                self.checks.test(red=True)
 
         action = "recovery" if self.state()["recovery"] else "implementation"
-        if self.auto:
-            evidence = self.automatic(unit, action, prepare)
+        resume = getattr(type(self.host), "adopt_implementation", None)
+        self.adopted = (resume(self.host, unit, prepare, self.binding(unit)) if self.auto and self.checks and not provisional
+                        and action == "implementation" and callable(resume) else None)
+        if self.adopted:
+            self.checks.report["reuse"] = "measured draft, checked brief and red test"
+            evidence = None
         else:
-            prepare()
-            evidence = self.worker(unit, action)
+            if self.checks:
+                self.checks.search()
+            if self.auto:
+                evidence = self.automatic(unit, action, prepare)
+            else:
+                prepare()
+                evidence = self.worker(unit, action)
         self.effect(unit, "gates")
+        if provisional:
+            self.checks.finish(True)
+            return _measured_proof(*evidence)
         if self.verify["review"] and self.effect(unit, "diff")["repair"]:
             evidence = self.automatic(unit, "repair", None) if self.auto else self.worker(unit, "repair")
             self.effect(unit, "affected-gates")
@@ -2805,13 +2944,17 @@ class _Progress:
             self.effect(unit, "refactoring")
         if self.roadmap:
             self.effect(unit, "regression")
+            if self.checks:
+                self.checks.finish(False)
         if self.verify["native"]:
             self.effect(unit, "attest", evidence)
         for stage in (("local-close",) if self.roadmap else ("record", "commit", "complete")):
+            if stage == "complete" and self.checks:
+                self.checks.finish(False)
             self.effect(unit, stage, evidence)
         self.expected_recovery = False
 
-    def run(self):
+    def run(self, *, provisional=None):
         self.authorize(None, "admission")
         pending = False
         self.auto = self.verify["capture"]
@@ -2830,6 +2973,9 @@ class _Progress:
         target = self.selection["phase"]
         require(not checkpoint["recovery"] or self.prefix != self.phases and target not in self.prefix,
                 "Reconcile recovery at the completed boundary.")
+        if provisional is not None:
+            require(not checkpoint["closed"] and self.phases[len(self.prefix):][:1] == [provisional],
+                    "No provisional work pending.")
         if checkpoint["closed"] or target in self.prefix:
             if target is None:
                 self.boundary = "close-reconciliation"
@@ -2851,12 +2997,17 @@ class _Progress:
                 milestone, phase = self.binding(unit)
                 _runway(self.route, self.project, dict(milestone=milestone, phase=phase,
                                                        purpose="recovery" if pending["recovery"] else "implementation"))
+            if provisional is not None:
+                require(unit == provisional and self.verify["capture"] and not pending["recovery"],
+                        "Restore the provisional unit.")
+                return self.phase(unit, first=index == 0, provisional=True)
             self.phase(unit, first=index == 0)
         if not self.roadmap and not direct:
             self.boundary = "close-reconciliation"
             require(self.host.reconcile(None) is True, "Reconcile the close checkpoint.")
             self.eligible()
             if not remaining:
+                self.checks = self.project_checks(None)
                 self.effect(None, "plan")
             self.effect(None, "exit-gates")
             while self.effect(None, "close-review") == "repair-evidence":

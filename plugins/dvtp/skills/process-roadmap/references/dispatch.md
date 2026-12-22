@@ -34,7 +34,7 @@ def phase_child(skill, ticket, host):
   on ordered (ID, dependencies) pairs and separately on each ID's
   `{"requirements": commands, "regression": command}` for the schedule map.
   Start the unoccupied local integration branch at the protected base. Keep HEAD and base fixed.
-- When policy permits combining regressions, pin an additional command string
+- By default, when policy permits, pin the authorized combined command
   `integrated_regression` in the grant. Each phase still runs a distinct affected
   regression in its marker. Claim only that coverage. Use the existing review
   selection and limits. For routine work choose zero optional reviews. For high
@@ -49,8 +49,53 @@ def phase_child(skill, ticket, host):
 - For either workflow supply `poll_workers(handles, timeout_seconds)` returning
   the next wait event or None within 30 seconds. `progress(handle)` reports stage,
   elapsed_seconds, idle_seconds since meaningful progress (ignore log noise),
-  implementation_seconds and the tested revision during regression.
+  implementation_seconds and the committed `revision` while waiting in
+  verification, regression, review, dependency or decision. Omit the revision
+  when the input is unsuitable for downstream use. Include the existing MVP
+  observation as `mvp` with `case`, `expected` and `observed` for that revision.
+  Use the locked `mvp_case` or `dvt-mvp` real example. For a count target,
+  compare the first required result and report the total separately. A miss
+  or missing result blocks speculation. On `mvp-miss` or `mvp-missing`, use
+  `intervene` to resolve the first blocker within scope and rerun just that case.
+  Preserve deadlines, worker limits and independent tracks.
   `intervene(ticket, reason, progress)` diagnoses once per attempt and reason.
+  For provisional work supply `prepare_draft(source, slug, unit, revision)`,
+  `retain_draft(ticket, keep)`, `saved_draft(slug, unit)` and `completion(ticket)`.
+  Prepare only authorized prerequisites. Return True only when an unused
+  successor checkout, private storage, automatic assignment and budget are
+  available. Existing worktrees stay untouched. Use the normal setup and
+  launch callbacks with the draft ref and restricted paths. Create the two
+  `ticket["draft"]["storage"]` directories privately (0700). Keep cumulative
+  spending and idempotent charges across draft and ordinary workers.
+
+  Supply trusted `checks` on the binding (or direct supervisor), optionally
+  keyed by unit. Managed projects and drafts require them. Supply a reuse
+  query in `query`, focused `test` argv, expected `red` text and nonempty
+  `test_files`. Use the real example as the focused command and include the
+  locked `mvp_case` node when applicable. On direct resume supply the original
+  `base`. Single-ledger milestone budgets use ordinary development only.
+  Reserve two launches for ordinary fallback in addition to
+  two for the draft. Incorporate `stage("reuse", unit, matches)` in the
+  brief. The controller checks that brief, expected failure and green result.
+  Never commit or accept a private draft.
+
+  Supply approved `adoption` arguments including rule bindings for GND
+  verification or the `procedural` rationale for work without a decision.
+  Supply `dedup` for a required plan or wave audit. The controller checks
+  the committed range with the existing commit checker. Supply `ontology`
+  as [snapshot path, concept ID] when using the graph. In `skip`, give
+  `reason` and `risk` for omitted ontology, broader-tests and extra-review.
+  Acknowledge `stage("tools", unit, results)` and reflect on those choices
+  in the existing response. Project requirements always take precedence.
+
+  Persist completion privately before reporting stop. Retain by stable
+  attempt and acknowledge True. The coordinator parks the stopped draft
+  worktree before normal admission. Preserve that ref through the run.
+  Return the retained (parked ticket, completion) pair from `saved_draft`
+  or None. Only compatible, measured edits transfer at the approved checkout
+  path. Normal gates and authorized repairs still apply. On restart attach
+  live handles and settle stopped jobs once. For a detached regression
+  save detached=True and reattach through attach. Release only on confirmed stop.
   At ten idle minutes, twenty minutes preparing, or verification over twice
   implementation time, remove redundant work and resume within existing authority.
   Only cancel an obsolete regression with prior authority, after rechecking the
