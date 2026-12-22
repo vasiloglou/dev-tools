@@ -290,7 +290,7 @@ def attribution(tree, commit, paths):
 def exception_row(tree, folder, key):
     rows = [line for line in tree.read(folder + "/DECISIONS.md").decode().splitlines()
             if line.startswith("|") and line.split("|")[1].strip() == key]
-    need(re.fullmatch(r"DEC-\d{3}", key) and len(rows) == 1, "unauthorized hook exception")
+    need(re.fullmatch(r"DEC-(?:[1-9][0-9]{3}|[0-9]{3})", key) and len(rows) == 1, "unauthorized hook exception")
     return rows[0]
 
 

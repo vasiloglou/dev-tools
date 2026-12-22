@@ -1358,13 +1358,28 @@ PHASE_ACTIONS = dict(dependency="wait", proof="verify", gate="request-gate", sco
                      model="inspect-model")
 
 
+def phase_decisions(ctx, revision, phases):
+    """Read the committed register and retain existing verification assignments."""
+    register = ctx.db.blob(revision, f"{ctx.planning}/DECISIONS.md") or b""
+    rows = ctx.reader.DEC_ROW.findall(register.decode())
+    used = set(rows)
+    require(len(rows) == len(used), "duplicate-decision")
+    assigned = {}
+    for key in phases:
+        raw = ctx.db.blob(revision, f"{ctx.planning}/{key}-DVT-VERIFICATION.json")
+        if raw is not None:
+            marker = document(raw)
+            dec = marker.get("dec") if isinstance(marker, dict) else None
+            require(isinstance(dec, str) and dec in used and dec not in assigned.values(), "invalid-decision")
+            assigned[key] = dec
+    return used, assigned
+
+
 def decision_shortage(ctx, phases):
-    """Each new phase verification needs a distinct three-digit decision."""
-    register = ctx.db.blob(ctx.head, f"{ctx.planning}/DECISIONS.md") or b""
-    used = set(ctx.reader.DEC_ROW.findall(register.decode()))
-    needed = sum(ctx.db.blob(ctx.head, f"{ctx.planning}/{key}-DVT-VERIFICATION.json") is None
-                 for key in phases)
-    free = 1000 - len(used)
+    """Each new phase verification needs a distinct decision."""
+    used, assigned = phase_decisions(ctx, ctx.head, phases)
+    needed = len(phases) - len(assigned)
+    free = ctx.reader.DEC_LIMIT - len(used)
     return f"decision IDs needed={needed} free={free}" if needed > free else None
 
 

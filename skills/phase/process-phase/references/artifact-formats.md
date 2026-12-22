@@ -87,7 +87,7 @@ The last column is `Planned` or `Validated`. `req-coverage` checks both directio
 
 ## Other top-level files
 
-- `DECISIONS.md`: one table row per decision, starting `| DEC-NNN |` (three digits), with the date, the decision, the reason and who approved it. `activate`, `--override` and `--relock` accept only a DEC id that has a row.
+- `DECISIONS.md`: one table row per decision, with IDs DEC-000 through DEC-999, then DEC-1000 through DEC-9999, with the date, the decision, the reason and who approved it. `activate`, `--override` and `--relock` accept only a DEC id that has a row.
 - `MIGRATION.md`: a table of modules being replaced (`| Module | Status | Replaced by |`); empty when nothing is. `migration-check` reads it.
 - `planned-paths.txt`: one path per line that the roadmap will create; `#` starts a comment. `check --ignored` fails if `.gitignore` would hide one.
 - `MANIFESTO.md`, `RISKS.md`, `OPEN-QUESTIONS.md`, `GLOSSARY.md`, `README.md`: free text and tables using the ids below.

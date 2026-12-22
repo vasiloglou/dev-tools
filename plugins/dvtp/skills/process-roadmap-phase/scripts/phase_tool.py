@@ -249,7 +249,8 @@ ARTIFACTS = [
 GATED_FROM = SETTINGS["gated_from"]
 IGNORED_PARTS = {"__pycache__", ".pytest_cache"}
 IGNORED_SUFFIXES = (".pyc", ".pyo")
-DEC_ID = re.compile(r"^DEC-\d{3}$")
+DEC_LIMIT = 10_000
+DEC_ID = re.compile(r"DEC-(?:[1-9][0-9]{3}|[0-9]{3})")
 TOP_LEVEL = [
     "MANIFESTO.md", "README.md", "STATE.md", "ROADMAP.md", "REQUIREMENTS.md", "DECISIONS.md",
     "RISKS.md", "OPEN-QUESTIONS.md", "GLOSSARY.md", "MIGRATION.md", "planned-paths.txt",
@@ -3419,7 +3420,7 @@ TEMPLATE_HEADING = re.compile(r"^#{2,}\s+(?:(\d+)\.\s+)?(.+?)\s*$", re.M)
 # plugin's, so in the project only its rules for the skill are, in .devtools/project.md.
 RULE_FILE = (re.compile(r"^\.devtools/project\.md$") if PLUGIN else
              re.compile("^" + re.escape(SETTINGS["process_skill"]) + r"/(SKILL\.md|references/[^/]+\.md|templates/[^/]+\.md)$"))
-DEC_ROW = re.compile(r"^\|\s*(DEC-\d{3})\s*\|", re.M)
+DEC_ROW = re.compile(rf"^\|[ \t]*({DEC_ID.pattern})[ \t]*\|", re.M)
 # Words after a `§N` citation that say nothing about the section's heading.
 CITE_STOPWORDS = frozenset("a an and are as at by each for from gets has have in into is it its of on or per "
                            "that the this to which with".split())
@@ -3534,7 +3535,7 @@ def check_rule_decs(pl: Planning) -> list:
     known = set(DEC_ROW.findall(decisions.read_text(encoding="utf-8"))) if decisions.is_file() else set()
     if known - set(DEC_ROW.findall(git(pl.root, "show", sha + ":" + PLANNING + "/DECISIONS.md") or "")):
         return []
-    if known.intersection(re.findall(r"DEC-\d{3}", git(pl.root, "log", "--format=%B", sha + "..HEAD") or "")):
+    if known.intersection(re.findall(rf"\b{DEC_ID.pattern}\b", git(pl.root, "log", "--format=%B", sha + "..HEAD") or "")):
         return []
     return [issue(PLANNING + "/DECISIONS.md", 0, "rule-dec",
                   "process-phase rule text changed without a DEC (add a DECISIONS.md row or cite an existing "
@@ -3783,23 +3784,32 @@ def _prior_phase(previous, current):
 
 
 def _trial_decision(value):
-    return (isinstance(value, str) and len(value) == 7 and value.startswith("DEC-")
-            and value.isascii() and value[4:].isdigit())
+    """Parse the canonical ID without a regex in the standalone Prove reader."""
+    if isinstance(value, str):
+        cell = value.strip()
+        digits = cell.removeprefix("DEC-")
+        if digits != cell and digits.isascii() and digits.isdigit() and len(digits) in (3, 4):
+            if f"{int(digits):03d}" == digits:
+                return cell
+    return None
 
 
 def _trial_decisions(text):
-    decisions = set()
+    decisions, repeated = set(), set()
     for line in text.split("\n"):
         if line.startswith("|"):
             cell, separator, _ = line[1:].partition("|")
-            if separator and _trial_decision(cell.strip()):
-                decisions.add(cell.strip())
-    return decisions
+            decision = _trial_decision(cell)
+            if separator and decision:
+                if decision in decisions:
+                    repeated.add(decision)
+                decisions.add(decision)
+    return decisions - repeated
 
 
 def _require_trial_decision(pl, value):
-    decision = (value or "").strip()
-    if not _trial_decision(decision):
+    decision = _trial_decision(value)
+    if not decision:
         raise ToolError("NEEDS_DEC", "a DEC-NNN id is required", "add the DEC row to DECISIONS.md first", 2)
     path = pl.dir / "DECISIONS.md"
     if not path.is_file() or decision not in _trial_decisions(path.read_text(encoding="utf-8")):
@@ -7705,12 +7715,12 @@ def cmd_req_coverage(pl: Planning, args) -> dict:
 def require_dec(pl: Planning, dec, *, hook_phase=None) -> str:
     """Resolve a decision row, enforcing phase scope for a missing-hook exception."""
     dec = (dec or "").strip()
-    if not DEC_ID.match(dec):
+    if not DEC_ID.fullmatch(dec):
         raise ToolError("NEEDS_DEC", "a DEC-NNN id is required", "add the DEC row to DECISIONS.md first", 2)
     path = pl.dir / "DECISIONS.md"
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     rows = [line for line in text.splitlines() if DEC_ROW.findall(line) == [dec]]
-    if not rows:
+    if len(rows) != 1:
         raise ToolError("UNKNOWN_DEC", "%s is not a row in %s/DECISIONS.md" % (dec, PLANNING),
                         "write the DEC row (reason, human approval) before using it")
     if hook_phase is not None:

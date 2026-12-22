@@ -145,7 +145,9 @@ def phase_child(skill, ticket, host):
   returns project, phase, transition, tip and decision `approved` for ordinary proof
   or `replayed` with matching report digest for native proof.
 - `prepare_integration(ticket, parent, completion)` returns an unpublished merge ID
-  with parents in order, current integration then topic. Reserve decision IDs centrally.
+  with parents in order, current integration then topic. Use the numbered worker ticket's `dec` for its verification row and marker.
+  The coordinator reserves DEC-000 through DEC-9999 under the worker lock,
+  reusing committed assignments. Preserve existing rows during integration.
   Combine proved completions in ROADMAP.md and STATE.md, recompute the next phase and
   REQUIREMENTS.md, preserve DECISIONS.md and regenerate the catalog. Hold conflicts.
   `verify_integration(ticket, parent, topic, merge)` returns True only after independent
