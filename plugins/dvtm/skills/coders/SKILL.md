@@ -264,6 +264,15 @@ Use `scope="direct"` with `phase` equal to the requested member of the full plan
 
 ### Automatic qualification
 
+For an owner-requested Codex evidence-lane issue start, the installed
+handle-issue and start-milestone entries use
+`coders versions --driver codex --evidence-issue N` before planning.
+This is independent of the version reminder. The CLI selection or an
+explicit `--model MODEL` determines the exact model. A private issue
+ledger records one startup and at most one measured no-edit turn.
+A match sends no turn. The shared proof also works with measured advance.
+The issue entry never dispatches implementation or grants later work.
+
 On first use the supervisor qualifies Codex automatically. Later sessions and branches can reuse that result for the same CLI version, user, workspace and model. This applies to measured `advance` on fresh state. Both installed providers use the OS user's private `.devtools/qualification-v1` directory. Only compatibility evidence travels. Keep each checkout's ledger, grants, reviews, recovery and work measurements separate.
 
 Before preparation, `preview_work(unit, stage)` must return the exact approved work without creating inputs. Check `work-intent` and `discovery` authority. On a miss also authorize `qualification` for the same unit with no files, zero reviews and prompt `Reply ready without editing.` Allow two launches and two turns on first use. On a match a single work launch suffices. Recheck actual work against the preview and authorize dispatch and edits separately. Never grant missing authority automatically.

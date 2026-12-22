@@ -1840,3 +1840,147 @@ def test_qualification_terminal_gap(case, supervised, retry_first):
     auto_run(case, host)
     assert [r["status"] for r in review_attempts(case)][-2:] == ["qualified", "completed"]
     assert len(case.events("turn/start")) == 3
+
+
+@pytest.fixture
+def evidence_start(case, supervised, monkeypatch, capfd):
+    """Run the installed issue entry with the standard synthetic CLI transport."""
+    import runpy
+
+    skills, _ = supervised
+    import shlex
+
+    # Exercise the command published in both installed entry paths.
+    commands = []
+    for entry in ("handle-issue", "start-milestone"):
+        body = (skills / entry / "SKILL.md").read_text()
+        line, = [line for line in body.splitlines() if "--evidence-issue N" in line]
+        commands.append(shlex.split(line.replace("${CLAUDE_PLUGIN_ROOT}", str(skills.parent))))
+    assert commands[0] == commands[1]
+    launcher, *flags, script, versions, driver_flag, client, issue_flag, placeholder = commands[0]
+    assert Path(launcher).is_file() and flags == ["-E", "-s"] and client == "codex" and placeholder == "N"
+    main = runpy.run_path(script)["main"]
+    monkeypatch.setenv("PATH", str(case.base) + os.pathsep + os.defpath)
+    monkeypatch.delenv("CODEX_HOME")
+    (case.base / ".codex").mkdir()
+    sessions = case.base / ".codex/sessions"
+    sessions.mkdir()
+    case.route.update(trace_root=str(sessions))
+
+    def start(number="270", *extra, driver="codex"):
+        result = main([versions, driver_flag, driver, issue_flag, number, *extra])
+        out, err = capfd.readouterr()
+        case.verify_private([out, err])
+        return result, out + err
+
+    return start
+
+
+def test_evidence_issue_start(case, evidence_start, monkeypatch):
+    case.identity.update(notify_read=1)
+    code, output = evidence_start()
+    assert code == 0 and "performed" in output and "0.179.0" in output
+    case.route.update(repo=str(case.a), branch="base")
+    monkeypatch.chdir(case.a)
+    code, output = evidence_start("271")
+    assert code == 0 and "reused" in output
+    assert len(case.events("turn/start")) == 1
+    assert all(not e["params"]["dynamicTools"] for e in case.events("thread/start"))
+    assert case.target.read_text() == ORIGINAL
+    assert not list(case.base.rglob("implementation.json"))
+    assert len(list(case.base.rglob("qualification.json"))) == 1
+
+
+def test_evidence_issue_changes(case, evidence_start):
+    assert evidence_start()[0] == 0
+    case.route.update(version="0.180.0")
+    install_probe(Path(case.route["executable"]).resolve(), "0.180.0", schemas("0.179.0"))
+    for change in ({}, {"user": "other"}, {"workspace": "other"}, {"model": "gpt-6.3-astra"}):
+        if "model" in change:
+            case.route.update(change)
+            case.identity.update(configured_model=change["model"])
+        else:
+            case.identity.update(change)
+        code, output = evidence_start()
+        assert code == 0 and "performed" in output, (change, output)
+        code, output = evidence_start()
+        assert code == 0 and "reused" in output, (change, output)
+    assert len(case.events("turn/start")) == 5
+
+
+def test_evidence_issue_blocked(case, evidence_start):
+    assert evidence_start("0")[0] != 0
+    assert evidence_start(driver="claude")[0] != 0
+    assert not case.events("launch")
+    code, output = evidence_start("270", "--model", "not-an-exact-model")
+    assert code != 0 and "exact Codex model" in output
+    case.identity.update(workspace=None)
+    code, output = evidence_start()
+    assert code != 0 and "blocked" in output and "workspace" in output
+    assert not case.events("turn/start")
+
+
+def test_evidence_issue_concurrent(case, evidence_start):
+    ctx = multiprocessing.get_context("fork")
+    barrier = ctx.Barrier(2)
+
+    def begin(issue):
+        barrier.wait(timeout=10)
+        code, _ = evidence_start(issue)
+        assert code == 0
+
+    jobs = [ctx.Process(target=child_check, args=(begin, issue)) for issue in ("270", "271")]
+    for job in jobs:
+        job.start()
+    for job in jobs:
+        job.join(35)
+        assert job.exitcode == 0
+    assert len(case.events("turn/start")) == 1
+
+
+def test_evidence_issue_to_work(case, evidence_start, supervised):
+    _, host = supervised
+    assert evidence_start()[0] == 0
+    host = resume_auto(case, host, "work-after-start")
+    host.denied = ("01.1", "qualification")
+    auto_run(case, host)
+    assert host.reports == [("reused", "match")]
+    assert len(case.events("turn/start")) == 2
+
+
+def test_evidence_issue_no_proof(case, evidence_start):
+    case.fault = "no-observation"
+    assert evidence_start()[0] == 1
+    case.fault = ""
+    code, output = evidence_start()
+    assert code == 0 and "performed" in output
+    assert len(case.events("turn/start")) == 2
+
+
+def test_evidence_issue_wrong_provider(case, evidence_start, supervised):
+    skills, _ = supervised
+    provider = skills.parent / ".claude-plugin/plugin.json"
+    disabled = json.loads(provider.read_bytes())["name"] + "@dvt"
+    (case.b / ".codex").mkdir()
+    (case.b / ".codex/config.toml").write_text(f'[plugins."{disabled}"]\nenabled = false\n')
+    assert evidence_start()[0] != 0
+    assert not case.events("launch")
+
+
+def test_evidence_issue_checkout_executable(case, evidence_start, monkeypatch):
+    rogue = case.b / "codex"
+    rogue.write_text("#!/bin/sh\nexit 1\n")
+    rogue.chmod(0o700)
+    monkeypatch.setenv("PATH", str(case.b) + os.pathsep + os.environ["PATH"])
+    code, output = evidence_start()
+    assert code != 0 and "trusted absolute Codex" in output
+    assert not case.events("launch")
+
+
+def test_evidence_issue_invalidates_inventory(case, evidence_start):
+    assert evidence_start()[0] == 0
+    case.fault = "live-features"
+    code, output = evidence_start()
+    assert code == 0 and "performed" in output
+    assert "reused" in evidence_start()[1]
+    assert len(case.events("turn/start")) == 2

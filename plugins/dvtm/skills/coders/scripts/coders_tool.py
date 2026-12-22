@@ -633,6 +633,33 @@ def version_roles(root, driver, settings):
     return roles
 
 
+def evidence_issue(root, args):
+    """The issue-start gate runs independently of the maintenance reminder."""
+    if args.driver != "codex":
+        raise ValueError("evidence issue qualification requires --driver codex")
+    import usage_controller as controller
+
+    try:
+        release = HERE.parents[3]
+        routing = runpy.run_path(str(release / "skills/workflow-routing/scripts/setup.py"))
+        try:
+            routing["resolve_workflow"](root, plugin=release, harness="codex")
+        except (routing["Conflict"], routing["InvalidInput"]):
+            raise controller.Blocked("Resolve the selected Codex workflow and plugin provider.") from None
+        result = controller.start_evidence_issue(root, args.evidence_issue, args.model)
+    except controller.Blocked as error:
+        print(f"Codex qualification blocked. {error}", file=sys.stderr)
+        return 1
+    except Exception:
+        print("Codex qualification blocked. Check the selected plugin, checkout and private CLI state.", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(result))
+    else:
+        print("Codex {version} qualification {qualification} for {model}.".format(**result))
+    return 0
+
+
 def versions(root, args, settings):
     today = datetime.now(timezone.utc).date()
     path = stamp_path(root)
@@ -1291,6 +1318,9 @@ def main(argv=None):
     p = sub.add_parser("versions")
     cadence = p.add_mutually_exclusive_group()
     cadence.add_argument("--due", action="store_true")
+    cadence.add_argument("--evidence-issue", metavar="NUMBER",
+                         help="Start an owner-requested Codex evidence issue with at most one no-edit turn")
+    p.add_argument("--model", help="Exact Codex model for this evidence issue (defaults to the CLI selection)")
     cadence.add_argument("--answered", choices=["keep", "update", "later"])
     p.add_argument("--driver", choices=["codex", "claude"])
     p.add_argument("--no-latest", action="store_true")
@@ -1298,6 +1328,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel").removesuffix(b"\n")))
+        if args.cmd == "versions" and args.evidence_issue is not None:
+            return evidence_issue(root, args)
+        if args.cmd == "versions" and args.model is not None:
+            raise ValueError("--model requires --evidence-issue")
         settings = load_settings(root)
         if args.cmd == "versions":
             return versions(root, args, settings)

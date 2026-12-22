@@ -21,8 +21,8 @@
   "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
   "agents/phase-verifier.md": "baf511a294e2758fff870504ee55c94666d3db5ced6c97818c88a109063aa698",
   "skills/coders/SKILL.md": {
-    "dvtp": "3435c96266fa7b179641735d9beb0990d407cd8b735d38c524858b425b49e50f",
-    "dvtm": "a260c8241e75559833b1c83fc5b02f44052efc39d9da724a83ed809b9af5b9ba"
+    "dvtp": "ab358e5d7e1e246383d2d11f1609bd9d1175c561c7105bc050eff927c60b506e",
+    "dvtm": "73ed18b123478d2f50d3cc22a2bbcb67f0883e1c252da16dadebfecb3a76167b"
   },
   "skills/commit-checks/SKILL.md": {
     "dvtp": "58190e58931ed837f1aff1f094efba1b987c070ced2333a108ca74d8a6fd9e4e",
@@ -77,8 +77,8 @@
   },
   "skills/gnd-existing-applications/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/handle-issue/SKILL.md": {
-    "dvtp": "22f1a75e4ca6cbaeaacd107676d3e1002c45147aca28be6a3376354316614a46",
-    "dvtm": "42ca015cb58f1b38fc042162750e8857ec628a06212179508e86276d2d21910a"
+    "dvtp": "4e30fb968f5ce840a0f2d9e4d39434b7cd9e9ea02bf4283f6e32dedde7aa4b7a",
+    "dvtm": "c5f1feb170e4dae8dc25f2962be5bbe759eb27cd822162a138d48c2212c70fc7"
   },
   "skills/phase-tests/SKILL.md": {
     "dvtp": "e6399b8edf8904910d1400b3fce6fa4b483f419552fc8a636cee818c8770884c",
@@ -236,8 +236,8 @@
   },
   "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
   "skills/start-milestone/SKILL.md": {
-    "dvtp": "e5fa1284cbcb7d332ab64b1934c8995eac93bf7155ee92ed29a7e3a5bd68be8f",
-    "dvtm": "1f35dbff5072aff7611f996f2a1735fab570d9e9374d6448453ce969806e7209"
+    "dvtp": "67609138a50c0fac81734f3e9189bbcc731fceef7bc47f05e9de0d2f58e36bb7",
+    "dvtm": "80cef47dba3091086040f68b2b635d96dd0ca29840b3db388c9c38e0f905712d"
   },
   "skills/workflow-routing/SKILL.md": {
     "dvtp": "f4a0bde35e2fd40323cd6faba20abbb128656f7649be59849dbfa81a3a81cb5d",
