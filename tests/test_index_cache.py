@@ -25,6 +25,7 @@ def test_workflow_index_uncached(tmp_path, monkeypatch):
     search = reader.search
 
     def observe(root, query, limit, **options):
+        assert not options["modules"] and not options["external"]
         calls.append((query, limit, options["cache"]))
         return search(root, query, limit, **options)
 

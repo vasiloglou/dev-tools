@@ -211,7 +211,7 @@ whatever files that folder holds.
 `phase_tool.py status --phase NN --format json` gives the current step, missing
 artifacts and applicable check IDs. The PG ids in `scripts/gates.json` remain for
 compatibility; `references/gates.md` defines how existing results satisfy them without reruns.
-Use `advance --to <status>` and `complete --phase NN` for transitions. `advance`
+Keep the requested phase fixed through every transition. If it is inactive, use the existing authorized activation path before advancing. Use `advance --phase NN --to <status>` and `complete --phase NN` for transitions. `advance`
 refuses a transition while a file the step should have produced is missing, or
 while the phase depends on one that is not complete.
 

@@ -1404,11 +1404,13 @@ def components_text(root: Path, entries: list[dict], edges: dict | None = None, 
     return text[:offset].rstrip() + '\n\n' + block + '\n\n' + text[offset:]
 
 
-def build_index(root: Path) -> tuple[dict[str, str], list[str]]:
+def build_index(root: Path, *, lookup=None) -> tuple[dict[str, str], list[str]]:
     entries = read_components(root)
     external, hits, _, errors = external_inventory(root)
     errors.extend(validate(root, entries, {h['id'] for h in hits}))
-    modules, _ = module_inventory(root, entries)
+    modules, hits = module_inventory(root, entries)
+    if lookup is not None:
+        lookup.update(entries=entries, modules=hits)
     files = module_graph(root, entries)
     edges, runs = component_graph(root, entries, files=files), run_graph(root, entries, files=files)
     return {**modules, **external, BASE + 'COMPONENTS.md': components_text(root, entries, edges, runs),
@@ -3767,15 +3769,16 @@ def verify_probes(root, entries, queries, modules, inventory, previous):
         cases[component] = dict(case, source_sha256=digest)
     if cases.keys() != expected:
         raise IndexHold('invalid_probes')
-    module_hits = module_inventory(root, entries, cache=False)[1]
-    external = recorded_external(root)[0]
     changed = {key for key, case in cases.items()
                if key not in old or case['source_sha256'] != old[key]['source_sha256']}
 
+    # Only component ranks enter the proof. Search has no limit, so other
+    # kinds cannot affect their order. Keep repeated queries local to this proof.
+    @functools.lru_cache(maxsize=None)
     def observe(query):
         if query is None:
             return []
-        hits = search(root, query, None, entries=entries, modules=module_hits, external=external, cache=False)
+        hits = search(root, query, None, entries=entries, modules=(), external=(), cache=False)
         return [hit['id'].split(' ', 1)[0] for hit in hits if hit['kind'] == 'component']
 
     for component, case in cases.items():
@@ -3791,7 +3794,7 @@ def verify_probes(root, entries, queries, modules, inventory, previous):
         raise IndexHold('probe_failed')
     return [cases[key] for key in sorted(cases)]
 
-def workflow_index(root, *, workflow, target, probes=None, routing=None):
+def workflow_index(root, *, workflow, target, probes=None, routing=None, lookup=None):
     """Return the same decision for entry, lookup and explicit proof publication."""
     catalog_name = BASE + 'COMPONENTS.md'
     submitting = probes is not None
@@ -3835,7 +3838,7 @@ def workflow_index(root, *, workflow, target, probes=None, routing=None):
                 raise IndexHold('unsafe_path', f'{BASE}external.toml')
         if external_skips(root):
             raise IndexHold('missing_dependency', f'{BASE}external.toml')
-        files, errors = build_index(root)
+        files, errors = build_index(root, lookup=lookup)
         if any(isinstance(problem, DependencyDiagnostic) for problem in errors):
             raise IndexHold('missing_dependency', f'{BASE}external.toml')
         for name in files:
@@ -3951,7 +3954,8 @@ def workflow_entry(args, root, unknown):
         STATE.clear()
         FACTS.clear()
         SPLIT.clear()
-        return workflow_index(root, workflow=workflow, target=target, routing=routing,
+        args.lookup = {} if args.command == 'search' else None
+        return workflow_index(root, workflow=workflow, target=target, routing=routing, lookup=args.lookup,
                               probes=sys.stdin.buffer.read() if getattr(args, 'verify_stdin', False) else None)
     except IndexHold as error:
         return index_result(workflow, target, None, error.cause, str(error))
@@ -4152,7 +4156,8 @@ def main(argv: list[str] | None = None) -> int:
                     displayed = [{'kind': hit['kind'], 'id': hit['id']} for hit in hits]
                     print('receipt:', record_search(args.root, query, displayed, binding))
                 return 0
-            hits = search(args.root, ' '.join(args.words), None, cache=not args.no_cache)
+            hits = search(args.root, ' '.join(args.words), None, cache=not args.no_cache,
+                          **(args.lookup if checked else {}))
             displayed = []
             budget = 7000
             total = len(tokens(' '.join(args.words)))

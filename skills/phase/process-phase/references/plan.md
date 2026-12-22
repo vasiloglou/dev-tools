@@ -204,7 +204,7 @@ a stop criterion and sufficient evidence that no stop has fired.
 4. Show the user waves, tasks, `turns_green` coverage and the prototype verdicts per goal. In auto mode record the delegated planning decision and continue. In manual mode wait for approval:
 
 ```bash
-.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py advance --to plan_approved
+.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py advance --phase NN --to plan_approved
 git add .planning/phases/NN-<slug>/ .planning/STATE.md .planning/ROADMAP.md
 git commit -m "docs(NN): plan phase (M plans)"
 ```

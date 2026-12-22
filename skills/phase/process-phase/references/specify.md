@@ -141,7 +141,7 @@ Verify that the lock matches the approved contract. Use the ruling recorded in s
 Where the project takes the coders skill, obtain its stamp first for the driving tool and the model that wrote the tests (the test writer’s model when delegated). On success add `--trailer "$line"` to the commit below and immediately run the coder check with `--base HEAD~1`.
 
 ```bash
-.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py advance --to tests_approved
+.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py advance --phase NN --to tests_approved
 git add tests/acceptance/pNN_<slug>/ .planning/phases/NN-<slug>/{NN-TESTS.md,NN-TESTLOCK.json,NN-DEDUP-CONTRACT.json,NN-EVIDENCE/red.txt} .planning/STATE.md .planning/ROADMAP.md
 git commit -m "test(NN): acceptance tests (red)"
 ```

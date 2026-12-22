@@ -319,3 +319,17 @@ def test_inherited_git_pathspec_options_do_not_change_a_transition(flags, tmp_pa
     result = p.command("advance", "--to", "context_approved", expected=1, env=env)
     assert result["error"]["code"] == "UNREGISTERED_BRANCH"
     assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_explicit_advance_rejects_stale_selector(tmp_path, provider):
+    tool = ROOT / "plugins" / provider / "skills/process-roadmap-phase/scripts/phase_tool.py"
+    project = Project(tmp_path, tool=tool)
+    project.state.write_text(project.state.read_text().replace(
+        "phase_status: not_started", "phase_status: not_started\nactive_step: discuss\nblocked_on: stale reader"))
+    before = project.state.read_bytes()
+    status = project.command("status", "--phase", "02")["data"]
+    assert status["active_step"] is None and status["blockers"] == []
+    result = project.command("advance", "--phase", "02", "--to", "context_approved", expected=1)
+    assert "WRONG_PHASE" in json.dumps(result)
+    assert project.state.read_bytes() == before

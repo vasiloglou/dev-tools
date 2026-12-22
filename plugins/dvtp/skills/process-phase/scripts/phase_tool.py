@@ -1243,15 +1243,15 @@ def cmd_status(pl: Planning, args) -> dict:
         nn = norm_phase(args.phase or state.get("current_phase", "00"))
     completed = sorted(phase_list(state.get("completed_phases", "")), key=phase_key)
     phase = pl.phase(nn) or {}
-    status = state.get("phase_status", "") if nn == norm_phase(state.get("current_phase", "00")) \
-        else phase.get("status", "")
+    selected = nn == norm_phase(state.get("current_phase", "00"))
+    status = state.get("phase_status", "") if selected else phase.get("status", "")
     deps = phase.get("depends_on", [])
     deps_complete = all(d in completed for d in deps)
     blockers = []
-    if state.get("blocked_on") not in (None, "", "null"):
+    if selected and state.get("blocked_on") not in (None, "", "null"):
         blockers.append(state["blocked_on"])
     blockers.extend("phase %s not complete" % d for d in deps if d not in completed)
-    active = state.get("active_step")
+    active = state.get("active_step") if selected else None
     data = {
         "current_phase": nn, "phase_status": status,
         "active_step": None if active in (None, "", "null") else active,
@@ -7952,6 +7952,9 @@ def advance_locked(pl: Planning, args) -> dict:
     pl.require()
     state = pl.state()
     nn = norm_phase(state.get("current_phase", "00"))
+    if args.phase and (selected := norm_phase(args.phase)) != nn:
+        raise ToolError("WRONG_PHASE", f"selected phase {selected} is not active",
+                        f"check status --phase {selected} and use activate --phase {selected} --dec DEC-NNN if authorized")
     current, target = state.get("phase_status", "not_started"), args.to
     require_current_index(pl, nn)
     if target == "plan_approved":
@@ -9515,6 +9518,7 @@ def build_parser() -> Parser:
     p.add_argument("--gap-plan")
     p.add_argument("--base")
     p = sub.add_parser("advance", parents=[common])
+    p.add_argument("--phase", action=SingleValue, help="require this active phase before running gates")
     governed_options(p)
     p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
     p.add_argument("--to", required=True, choices=STATUSES)

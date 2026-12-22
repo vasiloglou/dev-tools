@@ -49,6 +49,8 @@ def phase_child(skill, ticket, host):
 - For either workflow supply `poll_workers(handles, timeout_seconds)` returning
   the next wait event or None within 30 seconds. `progress(handle)` reports stage,
   elapsed_seconds, idle_seconds since meaningful progress (ignore log noise),
+  including progress by child tools. For local process handles expose `pid`
+  so the dispatcher can observe preparation CPU time. Report
   implementation_seconds and the committed `revision` while waiting in
   verification, regression, review, dependency or decision. Omit the revision
   when the input is unsuitable for downstream use. Include the existing MVP
@@ -61,6 +63,10 @@ def phase_child(skill, ticket, host):
   `intervene(ticket, reason, progress)` diagnoses once per attempt and reason.
   For provisional work supply `prepare_draft(source, slug, unit, revision)`,
   `retain_draft(ticket, keep)`, `saved_draft(slug, unit)` and `completion(ticket)`.
+  At admission, `revision=None` requests only nonblocking, read-only preparation
+  of independent inputs. Use the existing component search or fixture lookup.
+  Return promptly. Never reserve, edit or launch on this notification. A
+  later concrete revision still requires the normal MVP and capacity checks.
   Prepare only authorized prerequisites. Return True only when an unused
   successor checkout, private storage, automatic assignment and budget are
   available. Existing worktrees stay untouched. Use the normal setup and

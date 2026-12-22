@@ -125,7 +125,7 @@ class Database(road.Snapshot):
                 need(kind == b"blob", "invalid blob", Held)
                 self.cache[args] = data
             return self.cache[args]
-        if args[:2] == ("ls-tree", "-z"):
+        if len(args) == 3 and args[:2] == ("ls-tree", "-z"):
             # Feed Snapshot.entry the ordinary ls-tree layout. A single local
             # cat-file process serves immutable objects throughout a worker.
             oid = args[2]
@@ -1986,6 +1986,16 @@ def reserve_decision(ctx, book, t):
     return dec
 
 
+def durable_storage(ctx, binding):
+    """A supervised run must survive cleanup of the system scratch volume."""
+    route = binding["route"]
+    paths = (ctx.root, ctx.common, getattr(ctx.host, "run_dir", ctx.common),
+             binding["checkout"], route["state"], route["trace_root"])
+    scratch = {Path(p).resolve() for p in (tempfile.gettempdir(), "/tmp", "/var/tmp")}
+    need(not any(Path(p).resolve().is_relative_to(d) for p in paths for d in scratch),
+         "use persistent supervisor storage outside temporary directories", Integration)
+
+
 def launch_reserved(ctx, t, ev=None, source=None):
     """Reserve paths once under lock, then claim the account slot outside it."""
     host, draft = ctx.host, t.get("draft")
@@ -1998,6 +2008,8 @@ def launch_reserved(ctx, t, ev=None, source=None):
         need(phase_identity(t, binding) == t["binding_id"], "phase authority", Held)
     else:
         observed = verified_refs(ctx, t, ctx.observe())
+    if not draft and callable(getattr(host, "poll_workers", None)):
+        durable_storage(ctx, binding if phase else current_binding(ctx, t["slug"]))
     with ctx.locked() as book:
         available(ctx, book, t, evidence=ev)
         if draft:
@@ -2085,6 +2097,30 @@ def launch_reserved(ctx, t, ev=None, source=None):
             raise
         hold(ctx, t)
         raise Held("dispatch acknowledgement") from None
+
+
+def prepare_successors(ctx, ev, source, notices):
+    """Queue input-independent preparation, never a second coding turn."""
+    prepare = getattr(ctx.host, "prepare_draft", None)
+    if not callable(prepare):
+        return
+    phase = isinstance(ctx, PhaseContext)
+    if phase and not ctx.grant["auto"]:
+        return
+    for slug, unit in draft_targets(ctx, ev, source):
+        key = ("prepare", slug, unit)
+        if key in notices:
+            continue
+        if phase:
+            if set(ev.rows[unit]["holds"]) - {"dependency", "scope", "capacity"}:
+                continue
+        elif not (scoped_binding(ctx.host, slug) or {}).get("auto"):
+            continue
+        with ctx.locked() as book:
+            if any(r["slug"] == slug for r in book["owners"].values()):
+                continue
+        notices.add(key)
+        prepare(deepcopy(source), slug, unit, None)
 
 
 def start_downstream(ctx, source, revision, active, notices):
@@ -2229,6 +2265,29 @@ def intervention(progress, current):
         return "verification-budget"
 
 
+def preparation_activity(launch, progress):
+    """Give an active child a fresh idle interval, without extending the launch budget."""
+    pid = getattr(launch.handle, "pid", None)
+    if (progress.get("stage") != "preparation" or not isinstance(pid, int) or pid <= 0
+            or progress.get("idle_seconds", 0) < 540):
+        return progress
+    try:
+        sample = subprocess.run(["ps", "-axo", "pid=,ppid=,time="], text=True,
+                                capture_output=True, check=True, timeout=2)
+    except (OSError, subprocess.SubprocessError):
+        return progress
+    children = {row[0]: row[2] for line in sample.stdout.splitlines()
+                if len(row := line.split()) == 3 and row[1] == str(pid)}
+    now = time.monotonic()
+    previous = getattr(launch, "child_cpu", {})
+    if any(p in previous and previous[p] != cpu for p, cpu in children.items()):
+        launch.last_activity = now
+    launch.child_cpu = children
+    if hasattr(launch, "last_activity"):
+        return dict(progress, idle_seconds=min(progress["idle_seconds"], now - launch.last_activity))
+    return progress
+
+
 def wait_event(ctx, active, notices, waiting):
     handles = [launch.handle for launch in active.values()]
     poll = getattr(ctx.host, "poll_workers", None)
@@ -2246,6 +2305,7 @@ def wait_event(ctx, active, notices, waiting):
             progress = ctx.host.progress(launch.handle)
             if not isinstance(progress, dict) or not {"stage", "idle_seconds"} <= progress.keys():
                 raise Held("missing worker progress")
+            progress = preparation_activity(launch, progress)
             launch.missing_since = None
         except Exception:
             if not ticket.get("draft"):
@@ -2391,6 +2451,10 @@ def coordinate(ctx, *, operations=None):
                 else:
                     active[launch.ticket["attempt"]] = launch
                     waits[slug] = unit + " active"
+                    try:
+                        prepare_successors(ctx, ev, launch.ticket, notices)
+                    except Exception:
+                        pass  # Optional preparation cannot strand an admitted worker.
                     if len(active) == ctx.grant["workers"]:
                         break
         if not active:

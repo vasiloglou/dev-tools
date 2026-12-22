@@ -169,7 +169,7 @@ declarations. Put future outcomes in the acceptance tests.
 ```bash
 ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py check --context .planning/phases/NN-<slug>/NN-CONTEXT.md
 # Record the owner or delegated ruling on the CX table and NN-EVIDENCE/prove.md.
-${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py advance --to context_approved
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py advance --phase NN --to context_approved
 git add .planning/phases/NN-<slug>/ .planning/STATE.md .planning/ROADMAP.md
 git commit -m "docs(NN): capture phase context"
 ```
