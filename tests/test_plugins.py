@@ -1515,8 +1515,11 @@ def test_paired_invocation(installed, side):
             end = b"## Reachability evidence for enabled projects\n"
             capture = body[body.index(start):body.index(driver)]
             evidence = body[body.index(driver):body.index(end)]
+            assert capture.index(b"Check existing permission") < capture.index(b"offer one bounded capture choice")
+            assert b"shared budget across covered phases, resumes and repairs" in capture
+            assert b"Re-arm for each phase and verify each turn" in capture
             assert hashlib.sha256(capture).hexdigest() == (
-                "b2b72e0d8c023274f245384cfdb58650ac6c07d6eca4d0e9bae145e4cb56934a")
+                "290b63a8002a00b47040293d87c06c32e5348efd0e60498a51e57828db0ddda5")
             assert hashlib.sha256(evidence).hexdigest() == (
                 "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
             ordinary = b"For a fresh scope, take intake once."
@@ -1541,7 +1544,7 @@ def test_paired_invocation(installed, side):
             assert b"For manual native capture, begin the fresh turn in the armed checkout." in suffix
             assert b"For supervised progress, return control to the authorized supervisor." in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "faa606c3038169ed1c292770b040798f17c71a39ca5d8694b355120aac91ada2"
+                "406ed87f758b231f3859f31a02b3f5f9ee735c240a79e90d2e9118fc6ae2d207"
             )
         else:
             progress = (
@@ -1567,7 +1570,7 @@ def test_paired_invocation(installed, side):
             assert b"with `--workflow phase --target NN` for every capability" in suffix
             assert b"and record\nthe result in each plan's `## Reuse` section" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "5b0eeb51ba7b55ebf04b7952c93ce808f01e066fdef7c2d15cc88e0920d870cf"
+                "3d5f3d3a65792f2c489cf2ef9d2bc2e5d7496b51885290613735c44758ea8ef4"
             )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)

@@ -6,7 +6,7 @@
   "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap/references/preview.md": "71d40828f1df8974cc8696ba323a4dfdb5a94dc22c9057476f6e9facd48b52c7",
   "skills/process-roadmap/phase-preview/model.orm.json": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66",
-  "skills/process-roadmap/references/dispatch.md": "254b3e74710f90b3f4042123a2df3ea6861d28c265cc98b440ed1f472a01f6ef",
+  "skills/process-roadmap/references/dispatch.md": "60c05a536154dd32edeafd106b0ed64f76cd2c8fbfda53c0894cb0e9d7a662d4",
   "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
   ".claude-plugin/plugin.json": {
     "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
@@ -21,8 +21,8 @@
   "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
   "agents/phase-verifier.md": "baf511a294e2758fff870504ee55c94666d3db5ced6c97818c88a109063aa698",
   "skills/coders/SKILL.md": {
-    "dvtp": "267bba94c027884a19b64a10690f6fb2f73a29874ea75bb94e326a0807becb73",
-    "dvtm": "72303a98a68a5970c05970edbee038c3cc425546e6b6d9eba738d12aeb179b78"
+    "dvtp": "a16fb3edc921ee9ffbb34ebe040b35429c10ba4fef04765d0aeddcaaf5101940",
+    "dvtm": "7196dce52f62dd9c89034638b2a8b0867963f7ee1b1d8b811e8b7274fb9cdc36"
   },
   "skills/commit-checks/SKILL.md": {
     "dvtp": "58190e58931ed837f1aff1f094efba1b987c070ced2333a108ca74d8a6fd9e4e",
@@ -36,7 +36,7 @@
     "dvtm": "741ce0b5e8e194c3de9907151099761baff6a0eb0590d11ac0e96e5daff2923d",
     "dvtp": "9752cc86f088998e0304b11472509fd758b19c31b62d6cb3a27cb76e58bea800"
   },
-  "skills/components/references/build.md": "19500f5ae5fc1244f16439651ffe8d1db66b67743569d34efb680edbb5be02f9",
+  "skills/components/references/build.md": "563debc2b8d634be1f1e75beca753cfd04378ab58e2f64ce89733b600c9d282e",
   "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
   "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
   "skills/components/references/phase-prerequisite-rules.json": "f4d99ee2a0ace2b7e835b3e50ecb26942b878a2f27c02d722a872f109c1c2051",
@@ -90,8 +90,8 @@
   },
   "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
   "skills/process-milestone-phase/SKILL.md": {
-    "dvtp": "6b81f0ffe166066dc56ebd377779ff4a32b87ca2a270f078a659f63ef2768f1a",
-    "dvtm": "ca7e4cb7d97628f1f702343b97f7b992a88de080f7c35c683dfd89b7ac542951"
+    "dvtp": "f4ec128574fa5de6764f3ebc85ea18e1dc5ce743e31bce3a6a7f2f34c3ce9df6",
+    "dvtm": "2f10c1690b704c51b56e1f562724461e9218cabd7fac882622cf8df0b9c0f4ff"
   },
   "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
   "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",

@@ -37,7 +37,12 @@ def phase_child(skill, ticket, host):
 - `binding(id)` binds `project`, `common_sha256`, `run_id`, `phase`, `agent`, `account`,
   `ref`, `checkout`, `create`, product `paths`, phase `folder`, optional `catalog` paths,
   `enforce_paths=True` and `limits` for capture, controller, repair, review and commit. Give each agent a distinct
-  topic and full controller `route` with separate checkout, state and trace directories.
+  registered phase branch and full controller `route` with separate checkout, state and trace directories.
+  Run the existing authorized Codex protocol inspection once per distinct executable
+  and version before supplying bindings. The dispatcher checks the executable path only.
+  Include affected shared repo-relative SHA256 manifests in `catalog`. Regenerate
+  them before regression and on the merged tree. The dispatcher checks committed
+  entries. The host checks generator completeness, including new source paths.
   Use `selection` with provider, harness, `scope="roadmap"`, `phase=id`, `phases=[id]`,
   `milestone=None` and `verification` with native and capture true and saved review
   and refactoring flags. Use the full ID for controller callbacks and debits.
@@ -46,8 +51,15 @@ def phase_child(skill, ticket, host):
   with `slug="roadmap-phase-17-2"` and `unit="phase-1"`.
   `replay(ticket, history, live)` checks each `{parent, revision, paths}` and the live
   path list against authorized stages, including reverted edits and untracked files.
+  For detached regression jobs supply `regression_stopped(ticket)` and confirm all jobs stopped before release.
   Return True only on agreement. Preserve the protected comparison and separately
   review the delta from `ticket["tip"]` to the tested revision.
+- Failed regressions still hold. For a focused comparison, return
+  `{revision, environment, failures}` from the regression stage with stable
+  failure fingerprints by test ID. Share a run-local `baseline_cache` and serialize
+  comparisons. `focused_baseline(base, environment, ids)` replays only authorized
+  IDs and returns `{revision, environment, results}` with a fingerprint or null
+  per ID. Combine `report_failures(unit, report)` by base for one owner decision.
 - `completion(ticket)` returns the native proof with `kind="native"`, tested `revision`,
   its direct child `transition`, attestation `report_sha256` and `outputs` mapping each
   product change to [mode, blob ID] or null for deletion. A clean unchanged topic

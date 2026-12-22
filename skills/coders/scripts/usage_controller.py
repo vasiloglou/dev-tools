@@ -1384,6 +1384,53 @@ def last_attempt(rows):
                 if not (row["status"] == "refused" and row.get("pending_retry")))
 
 
+def qualification_scope(qualified, work):
+    # Roadmap units carry distinct measurement labels on the same qualified route.
+    previous, current = qualified["milestone"], work["milestone"]
+    return previous == current or all(re.fullmatch(r"roadmap\.\d{2,}(?:\.\d+){0,3}", name)
+                                      for name in (previous, current))
+
+
+def _runway(route, project, work):
+    check_location(route, project)
+    with ledger(Path(route["state"]), route["max_turns"], settling=True) as book:
+        rows = book["attempts"]
+        latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
+        qual = latest.get("qualification.json", {})
+        require(qual.get("status") == "qualified"
+                and qualification_scope(qual, work)
+                and book.get("max_startups") == route.get("max_startups") and capacity(book)
+                and all(r["status"] not in INCONCLUSIVE for r in rows),
+                "Reconcile qualification and remaining controller capacity.")
+        limits = route.get("milestone_budget")
+        require(book.get("budget", {}).get("limits") == limits, "Restore the original milestone budget.")
+        if limits:
+            require(limits["milestone"] == work["milestone"], "Restore the approved milestone.")
+            balance = budget_balance(book, work["purpose"])["remaining"]
+        cli, _, inode, _, mtime = identity(route["executable"])
+        fingerprint = route_digest(route, project, cli, inode, mtime)
+        require_stable(qual["route"] == fingerprint)
+        last = latest.get("implementation.json", {})
+        recovery = work["purpose"] == "recovery"
+        require((last.get("status") == "gap") == recovery, "Reconcile the pending measured unit.")
+        if recovery:
+            require(bound_unit(last, route, work, project, fingerprint, None), "Recover the pending unit first.")
+        left = min(book.get("max_startups", book["limit"]) - len(rows),
+                   book["limit"] - sum(r.get("charge") != "startup" for r in rows))
+        if limits:
+            cost = limits["costs"][work["purpose"]]
+            left = min(left, balance[work["purpose"]], balance["micro_usd"] // cost if cost else left)
+        return rows, left
+
+
+def remaining_launches(route, work, authorize):
+    """Read-only lookup for a live grant. Never infer consent from the journal."""
+    project = validate(route, work)
+    require(work["purpose"] != "qualification" and authorize(deepcopy(route), deepcopy(work)) is True,
+            "Check current scoped authority.")
+    return _runway(route, project, work)[1]
+
+
 def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadline=None):
     """Reserve one launch, mediate its writes and return only measured public evidence."""
     try:
@@ -1427,7 +1474,8 @@ def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadl
             qualification = purpose == "qualification" or purpose == "recovery" and previous.get("status") == "gap"
             if purpose == "recovery" and qualification:
                 require(previous["route"] == fingerprint, "Qualify the changed route.")
-            require(qualification or previous.get("status") == "qualified" and previous["route"] == fingerprint,
+            require(qualification or previous.get("status") == "qualified" and previous["route"] == fingerprint
+                    and qualification_scope(previous, work),
                     "Qualify the current route first.")
             require(not qualification or not work["files"], "Use an empty file list for qualification.")
             name = "qualification.json" if qualification else "implementation.json"
@@ -2229,29 +2277,6 @@ class _Progress:
         require(state["completed"] == self.prefix and not state["closed"], "Reconcile changed eligibility.")
         return state
 
-    def runway(self, unit, recovery):
-        route = self.route
-        check_location(route, self.project)
-        with ledger(Path(route["state"]), route["max_turns"], settling=True) as book:
-            rows = book["attempts"]
-            latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
-            qual = latest.get("qualification.json", {})
-            require(qual.get("status") == "qualified"
-                    and book.get("max_startups") == route.get("max_startups") and capacity(book)
-                    and all(r["status"] not in INCONCLUSIVE for r in rows),
-                    "Reconcile qualification and remaining controller capacity.")
-            cli, _, inode, _, mtime = identity(route["executable"])
-            fingerprint = route_digest(route, self.project, cli, inode, mtime)
-            require_stable(qual["route"] == fingerprint)
-            last = latest.get("implementation.json", {})
-            require((last.get("status") == "gap") == recovery, "Reconcile the pending measured unit.")
-            if recovery:
-                milestone, phase = self.binding(unit)
-                require(bound_unit(last, route, dict(milestone=milestone, phase=phase),
-                                   self.project, fingerprint, None),
-                        "Recover the pending unit first.")
-            return rows
-
     def binding(self, unit):
         if self.roadmap:
             return "roadmap." + unit, "phase-" + unit.split(".")[0]
@@ -2283,7 +2308,7 @@ class _Progress:
             return drive(deepcopy(self.route), deepcopy(request), authorized, deadline=deadline,
                          requalify_for=work if action == "requalification" else None)
 
-        before = self.runway(unit, stage == "recovery")
+        before, _ = _runway(self.route, self.project, work)
         key = history.digest(history.serialize(work))
         # A previous process may already have recorded this exact refusal.
         previous = last_attempt(before)
@@ -2303,7 +2328,7 @@ class _Progress:
                 raise ConfigurationDrift("Repeated configuration drift. Stop and stabilize the inventory.")
             check = dict(work, purpose="qualification", files=[], prompt="Reply ready without editing.")
             launch("requalification", check)
-            before = self.runway(unit, stage == "recovery")
+            before, _ = _runway(self.route, self.project, work)
             result = launch(stage, work)
         self.current()
         evidence = self.route, work, self.project, before, result
@@ -2493,7 +2518,9 @@ class _Progress:
             require(self.host.reconcile(unit) is True, "Reconcile the pending workflow effects.")
             pending = self.eligible()
             if self.verify["capture"] and not self.auto:
-                self.runway(unit, pending["recovery"])
+                milestone, phase = self.binding(unit)
+                _runway(self.route, self.project, dict(milestone=milestone, phase=phase,
+                                                       purpose="recovery" if pending["recovery"] else "implementation"))
             self.phase(unit, first=index == 0)
         if not self.roadmap and not direct:
             self.boundary = "close-reconciliation"

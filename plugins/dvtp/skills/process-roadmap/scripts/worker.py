@@ -626,6 +626,8 @@ class PhaseSupervisor(Supervisor):
             path = f"{self.ctx.planning}/{unit}-DVT-VERIFICATION.json"
             dispatch.need(read_file(self.root, path) == self.ctx.db.blob(before, path),
                           "changed verification schedule", dispatch.Held)
+        if stage == "regression":
+            dispatch.verify_manifests(self.ctx, self.ticket, before)
         if stage in ("attest", "local-close"):
             dispatch.need(self.tested == before, "untested phase revision", dispatch.Held)
         if stage == "attest":
@@ -633,7 +635,14 @@ class PhaseSupervisor(Supervisor):
         if stage == "local-close":
             self.permit(unit, "commit")
             self.debit(stage, ["commit"])
-        dispatch.need(self.host.stage(stage, unit, proof) is True, "phase checkpoint", dispatch.Held)
+        outcome = self.host.stage(stage, unit, proof)
+        if stage == "regression" and isinstance(outcome, dict) and "failures" in outcome:
+            dispatch.need(self.current(settling=True) == before, "changed regression revision", dispatch.Held)
+            dispatch.need(callable(getattr(self.host, "report_failures", None)), "regression failed", dispatch.Held)
+            report = dispatch.regression_failures(self.host, self.ticket["tip"], before, outcome)
+            self.host.report_failures(unit, report)
+            raise dispatch.Held("regression failed")
+        dispatch.need(outcome is True, "phase checkpoint", dispatch.Held)
         self.permit(unit, stage, after=True)
         revision = self.current(settling=stage in ("regression", "local-close"))
         if stage == "regression":

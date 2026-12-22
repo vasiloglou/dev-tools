@@ -486,14 +486,32 @@ class PhaseContext(Context):
                 need(ev.db.resolve("HEAD", fresh=True) == ev.head, "coordinator revision changed")
         return self.launch(ticket)
 
-    def validate_workers(self):
+    def validate_workers(self, start=None):
         identities, directories = set(), []
+        issues = []
+        if start is not None:
+            pending = set(self.selected.values()) - self.initial["done"]
+            shortage = road.decision_shortage(self, pending)
+            if shortage:
+                issues.append(shortage)
         for phase in self.selected.values():
             binding = scoped_binding(self.host, phase)
             if binding is None or self.integration == "HEAD":
                 continue
             self.phase_binding(phase, binding)
             route = binding["route"]
+            if start is not None and phase in pending:
+                match = self.reader.BRANCH_NAME.fullmatch(route["branch"])
+                if not match or match[1] != phase:
+                    issues.append(phase + " register phase branch")
+                api = controller()
+                try:
+                    api.identity(route["executable"])
+                except api.Compatibility:
+                    issues.append(phase + " controller unavailable")
+                for path, _ in road.shared_manifests(self, binding["paths"]):
+                    if path not in binding.get("catalog", []):
+                        issues.append(phase + " reserve " + path)
             for field in ("agent", "ref"):
                 identity = field, road.normalized(binding[field])
                 need(identity not in identities, "duplicate phase worker", Integration)
@@ -503,6 +521,11 @@ class PhaseContext(Context):
                 need(str(Path(path).resolve()) == path and not any(road.overlap(path, p) for p in directories),
                      "overlapping phase directories", Integration)
                 directories.append(path)
+        if issues:
+            for key, row in start.rows.items():
+                if "proof" in row["holds"]:
+                    issues.append(key + " verify predecessor history")
+            raise Integration(", ".join(issues))
 
     def record_stop(self, slug, ticket, saved, stopped, proofs, waits):
         stopped.add(slug)
@@ -558,9 +581,13 @@ class PhaseContext(Context):
     def prepare(self, t, binding, ev):
         key = t["phase"]
         self.phase_binding(key, binding)
+        branch = self.reader.BRANCH_NAME.fullmatch(binding["route"]["branch"])
+        need(branch and branch[1] == key, "register phase branch", Held)
         shared = [f"{self.planning}/{name}.md" for name in ("ROADMAP", "STATE", "DECISIONS", "REQUIREMENTS")]
         shared.extend(road.path_name(p) for p in binding.get("catalog", []))
         product = t["paths"]
+        for path, _ in road.shared_manifests(ev, product):
+            need(path in shared, "reserve " + path, Held)
         need(product == binding["paths"], "scope")
         evidence = [f"{self.planning}/{key}-DVT-{kind}.json" for kind in ("VERIFICATION", "COMPLETION")]
         folder = road.path_name(binding["folder"])
@@ -660,6 +687,9 @@ class PhaseContext(Context):
             row = phase_owner(book, t)
             need(row["slot_id"] == fingerprint(slot), "slot identity", Held)
         ev = self.observe()
+        regression_stopped = getattr(self.host, "regression_stopped", None)
+        if regression_stopped is not None:
+            need(regression_stopped(deepcopy(t)) is True, "regression still running", Held)
         completion = self.host.completion(deepcopy(t))
         need(isinstance(completion, dict), "missing completion receipt", Held)
         if completion.get("result") == "wait":
@@ -795,6 +825,54 @@ def audit_phase(ctx, t, *, clean=False):
     return revision
 
 
+def regression_failures(host, base, revision, result):
+    """One focused comparison per failing node on the same base and environment."""
+    failures = result.get("failures")
+    need(result.get("revision") == revision and isinstance(failures, dict) and failures
+         and all(isinstance(k, str) and k and isinstance(v, str) and v for k, v in failures.items()),
+         "invalid regression report", Held)
+    env = result.get("environment")
+    need(isinstance(env, str) and env, "missing regression environment", Held)
+    need(isinstance(getattr(host, "baseline_cache", None), dict)
+         and callable(getattr(host, "focused_baseline", None)), "focused baseline unavailable", Held)
+    cache = host.baseline_cache.setdefault((base, env), {})
+    need(isinstance(cache, dict), "invalid focused baseline", Held)
+    missing = sorted(failures.keys() - cache.keys())
+    if missing:
+        # Only the trusted host can authorize and run these exact IDs.
+        reply = host.focused_baseline(base, env, missing.copy())
+        need(isinstance(reply, dict) and reply.get("revision") == base and reply.get("environment") == env
+             and isinstance(reply.get("results"), dict) and reply["results"].keys() == set(missing), "incomplete focused baseline", Held)
+        cache.update(reply["results"])
+    inherited = sorted(k for k, value in failures.items() if cache[k] == value)
+    return dict(base=base, inherited=inherited, unresolved=sorted(failures.keys() - set(inherited)))
+
+
+def verify_manifests(ctx, ticket, revision, *, parent=None):
+    """Read committed objects only. Never run a project generator or grant writes."""
+    if not any(p.endswith(".sha256") for p in ctx.reader.SETTINGS["shared_files"]):
+        return
+    db = Database(ctx.root)
+    try:
+        base = SimpleNamespace(db=db, reader=ctx.reader, head=ticket["tip"])
+        for path, original in road.shared_manifests(base, ticket["product"]):
+            need(path in ticket["shared"], "reserve shared manifest " + path, Held)
+            rows = road.manifest_rows(db, revision, path)
+            expected = original.keys() | rows.keys()
+            if parent is not None:
+                expected.update(road.manifest_rows(db, parent, path))
+            for name in expected:
+                blob = db.blob(revision, name)
+                if name not in rows and db.entry(revision, name) is None:
+                    continue
+                need(blob is not None and rows.get(name) == checksum(blob),
+                     "regenerate shared manifest " + path, Held)
+    except road.Invalid as exc:
+        raise Held("check shared manifest") from exc
+    finally:
+        db.close()
+
+
 def phase_schedule(ctx, t, tested):
     db, key = ctx.db, t["phase"]
     marker = road.document(db.blob(tested, f"{ctx.planning}/{key}-DVT-VERIFICATION.json"))
@@ -902,6 +980,7 @@ def integrate_phase(ctx, ticket, *, expected_tip, completion):
     require_candidate(changed - shared == exclusive and all(road.inside(t["paths"], p)
                       and db.entry(parent, p) == db.entry(t["tip"], p)
                       and db.entry(merge, p) == db.entry(topic, p) for p in exclusive), "integration delta")
+    verify_manifests(ctx, t, merge, parent=parent)
     result = ctx.evaluate(merge, ctx.host.phase_observation(merge))
     receipt = result.landings[key]
     require_candidate(receipt["attempt"] == t["attempt"] and receipt["start"] == t["tip"]
@@ -1854,9 +1933,7 @@ def coordinate(ctx, *, operations=None):
     notices = set()
     proofs = {slug: [] for slug in ctx.selected}
     # Validate scope integration for the whole selection before writing anything.
-    if phases:
-        ctx.validate_workers()
-    else:
+    if not phases:
         for slug in ctx.selected:
             scoped_binding(work.host, slug)
     if operations is not None:
@@ -2025,6 +2102,7 @@ def execute_phases(root, phases, *, harness, operation, workers=None, auto=False
             raise
         if operation == "status":
             return 0, f"run-id={ctx.name} " + road.render_phases(ev.report, operation=operation)
+        ctx.validate_workers(ev if starting else None)
         code, report = coordinate(ctx, operations=operations)
         return code, f"run-id={ctx.name} phases={','.join(ctx.selected.values())}\n" + report
     except Integration as exc:

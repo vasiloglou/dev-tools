@@ -1640,3 +1640,38 @@ def test_protocol_equivalents(case, variation):
     cli = Path(case.route["executable"]).resolve()
     install_probe(cli, "0.179.0", docs)
     assert case.controller.probe_codex(cli, deadline=time.monotonic() + 10)[2] == "0.179.0"
+
+
+def test_remaining_launches_across_phases(case):
+    case.route["max_turns"] = 10
+    assert case.drive(phase="phase-1")["status"] == "qualified"
+    for _ in range(7):
+        assert case.drive("implementation", phase="phase-1")["status"] == "completed"
+    lookup = case.controller.remaining_launches
+    work = dict(milestone="fixture", phase="phase-2", purpose="implementation", files=["note.txt"],
+                prompt=PRIVATE, reviews=0)
+    before = (case.state / "controller.json").read_bytes()
+    assert lookup(case.route, work, lambda *_: True) == 2
+    with pytest.raises(case.controller.Blocked):
+        lookup(case.route, work, lambda *_: False)
+    with pytest.raises(case.controller.Blocked):
+        lookup(case.route, dict(work, milestone="other"), lambda *_: True)
+    assert (case.state / "controller.json").read_bytes() == before
+    for _ in range(2):
+        assert case.drive("implementation")["status"] == "completed"
+    with pytest.raises(case.controller.Blocked):
+        lookup(case.route, work, lambda *_: True)
+
+
+def test_remaining_launches_route_and_cost(case):
+    from test_usage_progress import milestone_limits
+    case.route["milestone_budget"] = milestone_limits(micro_usd=3)
+    case.drive()
+    work = dict(milestone="fixture", phase="phase-1", purpose="implementation", files=["note.txt"],
+                prompt=PRIVATE, reviews=0)
+    assert case.controller.remaining_launches(case.route, work, lambda *_: True) == 1
+
+
+def test_roadmap_qualification_follows_route(case):
+    case.drive(milestone="roadmap.18.1", phase="phase-18")
+    assert case.drive("implementation", milestone="roadmap.18.6", phase="phase-18")["status"] == "completed"

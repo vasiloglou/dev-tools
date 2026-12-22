@@ -1,5 +1,277 @@
 {
   "rows": {
+    "74a7c48df9c7191e2d09348bb40f359f09166044fce2da48010e8b118d79e1ea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. _Progress.phase at base line 1735. Prepare and ready move into the prepare callback after measured admission. Exercise test_qualification_authority and test_dispatch_qualification_reuse. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0e364055150c1390e77da84be9b81da788a48ef6bbe519cf8eba275dcd363b62": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. _Progress.run at base line 1782. The v1 runway remains before effects. Version 2 reserves discovery and checks room before starting a turn. Exercise test_qualification_authority and test_qualification_reuse. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9484c17cfb953f0692cea8eaf8e8bcea40a72329d99765c590c22b158c2c22f9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. _Progress.run at base line 1784. Plan remains the first effect for the first non-roadmap unit. The preparation callback waits for measured admission. Exercise test_progress_direct_resume_uses_prior_receipt and test_dispatch_qualification_reuse. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9f1f84450642cda27502b61815a827b951a5900730f2f7539ce8d92e8dbcd183": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. _Progress.runway at base line 1649. The imported #266 _runway now serves manual work and remaining_launches. Automatic discovery reserves the actual slot. Exercise test_remaining_launches_across_phases. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b36470e87c2afe5e93ad8f9bbb42afd9a08ddc59a7c8b53a55ca608bc0ee1eef": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. advance at base line 1810. Preserve ConfigurationDrift while surfacing fixed automatic refusal categories. Exercise test_desktop_preflight_retry and test_qualification_identity. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f6d76ce7bd6ad15bc1584f5ad27361dcf6d3906d6249b04e600e4e4868b6a265": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. drive at base line 1407. The imported scope check precedes the existing binary, elapsed budget and deadline checks. Exercise test_remaining_launches_route_and_cost. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ddc111f2241d3b2b17aa4291ca95611a9d1b77e24848b250da522a450fcc013d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. drive at base line 1421. The verified thread, unique session and measured turn remain on the legacy route after the imported scope check. Exercise test_roadmap_qualification_follows_route. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "756216f13b9f774ba9ef3b464ce8d637fe3a58dc29fc1f38d76af0f483b4a529": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. verified_thread at base line 1077. Manual drive retains email binding in verified_thread. Automatic discovery binds user and workspace on the peer. Exercise test_qualification_identity and test_qualification_versions. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "80ecae5f2a60500228a78e8f1f4df444bfd217ea67d3ac46beb57058b290c620": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. verified_thread at base line 1124. Manual drift still raises ConfigurationDrift. Automatic dispatch checks all observed variants under the lock. Exercise test_qualification_variants and test_preflight_drift_and_resume. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2ba4faaf46e86cd3d7d8e21769c320de7822b5736fed25dbda053800f6f4be14": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. coordinate at base line 1858. Imported phase preflight validates current workers and decision capacity. Exercise test_selected_phase_readiness. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9245889f5b6589ffccc55a2d81bc4364c66b22b67b9d7c223c6031e897968ba7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. coordinate at base line 1860. Imported #266 separates phase readiness from scoped milestone binding. Exercise test_dispatch_authority. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0d356bcbda2dc47f781a4a7bddf00e1d9cb253698e6ca2f5c4825e1f471a2eec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. coordinate at base line 1861. The milestone contract retains per-selection binding after phase preflight. Exercise test_dispatch_inputs. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "94431877ff255eef4ac5448c715bddaf9efa23f3f58fda663fd8b7a318b6cfa8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. coordinate at base line 1967. Reconciliation of held phase workers follows the current grant. Exercise test_selected_phase_dispatch. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bf6331a0b7eaaaf1560016fa7c97783037079176ab18b45a1ffa071d7a1eccb9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. integrate_phase at base line 895. Imported #266 checks live manifests before integration preparation. Exercise test_phase_manifest_live_parent. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "881b101065fcc170b2f3108d2946662319a436a3233504d6d3498a1a7cd65225": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. integrate_phase at base line 930. Imported #266 rechecks publication authority and the expected integration tip. Exercise test_phase_manifest_live_parent. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d1142c6a10c03340833225ce3fbfc80cda0c3bf78e8f142ff8c4e2462db3edb6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264. PhaseSupervisor.stage at base line 607. Imported #266 regression outcomes are inspected before gate acknowledgement. Verify the approved revision in test_selected_phase_regression_worker. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "82879bfe717fb0eeb2084a0e9e6a061490707f7a1f1fa163e943a9b009d180fd": {
       "base": {
         "argv": [

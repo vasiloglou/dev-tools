@@ -2860,7 +2860,7 @@ def numbered_supervisor(s, api, keys=NUMBERED[:1]):
     bindings, schedules, operations = {}, {}, []
     for key in keys:
         tree = str(s.root.parent / f"worker-{key}")
-        branch = f"topic-{key}"
+        branch = f"phase/{key}-example"
         route = dict(repo=tree, branch=branch, producer="controller", state=tree + "-state",
                      trace_root=tree + "-traces", executable=sys.executable, version="0.177.4",
                      model=MODEL, reviews=2, max_turns=4, timeout=30)
@@ -4125,3 +4125,55 @@ def test_selected_phase_review_compat(numbered, case):
             assert result[e]["conflict"] == "y:src/p5/"
             host["scopes"]["y"].append("src/p1/")
             assert rows()[a]["conflict"] == "?:src/p1/b.py,x:src/p1/,y:src/p1/"
+
+
+def test_phase_entry_before_reservation(numbered, dispatch_api):
+    s = numbered()
+    host = numbered_supervisor(s, dispatch_api)
+    s.host["proofs"].clear()
+    route = host.binding("17.1")["route"]
+    route["executable"] = str(s.root / "missing")
+    route["branch"] = "topic"
+    host.binding("17.1")["ref"] = "refs/heads/topic"
+    code, report = host.execute()
+    assert code == 2 and "register phase branch" in report and "controller unavailable" in report
+    assert "verify predecessor history" in report
+    assert not (s.root / ".git/dvt-roadmap-reservations.json").exists()
+
+
+def test_phase_focused_baseline(dispatch_api):
+    calls = []
+    def focused(base, environment, ids):
+        calls.append(ids)
+        return dict(revision=base, environment=environment, results=dict.fromkeys(ids, "old"))
+
+    host = SimpleNamespace(baseline_cache={}, focused_baseline=focused)
+    for rev in ("candidate-1", "candidate-2"):
+        result = dict(revision=rev, environment="same", failures={"case1": "old", "case2": "new"})
+        assert dispatch_api.regression_failures(host, "base", rev, result) == dict(
+            base="base", inherited=["case1"], unresolved=["case2"])
+    assert calls == [["case1", "case2"]]
+    with pytest.raises(dispatch_api.Held):
+        dispatch_api.regression_failures(host, "base", "other", result)
+
+
+def test_phase_manifest_live_parent(numbered, dispatch_api):
+    s = numbered()
+    api = dispatch_api
+    ctx = SimpleNamespace(root=s.root, reader=SimpleNamespace(SETTINGS={"shared_files": ["tools.sha256"]}))
+    ticket = dict(product=["src/a"], shared=["tools.sha256"])
+    def revision(names):
+        rows = []
+        for name in names:
+            write(s.root, "src/" + name, name)
+            rows.append(api.checksum(name.encode()) + "  src/" + name)
+        write(s.root, "tools.sha256", "\n".join(rows) + "\n")
+        git(s.root, "add", "src", "tools.sha256")
+        return git(s.root, "write-tree").strip()
+
+    ticket["tip"] = revision("a")
+    parent = revision("ab")
+    stale = revision("a")
+    api.verify_manifests(ctx, ticket, parent, parent=parent)
+    with pytest.raises(api.Held, match="regenerate"):
+        api.verify_manifests(ctx, ticket, stale, parent=parent)

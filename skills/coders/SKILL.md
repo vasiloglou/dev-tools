@@ -91,7 +91,7 @@ Each scope with observations has `partial` coverage. An empty scope has `unavail
 
 Follow the documented stream integration, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
 
-Ask the owner before changing client settings or launching a stream controller, including in auto mode. Honor matching prior explicit approval for this client, checkout, source, commands and private data scope. Offer **Skip setup** so independent preparation can continue with numbered milestone phase completion pending. The full phase capture decision lives in `process-phase` in the milestone workflow.
+Check existing authority before asking, including in auto mode. Client settings changes and controller launches require explicit permission. Reuse matching permission for the approved client, checkout, source, commands, account, model and private data within its limits. For milestone work offer one bounded choice across phases, resumes and repairs. Keep the same state directory and remaining budget. Verify each turn without asking again for covered work. Offer **Skip setup** so independent preparation can continue with numbered milestone phase completion pending. The full phase capture decision lives in `process-phase` in the milestone workflow.
 
 ### Include native child usage
 
@@ -158,7 +158,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(installed_plugin_root) / "skills/coders/scripts"))
-from usage_controller import Blocked, drive
+from usage_controller import Blocked, drive, remaining_launches
 
 route = dict(repo=checkout, branch=branch, executable=absolute_codex,
              version=approved_cli_version, model=model, producer="controller",
@@ -167,10 +167,13 @@ route = dict(repo=checkout, branch=branch, executable=absolute_codex,
 work = dict(milestone=milestone, phase="phase-2", purpose="qualification",
             prompt="Reply ready without editing.", files=[], reviews=0)
 try:
-    qualification = drive(route, work, authorize_turn)
-    result = drive(route, dict(work, purpose="implementation", files=["note.txt"],
+    if not (Path(route["state"]) / "controller.lock").exists():
+        qualification = drive(route, work, authorize_turn)
+    request = dict(work, purpose="implementation", files=["note.txt"],
                    prompt="Use dvt_write to replace note.txt with ready and a newline. "
-                          "Verify the content using a read-only shell check."), authorize_turn)
+                          "Verify the content using a read-only shell check.")
+    remaining = remaining_launches(route, request, authorize_turn)
+    result = drive(route, request, authorize_turn)
 except Blocked as pending:
     supervisor.record_pending(str(pending))
 ```
