@@ -1496,12 +1496,34 @@ def test_codex_outbound_constraints(case, constraint):
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm", "drive"])
 @pytest.mark.parametrize("variant,answer", [
+    ("untagged", "P13"), ("free-tag", "P13"), ("optional-tag", "P13"),
+    ("tool-input", "P13"), ("tool-output", "P13"),
     ("request-limit", "P13"), ("notification-input", "P13"), ("tool-result", "P13"),
     ("nested-input", "P13"), ("completion", "P10"), ("event-limit", "P10"),
 ])
 def test_inspect_codex_protocol_close(case, side, variant, answer):
     docs = schemas()
-    if variant == "request-limit":
+    if variant in ("untagged", "free-tag", "optional-tag", "tool-input", "tool-output"):
+        files = ("ClientRequest.json", "v2/TurnStartParams.json")
+        name = "UserInput"
+        alternative = {"type": "object", "properties": {"text": {"type": "string"}}}
+        if variant == "untagged":
+            alternative["required"] = ["text"]
+        elif variant == "free-tag":
+            alternative["properties"]["type"] = {"type": "string"}
+        elif variant == "optional-tag":
+            alternative["properties"]["type"] = {"enum": ["other"]}
+        elif variant == "tool-input":
+            files = ("ClientRequest.json", "v2/ThreadStartParams.json")
+            name = "DynamicToolSpec"
+            alternative = {"type": "object", "properties": {}}
+        else:
+            files = ("DynamicToolCallResponse.json",)
+            name = "DynamicToolCallOutputContentItem"
+            alternative = {"type": "object", "properties": {}}
+        for file in files:
+            docs[file]["definitions"][name]["oneOf"].append(alternative)
+    elif variant == "request-limit":
         docs["ClientRequest.json"]["maxProperties"] = 1
     elif variant == "notification-input":
         docs["ClientNotification.json"]["required"] = ["jsonrpc"]

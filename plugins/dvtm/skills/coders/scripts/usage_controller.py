@@ -462,7 +462,22 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
         if isinstance(pattern, dict):
             expect("type" in pattern)
             tag = pattern["type"][1:]
-            variants = [v for v in variants if tag in (options(resolve_shape(doc, properties(v).get("type", {}))) or [])]
+            # A branch without a required, finite tag can also match the sent
+            # object. Prove the alternatives disjoint before selecting one.
+            by_tag = {}
+            for variant in variants:
+                expect(isinstance(variant, dict) and variant.get("type") == "object")
+                required = variant.get("required")
+                expect(isinstance(required, list) and "type" in required)
+                selector = resolve_shape(doc, properties(variant).get("type", {}))
+                expect(isinstance(selector, dict) and selector.get("type", "string") == "string")
+                choices = options(selector)
+                expect(choices)
+                for choice in choices:
+                    expect(isinstance(choice, str) and choice not in by_tag)
+                    by_tag[choice] = variant
+            expect(tag in by_tag)
+            variants = [by_tag[tag]]
         else:
             # Flatten only disjoint string alternatives. Object alternatives
             # cannot match a string literal such as the approval policy.
