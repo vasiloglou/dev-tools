@@ -240,7 +240,9 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
                     if unresolved_local_scope(metadata.get("cwd"), roots):
                         issues["unresolved_scope_files"] += 1
                     return None, observations
-            if harness == "claude":
+            # Only a delegated trace needs file-level child corroboration. Ordinary
+            # Claude transcripts can span checkouts, so scope each row below.
+            if harness == "claude" and native_session is not None:
                 prefix = [first]
                 for line in stream:
                     try:
@@ -249,8 +251,7 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
                         candidate = None
                     if candidate:
                         if not (scope(candidate, roots, mappings) or unresolved_local_scope(candidate, roots)):
-                            if native_session is not None:
-                                issues["unconfirmed_child"] += 1
+                            issues["unconfirmed_child"] += 1
                             return None, observations
                         prefix.append(line)
                         break

@@ -1,5 +1,175 @@
 {
   "rows": {
+    "68844ebc214bb7350c940ab0c7589a184725c36fcabe268be256c17cea76934c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 244. Limit the prefix scan to delegated Claude traces. Mixed driver transcripts must reach row-level scoping. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c8accae60e137c45a86d581f68f9ce4669920e2b44113e98e21b5fbba10fff5f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 246. Keep the first-cwd search for delegated traces. Driver capture and import now scan all rows. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a4576c7a28f3cd8b238f8469b5e9e7b76ec2426b16ca870321f9a20393c98542": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 247. Keep decoding the first available cwd for child validation. Driver scope comes from each row. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3eac8f35219fdf7c2d24d3f8dac142ded72ab447899d78ddf98da40f9b880983": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 249. Keep skipping malformed prefix candidates during child validation. The shared row decoder still counts malformed rows. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ffead3d34b3c6d9bf66761d435821585d2681ffacc50e0453ce958a9eca80697": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 251. Preserve the first-cwd refusal for delegated traces. A foreign user row no longer hides later driver usage. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b6a6452ebc51cc32c440103c40da684f0aaf11a49255686782936c8ce763ec5d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 252. Retain the early return for an unconfirmed child. Only delegated traces enter this branch. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9d6960dfb0118f2280829f9bd61e11b4d006a0f18f9c5b8864e6319d67947748": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 253. Preserve the unconfirmed_child counter. The enclosing guard now checks native_session. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a58ccd0f7d5b16e5fbb27dd30ba2cddf5b28c7c0d306d93b81b961c6d57cebe0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 260. Use the existing full read for ordinary Claude transcripts as well as Codex. The mixed-worktree regression exercises this path. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c2831bf7ee7a2e5f63c10be68f30036cef9cbeb0e77a2f0a95c1b80e280ebc5b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 276. Keep the shared row decoder unchanged. It now sees later rows after a foreign first cwd. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3f954615048ad11fc463e0c7adb66204101db1d8f558f306b944b964049f9161": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 320. Retain both usage adapters. The linked-worktree regression measures 40 fresh input tokens and excludes 900. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b9ade58d7e66fc0809d21ccfc3995beab9b9b7d0ebb5b0914a89c4a686f81002": {
       "base": {
         "argv": [

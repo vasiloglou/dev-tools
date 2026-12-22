@@ -315,6 +315,17 @@ class HistoricalUsageTest(unittest.TestCase):
         self.assertEqual(report["coverage"]["observations"], 1)
         self.assertEqual(report["totals"]["fresh_input"]["known"], 10)
 
+    def test_claude_import_scopes_each_assistant_row_in_a_shared_transcript(self):
+        foreign = self.base / "other"
+        git(self.repo, "init", "-q", str(foreign))
+        folder = re.sub(r"[^A-Za-z0-9-]", "-", str(self.repo))
+        rows(self.claude / "projects" / folder / "mixed.jsonl",
+             claude_message(foreign, request="outside", count=5000),
+             claude_message(self.repo, count=13))
+        report = self.cli()
+        self.assertEqual(report["coverage"]["observations"], 1)
+        self.assertEqual(report["totals"]["fresh_input"]["known"], 13)
+
     def test_recognized_route_preserves_model_identifier(self):
         self.seed()
         folder = re.sub(r"[^A-Za-z0-9-]", "-", str(self.repo))

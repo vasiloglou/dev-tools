@@ -416,6 +416,31 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(report["observations"], 1)
         self.assertEqual(report["tokens"]["fresh_input"]["known"], 40)
 
+    def test_claude_linked_run_counts_only_its_own_rows_in_a_shared_transcript(self):
+        main = self.repo
+        linked = main / ".claude/worktrees/linked"
+        git(main, "worktree", "add", "-q", "--detach", str(linked))
+        transcript = self.claude_session()
+        previous = {"type": "user", "sessionId": "sess-a", "promptId": "previous",
+                    "timestamp": event_time(), "cwd": str(main),
+                    "message": {"role": "user", "content": SECRET}}
+        transcript.write_text(json.dumps(previous) + "\n")
+        self.repo = linked
+        self.arm("phase-1")
+        self.claude_hook("UserPromptSubmit", "fresh", transcript)
+        # Same session and time window, but the main checkout's usage is out of scope.
+        with mock.patch.object(self, "repo", main):
+            self.claude_prompt(transcript, "other", usage=900)
+        self.claude_prompt(transcript, "fresh", usage=40)
+        entered = self.claude_check()
+        self.assertEqual(entered.returncode, 0, entered.stderr)
+        self.claude_hook("Stop", "fresh", transcript)
+        done = self.claude_check("--completed", entered.stdout.strip())
+        self.assertEqual(done.returncode, 0, done.stderr)
+        report = json.loads(done.stdout)
+        self.assertEqual(report["observations"], 1)
+        self.assertEqual(report["tokens"]["fresh_input"]["known"], 40)
+
     def test_claude_check_refuses_a_newer_prompt_and_keeps_the_launcher_override(self):
         self.arm("phase-1")
         transcript = self.claude_session()
@@ -1512,6 +1537,17 @@ def test_delegated_late_parent_and_unbound_stop(delegation):
     row = phase_coverage(result)
     assert (row["attempts"], row["measured"], row["gaps"]) == (2, 1, {"pending": 1, "unbound": 1})
     assert result["totals"]["inclusive_input"]["known"] == 40
+
+
+def test_delegated_claude_rejects_a_foreign_first_cwd(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["claude"])
+    trace = Path(cli.trace("child", DELEGATION_CASES["claude"]["child"]))
+    previous = dict(type="user", cwd=str(cli.base), sessionId="child", timestamp=START)
+    trace.write_text(json.dumps(previous) + "\n" + trace.read_text())
+    cli.delegate(dict(hook_event_name="SubagentStop", cwd=str(cli.repo), session_id=cli.parent,
+                      agent_id="child", agent_transcript_path=str(trace), at=STOP), status=1)
+    assert not cli.delegated.exists()
 
 
 def test_delegated_native_stop_and_private_labels(delegation):
