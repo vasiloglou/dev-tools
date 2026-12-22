@@ -2529,7 +2529,7 @@ def dedup_publish(root, path, data):
         temp.unlink()
 
 
-def dedup_read(root, path):
+def dedup_read(root, path, *, canonical=False):
     dedup_require(path.resolve() == path and path.is_relative_to(root), f"unsafe evidence path {path}")
     relative = rel(root, path)
     indexed = git(root, "ls-files", "--stage", "--", ":(literal)" + relative)
@@ -2544,8 +2544,11 @@ def dedup_read(root, path):
         previous = git(root, "log", "-1", "--format=%H", "HEAD", "--", ":(literal)" + relative)
         dedup_require(not (previous or "").strip(), f"removed immutable evidence: {path.name}")
         return None
-    data = json.loads(path.read_bytes())
+    raw = path.read_bytes()
+    data = json.loads(raw)
     dedup_require(isinstance(data, dict) and data.get("version") == 1, f"invalid evidence: {path.name}")
+    if canonical:
+        dedup_require(raw == dedup_bytes(data), "changed integration proof")
     return data
 
 
@@ -6515,8 +6518,34 @@ def wave_attempt(home, restart=False):
     return home/"retries"/str(latest) if latest else home
 
 
+def wave_acceptance(root, folder):
+    """Resolve the immutable acceptance marker or a legacy full receipt."""
+    marker = dedup_read(root, folder / "accepted.json")
+    if not marker or "integration_sha256" not in marker:
+        return marker
+    tip = marker.get("candidate")
+    dedup_require(set(marker) == {"version", "candidate", "integration_sha256"}
+                  and isinstance(tip, str) and re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", tip),
+                  "invalid wave acceptance marker")
+    path = folder / "integrations" / (tip + ".json")
+    result = dedup_read(root, path, canonical=True)
+    dedup_require(result and result.get("candidate") == tip
+                  and hashlib.sha256(dedup_bytes(result)).hexdigest() == marker["integration_sha256"],
+                  "missing or changed integration proof")
+    return result
+
+
+def publish_acceptance(root, folder, result):
+    tip = result["candidate"]
+    path = folder / "integrations" / (tip + ".json")
+    dedup_require(dedup_read(root, path, canonical=True) == result,
+                  "integration proof changed")
+    dedup_publish(root, folder / "accepted.json",
+                  dict(version=1, candidate=tip, integration_sha256=hashlib.sha256(dedup_bytes(result)).hexdigest()))
+
+
 def wave_record(pl, folder, name):
-    result = dedup_read(pl.root, folder / (name + ".json"))
+    result = wave_acceptance(pl.root, folder) if name == "accepted" else dedup_read(pl.root, folder / (name + ".json"))
     dedup_require(result, f"missing wave {name} evidence")
     return result
 
@@ -7203,7 +7232,7 @@ def gap_prototype(pl, nn, plans, evidence):
                                   ("admitted.json", "accepted.json", "integrations/*.json")),
                           "admitted or observed prototype plan changed")
     folder = wave_attempt(original)
-    accepted = dedup_read(pl.root, folder / "accepted.json")
+    accepted = wave_acceptance(pl.root, folder)
     if accepted is not None:
         _, audits, override = wave_replay(pl, nn, 1, sorted(members), accepted, folder)
         dedup_require(accepted["audits"] == audits and accepted.get("override") == override,
@@ -7528,7 +7557,7 @@ def cmd_wave(pl, args):
                               "use --review-receipt only with --propose-override or --override --dec DEC-NNN")
             pending_path = folder/"integrations"/(tip+".json")
             pending = dedup_read(pl.root,pending_path)
-            done = dedup_read(pl.root,folder/"accepted.json")
+            done = wave_acceptance(pl.root, folder)
             prior = done or (pending if head != base else None) or {}
             earlier = prior.get("override")
             legacy = bool(prior) and "planning_policy" not in prior and earlier is None and not args.propose_override
@@ -7576,7 +7605,7 @@ def cmd_wave(pl, args):
                 ids = wave_previous(pl,nn,plans,waves,home,w,head)
                 dedup_require(ids == row["prerequisites"], "prerequisite audits changed")
                 wave_apply(pl,ref,base,tip,integration,pending_path,result)
-            dedup_publish(pl.root,folder/"accepted.json",result)
+            publish_acceptance(pl.root, folder, result)
             return result
     except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
         raise ToolError("WAVE_BLOCKED",f"dedup: {exc}",exit_code=1) from exc

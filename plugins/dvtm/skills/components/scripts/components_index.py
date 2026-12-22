@@ -3549,6 +3549,57 @@ def directory_aliases(root, names, tracked, roots, docs, boundaries):
     return aliases, bindings
 
 
+def planning_snapshot(root, tracked, candidates):
+    """Bind a pre-proof checkout to one locally selected commit, never to a moving ref."""
+    if (SCOPE_VIEW['index'] or BASE + 'scope.json' in tracked or BASE + 'verification.json' in tracked
+            or BASE + 'COMPONENTS.md' not in tracked or not SETTINGS_FILE.is_file()):
+        return {}
+    try:
+        base = git_bytes(root, 'config', '--local', '--no-includes', '-z', '--get-all',
+                         'devtools.componentPlanningBase', repository_view=True)
+        head = git_bytes(root, 'rev-parse', '--verify', 'HEAD', repository_view=True).rstrip()
+        if base != head + b'\0' or not (root / '.git').is_dir() or (root / '.git').is_symlink():
+            return {}
+        trees = git_bytes(root, 'worktree', 'list', '--porcelain', '-z', repository_view=True)
+        if sum(row.startswith(b'worktree ') for row in trees.split(b'\0')) != 1:
+            return {}
+        git_bytes(root, '--no-replace-objects', 'diff-index', '--cached', '--quiet', head.decode(), '--',
+                  repository_view=True)
+    except ValueError:
+        return {}
+
+    # Git's working-tree diff can trust stat data, filters or assume-unchanged.
+    # Compare the actual bytes to the pinned index blobs instead.
+    policy = '.devtools/ontology-policy.json'
+    if policy not in tracked:
+        return {}
+    inputs = {SETTINGS_FILE.relative_to(root).as_posix(), BASE + 'COMPONENTS.md', policy}
+    for name in ('.devtools.toml', '.devtools-receipt.json', BASE + 'layers.toml',
+                 BASE + 'external.toml', BASE + 'unassigned-baseline.txt'):
+        if name in tracked or (root / name).exists():
+            inputs.add(name)
+    bindings = {}
+    for name in sorted(candidates | inputs):
+        rows = tracked.get(name, ())
+        if len(rows) != 1 or rows[0][0] not in (b'100644', b'100755') or rows[0][2] != b'0':
+            raise IndexHold('ambiguous_scope', name)
+        path = safe_index_path(root, name, kind='file')
+        if not path.is_file():
+            raise IndexHold('ambiguous_scope', name)
+        data = path.read_bytes()
+        blob = hashlib.new('sha1' if len(head) == 40 else 'sha256', b'blob %d\0' % len(data))
+        blob.update(data)
+        if blob.hexdigest().encode() != rows[0][1]:
+            raise IndexHold('ambiguous_scope', name)
+        # Domain-separate this local proof from a normal source-scope approval.
+        bindings[name] = hashlib.sha256(b'planning\0' + head + data).hexdigest()
+        if name == policy:
+            declared = index_json(data)
+            if not isinstance(declared, dict) or declared.get('mode') != 'advisory':
+                return {}
+    return bindings
+
+
 def workflow_scope(root, routing=None, *, stale=None):
     top = git_bytes(root, 'rev-parse', '--show-toplevel', repository_view=True).removesuffix(b'\n')
     if Path(os.fsdecode(top)).resolve() != root:
@@ -3586,7 +3637,7 @@ def workflow_scope(root, routing=None, *, stale=None):
     modules = set(counted_modules(root))
     unsupported = {'.pyi', '.pyx', '.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.go', '.rs', '.java',
                    '.kt', '.c', '.h', '.cc', '.cpp', '.cs', '.swift', '.rb', '.php', '.sh'}
-    candidates = set()
+    candidates, missing = set(), set()
     records, units = sync_sources(root)
     equipment = {}
     # The portable hook copies selected scripts into the project. Bind those exact
@@ -3621,7 +3672,8 @@ def workflow_scope(root, routing=None, *, stale=None):
             continue
         candidate = safe_index_path(root, name)
         if directory != root and not candidate.exists():
-            continue  # A tracked deletion or move is absent from the working census.
+            missing.add(name)  # A planning snapshot must also account for tracked deletions.
+            continue
         if not candidate.is_file():
             raise IndexHold('ambiguous_scope', name)
         if name not in modules:
@@ -3632,6 +3684,9 @@ def workflow_scope(root, routing=None, *, stale=None):
                 continue
         candidates.add(name)
     excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases, stale, source_roots=roots)
+    if not authority and (missing or candidates - modules) and not (docs / 'scope.json').exists():
+        authority = planning_snapshot(root, tracked, candidates | missing)
+        excluded.update(authority)
     for name in sorted(candidates - excluded - modules):
         raise IndexHold('unsupported_source' if Path(name).suffix.lower() in unsupported else 'ambiguous_scope', name)
     return sorted(modules), {**authority, **equipment, **bindings}

@@ -1358,6 +1358,39 @@ PHASE_ACTIONS = dict(dependency="wait", proof="verify", gate="request-gate", sco
                      model="inspect-model")
 
 
+def decision_shortage(ctx, phases):
+    """Each new phase verification needs a distinct three-digit decision."""
+    register = ctx.db.blob(ctx.head, f"{ctx.planning}/DECISIONS.md") or b""
+    used = set(ctx.reader.DEC_ROW.findall(register.decode()))
+    needed = sum(ctx.db.blob(ctx.head, f"{ctx.planning}/{key}-DVT-VERIFICATION.json") is None
+                 for key in phases)
+    free = 1000 - len(used)
+    return f"decision IDs needed={needed} free={free}" if needed > free else None
+
+
+def manifest_rows(db, revision, path):
+    data = db.blob(revision, path)
+    require(data, "missing shared manifest")
+    rows = {}
+    for line in data.decode().splitlines():
+        item = re.fullmatch(r"([0-9a-f]{64}) [ *](.+)", line)
+        require(item, "invalid shared manifest")
+        name = path_name(item[2])
+        require(name not in rows, "duplicate shared manifest entry")
+        rows[name] = item[1]
+    return rows
+
+
+def shared_manifests(ctx, paths):
+    for path in ctx.reader.SETTINGS["shared_files"]:
+        if path.endswith(".sha256") and not any(c in path for c in "*?["):
+            path = path_name(path)
+            rows = manifest_rows(ctx.db, ctx.head, path)
+            require(any(ctx.db.entry(ctx.head, name) for name in rows), "unresolved shared manifest")
+            if any(inside(paths, source) for source in rows):
+                yield path, rows
+
+
 def phase_eligibility(body, *, reader, observation, proof=phase_proof) -> dict:
     data = read_phase_inputs(body, reader=reader)
     rules = phase_model()
@@ -1473,6 +1506,16 @@ def preview_phases(root, phases, *, harness, observer=None, operation="preview")
             ctx = SimpleNamespace(db=db, head=head, planning=planning, reader=reader, history={}, host=host)
             body = dict(phase_documents(db, head, planning), phases=phases)
             report = phase_eligibility(body, reader=reader, observation=ctx)
+            if operation == "preview":
+                pending = [key for key, row in report["rows"].items() if row["state"] != "complete"]
+                shortage = decision_shortage(ctx, pending)
+                if shortage:
+                    for key in pending:
+                        row = report["rows"][key]
+                        row["slot"] = "-"
+                        row["holds"].append("decision-ids")
+                        row["next"] = "resolve-decisions"
+                    raise Invalid(shortage + "\n" + render_phases(report, operation=operation).rstrip())
             output = render_phases(report, operation=operation)
             if db.resolve("HEAD", fresh=True) == head and delivery(root, harness, requested="phase") == (planning, plugin):
                 return output

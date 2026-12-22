@@ -140,6 +140,54 @@ def inspect_fixture(root, code, cause, queries=None, *, reader=WORKFLOW_READER):
     return response
 
 
+def test_planning_snapshot_missing_only_extra(tmp_path):
+    root, _, queries = index_fixture(tmp_path)
+    stub = root / "host/types.pyi"
+    stub.touch()
+    (root / ".devtools/ontology-policy.json").write_text('{"mode":"advisory"}')
+    commit(root)
+    git_in(root, "config", "--local", "devtools.componentPlanningBase", git_in(root, "rev-parse", "HEAD"))
+    stub.unlink()
+    inspect_fixture(root, 2, "ambiguous_scope", queries)
+
+
+def test_workflow_planning_snapshot(tmp_path):
+    root, docs, queries = index_fixture(tmp_path)
+    extra = root / "archive.py"
+    extra.write_text("report = 1\n")
+    stub = root / "host/types.pyi"
+    stub.touch()
+    (root / ".devtools/ontology-policy.json").write_text('{"mode":"advisory"}')
+    commit(root)
+    inspect_fixture(root, 2, "ambiguous_scope")
+    key = "devtools.componentPlanningBase"
+    git_in(root, "config", "--local", key, git_in(root, "rev-parse", "HEAD"))
+    inspect_fixture(root, 3, "missing_proof")
+    peer = tmp_path / "linked"
+    git_in(root, "worktree", "add", "--detach", str(peer), "HEAD")
+    inspect_fixture(root, 2, "ambiguous_scope")
+    inspect_fixture(peer, 2, "ambiguous_scope")
+    git_in(root, "worktree", "remove", str(peer))
+    baseline = docs / "unassigned-baseline.txt"
+    baseline.touch()
+    inspect_fixture(root, 2, "ambiguous_scope", queries)
+    baseline.unlink()
+    inspect_fixture(root, 0, "verified", queries)
+    inspect_fixture(root, 0, "verified")
+    git_in(root, "update-index", "--assume-unchanged", extra.name)
+    extra.write_text("report = 2\n")
+    inspect_fixture(root, 2, "ambiguous_scope")
+    extra.write_text("report = 1\n")
+    (root / "new.py").touch()
+    inspect_fixture(root, 2, "ambiguous_scope")
+    git_in(root, "add", "new.py")
+    inspect_fixture(root, 2, "ambiguous_scope")
+    commit(root)
+    inspect_fixture(root, 2, "ambiguous_scope")
+    git_in(root, "config", "--local", key, git_in(root, "rev-parse", "HEAD"))
+    inspect_fixture(root, 2, "ambiguous_scope")  # A committed proof precludes this option.
+
+
 def alias_reader(root, monkeypatch, script=WORKFLOW_READER):
     monkeypatch.chdir(root)
     spec = importlib.util.spec_from_file_location("reader", script)
@@ -12331,7 +12379,10 @@ def test_mvp_roadmap_replay_gap(roadmap_scan):
     accepted, = p.evidence.glob("dedup/waves/1/*/accepted.json")
     pending = accepted.parent / "integrations" / (attempt[-1] + ".json")
     original = accepted.read_bytes()
-    assert json.loads(original) == result == json.loads(pending.read_bytes())
+    integrated = pending.read_bytes()
+    assert json.loads(integrated) == result
+    assert json.loads(original) == dict(version=1, candidate=attempt[-1],
+                                        integration_sha256=hashlib.sha256(integrated).hexdigest())
     # Vary only the observation. Keep the outer wave and both copies consistent.
     key, = [k for k, value in result.items() if ROADMAP_NODE in json.dumps(value)]
     proof = json.dumps(result[key])
@@ -12353,7 +12404,7 @@ def test_mvp_roadmap_replay_gap(roadmap_scan):
     p.blocked(reason, "advance", "--to", "implemented", "--override", "DEC-099")
     accepted.unlink()
     p.blocked(reason, *attempt)
-    pending.write_bytes(original)
+    pending.write_bytes(integrated)
     assert p.run(*attempt) == result and accepted.read_bytes() == original
     p.run("advance", "--to", "gaps_found")
     register = ("dedup-init", "01", "--gap-plan", "01-02", "--base", result["base"])
@@ -12396,7 +12447,8 @@ def test_gate_premise_mvp_roadmap_gap_survivors(roadmap_scan):
     accepted, = p.evidence.glob("dedup/waves/1/*/accepted.json")
     integration = accepted.parent / "integrations" / (attempt[-1] + ".json")
     admitted = accepted.parent / "admitted.json"
-    assert json.loads(accepted.read_bytes()) == result == json.loads(integration.read_bytes())
+    assert json.loads(integration.read_bytes()) == result
+    assert json.loads(accepted.read_bytes())["integration_sha256"] == hashlib.sha256(integration.read_bytes()).hexdigest()
     p.run("advance", "--to", "gaps_found")
     p.first.write_text(plan + "\nUse another prototype.\n")
     p.run(*register, result["base"])
@@ -14120,3 +14172,30 @@ def test_workflow_index_git_views(project):
     commit(project)
     assert "missing_proof" in check(project, "--range", base + "..HEAD", code=1)
     check(project, "--range", invalid + "..HEAD")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_compact_wave_acceptance(tmp_path, side):
+    import runpy
+    api = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-roadmap-phase/scripts/phase_tool.py"))
+    root = tmp_path.resolve()
+    git_in(root, "init", "-q")
+    git_in(root, "commit", "--allow-empty", "-qm", "base")
+    tip = git_in(root, "rev-parse", "HEAD")
+    result = dict(version=1, candidate=tip, audits=["evidence"] * 100)
+    folder = root / "wave"
+    path = folder / "integrations" / (tip + ".json")
+    api["dedup_publish"](root, path, result)
+    assert api["wave_acceptance"](root, folder) is None
+    for _ in range(2):
+        api["publish_acceptance"](root, folder, result)
+        assert api["wave_acceptance"](root, folder) == result
+    assert (folder / "accepted.json").stat().st_size < path.stat().st_size
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="changed"):
+        api["wave_acceptance"](root, folder)
+    path.unlink()
+    with pytest.raises(ValueError, match="missing"):
+        api["wave_acceptance"](root, folder)
+    api["dedup_publish"](root, root / "legacy/accepted.json", result)
+    assert api["wave_acceptance"](root, root / "legacy") == result
