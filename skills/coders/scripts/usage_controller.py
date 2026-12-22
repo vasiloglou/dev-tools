@@ -1865,8 +1865,15 @@ def proof_binding(key, original, protocol, routing):
     return sealed(key, "binding", str(cli), list(original[1:]), binary, protocol, routing, policy)
 
 
-def latest_attempts(rows):
-    return {row["journal"]: row for row in rows if "journal" in row and row["status"] != "refused"}
+def pending_gaps(rows):
+    """A no-edit qualification cannot settle the local work recovery."""
+    gaps = {}
+    for row in rows:
+        if row["status"] == "gap":
+            gaps[row["journal"]] = row
+        elif row["status"] == "completed" and row["purpose"] == "recovery":
+            gaps.clear()
+    return list(gaps.values())
 
 
 class Admission:
@@ -1893,8 +1900,7 @@ class Admission:
             rows = book["attempts"]
             insist(all(r["repo"] == route["repo"] and r["branch"] == route["branch"]
                        and r["project"] == self.project for r in rows), "checkout")
-            latest = latest_attempts(rows)
-            gaps = [r for r in latest.values() if r["status"] == "gap"]
+            gaps = pending_gaps(rows)
             fingerprint = route_digest(route, self.project, self.cli, self.original[2], self.original[4])
             if self.stage != "clear":
                 insist(bool(gaps) == (self.stage == "recovery") and all(
@@ -2066,17 +2072,26 @@ class Admission:
 def clear_qualification(route, supervisor):
     """Clear only the combination observed on this authorized connection."""
     try:
+        source = route
+        route = deepcopy(source)
         _progress_route(route, True)
+
+        def authorize(stage):
+            request = deepcopy(route)
+            insist(supervisor.authorize_clear(request, stage) is True
+                   and history.serialize(request) == history.serialize(route) == history.serialize(source),
+                   "authority")
+
         project = at_checkout(Path(route["repo"]), route["branch"])
         check_directories(route, history.worktree_roots(Path(route["repo"])))
-        insist(supervisor.authorize_clear(deepcopy(route), "discovery") is True, "authority")
+        authorize("discovery")
         work = dict(milestone=route.get("milestone_budget", {}).get("milestone", "clear"),
                     phase="phase-1", purpose="qualification")
         deadline = time.monotonic() + route["timeout"]
         admission = Admission(route, project, work, "clear", deadline)
         with private_store(route, deadline) as store, admission.open(store), store.lock(admission.deadline):
             record = admission.record()
-            insist(supervisor.authorize_clear(deepcopy(route), "clear-qualification") is True, "authority")
+            authorize("clear-qualification")
             admission.confirm()
             record.update(generation=record["generation"] + 1, variants=[])
             store.commit(record)
@@ -2355,7 +2370,7 @@ class _Progress:
         evidence = self.route, work, self.project, attempt.before, result
         _measured_proof(*evidence)
         if stage == "recovery":
-            self.expected_recovery = False
+            self.expected_recovery = None  # Let the host clear its checkpoint after verifying the gap.
         self.eligible(repair=None if stage == "repair" else False)
         return evidence
 

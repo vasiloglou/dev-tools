@@ -1145,12 +1145,18 @@ def test_qualification_identity(case, supervised, field, value):
     assert not host.effects and not case.events("turn/start")
 
 
-def test_qualification_status(case, supervised):
+@pytest.mark.parametrize("split", [True, False])
+def test_qualification_status(case, supervised, split):
     _, host = supervised
     assert coordinator(case)(case.route, host.selected, host) == {"status": "completed"}
     assert host.reports == [("performed", "first-use")]
     new_ledger(case, "clear")
+    if split:
+        case.route["max_startups"] = 1
     assert case.controller.clear_qualification(case.route, host) == {"status": "cleared"}
+    row, = review_attempts(case)
+    assert (row["status"], row["charge"]) == ("cleared", "startup" if split else "turn")
+    assert "journal" not in row and len(case.events("turn/start")) == 2
     case.verify_private(host.reports)
 
 
@@ -1457,3 +1463,97 @@ def test_qualification_private_record(case, supervised):
                 api.history.serialize(dict(data, tag="a" * 64)), b"x" * (api.MAX_PROOF + 1)):
         with pytest.raises((api.Blocked, ValueError)):
             api.read_qualification(raw, combo, key=key)
+
+def test_bound_recovery(case, supervised):
+    _, host = supervised
+    case.route.update(max_turns=4)
+    case.fault = "failed"
+    auto_stop(case, host)
+    assert review_attempts(case)[-1]["status"] == "gap"
+    case.fault = ""
+    host.recovery = True
+    auto_run(case, host)
+    assert [r["status"] for r in review_attempts(case)] == ["gap", "qualified", "completed"]
+
+
+def test_work_recovery(case, supervised, monkeypatch):
+    _, host = supervised
+    case.route.update(max_turns=4)
+    notice = host.qualification_status
+
+    def fail_work(outcome, reason):
+        notice(outcome, reason)
+        if outcome == "performed":
+            case.fault = "failed"
+
+    monkeypatch.setattr(host, "qualification_status", fail_work)
+    auto_stop(case, host)
+    assert review_attempts(case)[-1]["status"] == "gap"
+    case.fault = ""
+    host.recovery = True
+    auto_run(case, host)
+    assert [r["status"] for r in review_attempts(case)] == ["qualified", "gap", "completed"]
+
+
+def test_clear_rechecks_route(case, supervised, monkeypatch):
+    _, host = supervised
+    auto_run(case, host)
+    new_ledger(case, "discovery")
+    root = case.base / "proofs"
+    head, = root.glob("*.head")
+    old = head.read_bytes()
+
+    def change(route, stage):
+        if stage == "clear-qualification":
+            route["model"] = "another-model"
+        return True
+
+    monkeypatch.setattr(host, "authorize_clear", change)
+    with pytest.raises(case.controller.Blocked):
+        case.controller.clear_qualification(case.route, host)
+    assert head.read_bytes() == old
+    assert len(case.events("turn/start")) == 2
+
+
+@pytest.mark.parametrize("stage", ["admission", "work-intent", "discovery", "qualification"])
+def test_qualification_denials(case, supervised, stage):
+    _, host = supervised
+    host.denied = ("01.1", stage)
+    auto_stop(case, host)
+    assert not host.effects and not case.events("turn/start")
+    assert len(case.events("launch")) == int(stage == "qualification")
+
+
+@pytest.mark.parametrize("damage", ["work", "authority", "report", "deadline"])
+def test_qualification_after_hit(case, supervised, monkeypatch, damage):
+    _, host = supervised
+    auto_run(case, host)
+    host = resume_auto(case, host, "waiting")
+    head, = (case.base / "proofs").glob("*.head")
+    old = head.read_bytes()
+    stage = host.stage
+
+    def revoke(effect, unit, proof=None):
+        if effect == "ready" and damage == "work":
+            original = host.work
+            monkeypatch.setattr(host, "work", lambda *a: dict(original(*a), files=["changed.txt"]))
+        if effect == "ready" and damage == "deadline":
+            from types import SimpleNamespace
+            clock = case.controller.time
+            monkeypatch.setattr(case.controller, "time", SimpleNamespace(
+                monotonic=lambda: clock.monotonic() + case.route["timeout"] + 1,
+                sleep=clock.sleep, time=clock.time))
+        if effect == "ready" and damage == "authority":
+            host.denied = ("01.1", "implementation")
+        return stage(effect, unit, proof)
+
+    def error(*_):
+        raise ValueError(PRIVATE)
+
+    monkeypatch.setattr(host, "stage", revoke)
+    if damage == "report":
+        monkeypatch.setattr(host, "qualification_status", error)
+    auto_stop(case, host)
+    assert len(case.events("turn/start")) == 2
+    assert review_attempts(case)[-1]["status"] == "refused"
+    assert head.read_bytes() == old

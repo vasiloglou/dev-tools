@@ -375,24 +375,24 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 | `publish_qualification(root, record, proof, *, key, generation)` | function | 1839 | (no docstring) |
 | `current_identity(peer, route, key)` | function | 1855 | (no docstring) |
 | `proof_binding(key, original, protocol, routing)` | function | 1859 | (no docstring) |
-| `latest_attempts(rows)` | function | 1868 | (no docstring) |
-| `Admission` | class | 1872 | One precharged connection. Never keep the ledger locked over a host callback. |
-| `Admission.check(self)` | method | 1881 | (no docstring) |
-| `Admission.reserve(self)` | method | 1886 | (no docstring) |
-| `Admission.persist(self)` | method | 1920 | (no docstring) |
-| `Admission.refuse(self, status)` | method | 1931 | (no docstring) |
-| `Admission.open(self, store)` | method | 1938 | (no docstring) |
-| `Admission.owner(self, row)` | method | 1957 | (no docstring) |
-| `Admission.record(self)` | method | 1960 | (no docstring) |
-| `Admission.confirm(self)` | method | 1981 | (no docstring) |
-| `Admission.room(self, retry)` | method | 1988 | (no docstring) |
-| `Admission.thread(self, work, qualification, generation)` | method | 2000 | (no docstring) |
-| `Admission.measured(self, work, authorize, *, dispatch)` | method | 2011 | (no docstring) |
-| `Admission.qualify(self, walk, unit, record, retry, target)` | method | 2021 | (no docstring) |
-| `clear_qualification(route, supervisor)` | function | 2066 | Clear only the combination observed on this authorized connection. |
-| `matches_variant(record, inventory)` | function | 2091 | (no docstring) |
-| `advance(route, selection, supervisor)` | function | 2497 | Advance one selected workflow under fresh authority in the supervisor's process. |
-| `main(argv)` | function | 2515 | (no docstring) |
+| `pending_gaps(rows)` | function | 1868 | A no-edit qualification cannot settle the local work recovery. |
+| `Admission` | class | 1879 | One precharged connection. Never keep the ledger locked over a host callback. |
+| `Admission.check(self)` | method | 1888 | (no docstring) |
+| `Admission.reserve(self)` | method | 1893 | (no docstring) |
+| `Admission.persist(self)` | method | 1926 | (no docstring) |
+| `Admission.refuse(self, status)` | method | 1937 | (no docstring) |
+| `Admission.open(self, store)` | method | 1944 | (no docstring) |
+| `Admission.owner(self, row)` | method | 1963 | (no docstring) |
+| `Admission.record(self)` | method | 1966 | (no docstring) |
+| `Admission.confirm(self)` | method | 1987 | (no docstring) |
+| `Admission.room(self, retry)` | method | 1994 | (no docstring) |
+| `Admission.thread(self, work, qualification, generation)` | method | 2006 | (no docstring) |
+| `Admission.measured(self, work, authorize, *, dispatch)` | method | 2017 | (no docstring) |
+| `Admission.qualify(self, walk, unit, record, retry, target)` | method | 2027 | (no docstring) |
+| `clear_qualification(route, supervisor)` | function | 2072 | Clear only the combination observed on this authorized connection. |
+| `matches_variant(record, inventory)` | function | 2106 | (no docstring) |
+| `advance(route, selection, supervisor)` | function | 2512 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 2530 | (no docstring) |
 
 ## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
 Components: commits.audit
