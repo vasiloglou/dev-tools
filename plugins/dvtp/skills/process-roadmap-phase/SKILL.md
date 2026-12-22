@@ -182,6 +182,10 @@ tests, data safety and approval boundaries remain in force.
    run the default full suite once in Verify. Do not also run it at Orient,
    Implement, a fresh verifier handoff or Close. Reuse it for golden,
    architecture and skill checks it already covers.
+   For supervised parallel phases with an approved `integrated_regression`
+   schedule, use the affected regression in each phase marker and run the full
+   suite once on the combined candidate. This exception applies throughout Verify.
+   Check generated files, architecture and dependencies before expensive runs.
 4. **No replay/review loops:** replay fixtures may be ordinary tests. Express
    required end-to-end outcomes as tests and run only the relevant tests for a
    fix. Do not start separate before/after full-model replays, oracle-validation

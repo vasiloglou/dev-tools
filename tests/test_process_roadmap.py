@@ -3021,6 +3021,47 @@ def test_selected_phase_integration(numbered, dispatch_api, reverse):
     assert git(s.root, "rev-parse", "main") == s.head
 
 
+@pytest.mark.parametrize("valid", [True, False])
+def test_selected_phase_integrated_regression(numbered, dispatch_api, valid):
+    s = numbered()
+    a, b = NUMBERED[:2]
+    host = numbered_integration(s, dispatch_api, (a, b))
+    host.run_grant().update(workers=2, integrated_regression="full suite")
+    calls = []
+    host.preflight = lambda t, revision: revision == host.accepted[b]["merge"]
+
+    def run(request, *, replay):
+        calls.append((request, replay))
+        return dict(request, exit=0, revision=request["revision"] if valid else s.head)
+
+    host.integrated_regression = run
+    code, report = host.execute()
+    assert code == int(not valid), report
+    assert calls == [(dict(run_id=host.run_grant()["run_id"], revision=host.accepted[b]["merge"],
+                           command="full suite"), False)]
+    assert git(s.root, "rev-parse", "integration") == host.accepted[b if valid else a]["merge"]
+
+
+def test_worker_intervention(dispatch_api):
+    p = dict(stage="preparation", elapsed_seconds=1200, idle_seconds=0)
+    alerts = []
+    host = SimpleNamespace(poll_workers=lambda handles, timeout: None, progress=lambda handle: p,
+                           intervene=lambda ticket, reason, progress: alerts.append(reason))
+    ctx = SimpleNamespace(host=host, db=SimpleNamespace(resolve=lambda *a, **kw: "new"))
+    active = {"a": SimpleNamespace(handle=1, ticket=dict(ref="topic"))}
+    sent = set()
+    for change in ({}, {}, dict(stage="verification", implementation_seconds=600),
+                   dict(elapsed_seconds=1201), dict(idle_seconds=600),
+                   dict(stage="regression", revision="old")):
+        p.update(change)
+        dispatch_api.wait_event(ctx, active, sent)
+    p["idle_seconds"] = 1200
+    host.poll_workers = lambda handles, timeout: dict(attempt="a")
+    host.stopped = lambda handle: False
+    assert dispatch_api.wait_event(ctx, active, sent) == (None, "a")
+    assert alerts == ["preparation-budget", "verification-budget", "stalled", "obsolete-regression"]
+
+
 def test_selected_phase_dispatch_bound(numbered, dispatch_api):
     s = numbered()
     a, b, c = NUMBERED[:3]
@@ -3293,6 +3334,7 @@ def test_selected_phase_history(numbered, dispatch_api):
 def test_selected_phase_regression(numbered, dispatch_api):
     s = numbered()
     host = numbered_supervisor(s, dispatch_api)
+    host.run_grant()["integrated_regression"] = "combined"
     key = "17.1"
     host.replay = lambda t, commits, live: True
     ctx, ticket = numbered_ticket(s, dispatch_api, host)
@@ -3309,6 +3351,10 @@ def test_selected_phase_regression(numbered, dispatch_api):
     with pytest.raises(worker["dispatch"].Held, match="phase work scope"):
         adapter.authorize(binding["route"], binding["selection"], key, "implementation",
                           dict(milestone="roadmap.17.1", phase="phase-17", files=["src/p2/out"]))
+    host.preflight = lambda t, rev: False
+    with pytest.raises(worker["dispatch"].Held, match="regression preflight"):
+        adapter.stage("regression", key, None)
+    host.preflight = lambda t, rev: rev == tested
     adapter.stage("regression", key, None)
     write(root, "src/p1/change", "after regression")
     commit(root, "untested change")

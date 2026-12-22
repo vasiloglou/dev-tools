@@ -6,7 +6,7 @@
   "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap/references/preview.md": "71d40828f1df8974cc8696ba323a4dfdb5a94dc22c9057476f6e9facd48b52c7",
   "skills/process-roadmap/phase-preview/model.orm.json": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66",
-  "skills/process-roadmap/references/dispatch.md": "75756560aba4d5cc61d4717cdca777aeecff51a8dfb2df23b047f63c9f789a12",
+  "skills/process-roadmap/references/dispatch.md": "c05d1b555ee7b258547b5fdfd9a6220abb57174ec52b0f7fb1f32b6333ebb5a7",
   "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
   ".claude-plugin/plugin.json": {
     "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
@@ -172,8 +172,8 @@
   "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
   "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
   "skills/process-roadmap-phase/SKILL.md": {
-    "dvtp": "f8230c90c51c14223b3dd764518557a1f2f722f5545c9baffed5c1a762b0b8f1",
-    "dvtm": "ddbbe153692134d3c5ca851a4ef5b9a74e2069a02fd01071a280e7baadeb37bf"
+    "dvtp": "76d66c1e1085b3af43d9c1354043e86f330dc83b1d5f14f70f6e50bd5af4f465",
+    "dvtm": "a3fb3dc9a079fdf04ae04f3ac047c65213adf959b89659ddcf2f1a9a8106b3c7"
   },
   "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
