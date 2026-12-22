@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Defer materialization until measured admission and reuse the existing worker permissions.",
+  "files": [
+    "skills/milestone/process-roadmap/scripts/worker.py"
+  ],
+  "receipts": [
+    "ea4075f2ea77444db92f433a7a9e645f",
+    "9c220147566b49d6b1e4c99f088438f4"
+  ],
+  "version": 1,
+  "id": "0b9d006a135a45b9b892596a473c2729"
+}

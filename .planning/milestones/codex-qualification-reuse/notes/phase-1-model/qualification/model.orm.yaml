@@ -1,0 +1,371 @@
+{
+  "version": 2,
+  "source": {
+    "kind": "codebase"
+  },
+  "object_types": [
+    {
+      "id": "signal",
+      "name": "Signal",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "reading",
+      "name": "Reading",
+      "kind": "value",
+      "primitive": "String"
+    },
+    {
+      "id": "decision",
+      "name": "Decision",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "observed",
+      "reading": "{Signal} has {Reading}",
+      "roles": [
+        {
+          "object_type": "signal",
+          "role_name": "signal"
+        },
+        {
+          "object_type": "reading",
+          "role_name": "reading"
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "id": "allowed",
+      "reading": "{Decision} is allowed",
+      "roles": [
+        {
+          "object_type": "decision",
+          "role_name": "decision"
+        }
+      ],
+      "constraints": []
+    }
+  ],
+  "constraints": [],
+  "operations": [
+    {
+      "id": "codex_qualification_reuse",
+      "reading": "{Decision} is allowed",
+      "parameters": [
+        {
+          "name": "decision",
+          "object_type": "decision"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "admit",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "authority",
+                "reading": "current"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "identity",
+                "reading": "confirmed"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "generation",
+                "reading": "current"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "integrity",
+                "reading": "verified"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "recovery",
+                "reading": "clear"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        },
+        {
+          "id": "qualify",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "binding",
+                "reading": "absent"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "capacity",
+                "reading": "both"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        },
+        {
+          "id": "reuse",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "binding",
+                "reading": "compatible"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "inventory",
+                "reading": "match"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        },
+        {
+          "id": "requalify",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "binding",
+                "reading": "compatible"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "inventory",
+                "reading": "changed"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "retry",
+                "reading": "available"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "capacity",
+                "reading": "both"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "assert": {
+            "fact_type": "allowed",
+            "bind": {
+              "decision": "$decision"
+            }
+          }
+        }
+      ],
+      "frame": {
+        "modality": "alethic"
+      },
+      "dynamic_rules": [],
+      "source": "user-supplied",
+      "status": "confirmed",
+      "provenance": {
+        "added_at_step": "7d"
+      }
+    },
+    {
+      "id": "codex_qualification_publication",
+      "reading": "{Decision} is allowed",
+      "parameters": [
+        {
+          "name": "decision",
+          "object_type": "decision"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "publish",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "producer",
+                "reading": "owned"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "generation",
+                "reading": "current"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "identity",
+                "reading": "confirmed"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "terminal",
+                "reading": "completed"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "journal",
+                "reading": "observed"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "minimum_observations",
+                "reading": "1"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "issues",
+                "reading": "0"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "write",
+                "reading": "none"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "model",
+                "reading": "same"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "ledger",
+                "reading": "reconciled"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        },
+        {
+          "id": "withhold",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "attempt",
+                "reading": "failed"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        },
+        {
+          "id": "hold",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "attempt",
+                "reading": "uncertain"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "assert": {
+            "fact_type": "allowed",
+            "bind": {
+              "decision": "$decision"
+            }
+          }
+        }
+      ],
+      "frame": {
+        "modality": "alethic"
+      },
+      "dynamic_rules": [],
+      "source": "user-supplied",
+      "status": "confirmed",
+      "provenance": {
+        "added_at_step": "7d"
+      }
+    }
+  ]
+}

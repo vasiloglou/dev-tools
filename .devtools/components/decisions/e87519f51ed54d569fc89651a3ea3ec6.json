@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Exercise installed measured admission and refusal through the existing parity probe.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "c716be22703145099bc6d3366dbdcbeb",
+    "822dc19f71db46d8934031b6d076468a"
+  ],
+  "version": 1,
+  "id": "e87519f51ed54d569fc89651a3ea3ec6"
+}

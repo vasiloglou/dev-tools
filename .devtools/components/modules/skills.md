@@ -288,70 +288,111 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Blocked` | class(Exception) | 48 | A public, redacted pending condition. |
-| `BudgetStop` | class(Blocked) | 52 | The milestone needs an owner decision before further paid work. |
-| `ConfigurationDrift` | class(Blocked) | 56 | Only verified, disabled configurations can reach this comparison. |
-| `admits(operation, group, **facts)` | function | 79 | Evaluate the generated positive ground requirements at this boundary. |
-| `Compatibility` | class(Blocked) | 102 | (no docstring) |
-| `time_left(deadline)` | function | 108 | (no docstring) |
-| `identity(executable)` | function | 115 | (no docstring) |
-| `unchanged(executable, original)` | function | 128 | (no docstring) |
-| `require_stable(same)` | function | 136 | (no docstring) |
-| `run_probe(argv, env, deadline, budget)` | function | 141 | (no docstring) |
-| `export_codex(executable, deadline, expected_version)` | function | 176 | Transfer ownership of a completed private export to the reader. |
-| `export_schema(executable, original, home, deadline, expected_version)` | function | 191 | (no docstring) |
-| `probe_codex(executable, *, deadline, expected_version)` | function | 236 | (no docstring) |
-| `unique_object(pairs)` | function | 247 | (no docstring) |
-| `finite(value)` | function | 259 | (no docstring) |
-| `read_protocol(directory, *, deadline)` | function | 266 | Consume a private export, or inspect a completed directory without taking ownership. |
-| `schema_files(directory, deadline)` | function | 274 | Read every file once. Schema links are document-local and never open paths. |
-| `resolve_shape(doc, shape)` | function | 316 | (no docstring) |
-| `methods(doc)` | function | 341 | (no docstring) |
-| `Incompatible` | class(Exception) | 390 | A consumed schema cannot establish its required contract. |
-| `expect(ok)` | function | 394 | (no docstring) |
-| `StatusMismatch` | class(Incompatible) | 399 | The server has a different lifecycle vocabulary. |
-| `options(shape)` | function | 403 | (no docstring) |
-| `properties(shape)` | function | 412 | (no docstring) |
-| `project(doc, node, pattern, outbound, *, depth)` | function | 419 | Return a comparable semantic projection or reject a missing guarantee. |
-| `check_envelope(doc, envelope)` | function | 547 | (no docstring) |
-| `contract(doc, envelope, standalone, pattern, outbound, request)` | function | 559 | (no docstring) |
-| `protocol_facts(docs)` | function | 579 | (no docstring) |
-| `require(ok, correction)` | function | 619 | (no docstring) |
-| `at_checkout(repo, branch, project, *, directory)` | function | 629 | (no docstring) |
-| `outside_git(directory)` | function | 647 | (no docstring) |
-| `safe_name(name)` | function | 655 | (no docstring) |
-| `validate(route, work)` | function | 683 | (no docstring) |
-| `check_directories(route, roots)` | function | 701 | (no docstring) |
-| `replace_file(root, relative, data, authorize_edit)` | function | 712 | Replace at an anchored parent descriptor, including across authority rechecks. |
-| `save(state, book)` | function | 779 | (no docstring) |
-| `budget_balance(book, action)` | function | 783 | Count every reservation, including interrupted work. Never refund an uncertain launch. |
-| `milestone_usage(route)` | function | 801 | Return only aggregate charges and remaining authority to the trusted supervisor. |
-| `capacity(book)` | function | 811 | Every attempt consumes a startup. Older grants charge every attempt as a turn too. |
-| `ledger(state, limit, *, settling, max_startups, budget)` | function | 819 | (no docstring) |
-| `Peer` | class | 912 | Nonblocking newline framing with one deadline across all reads and writes. |
-| `Peer.ready(self, write)` | method | 924 | (no docstring) |
-| `Peer.send(self, message)` | method | 931 | (no docstring) |
-| `Peer.read(self)` | method | 941 | (no docstring) |
-| `Peer.call(self, method, **params)` | method | 955 | (no docstring) |
-| `connect(cli, repo, env, deadline)` | function | 975 | (no docstring) |
-| `catalog(peer, method, **params)` | function | 997 | (no docstring) |
-| `feature_list(peer, session)` | function | 1011 | (no docstring) |
-| `server_list(peer, session, discovered)` | function | 1023 | (no docstring) |
-| `agreement(observed, expected)` | function | 1038 | (no docstring) |
-| `trace_ready(trace, route, session)` | function | 1042 | Return false only for an absent rollout or an unfinished first line. |
-| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 1067 | (no docstring) |
-| `write_request(peer, message, event, work, authorize_now)` | function | 1133 | (no docstring) |
-| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 1146 | (no docstring) |
-| `route_digest(route, project, cli, inode, mtime_ns)` | function | 1236 | (no docstring) |
-| `route_id(route, cli, project)` | function | 1241 | (no docstring) |
-| `check_location(route, project)` | function | 1246 | (no docstring) |
-| `check_audit(receipt, number, row)` | function | 1251 | (no docstring) |
-| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 1260 | (no docstring) |
-| `settle(route, work, confirm, *, prior_route)` | function | 1276 | Record a trusted private audit of the exact last reservation, without dispatch. |
-| `last_attempt(rows)` | function | 1327 | A proven pre-connect refusal costs a startup but leaves drift pending. |
-| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1333 | Reserve one launch, mediate its writes and return only measured public evidence. |
-| `advance(route, selection, supervisor)` | function | 1800 | Advance one selected workflow under fresh authority in the supervisor's process. |
-| `main(argv)` | function | 1818 | (no docstring) |
+| `Blocked` | class(Exception) | 52 | A public, redacted pending condition. |
+| `BudgetStop` | class(Blocked) | 56 | The milestone needs an owner decision before further paid work. |
+| `ConfigurationDrift` | class(Blocked) | 60 | Only verified, disabled configurations can reach this comparison. |
+| `admits(operation, group, **facts)` | function | 99 | Evaluate the generated positive ground requirements at this boundary. |
+| `Compatibility` | class(Blocked) | 122 | (no docstring) |
+| `time_left(deadline)` | function | 128 | (no docstring) |
+| `identity(executable)` | function | 135 | (no docstring) |
+| `unchanged(executable, original)` | function | 148 | (no docstring) |
+| `require_stable(same)` | function | 156 | (no docstring) |
+| `run_probe(argv, env, deadline, budget)` | function | 161 | (no docstring) |
+| `export_codex(executable, deadline, expected_version)` | function | 196 | Transfer ownership of a completed private export to the reader. |
+| `export_schema(executable, original, home, deadline, expected_version)` | function | 211 | (no docstring) |
+| `probe_codex(executable, *, deadline, expected_version, with_facts)` | function | 256 | (no docstring) |
+| `unique_object(pairs)` | function | 268 | (no docstring) |
+| `finite(value)` | function | 280 | (no docstring) |
+| `read_protocol(directory, *, deadline)` | function | 287 | Consume a private export, or inspect a completed directory without taking ownership. |
+| `schema_files(directory, deadline)` | function | 295 | Read every file once. Schema links are document-local and never open paths. |
+| `resolve_shape(doc, shape)` | function | 337 | (no docstring) |
+| `methods(doc)` | function | 362 | (no docstring) |
+| `Incompatible` | class(Exception) | 411 | A consumed schema cannot establish its required contract. |
+| `expect(ok)` | function | 415 | (no docstring) |
+| `StatusMismatch` | class(Incompatible) | 420 | The server has a different lifecycle vocabulary. |
+| `options(shape)` | function | 424 | (no docstring) |
+| `properties(shape)` | function | 433 | (no docstring) |
+| `project(doc, node, pattern, outbound, *, depth)` | function | 440 | Return a comparable semantic projection or reject a missing guarantee. |
+| `check_envelope(doc, envelope)` | function | 568 | (no docstring) |
+| `contract(doc, envelope, standalone, pattern, outbound, request)` | function | 580 | (no docstring) |
+| `protocol_facts(docs)` | function | 600 | (no docstring) |
+| `require(ok, correction)` | function | 640 | (no docstring) |
+| `at_checkout(repo, branch, project, *, directory)` | function | 650 | (no docstring) |
+| `outside_git(directory)` | function | 668 | (no docstring) |
+| `safe_name(name)` | function | 676 | (no docstring) |
+| `validate(route, work)` | function | 704 | (no docstring) |
+| `check_directories(route, roots)` | function | 722 | (no docstring) |
+| `replace_file(root, relative, data, authorize_edit)` | function | 733 | Replace at an anchored parent descriptor, including across authority rechecks. |
+| `save(state, book)` | function | 800 | (no docstring) |
+| `budget_balance(book, action)` | function | 804 | Count every reservation, including interrupted work. Never refund an uncertain launch. |
+| `milestone_usage(route)` | function | 822 | Return only aggregate charges and remaining authority to the trusted supervisor. |
+| `capacity(book)` | function | 832 | Every attempt consumes a startup. Older grants charge every attempt as a turn too. |
+| `ledger(state, limit, *, settling, max_startups, budget, automatic)` | function | 840 | (no docstring) |
+| `Peer` | class | 949 | Nonblocking newline framing with one deadline across all reads and writes. |
+| `Peer.ready(self, write)` | method | 961 | (no docstring) |
+| `Peer.send(self, message)` | method | 968 | (no docstring) |
+| `Peer.read(self)` | method | 978 | (no docstring) |
+| `Peer.call(self, method, **params)` | method | 995 | (no docstring) |
+| `connect(cli, repo, env, deadline)` | function | 1015 | (no docstring) |
+| `catalog(peer, method, **params)` | function | 1037 | (no docstring) |
+| `feature_list(peer, session)` | function | 1051 | (no docstring) |
+| `server_list(peer, session, discovered)` | function | 1063 | (no docstring) |
+| `agreement(observed, expected)` | function | 1078 | (no docstring) |
+| `trace_ready(trace, route, session)` | function | 1082 | Return false only for an absent rollout or an unfinished first line. |
+| `initialize(peer)` | function | 1107 | (no docstring) |
+| `verified_thread(peer, route, qualification, previous, row, persist, *, discovered_identity)` | function | 1115 | (no docstring) |
+| `write_request(peer, message, event, work, authorize_now)` | function | 1179 | (no docstring) |
+| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now, *, dispatch)` | function | 1192 | (no docstring) |
+| `route_digest(route, project, cli, inode, mtime_ns)` | function | 1285 | (no docstring) |
+| `route_id(route, cli, project)` | function | 1290 | (no docstring) |
+| `check_location(route, project)` | function | 1295 | (no docstring) |
+| `check_audit(receipt, number, row)` | function | 1300 | (no docstring) |
+| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 1309 | (no docstring) |
+| `settle(route, work, confirm, *, prior_route)` | function | 1325 | Record a trusted private audit of the exact last reservation, without dispatch. |
+| `last_attempt(rows)` | function | 1381 | A proven pre-connect refusal costs a startup but leaves drift pending. |
+| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1387 | Reserve one launch, mediate its writes and return only measured public evidence. |
+| `QualificationBlocked` | class(Blocked) | 1599 | (no docstring) |
+| `insist(condition, reason)` | function | 1605 | (no docstring) |
+| `qualification_root()` | function | 1610 | (no docstring) |
+| `sealed(key, domain, *values)` | function | 1614 | (no docstring) |
+| `read_account(response, *, key)` | function | 1619 | (no docstring) |
+| `qualification_identity(response, route, *, key)` | function | 1643 | (no docstring) |
+| `proof_object(pairs)` | function | 1648 | (no docstring) |
+| `read_digest(value)` | function | 1653 | Decode one canonical SHA-256 field from private state. |
+| `read_qualification(body, combination, *, key)` | function | 1659 | (no docstring) |
+| `select_qualification(body, combination, facts, *, key)` | function | 1686 | (no docstring) |
+| `check_reservation(row, number, reservations)` | function | 1692 | (no docstring) |
+| `private_file(fd, directory)` | function | 1717 | (no docstring) |
+| `proof_lock(directory, name, deadline)` | function | 1725 | (no docstring) |
+| `QualificationStore` | class | 1748 | (no docstring) |
+| `QualificationStore.read(self, name)` | method | 1752 | (no docstring) |
+| `QualificationStore.current(self)` | method | 1760 | (no docstring) |
+| `QualificationStore.replace(self, name, data)` | method | 1765 | (no docstring) |
+| `QualificationStore.load(self)` | method | 1784 | (no docstring) |
+| `QualificationStore.commit(self, record)` | method | 1798 | (no docstring) |
+| `QualificationStore.lock(self, deadline)` | method | 1808 | (no docstring) |
+| `private_store(route, deadline)` | function | 1813 | (no docstring) |
+| `publish_qualification(root, record, proof, *, key, generation)` | function | 1839 | (no docstring) |
+| `current_identity(peer, route, key)` | function | 1855 | (no docstring) |
+| `proof_binding(key, original, protocol, routing)` | function | 1859 | (no docstring) |
+| `latest_attempts(rows)` | function | 1868 | (no docstring) |
+| `Admission` | class | 1872 | One precharged connection. Never keep the ledger locked over a host callback. |
+| `Admission.check(self)` | method | 1881 | (no docstring) |
+| `Admission.reserve(self)` | method | 1886 | (no docstring) |
+| `Admission.persist(self)` | method | 1920 | (no docstring) |
+| `Admission.refuse(self, status)` | method | 1931 | (no docstring) |
+| `Admission.open(self, store)` | method | 1938 | (no docstring) |
+| `Admission.owner(self, row)` | method | 1957 | (no docstring) |
+| `Admission.record(self)` | method | 1960 | (no docstring) |
+| `Admission.confirm(self)` | method | 1981 | (no docstring) |
+| `Admission.room(self, retry)` | method | 1988 | (no docstring) |
+| `Admission.thread(self, work, qualification, generation)` | method | 2000 | (no docstring) |
+| `Admission.measured(self, work, authorize, *, dispatch)` | method | 2011 | (no docstring) |
+| `Admission.qualify(self, walk, unit, record, retry, target)` | method | 2021 | (no docstring) |
+| `clear_qualification(route, supervisor)` | function | 2066 | Clear only the combination observed on this authorized connection. |
+| `matches_variant(record, inventory)` | function | 2091 | (no docstring) |
+| `advance(route, selection, supervisor)` | function | 2497 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 2515 | (no docstring) |
 
 ## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
 Components: commits.audit
@@ -1881,36 +1922,39 @@ Run the installed measured milestone controller in one reserved checkout child.
 | `write_inputs(ticket, *, checkout, evidence, before_write, created)` | function | 106 | Preflight the entire transfer, then publish only new, reserved files. |
 | `Supervisor` | class | 167 | Adapt the ordinary workflow callbacks to the currently owned unit. |
 | `Supervisor.reset(self)` | method | 183 | (no docstring) |
-| `Supervisor.usage_files(self)` | method | 192 | (no docstring) |
-| `Supervisor.measured(self)` | method | 205 | (no docstring) |
-| `Supervisor.confirm_wait(self)` | method | 216 | (no docstring) |
-| `Supervisor.undo_preparation(self)` | method | 227 | Withdraw only this unit's unchanged, untracked preparation files. |
-| `Supervisor.check_created(parent, name, original)` | method | 253 | (no docstring) |
-| `Supervisor.wait(self, reason)` | method | 260 | (no docstring) |
-| `Supervisor.permit(self, unit, stage, work, *, after)` | method | 265 | (no docstring) |
-| `Supervisor.debit(self, stage, actions)` | method | 271 | (no docstring) |
-| `Supervisor.check_pins(self)` | method | 287 | (no docstring) |
-| `Supervisor.current(self, *, audit, settling)` | method | 294 | (no docstring) |
-| `Supervisor.verify_commit(self)` | method | 303 | (no docstring) |
-| `Supervisor.exchange(self, unit)` | method | 317 | (no docstring) |
-| `Supervisor.state(self)` | method | 328 | (no docstring) |
-| `Supervisor.receipt(self, unit)` | method | 337 | (no docstring) |
-| `Supervisor.authorize(self, route, selection, unit, stage, work)` | method | 340 | (no docstring) |
-| `Supervisor.controller_capacity(self)` | method | 370 | (no docstring) |
-| `Supervisor.prepare_inputs(self, unit)` | method | 379 | (no docstring) |
-| `Supervisor.reconcile(self, unit)` | method | 427 | (no docstring) |
-| `Supervisor.work(self, unit, stage)` | method | 439 | (no docstring) |
-| `Supervisor.bind_record(self)` | method | 449 | (no docstring) |
-| `Supervisor.review(self, stage, unit)` | method | 474 | (no docstring) |
-| `Supervisor.stage(self, stage, unit, proof)` | method | 482 | (no docstring) |
-| `PhaseSupervisor` | class(Supervisor) | 510 | Keep one native roadmap selection and its capture for this attempt. |
-| `PhaseSupervisor.current(self, *, audit, settling)` | method | 534 | (no docstring) |
-| `PhaseSupervisor.state(self)` | method | 553 | (no docstring) |
-| `PhaseSupervisor.authorize(self, route, selection, unit, stage, work)` | method | 556 | (no docstring) |
-| `PhaseSupervisor.reconcile(self, unit)` | method | 575 | (no docstring) |
-| `PhaseSupervisor.review(self, stage, unit)` | method | 582 | (no docstring) |
-| `PhaseSupervisor.stage(self, stage, unit, proof)` | method | 587 | (no docstring) |
-| `advance_worker(ticket, *, route, selection, supervisor)` | function | 618 | Return the child's disposition. Only confirmed stop can release its slot. |
+| `Supervisor.usage_files(self)` | method | 193 | (no docstring) |
+| `Supervisor.measured(self)` | method | 206 | (no docstring) |
+| `Supervisor.confirm_wait(self)` | method | 217 | (no docstring) |
+| `Supervisor.undo_preparation(self)` | method | 228 | Withdraw only this unit's unchanged, untracked preparation files. |
+| `Supervisor.check_created(parent, name, original)` | method | 254 | (no docstring) |
+| `Supervisor.wait(self, reason)` | method | 261 | (no docstring) |
+| `Supervisor.permit(self, unit, stage, work, *, after)` | method | 266 | (no docstring) |
+| `Supervisor.debit(self, stage, actions)` | method | 272 | (no docstring) |
+| `Supervisor.check_pins(self)` | method | 288 | (no docstring) |
+| `Supervisor.current(self, *, audit, settling)` | method | 295 | (no docstring) |
+| `Supervisor.verify_commit(self)` | method | 304 | (no docstring) |
+| `Supervisor.exchange(self, unit)` | method | 318 | (no docstring) |
+| `Supervisor.state(self)` | method | 329 | (no docstring) |
+| `Supervisor.receipt(self, unit)` | method | 338 | (no docstring) |
+| `Supervisor.authorize(self, route, selection, unit, stage, work)` | method | 341 | (no docstring) |
+| `Supervisor.qualification_status(self, outcome, reason)` | method | 375 | (no docstring) |
+| `Supervisor.preview_work(self, unit, stage)` | method | 378 | (no docstring) |
+| `Supervisor.prepare_authorized(self, unit, reservation)` | method | 383 | (no docstring) |
+| `Supervisor.controller_capacity(self)` | method | 389 | (no docstring) |
+| `Supervisor.prepare_inputs(self, unit)` | method | 404 | (no docstring) |
+| `Supervisor.reconcile(self, unit)` | method | 452 | (no docstring) |
+| `Supervisor.work(self, unit, stage)` | method | 470 | (no docstring) |
+| `Supervisor.bind_record(self)` | method | 480 | (no docstring) |
+| `Supervisor.review(self, stage, unit)` | method | 505 | (no docstring) |
+| `Supervisor.stage(self, stage, unit, proof)` | method | 513 | (no docstring) |
+| `PhaseSupervisor` | class(Supervisor) | 541 | Keep one native roadmap selection and its capture for this attempt. |
+| `PhaseSupervisor.current(self, *, audit, settling)` | method | 565 | (no docstring) |
+| `PhaseSupervisor.state(self)` | method | 584 | (no docstring) |
+| `PhaseSupervisor.authorize(self, route, selection, unit, stage, work)` | method | 587 | (no docstring) |
+| `PhaseSupervisor.reconcile(self, unit)` | method | 608 | (no docstring) |
+| `PhaseSupervisor.review(self, stage, unit)` | method | 615 | (no docstring) |
+| `PhaseSupervisor.stage(self, stage, unit, proof)` | method | 620 | (no docstring) |
+| `advance_worker(ticket, *, route, selection, supervisor)` | function | 651 | Return the child's disposition. Only confirmed stop can release its slot. |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool

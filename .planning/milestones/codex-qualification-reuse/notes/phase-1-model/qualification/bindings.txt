@@ -1,0 +1,14 @@
+# Generated from codex-qualification-reuse/notes/phase-1-model/qualification/model.orm.yaml.
+DECISIONS.update({
+    "codex_qualification_reuse": {
+        "admit": {"authority": "current", "identity": "confirmed", "generation": "current", "integrity": "verified", "recovery": "clear"},
+        "qualify": {"binding": "absent", "capacity": "both"},
+        "reuse": {"binding": "compatible", "inventory": "match"},
+        "requalify": {"binding": "compatible", "inventory": "changed", "retry": "available", "capacity": "both"},
+    },
+    "codex_qualification_publication": {
+        "publish": {"producer": "owned", "generation": "current", "identity": "confirmed", "terminal": "completed", "journal": "observed", "minimum_observations": "1", "issues": "0", "write": "none", "model": "same", "ledger": "reconciled"},
+        "withhold": {"attempt": "failed"},
+        "hold": {"attempt": "uncertain"},
+    },
+})

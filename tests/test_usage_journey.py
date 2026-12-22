@@ -18,6 +18,7 @@ GUIDE = "skills/coders/SKILL.md"
 SUCCESS = "Public reports are consistent. The supervisor must verify the private observations."
 REFUSAL = "Check both redacted reports against the phase 4 trial card and retry."
 SUPPORT = (
+    "On first use the supervisor qualifies Codex automatically. Later sessions and branches can reuse that result for the same CLI version, user, workspace and model.",
     "Use a protocol-checked Codex CLI with a trusted supervisor in the target checkout. Require measured qualification before implementation.",
     "The owner chat can stay in its original checkout. Native Desktop hook delivery and unattended Claude Code remain unverified.",
     "If qualification fails, leave the gate pending. The owner can explicitly select manual capture.",

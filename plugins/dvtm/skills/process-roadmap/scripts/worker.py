@@ -181,6 +181,7 @@ class Supervisor:
         self.reset()
 
     def reset(self):
+        self.held = None
         self.inputs_ready = False
         self.created = {}
         self.pins = {}
@@ -350,11 +351,15 @@ class Supervisor:
         self.current()
         self.permit(unit, stage, work)
         if work is not None:
-            dispatch.need(self.inputs_ready and stage in ("implementation", "repair", "recovery", "requalification")
+            qualifying = stage in ("qualification", "requalification")
+            dispatch.need((self.inputs_ready or qualifying) and stage in (
+                          "implementation", "repair", "recovery", "qualification", "requalification")
+                          and (not qualifying or work["purpose"] == "qualification" and not work["files"])
                           and unit == work["phase"] and self.t["slug"] == work["milestone"],
                           "implementation", dispatch.Held)
             files = work["files"]
-            self.owner.scope(files)
+            if files:
+                self.owner.scope(files)
             for path in files:
                 dispatch.need(all(not road.overlap(path, pinned) for pinned in (*self.pins, self.record)),
                               "protected evidence", dispatch.Held)
@@ -367,10 +372,30 @@ class Supervisor:
             self.debit(stage, actions)
         return True
 
+    def qualification_status(self, outcome, reason):
+        self.host.qualification_status(outcome, reason)
+
+    def preview_work(self, unit, stage):
+        self.current(audit=True)
+        dispatch.need(unit == self.t["unit"], "unit order", dispatch.Held)
+        return self.host.preview_work(unit, stage)
+
+    def prepare_authorized(self, unit, reservation):
+        dispatch.need(unit == self.t["unit"] and reservation, "unit order", dispatch.Held)
+        self.held = reservation
+        if not self.inputs_ready:
+            self.prepare_inputs(unit)
+
     def controller_capacity(self):
         state = Path(self.route["state"])
         with self.api.ledger(state, self.route["max_turns"], settling=True) as book:
             rows = book["attempts"]
+            if self.held is not None:
+                dispatch.need(book["version"] == 2 and rows and rows[-1]["reservation"] == self.held
+                              and rows[-1]["status"] == "reserved" and rows[-1]["journal"] == "implementation.json"
+                              and all(r["status"] not in self.api.INCONCLUSIVE for r in rows[:-1]),
+                              "controller", dispatch.Held)
+                return
             dispatch.need(not any(row["status"] in self.api.INCONCLUSIVE for row in rows),
                           "uncertain capture", dispatch.Held)
             if not self.api.capacity(book):
@@ -433,7 +458,13 @@ class Supervisor:
         result = self.host.reconcile(unit)
         dispatch.need(result is True, "receipt", dispatch.Held)
         if not self.inputs_ready:
-            self.prepare_inputs(unit)
+            state = Path(self.route["state"])
+            legacy = False
+            if (state / "controller.lock").exists():
+                with self.api.ledger(state, self.route["max_turns"], settling=True) as book:
+                    legacy = book["version"] == 1
+            if unit is None or legacy:
+                self.prepare_inputs(unit)
         return True
 
     def work(self, unit, stage):
@@ -562,7 +593,9 @@ class PhaseSupervisor(Supervisor):
         self.current(audit=work is None)
         self.permit(unit, stage, work)
         if work is not None:
-            dispatch.need(stage in ("implementation", "repair", "recovery", "requalification")
+            dispatch.need(stage in ("implementation", "repair", "recovery", "qualification", "requalification")
+                          and (stage not in ("qualification", "requalification") or
+                               work["purpose"] == "qualification" and not work["files"])
                           and work["milestone"] == "roadmap." + unit
                           and work["phase"] == "phase-" + unit.split(".")[0]
                           and all(road.inside(self.t["product"], road.path_name(p, scope=True))

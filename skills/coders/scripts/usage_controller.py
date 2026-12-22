@@ -3,10 +3,14 @@
 
 import argparse
 import fcntl
+import hashlib
+import hmac
 import json
+import pwd
 import math
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 import re
 import runpy
 import secrets
@@ -35,7 +39,7 @@ LOCAL_FEATURES = {"shell_tool", "unified_exec", "credential_masking", "safe_imag
 PINNED_STAGES = dict.fromkeys(("terminal_resize_reflow", "worktrees", "tool_search_always_defer_mcp_tools",
                                "resize_all_images", "item_ids", "realtime_conversation", "tui_app_server"), "removed")
 PINNED_STAGES["daemon_updates"] = "stable"
-INCONCLUSIVE = {"reserved", "starting", "uncertain"}
+INCONCLUSIVE = {"discovering", "reserved", "starting", "uncertain"}
 AUDIT_FLAGS = {"driver_stopped", "effects_known", "spend_reconciled", "files_audited", "authorized"}
 ROUTE = set("repo branch executable version model state trace_root producer max_turns timeout reviews".split())
 WORK = set("milestone phase purpose prompt files reviews".split())
@@ -74,6 +78,22 @@ DECISIONS = {
         "proof": {"turn": "equal", "terminal": "completed", "error": "absent", "minimum_observations": "1", "issues": "0", "model": "equal"},
     },
 }
+
+
+# Generated from codex-qualification-reuse/notes/phase-1-model/qualification/model.orm.yaml.
+DECISIONS.update({
+    "codex_qualification_reuse": {
+        "admit": {"authority": "current", "identity": "confirmed", "generation": "current", "integrity": "verified", "recovery": "clear"},
+        "qualify": {"binding": "absent", "capacity": "both"},
+        "reuse": {"binding": "compatible", "inventory": "match"},
+        "requalify": {"binding": "compatible", "inventory": "changed", "retry": "available", "capacity": "both"},
+    },
+    "codex_qualification_publication": {
+        "publish": {"producer": "owned", "generation": "current", "identity": "confirmed", "terminal": "completed", "journal": "observed", "minimum_observations": "1", "issues": "0", "write": "none", "model": "same", "ledger": "reconciled"},
+        "withhold": {"attempt": "failed"},
+        "hold": {"attempt": "uncertain"},
+    },
+})
 
 
 def admits(operation, group, **facts):
@@ -233,7 +253,7 @@ def export_schema(executable, original, home, deadline, expected_version):
     return version
 
 
-def probe_codex(executable, *, deadline, expected_version=None):
+def probe_codex(executable, *, deadline, expected_version=None, with_facts=False):
     deadline = min(deadline, time.monotonic() + 10)
     directory, original, version = export_codex(executable, deadline, expected_version)
     facts = read_protocol(directory, deadline=deadline)
@@ -241,7 +261,8 @@ def probe_codex(executable, *, deadline, expected_version=None):
         if not admits("codex_protocol", group, **observations):
             raise Compatibility(group)
     time_left(deadline)
-    return original[0], original, version
+    result = original[0], original, version
+    return (*result, facts) if with_facts else result
 
 
 def unique_object(pairs):
@@ -786,7 +807,7 @@ def budget_balance(book, action=None):
     limits = budget["limits"]
     # A confirmed pre-dispatch refusal uses only its approved startup slot.
     attempts = [r["purpose"] for r in book["attempts"]
-                if not (r.get("charge") == "startup" and r["status"] == "refused")] + budget["actions"]
+                if not (r.get("charge") == "startup" and r["status"] in ("refused", "cleared"))] + budget["actions"]
     used = dict(implementation=attempts.count("implementation"), recovery=attempts.count("recovery"),
                 review=attempts.count("review"), seconds=int(time.time() - budget["start"]))
     costs = limits["costs"]
@@ -816,7 +837,7 @@ def capacity(book):
 
 
 @contextmanager
-def ledger(state, limit, *, settling=False, max_startups=None, budget=None):
+def ledger(state, limit, *, settling=False, max_startups=None, budget=None, automatic=False):
     lock = state / "controller.lock"
     fd = os.open(lock, (0 if settling else os.O_CREAT) | os.O_NOFOLLOW | os.O_RDWR, 0o600)
     with os.fdopen(fd, "rb+") as stream:
@@ -836,7 +857,7 @@ def ledger(state, limit, *, settling=False, max_startups=None, budget=None):
             stream.write(b"1")
             stream.flush()
             os.fsync(stream.fileno())
-            book = dict(version=1, limit=limit, attempts=[])
+            book = dict(version=2 if automatic else 1, limit=limit, attempts=[])
             if budget is not None:
                 book["budget"] = dict(limits=deepcopy(budget), start=time.time(), actions=[])
             if max_startups is not None:
@@ -845,7 +866,8 @@ def ledger(state, limit, *, settling=False, max_startups=None, budget=None):
         else:
             require(marker == b"1", "Inspect the retained launch marker.")
             book = history.decode((state / "controller.json").read_bytes())
-        require(book.keys() - {"max_startups", "budget"} == {"version", "limit", "attempts"} and book["version"] == 1
+        require(book.keys() - {"max_startups", "budget"} == {"version", "limit", "attempts"} and type(book["version"]) is int
+                and book["version"] in (1, 2) and (settling or book["version"] == (2 if automatic else 1))
                 and type(book.get("max_startups", 1)) is int and book.get("max_startups", 1) > 0
                 and type(book["limit"]) is int and type(book["attempts"]) is list,
                 "Inspect the retained launch ledger.")
@@ -857,7 +879,20 @@ def ledger(state, limit, *, settling=False, max_startups=None, budget=None):
                 key = (name, run["id"])
                 require(key not in runs, "Reconcile duplicate journal records.")
                 runs[key] = run
+        reservations = set()
         for number, row in enumerate(book["attempts"], 1):
+            if book["version"] == 2:
+                check_reservation(row, number, reservations)
+            if book["version"] == 2 and "journal" not in row:
+                require(row["stage"] in ("implementation", "repair", "recovery", "clear")
+                        and row["purpose"] in ("implementation", "recovery", "qualification")
+                        and not {"session", "turn", "run"}.intersection(row)
+                        and ((row["status"] == "discovering" and settling and row is book["attempts"][-1]
+                              and row["charge"] == "turn") or
+                             (row["status"] in ("refused", "cleared")
+                              and row["charge"] == ("startup" if "max_startups" in book else "turn"))),
+                        "Reconcile pending discovery.")
+                continue
             require(row["journal"] in {"qualification.json", "implementation.json"}
                     and (row["purpose"] == "recovery" or row["journal"] == row["purpose"] + ".json"),
                     "Reconcile the reservation and its journal.")
@@ -905,6 +940,8 @@ def ledger(state, limit, *, settling=False, max_startups=None, budget=None):
         if not settling:
             require(book.get("budget", {}).get("limits") == budget, "Restore the original milestone budget.")
             require(book.get("max_startups") == max_startups, "Restore the original startup cap.")
+            if automatic:
+                insist(capacity(book), "capacity")
             require(capacity(book), "Controller launch cap reached.")
         yield book
 
@@ -950,7 +987,10 @@ class Peer:
             self.buffer.extend(chunk)
         line, _, rest = self.buffer.partition(b"\n")
         self.buffer = rest
-        return history.decode(line)
+        message = history.decode(line)
+        if message.get("method") == "account/updated":
+            raise QualificationBlocked("identity")
+        return message
 
     def call(self, method, **params):
         self.serial += 1
@@ -1064,17 +1104,23 @@ def trace_ready(trace, route, session):
     return True
 
 
-def verified_thread(peer, route, qualification, previous, row, persist):
+def initialize(peer):
     init = peer.call("initialize", clientInfo=dict(name="dvt_controller", version="1"),
               capabilities=dict(experimentalApi=True))
     require(isinstance(init.get("userAgent"), str) and init["userAgent"], "Unconfirmed server identity.")
     peer.send(dict(method="initialized"))
-    account = peer.call("account/read", refreshToken=False)["account"]
-    require(account["type"] == "chatgpt" and isinstance(account.get("email"), str) and account["email"],
-            "Select the approved ChatGPT account.")
-    row["account"] = history.digest(account["email"])
-    if not qualification or "requalifies" in row or (row["purpose"] == "recovery" and previous.get("account")):
-        require(previous["account"] == row["account"], "Qualify the current account.")
+
+
+
+def verified_thread(peer, route, qualification, previous, row, persist, *, discovered_identity=False):
+    if not discovered_identity:
+        initialize(peer)
+        account = peer.call("account/read", refreshToken=False)["account"]
+        require(account["type"] == "chatgpt" and isinstance(account.get("email"), str) and account["email"],
+                "Select the approved ChatGPT account.")
+        row["account"] = history.digest(account["email"])
+        if not qualification or "requalifies" in row or (row["purpose"] == "recovery" and previous.get("account")):
+            require(previous["account"] == row["account"], "Qualify the current account.")
     # The global catalog supplies override names only. Verify effective values on
     # the new thread below, including capabilities inherited from the checkout.
     allowed = LOCAL_FEATURES | PINNED_STAGES.keys()
@@ -1120,7 +1166,7 @@ def verified_thread(peer, route, qualification, previous, row, persist):
     if qualification and row["purpose"] == "qualification" and previous.get("status") == "gap":
         require(any(previous.get(k) != row[k] for k in ("route", "account", "features")),
                 "Recover the pending qualification on this route.")
-    if (not qualification or "requalifies" in row) and previous["features"] != row["features"]:
+    if not discovered_identity and (not qualification or "requalifies" in row) and previous["features"] != row["features"]:
         old = previous.get("configuration", {})
         row["drift"] = [k for k, v in row["configuration"].items() if old and old.get(k) != v]
         changed = ", ".join(row["drift"]) or "effective configuration"
@@ -1143,15 +1189,18 @@ def write_request(peer, message, event, work, authorize_now):
     peer.send(dict(id=message["id"], result=dict(success=True, contentItems=[dict(type="inputText", text="Written.")])))
 
 
-def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now):
+def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now, *, dispatch=None):
     repo, session = Path(route["repo"]), row["session"]
     binding = (journal, repo, work["milestone"], work["phase"])
     check_location(route, row["project"])
     capture.arm(*binding, "implementation")
     authorize_now()
-    row["status"] = "uncertain"
-    persist()
-    turn = peer.call("turn/start", threadId=session, input=[dict(type="text", text=work["prompt"])])["turn"]
+    def send_turn():
+        row["status"] = "uncertain"
+        persist()
+        return peer.call("turn/start", threadId=session, input=[dict(type="text", text=work["prompt"])])
+
+    turn = (dispatch(send_turn) if dispatch else send_turn())["turn"]
     require(turn["status"] == "inProgress" and turn.get("error") is None and capture.SLUG.fullmatch(turn["id"]),
             "Unconfirmed turn entry.")
 
@@ -1294,6 +1343,11 @@ def settle(route, work, confirm, *, prior_route=None):
                 raise Blocked("Private settlement confirmation unavailable.") from None
             check_audit(proof, len(rows), row)
             check_location(route, project)
+            if row["status"] == "discovering":
+                row.update(status="refused", discovery_audit=proof,
+                           charge="startup" if "max_startups" in book else "turn")
+                save(state, book)
+                return
             if "run" in row:
                 trace_root = (prior_route["route"]["trace_root"] if "branch" not in row and row["route"] != fingerprint
                               else row.get("trace_root", route["trace_root"]))
@@ -1525,6 +1579,520 @@ def _measured_proof(route, work, project, before, result):
         return dict(journal=str(journal), session=row["session"], completed=row["run"])
 
 
+# Automatic qualification uses no locations or key material from the project.
+REUSE = "codex_qualification_reuse"
+PUBLICATION = "codex_qualification_publication"
+MAX_PROOF = 1 << 20
+QUALIFY_PROMPT = "Reply ready without editing."
+ADVICE = {
+    "identity": "Confirm the signed-in user and workspace or use explicit manual qualification.",
+    "evidence": "Inspect private qualification evidence before retrying.",
+    "capacity": "Supply sufficient startup, time and work capacity.",
+    "authority": "Renew scoped supervisor authority.",
+    "pending": "Reconcile the original pending reservation.",
+    "timeout": "Retry within a fresh authorized deadline.",
+    "checkout": "Restore the approved checkout and branch.",
+    "inventory": "Stabilize the inventory or authorize a bounded requalification.",
+}
+
+
+class QualificationBlocked(Blocked):
+    def __init__(self, reason):
+        self.reason = reason
+        super().__init__(ADVICE[reason])
+
+
+def insist(condition, reason="evidence"):
+    if not condition:
+        raise QualificationBlocked(reason)
+
+
+def qualification_root():
+    return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".devtools" / "qualification-v1"
+
+
+def sealed(key, domain, *values):
+    raw = json.dumps([domain, *values], sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return hmac.digest(key, raw, "sha256").hex()
+
+
+def read_account(response, *, key):
+    account = response.get("account")
+    routing = response.get("workspaceRouting")
+    insist(type(account) is dict and account.get("type") == "chatgpt" and type(routing) is dict, "identity")
+    user, workspace = response.get("userId"), routing.get("chatgptAccountId")
+    plan, origin = account.get("planType"), routing.get("backendOrigin")
+    override = routing.get("accountRoutingOverride")
+    insist(all(type(v) is str and v.strip() == v and v and v.isprintable()
+               for v in (account.get("email"), user, workspace, plan, origin, override))
+           and override in ("NO_CONSTRAINT", "us", "us_cr")
+           and plan in ("free", "go", "plus", "pro", "prolite", "promax", "team", "self_serve_business_prolite",
+                        "self_serve_business_usage_based", "business", "ent26", "hc_consumption", "law", "finserv",
+                        "enterprise_cbp_automation", "enterprise_cbp_usage_based", "enterprise", "edu", "edu_plus",
+                        "edu_pro", "sci", "sci_plus"), "identity")
+    try:
+        endpoint = urlsplit(origin)
+        insist(endpoint.scheme == "https" and endpoint.hostname and endpoint.username is None
+               and (endpoint.port is None or endpoint.port > 0) and not any(c.isspace() for c in origin)
+               and not endpoint.fragment and not endpoint.query and endpoint.path in ("", "/"), "identity")
+    except ValueError:
+        raise QualificationBlocked("identity") from None
+    return user, workspace, sealed(key, "routing", plan, origin, override, account["email"])
+
+
+def qualification_identity(response, route, *, key):
+    user, workspace, routing = read_account(response, key=key)
+    return sealed(key, "combination", route["version"], user, workspace, route["model"]), routing
+
+
+def proof_object(pairs):
+    insist(len(dict(pairs)) == len(pairs))
+    return dict(pairs)
+
+
+def read_digest(value):
+    """Decode one canonical SHA-256 field from private state."""
+    insist(type(value) is str and len(value) == 64 and all(c in "0123456789abcdef" for c in value))
+    return value
+
+
+def read_qualification(body, combination, *, key):
+    if body is None:
+        return None
+    insist(len(body) <= MAX_PROOF)
+    data = json.loads(body.decode("utf-8"), object_pairs_hook=proof_object)
+    insist(type(data) is dict and set(data) == {
+        "version", "combination", "generation", "binding", "producer", "variants", "tag"})
+    tag = data.pop("tag")
+    insist(hmac.compare_digest(read_digest(tag), sealed(key, "record", data)))
+    read_digest(data["binding"])
+    if data["producer"] is not None:
+        read_digest(data["producer"])
+    insist(type(data["version"]) is int and data["version"] == 1 and data["combination"] == combination
+           and type(data["generation"]) is int and data["generation"] > 0
+           and type(data["variants"]) is list)
+    seen = set()
+    for variant in data["variants"]:
+        fields = ("flags", "registrations", "capabilities")
+        insist(type(variant) is dict and set(variant) == {*fields, "proof", "observations"}
+               and type(variant["observations"]) is int and variant["observations"] > 0)
+        read_digest(variant["proof"])
+        identity = tuple(read_digest(variant[k]) for k in fields)
+        insist(identity not in seen)
+        seen.add(identity)
+    return data
+
+
+def select_qualification(body, combination, facts, *, key):
+    record = read_qualification(body, combination, key=key)
+    insist(admits(REUSE, "admit", **facts))
+    return record
+
+
+def check_reservation(row, number, reservations):
+    fields = {"reservation", "route", "work_sha256", "purpose", "milestone", "phase", "repo",
+              "branch", "project", "trace_root", "model", "stage", "charge", "status"}
+    bound = {"journal", "generation", "account", "session", "features", "configuration", "trace", "turn",
+             "run", "entering", "verified", "observed", "requalifies", "drift", "binding", "settlement"}
+    insist(fields <= row.keys() <= fields | (bound if "journal" in row else {"discovery_audit"})
+           and all(type(row[k]) is str and row[k] for k in fields)
+           and re.fullmatch("[0-9a-f]{32}", row["reservation"]) and row["reservation"] not in reservations
+           and read_digest(row["work_sha256"]) and read_digest(row["route"])
+           and row["stage"] in ("implementation", "repair", "recovery", "clear")
+           and row["charge"] in ("startup", "turn"))
+    reservations.add(row["reservation"])
+    if "discovery_audit" in row:
+        original = dict(row, status="discovering", charge="turn")
+        check_audit(original.pop("discovery_audit"), number, original)
+        insist(row["status"] == "refused")
+    if "journal" in row:
+        insist(type(row["generation"]) is int and row["generation"] > 0 and read_digest(row["account"])
+               and row["stage"] != "clear")
+        if row["status"] in ("qualified", "completed"):
+            insist(type(row["observed"]) is int and row["observed"] > 0 and read_digest(row["verified"])
+                   and set(row["configuration"]) == {"flags", "registrations", "capabilities"}
+                   and all(map(read_digest, row["configuration"].values())))
+
+
+def private_file(fd, directory=False):
+    info = os.fstat(fd)
+    insist(info.st_uid == os.getuid() and
+           (stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o700 if directory else
+            stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and stat.S_IMODE(info.st_mode) == 0o600))
+
+
+@contextmanager
+def proof_lock(directory, name, deadline):
+    # Race only to create the inode. If a peer won creation, open the existing
+    # entry without creation and recheck its identity after acquiring the lock.
+    flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
+    try:
+        fd = os.open(name, flags | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory)
+    except (FileExistsError, FileNotFoundError):
+        fd = os.open(name, flags, dir_fd=directory)
+    try:
+        private_file(fd)
+        while True:
+            insist(time.monotonic() < deadline, "timeout")
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                time.sleep(0.02)
+        insist(os.path.samestat(os.fstat(fd), os.stat(name, dir_fd=directory, follow_symlinks=False)))
+        yield
+    finally:
+        os.close(fd)
+
+
+class QualificationStore:
+    def __init__(self, root, directory):
+        self.root, self.directory = root, directory
+
+    def read(self, name):
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.directory)
+        with os.fdopen(fd, "rb") as stream:
+            private_file(fd)
+            data = stream.read(MAX_PROOF + 1)
+            insist(len(data) <= MAX_PROOF)
+            return data
+
+    def current(self):
+        insist(self.root.resolve(strict=True) == self.root and
+               os.path.samestat(os.fstat(self.directory), self.root.stat()) and outside_git(self.root))
+        private_file(self.directory, True)
+
+    def replace(self, name, data):
+        self.current()
+        insist(len(data) <= MAX_PROOF)
+        tmp = secrets.token_hex(16) + ".tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=self.directory)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(fd)
+            self.current()
+            os.replace(tmp, name, src_dir_fd=self.directory, dst_dir_fd=self.directory)
+            os.fsync(self.directory)
+        finally:
+            try:
+                os.unlink(tmp, dir_fd=self.directory)
+            except FileNotFoundError:
+                pass
+
+    def load(self):
+        self.current()
+        try:
+            head = self.read(self.combo + ".head")
+        except FileNotFoundError:
+            insist(not any(n.startswith(self.combo + ".") and n.endswith(".json")
+                           for n in os.listdir(self.directory)))
+            return None
+        pointer, signature = head.decode("ascii").split(" ")
+        insist(hmac.compare_digest(signature, sealed(self.key, "head", self.combo, read_digest(pointer))))
+        body = self.read(self.combo + "." + pointer + ".json")
+        insist(history.digest(body) == pointer)
+        return body
+
+    def commit(self, record):
+        body = history.serialize(dict(record, tag=sealed(self.key, "record", record)))
+        pointer = history.digest(body)
+        name = self.combo + "." + pointer + ".json"
+        self.replace(name, body)
+        self.replace(self.combo + ".head", (pointer + " " + sealed(self.key, "head", self.combo, pointer)).encode())
+        for stale in os.listdir(self.directory):
+            if stale.startswith(self.combo + ".") and stale.endswith(".json") and stale != name:
+                os.unlink(stale, dir_fd=self.directory)
+
+    def lock(self, deadline):
+        return proof_lock(self.directory, self.combo + ".lock", deadline)
+
+
+@contextmanager
+def private_store(route, deadline):
+    root = qualification_root()
+    insist(root.is_absolute() and root.resolve() == root and
+           all(not root.is_relative_to(Path(route[k])) and not Path(route[k]).is_relative_to(root)
+               for k in ("state", "trace_root", "repo")))
+    for path in (root.parent, root):
+        if not path.exists():
+            insist(outside_git(path.parent))
+            path.mkdir(mode=0o700, exist_ok=True)
+        insist(path.resolve(strict=True) == path and path.stat().st_uid == os.getuid()
+               and not path.stat().st_mode & 0o022)
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        store = QualificationStore(root, fd)
+        store.current()
+        with proof_lock(fd, "init.lock", deadline):
+            if "key" not in os.listdir(fd):
+                insist(set(os.listdir(fd)) == {"init.lock"})
+                store.replace("key", secrets.token_bytes(32))
+            store.key = store.read("key")
+            insist(len(store.key) == 32)
+        yield store
+    finally:
+        os.close(fd)
+
+
+def publish_qualification(root, record, proof, *, key, generation):
+    row, count, producer = proof
+    insist(admits(PUBLICATION, "publish",
+                  producer="owned" if producer == record["producer"] else "foreign",
+                  generation="current" if generation == record["generation"] else "stale",
+                  identity="confirmed" if row["account"] == record["combination"] else "changed",
+                  terminal="completed" if row["status"] == "qualified" else "failed",
+                  journal="observed" if row.get("run") else "missing", minimum_observations=count,
+                  issues=0, write="none" if row["journal"] == "qualification.json" else "work",
+                  model="same", ledger="reconciled"))
+    variant = dict(row["configuration"], observations=count, proof=sealed(key, "measurement", row))
+    record["variants"].append(variant)
+    record["producer"] = None
+    root.commit(record)
+
+
+def current_identity(peer, route, key):
+    return qualification_identity(peer.call("account/read", refreshToken=False), route, key=key)
+
+
+def proof_binding(key, original, protocol, routing):
+    cli = original[0]
+    policy = [sorted(REQUIRED_OFF), sorted(LOCAL_FEATURES), PINNED_STAGES, DECISIONS,
+              CONTRACTS, QUALIFY_PROMPT, "read-only:no-network:no-tools:v1"]
+    with cli.open("rb") as stream:
+        binary = hashlib.file_digest(stream, "sha256").hexdigest()
+    return sealed(key, "binding", str(cli), list(original[1:]), binary, protocol, routing, policy)
+
+
+def latest_attempts(rows):
+    return {row["journal"]: row for row in rows if "journal" in row and row["status"] != "refused"}
+
+
+class Admission:
+    """One precharged connection. Never keep the ledger locked over a host callback."""
+
+    def __init__(self, route, project, work, stage, deadline):
+        self.route, self.project, self.work, self.stage = route, project, work, stage
+        self.state, self.deadline = Path(route["state"]), deadline
+        self.limits = route.get("milestone_budget")
+        self.row = None
+
+    def check(self):
+        check_location(self.route, self.project)
+        unchanged(self.route["executable"], self.original)
+        insist(time.monotonic() < self.deadline, "timeout")
+
+    def reserve(self):
+        route = self.route
+        self.cli, self.original, _, self.protocol = probe_codex(
+            route["executable"], deadline=self.deadline, expected_version=route["version"], with_facts=True)
+        self.check()
+        with ledger(self.state, route["max_turns"], max_startups=route.get("max_startups"),
+                    budget=self.limits, automatic=True) as book:
+            rows = book["attempts"]
+            insist(all(r["repo"] == route["repo"] and r["branch"] == route["branch"]
+                       and r["project"] == self.project for r in rows), "checkout")
+            latest = latest_attempts(rows)
+            gaps = [r for r in latest.values() if r["status"] == "gap"]
+            fingerprint = route_digest(route, self.project, self.cli, self.original[2], self.original[4])
+            if self.stage != "clear":
+                insist(bool(gaps) == (self.stage == "recovery") and all(
+                    bound_unit(r, route, self.work, self.project, fingerprint, None)
+                    and r["route"] == fingerprint for r in gaps), "pending")
+            self.recovering = gaps if self.stage == "recovery" else []
+            if self.limits:
+                insist(self.work["milestone"] == self.limits["milestone"], "authority")
+                budget_balance(book, self.work["purpose"])
+                self.deadline = min(self.deadline, time.monotonic() + book["budget"]["start"]
+                                    + self.limits["seconds"] - time.time())
+            self.before = deepcopy(rows)
+            self.row = dict(reservation=secrets.token_hex(16), route=fingerprint, status="discovering",
+                            work_sha256=history.digest(history.serialize(self.work)), purpose=self.work["purpose"],
+                            milestone=self.work["milestone"], phase=self.work["phase"], repo=route["repo"],
+                            branch=route["branch"], project=self.project, trace_root=route["trace_root"],
+                            model=route["model"], stage=self.stage, charge="turn")
+            self.book = book
+            rows.append(self.row)
+            save(self.state, book)
+            self.saved = history.serialize(book)
+
+    def persist(self):
+        # The last reservation excludes other launches. Compare the exact private
+        # bytes too, including after every callback and any concurrent settlement.
+        fd = os.open(self.state / "controller.lock", os.O_RDWR | os.O_NOFOLLOW)
+        with os.fdopen(fd, "rb") as lock:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            insist(lock.read(2) == b"1" and (self.state / "controller.json").read_bytes() == self.saved,
+                   "pending")
+            save(self.state, self.book)
+            self.saved = history.serialize(self.book)
+
+    def refuse(self, status="refused"):
+        self.row["status"] = status
+        if "max_startups" in self.book:
+            self.row["charge"] = "startup"
+        self.persist()
+
+    @contextmanager
+    def open(self, store):
+        self.reserve()
+        try:
+            self.check()
+            env = {k: os.environ[k] for k in ENV if k in os.environ}
+            with connect(self.cli, Path(self.route["repo"]), env, self.deadline) as peer:
+                self.peer = peer
+                initialize(peer)
+                self.identity = current_identity(peer, self.route, store.key)
+                store.combo, routing = self.identity
+                insist(all(r.get("account", store.combo) == store.combo for r in self.recovering), "identity")
+                self.binding = proof_binding(store.key, self.original, self.protocol, routing)
+                self.store = store
+                self.check()
+                yield self
+        finally:
+            if self.row["status"] in ("discovering", "starting", "reserved"):
+                self.refuse()
+
+    def owner(self, row):
+        return sealed(self.store.key, "producer", row["reservation"], row["route"])
+
+    def record(self):
+        store = self.store
+        self.confirm()
+        data = select_qualification(store.load(), store.combo, dict(authority="current", identity="confirmed",
+                                    generation="current", integrity="verified", recovery="clear"), key=store.key)
+        if data is None:
+            return dict(version=1, generation=1, combination=store.combo, binding=self.binding,
+                        producer=None, variants=[])
+        if data["producer"]:
+            prior = next((r for r in reversed(self.before) if self.owner(r) == data["producer"]), None)
+            insist(prior is not None, "pending")
+            if prior["status"] == "qualified" and prior.get("verified") == self.binding == data["binding"]:
+                publish_qualification(store, data, (prior, prior["observed"], self.owner(prior)),
+                                      key=store.key, generation=prior["generation"])
+            elif prior["status"] == "refused" or prior.get("settlement"):
+                data["producer"] = None
+                store.commit(data)
+            else:
+                raise QualificationBlocked("pending")
+        return data
+
+    def confirm(self):
+        self.check()
+        insist(current_identity(self.peer, self.route, self.store.key) == self.identity, "identity")
+        insist((self.state / "controller.json").read_bytes() == self.saved, "pending")
+        insist(self.store.read("key") == self.store.key)
+        self.check()
+
+    def room(self, retry):
+        book, limits = self.book, self.limits
+        if len(book["attempts"]) + 1 > book.get("max_startups", book["limit"]):
+            return False
+        if not retry and sum(r["charge"] == "turn" for r in book["attempts"]) >= book["limit"]:
+            return False
+        if limits:
+            balance = budget_balance(book)["remaining"]
+            if balance["micro_usd"] < limits["costs"]["qualification"] or not balance["seconds"]:
+                return False
+        return True
+
+    def thread(self, work, qualification, generation):
+        self.check()
+        row = self.row
+        row.update(status="reserved", purpose=work["purpose"], journal=work["purpose"] + ".json"
+                   if qualification else "implementation.json", generation=generation,
+                   account=self.identity[0], work_sha256=history.digest(history.serialize(work)))
+        self.persist()
+        self.session, self.trace = verified_thread(self.peer, self.route, qualification, {}, row, self.persist,
+                                                   discovered_identity=True)
+        insist(all(r.get("session") != self.session for r in self.before))
+
+    def measured(self, work, authorize, *, dispatch=None):
+        result = measured_turn(self.peer, self.route, work, self.row, self.trace, self.state / self.row["journal"],
+                               self.persist, authorize, dispatch=dispatch)
+        self.confirm()
+        self.row.update(status=result["status"], verified=self.binding, observed=result["observed"])
+        self.persist()
+        with ledger(self.state, self.route["max_turns"], settling=True) as book:
+            insist(book["attempts"] == self.before + [self.row])
+        return result
+
+    def qualify(self, walk, unit, record, retry, target):
+        store = self.store
+        work = dict(self.work, purpose="qualification", prompt=QUALIFY_PROMPT, files=[], reviews=0)
+        stage = "requalification" if retry else "qualification"
+        enough = self.room(retry)
+        if retry:
+            insist(admits(REUSE, "requalify", binding="compatible", inventory="changed",
+                          retry="available" if target else "missing", capacity="both" if enough else "low"),
+                    "capacity")
+
+        else:
+            insist(admits(REUSE, "qualify", binding="absent", capacity="both" if enough else "low"), "capacity")
+
+        def authorized(parent=None):
+            walk.authorize(unit, stage, work)
+            self.check()
+
+        authorized()
+        if retry:
+            self.row.update(requalifies=self.row["work_sha256"], charge="startup")
+        self.thread(work, True, record["generation"])
+        if target:
+            insist(target == self.row["configuration"], "inventory")
+        producer = self.owner(self.row)
+        record["producer"] = producer
+        store.commit(record)
+
+        def submit(send_turn):
+            self.confirm()
+            return send_turn()
+
+        try:
+            result = self.measured(work, authorized, dispatch=submit)
+        except Exception:
+            if self.row["status"] in ("gap", "reserved") and admits(PUBLICATION, "withhold", attempt="failed"):
+                record["producer"] = None
+                store.commit(record)
+            else:
+                insist(admits(PUBLICATION, "hold", attempt="uncertain"))
+            raise
+        self.confirm()
+        publish_qualification(store, record, (self.row, result["observed"], producer),
+                              key=store.key, generation=self.row["generation"])
+
+
+def clear_qualification(route, supervisor):
+    """Clear only the combination observed on this authorized connection."""
+    try:
+        _progress_route(route, True)
+        project = at_checkout(Path(route["repo"]), route["branch"])
+        check_directories(route, history.worktree_roots(Path(route["repo"])))
+        insist(supervisor.authorize_clear(deepcopy(route), "discovery") is True, "authority")
+        work = dict(milestone=route.get("milestone_budget", {}).get("milestone", "clear"),
+                    phase="phase-1", purpose="qualification")
+        deadline = time.monotonic() + route["timeout"]
+        admission = Admission(route, project, work, "clear", deadline)
+        with private_store(route, deadline) as store, admission.open(store), store.lock(admission.deadline):
+            record = admission.record()
+            insist(supervisor.authorize_clear(deepcopy(route), "clear-qualification") is True, "authority")
+            admission.confirm()
+            record.update(generation=record["generation"] + 1, variants=[])
+            store.commit(record)
+            admission.refuse("cleared")
+            return {"status": "cleared"}
+    except QualificationBlocked:
+        raise
+    except Exception:
+        raise QualificationBlocked("evidence") from None
+
+
+def matches_variant(record, inventory):
+    equal = any(all(item[k] == value for k, value in inventory.items()) for item in record["variants"])
+    return admits(REUSE, "reuse", binding="compatible", inventory="match" if equal else "changed")
+
+
 class _Progress:
     """Run one approved walk. Durable checkpoints and all workflow effects belong to the host."""
 
@@ -1730,13 +2298,142 @@ class _Progress:
         self.eligible(repair=None if stage == "repair" else False)
         return evidence
 
-    def phase(self, unit):
-        for stage in ("prepare", "ready"):
-            self.effect(unit, stage)
-        evidence = self.worker(unit, "recovery" if self.state()["recovery"] else "implementation")
+    def notice(self, outcome, reason):
+        try:
+            self.host.qualification_status(outcome, reason)
+        except Exception:
+            raise QualificationBlocked("evidence") from None
+
+    def automatic(self, unit, stage, prepare):
+        try:
+            return self.supervised(unit, stage, prepare)
+        except Exception as exc:
+            reason = (exc.reason if isinstance(exc, QualificationBlocked) else
+                      "capacity" if isinstance(exc, BudgetStop) else
+                      "authority" if isinstance(exc, Blocked) else "evidence")
+            self.notice("blocked", reason)
+            raise QualificationBlocked(reason) from None
+
+    def supervised(self, unit, stage, prepare):
+        preview = deepcopy(self.host.preview_work(unit, stage))
+        insist((preview["milestone"], preview["phase"]) == self.binding(unit)
+               and preview["purpose"] == ("recovery" if stage == "recovery" else "implementation"), "authority")
+        validate(self.route, preview)
+        deadline = time.monotonic() + self.route["timeout"]
+        self.authorize(unit, "work-intent")
+        self.authorize(unit, "discovery")
+        self.eligible(repair=stage == "repair")
+        with private_store(self.route, deadline) as store:
+            with self.admit(unit, stage, preview, store, deadline=deadline) as attempt:
+                bind = getattr(self.host, "prepare_authorized", None)
+                if callable(bind):
+                    bind(unit, attempt.row["reservation"])
+                if prepare:
+                    prepare()
+                work = deepcopy(self.host.work(unit, stage))
+                insist(history.serialize(work) == history.serialize(preview), "authority")
+                require(self.host.reconcile(unit) is True, "Reconcile the workflow before dispatch.")
+
+                def authorized(parent=None):
+                    self.authorize(unit, stage, work)
+                    self.eligible(repair=stage == "repair")
+                    attempt.check()
+                    if parent is not None and parent != Path(self.route["repo"]):
+                        at_checkout(Path(self.route["repo"]), self.route["branch"], self.project, directory=parent)
+
+                def submit(send_turn):
+                    with store.lock(attempt.deadline):
+                        current = attempt.record()
+                        insist(current["generation"] == attempt.row["generation"]
+                               and current["binding"] == attempt.binding
+                               and matches_variant(current, attempt.row["configuration"]), "evidence")
+                        attempt.confirm()
+                        return send_turn()
+
+                authorized()
+                result = attempt.measured(work, authorized, dispatch=submit)
+        evidence = self.route, work, self.project, attempt.before, result
+        _measured_proof(*evidence)
+        if stage == "recovery":
+            self.expected_recovery = False
+        self.eligible(repair=None if stage == "repair" else False)
+        return evidence
+
+    @contextmanager
+    def admit(self, unit, stage, preview, store, *, deadline):
+        expected = None
+        performed = False
+        for _ in range(3):
+            self.authorize(unit, "discovery")
+            attempt = Admission(self.route, self.project, preview, stage, deadline)
+            with attempt.open(store):
+                deadline = attempt.deadline
+                with store.lock(deadline):
+                    record = attempt.record()
+                    key = attempt.row["work_sha256"]
+                    previous = attempt.before
+                    identity = (attempt.identity, attempt.binding, record["generation"])
+                    insist(expected is None or expected == identity, "identity")
+                    retry = next((r for r in reversed(previous) if r.get("work_sha256") == key and
+                                  r.get("drift") and r["status"] == "refused"), None)
+                    retried = any(r.get("requalifies") == key for r in previous)
+                    if retry:
+                        insist(retry.get("account") == store.combo and retry["route"] == attempt.row["route"]
+                               and retry.get("binding") == attempt.binding
+                               and retry["generation"] == record["generation"], "identity")
+                    invalid = record["binding"] != attempt.binding
+                    if invalid:
+                        self.notice("invalidated", "binding")
+                        record.update(binding=attempt.binding, variants=[], generation=record["generation"] + 1)
+                        store.commit(record)
+                    if not record["variants"]:
+                        insist(not performed and not retry, "pending")
+                        attempt.qualify(self, unit, record, False, None)
+                        expected = attempt.identity, attempt.binding, record["generation"]
+                        performed = True
+                        self.notice("performed", "binding" if invalid else
+                                    "cleared" if record["generation"] > 1 else "first-use")
+                        continue
+                    expected = identity
+                    if retry and not retried and not matches_variant(record, retry["configuration"]):
+                        insist("max_startups" in self.route, "inventory")
+                        attempt.qualify(self, unit, record, True, retry["configuration"])
+                        performed = True
+                        self.notice("performed", "inventory")
+                        continue
+                    attempt.thread(preview, False, record["generation"])
+                    inventory = attempt.row["configuration"]
+                    if not matches_variant(record, inventory):
+                        insist(not retried and not performed and retry is None, "inventory")
+                        attempt.row.update(drift=[k for k in inventory if inventory[k] != record["variants"][-1][k]],
+                                           binding=attempt.binding)
+                        attempt.refuse()
+                        self.notice("invalidated", "inventory")
+                        insist("max_startups" in self.route and len(previous) + 3 <= self.route["max_startups"],
+                               "capacity")
+                        continue
+                if not performed:
+                    self.notice("reused", "match")
+                yield attempt
+                return
+        raise QualificationBlocked("inventory")
+
+    def phase(self, unit, *, first):
+        def prepare():
+            if first and not self.roadmap:
+                self.effect(None, "plan")
+            for stage in ("prepare", "ready"):
+                self.effect(unit, stage)
+
+        action = "recovery" if self.state()["recovery"] else "implementation"
+        if self.auto:
+            evidence = self.automatic(unit, action, prepare)
+        else:
+            prepare()
+            evidence = self.worker(unit, action)
         self.effect(unit, "gates")
         if self.verify["review"] and self.effect(unit, "diff")["repair"]:
-            evidence = self.worker(unit, "repair")
+            evidence = self.automatic(unit, "repair", None) if self.auto else self.worker(unit, "repair")
             self.effect(unit, "affected-gates")
 
         if self.verify["refactoring"]:
@@ -1751,8 +2448,10 @@ class _Progress:
 
     def run(self):
         self.authorize(None, "admission")
+        self.auto = self.verify["capture"]
         if self.verify["capture"] and (Path(self.route["state"]) / "controller.lock").exists():
             with ledger(Path(self.route["state"]), self.route["max_turns"], settling=True) as book:
+                self.auto = book["version"] == 2
                 limits = self.route.get("milestone_budget")
                 require(book.get("budget", {}).get("limits") == limits
                         and (not limits or limits["milestone"] == self.selection["milestone"]),
@@ -1778,11 +2477,9 @@ class _Progress:
             self.authorize(unit, "admission")
             require(self.host.reconcile(unit) is True, "Reconcile the pending workflow effects.")
             pending = self.eligible()
-            if self.verify["capture"]:
+            if self.verify["capture"] and not self.auto:
                 self.runway(unit, pending["recovery"])
-            if index == 0 and not self.roadmap:
-                self.effect(None, "plan")
-            self.phase(unit)
+            self.phase(unit, first=index == 0)
         if not self.roadmap and not direct:
             self.boundary = "close-reconciliation"
             require(self.host.reconcile(None) is True, "Reconcile the close checkpoint.")
@@ -1806,7 +2503,7 @@ def advance(route, selection, supervisor):
         return dict(status="completed")
     except BudgetStop:
         raise Blocked(f"Milestone budget exhausted at {walk.boundary}. Escalate unresolved blockers.") from None
-    except ConfigurationDrift:
+    except (ConfigurationDrift, QualificationBlocked):
         raise
     except Compatibility as problem:
         raise Blocked(REASONS[problem.reason]) from None

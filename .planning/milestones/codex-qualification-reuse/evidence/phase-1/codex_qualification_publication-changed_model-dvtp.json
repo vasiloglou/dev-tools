@@ -1,0 +1,10 @@
+{
+  "decision": "codex_qualification_publication",
+  "challenge": "changed_model",
+  "input": "b9fdfae1857362591c611834ece9014007c90e325ef4eafb92911a9532c37752",
+  "model": "4fef89b00c5ccc73b8ab2a0f827a20e879e0e3bb7067e44dbf2f23e92645903a",
+  "result": {
+    "exit": 1,
+    "output": false
+  }
+}

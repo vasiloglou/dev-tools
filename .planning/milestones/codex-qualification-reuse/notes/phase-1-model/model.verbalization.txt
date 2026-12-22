@@ -1,0 +1,24 @@
+=== Header ===
+Complete deterministic ORM review; version=2 model_id=null source={"kind":"codebase"}
+
+=== Object Types ===
+[object-type:decision] Decision is a value of type String. canonical={"id":"decision","kind":"value","name":"Decision","primitive":"String"}
+[object-type:reading] Reading is a value of type String. canonical={"id":"reading","kind":"value","name":"Reading","primitive":"String"}
+[object-type:signal] Signal is a value of type String. canonical={"id":"signal","kind":"value","name":"Signal","primitive":"String"}
+
+=== Fact Types ===
+[fact-type:allowed] Decision is allowed. reading="{Decision} is allowed" canonical={"id":"allowed","reading":"{Decision} is allowed"}
+[role:allowed:decision] decision is played by Decision. canonical={"object_type":"decision","role_name":"decision"}
+[fact-type:observed] Signal has Reading. reading="{Signal} has {Reading}" canonical={"id":"observed","reading":"{Signal} has {Reading}"}
+[role:observed:signal] signal is played by Signal. canonical={"object_type":"signal","role_name":"signal"}
+[role:observed:reading] reading is played by Reading. canonical={"object_type":"reading","role_name":"reading"}
+
+=== Operations ===
+[operation:local_publication] Decision is allowed. Parameters: decision: decision. source=user-supplied status=confirmed canonical={"id":"local_publication","parameters":[{"name":"decision","object_type":"decision"}],"provenance":{"added_at_step":"7d"},"reading":"{Decision} is allowed","source":"user-supplied","status":"confirmed"}
+[operation-precondition:local_publication:proof] Before this operation may fire, observed(signal="journal", reading="observed") and observed(signal="status", reading="completed") and observed(signal="issues", reading="0") and observed(signal="model", reading="same") must hold. [from user-supplied, confirmed; modality=alethic] index=0 canonical={"id":"proof","modality":"alethic","provenance":{"added_at_step":"7d"},"require":[{"bind":{"reading":"observed","signal":"journal"},"fact_type":"observed"},{"bind":{"reading":"completed","signal":"status"},"fact_type":"observed"},{"bind":{"reading":"0","signal":"issues"},"fact_type":"observed"},{"bind":{"reading":"same","signal":"model"},"fact_type":"observed"}],"source":"user-supplied","status":"confirmed"}
+[operation-effect:local_publication:0] assert allowed(decision=decision). canonical={"assert":{"bind":{"decision":"$decision"},"fact_type":"allowed"}}
+[operation-frame:local_publication] Deltas to the fact types this operation touches are graded alethic. modality=alethic canonical={"modality":"alethic"}
+[operation:local_qualification] Decision is allowed. Parameters: decision: decision. source=user-supplied status=confirmed canonical={"id":"local_qualification","parameters":[{"name":"decision","object_type":"decision"}],"provenance":{"added_at_step":"7d"},"reading":"{Decision} is allowed","source":"user-supplied","status":"confirmed"}
+[operation-precondition:local_qualification:route] Before this operation may fire, observed(signal="local", reading="qualified") and observed(signal="route", reading="same") and observed(signal="account", reading="same") and observed(signal="features", reading="same") must hold. [from user-supplied, confirmed; modality=alethic] index=0 canonical={"id":"route","modality":"alethic","provenance":{"added_at_step":"7d"},"require":[{"bind":{"reading":"qualified","signal":"local"},"fact_type":"observed"},{"bind":{"reading":"same","signal":"route"},"fact_type":"observed"},{"bind":{"reading":"same","signal":"account"},"fact_type":"observed"},{"bind":{"reading":"same","signal":"features"},"fact_type":"observed"}],"source":"user-supplied","status":"confirmed"}
+[operation-effect:local_qualification:0] assert allowed(decision=decision). canonical={"assert":{"bind":{"decision":"$decision"},"fact_type":"allowed"}}
+[operation-frame:local_qualification] Deltas to the fact types this operation touches are graded alethic. modality=alethic canonical={"modality":"alethic"}

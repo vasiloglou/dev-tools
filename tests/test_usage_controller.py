@@ -111,6 +111,7 @@ def stdio_server(options):
             edit()
 
     record("launch")
+    reads = 0
     for line in sys.stdin:
         message = json.loads(line)
         method, params = message.get("method"), message.get("params", {})
@@ -125,10 +126,12 @@ def stdio_server(options):
         if method == "initialize":
             result = dict(userAgent="codex-cli/" + options["version"], platformFamily="unix", platformOs="macos")
         elif method == "account/read":
+            reads += 1
             result = dict(account=dict(type="apiKey" if fault == "api" else "chatgpt",
-                                       email=options["account"], planType="pro"), requiresOpenaiAuth=True,
-                          userId=options.get("user", "user-a"),
-                          workspaceRouting=dict(backendOrigin="https://example.invalid", accountRoutingOverride="NO_CONSTRAINT",
+                                       email=options["account"], planType=options.get("plan", "pro")), requiresOpenaiAuth=True,
+                          userId=options["private"] if reads == options.get("switch") else options.get("user", "user-a"),
+                          workspaceRouting=dict(backendOrigin="https://example.invalid",
+                                                accountRoutingOverride=options.get("routing", "NO_CONSTRAINT"),
                                                 chatgptAccountId=options.get("workspace", "workspace-a")))
         elif method == "thread/start":
             if options.get("automatic"):

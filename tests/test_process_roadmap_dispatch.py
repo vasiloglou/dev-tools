@@ -174,12 +174,14 @@ class WorkerHost:
 
 
 def child():
-    ticket, entry, scripts, route, selected = json.loads(sys.stdin.readline())
+    ticket, entry, scripts, route, selected, automatic = json.loads(sys.stdin.readline())
     sys.path.insert(0, scripts)
     import usage_controller as controller
     host = WorkerHost()
     # Qualification belongs to the host and grants no implementation effects.
-    if not (Path(route["state"]) / "controller.json").exists():
+    if automatic:
+        controller.qualification_root = lambda: Path(route["state"]).parent / "qualification"
+    elif not (Path(route["state"]) / "controller.json").exists():
         request = dict(milestone=ticket["slug"], phase=selected["phases"][0],
                        purpose="qualification", files=[], reviews=0, prompt=PRIVATE)
         controller.drive(route, request, lambda *_: True)
@@ -251,7 +253,7 @@ class Host:
 
     def peer(self, slug, *, unit=None, file=None):
         route = self.routes[slug]
-        config = dict(route, account=PRIVATE, private=PRIVATE, log=str(self.private / slug / "rpc"),
+        config = dict(route, automatic=self.faults.get((slug, "automatic"), False), account=PRIVATE, private=PRIVATE, log=str(self.private / slug / "rpc"),
                       fault=self.faults.get((slug, "peer"), ""), edit=bool(file),
                       edit_path=file, text=f"measured {slug} {unit}\n")
         publish(self.private / slug / "peer.json", encoded(config))
@@ -334,7 +336,8 @@ class Host:
                 cwd=t["checkout"], stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE, stderr=stderr, text=True, bufsize=1)
         self.handles[attempt] = proc
-        print(json.dumps([t, str(self.entry), str(scripts), self.routes[slug], self.selections[slug]]),
+        print(json.dumps([t, str(self.entry), str(scripts), self.routes[slug], self.selections[slug],
+                          self.faults.get((slug, "automatic"), False)]),
               file=proc.stdin, flush=True)
         thread = threading.Thread(target=self.serve, args=(t, proc, err), daemon=True)
         self.threads.append(thread)
@@ -419,7 +422,9 @@ class Host:
             self.log("check", slug, unit, stage)
             return (slug, stage) not in self.denied and (
                 self.grant_check is None or self.grant_check(slug, stage))
-        elif op == "work":
+        elif op == "qualification_status":
+            self.log("qualification", slug, *args)
+        elif op in ("work", "preview_work"):
             unit, stage = args
             file = f"{self.s.folder(i)}/{unit}-work.txt"
             self.peer(slug, unit=unit, file=self.faults.get((slug, "request"), file))

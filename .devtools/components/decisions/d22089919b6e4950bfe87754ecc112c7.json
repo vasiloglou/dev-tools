@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend the measured turn and preserve the private ledger and authorized write checks.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py"
+  ],
+  "receipts": [
+    "e8e0fa515d2745c3826b83dde95e55dc",
+    "acf5570c39be40ceac1e136621fb8d05"
+  ],
+  "version": 1,
+  "id": "d22089919b6e4950bfe87754ecc112c7"
+}

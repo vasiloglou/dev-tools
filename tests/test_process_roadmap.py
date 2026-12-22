@@ -1009,6 +1009,29 @@ from test_process_roadmap_dispatch import (
 )
 
 
+@pytest.mark.parametrize("deny", [False, True])
+def test_dispatch_qualification_reuse(story, deny):
+    from test_process_roadmap_dispatch import Host, seed
+
+    s = seed(story(), finished=(0, 1, 2, 3, 4))
+    h = Host(s, (5,), 1)
+    slug = s.slugs[5]
+    h.faults[slug, "automatic"] = True
+    if deny:
+        h.denied.add((slug, "controller"))
+    code, report = h.invoke()
+    assert not h.errors
+    if deny:
+        assert code == 0 and "controller" in report.lower() and not h.seen("effect", slug)
+        assert not h.account.active and set(h.answers.values()) == {"wait"}
+        assert all(r["status"] == "refused" for r in h.usage(slug))
+    else:
+        assert code == 0, (report, h.trace[-12:])
+        rows = h.usage(slug)
+        assert [r["status"] for r in rows].count("qualified") == 1
+        assert sum(r["status"] == "completed" for r in rows) >= 2
+
+
 # G3 ordinary workflow API. Keep the original marker exactly {inputs, outputs}.
 # A new numbered record may add exactly one member:
 #   supersedes = {"record": old_record_pin, "check": blob_pin, "ruling": blob_pin}

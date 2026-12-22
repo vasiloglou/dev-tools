@@ -189,7 +189,7 @@ Verify the model's work independently after a completed implementation. The publ
 
 #### Optional milestone budget
 
-Before qualification, bind the owner's ceilings to a dedicated private route.
+Before the first discovery or manual qualification, bind the owner's ceilings to a dedicated private route.
 For example, with costs in millionths of a US dollar, set
 
 ```python
@@ -210,7 +210,7 @@ Keep the original limits and all existing authorization checks on resume.
 
 #### Recover an interrupted unit
 
-A reservation left `reserved`, `starting` or `uncertain` blocks every launch. Use the same private state directory. The trusted external supervisor must independently establish that the exact driver has stopped, determine its effects, reconcile spend and remaining capacity, audit the affected files and confirm current authority for the bound unit and branch. Keep the private evidence. If any answer is unknown, keep the reservation pending.
+A reservation left `discovering`, `reserved`, `starting` or `uncertain` blocks every launch. Use the same private state directory. The trusted external supervisor must independently establish that the exact driver has stopped, determine its effects, reconcile spend and remaining capacity, audit the affected files and confirm current authority for the bound unit and branch. Keep the private evidence. If any answer is unknown, keep the reservation pending.
 
 After that audit, the supervisor can import `settle` alongside `drive` in its isolated process. Its separate confirmation callback must check the current route and recovery work against the private audit and return a receipt. Bind the receipt to the audited ledger length (`attempt`) and SHA-256 of the exact last row (`row_sha256`, computed using `usage_accounting.serialize(row)`). Supply the SHA-256 of the retained audit as `evidence_sha256` and the boolean value `True` for each of `driver_stopped`, `effects_known`, `spend_reconciled`, `files_audited` and `authorized`. Obtain these decisions from the external supervisor's evidence. The receipt and launch authority are separate.
 
@@ -239,7 +239,7 @@ Use this integration when the owner selects unattended progress. Run the coordin
 | Roadmap | Roadmap approval covers one selected phase. The next pointer grants no launch authority. |
 | Recovery | After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn. |
 
-After admission and qualification for a measured walk, call the installed function **once** in the trusted supervisor from the approved checkout. Supply the existing route, ordered approved plan and saved verification choices. A measured walk requires the full drive route. An unmeasured roadmap accepts exactly `repo` and `branch`, or the complete typed drive route. Use the canonical checkout path and current branch, absolute normalized path strings and string values without surrounding whitespace. Unknown fields or malformed routes stop admission before the first callback.
+After admission for a measured walk, call the installed function **once** in the trusted supervisor from the approved checkout. Supply the existing route, ordered approved plan and saved verification choices. A measured walk requires the full drive route. An unmeasured roadmap accepts exactly `repo` and `branch`, or the complete typed drive route. Use the canonical checkout path and current branch, absolute normalized path strings and string values without surrounding whitespace. Unknown fields or malformed routes stop admission before the first callback.
 
 ```python
 from usage_controller import Blocked, advance
@@ -255,7 +255,17 @@ except Blocked as pending:
 
 Use `scope="direct"` with `phase` equal to the requested member of the full plan to stop after that phase. Both milestone scopes require capture, independent review and refactoring review. Set `native=False` for the ordinary record protocol. For `scope="roadmap"` use `milestone=None`, the full padded identifier as `phase` and a one-element `phases` list containing it. Use the saved selection: for example, a capture-only selection has `native=True, capture=True, review=False, refactoring=False`. Without a native selection all four are false. Both harnesses support the unmeasured path. The installed measured adapter drives Codex. Existing manual capture routes retain their own setup.
 
-Supply these seven synchronous callbacks in trusted application code. Serialize the walk, decisions and spend against other supervisors. Map stage names to trusted workflow operations. Validate approved commands and inputs independently of repository content. Boolean acknowledgments must be exactly `True` after the operation succeeds.
+### Automatic qualification
+
+On first use the supervisor qualifies Codex automatically. Later sessions and branches can reuse that result for the same CLI version, user, workspace and model. This applies to measured `advance` on fresh state. Both installed providers use the OS user's private `.devtools/qualification-v1` directory. Only compatibility evidence travels. Keep each checkout's ledger, grants, reviews, recovery and work measurements separate.
+
+Before preparation, `preview_work(unit, stage)` must return the exact approved work without creating inputs. Check `work-intent` and `discovery` authority. On a miss also authorize `qualification` for the same unit with no files, zero reviews and prompt `Reply ready without editing.` Allow two launches and two turns on first use. On a match a single work launch suffices. Recheck actual work against the preview and authorize dispatch and edits separately. Never grant missing authority automatically.
+
+Implement `qualification_status(outcome, reason)` to report performed, reused, invalidated or blocked with a fixed public reason. Keep private identifiers out of reports. A changed executable, protocol, policy or routing can require fresh qualification. Safe inventory drift permits one separately authorized `requalification` with three startup slots including the refusal and retry. A missing user or workspace, unsafe capabilities, a pending producer or a damaged record blocks automatic use. Reconcile the original attempt before retrying. For an explicitly authorized manual fallback use `drive` on separate local state. Existing version 1 ledgers remain local to their original route.
+
+To discard only the current combination, call `clear_qualification(route, supervisor)` with a fresh or eligible automatic ledger. Require `authorize_clear(route, stage)` to return exactly True for discovery and clear-qualification. This uses one startup, or one slot under a combined cap, without starting a turn. Keep all existing charges and journals.
+
+Supply these synchronous callbacks in trusted application code. Serialize the walk, decisions and spend against other supervisors. Map stage names to trusted workflow operations. Validate approved commands and inputs independently of repository content. Boolean acknowledgments must be exactly `True` after the operation succeeds.
 
 | Callback | Responsibility |
 |---|---|
@@ -372,23 +382,19 @@ From the approved checkout root run the passive check with the selected installa
 python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex
 ```
 
-Exit 0 leaves qualification pending. Obtain separate consent for the CLI launches and private data access. Bind the checkout, branch, provider, account, model, prompts, files and authorized state and trace roots. Check revocation, deadline, remaining launch capacity and any spend cap before dispatch and each edit. A fresh run needs capacity for qualification and implementation. Keep native observers disabled on this controller route.
+Exit 0 leaves qualification pending. Obtain separate consent for the CLI launches and private data access. Bind the checkout, branch, provider, account, model, prompts, files and authorized state and trace roots. Check revocation, deadline, remaining launch capacity and any spend cap before dispatch and each edit. Reserve qualification and implementation on first use. A compatible hit needs only the work grant and one launch. Keep native observers disabled on this controller route.
 
-In the trusted external supervisor, reuse the isolated Python import path and approved `route` from **Drive one measured Codex turn** and the callbacks from **Advance from a trusted supervisor**. Use the setup portions of those examples. The host resolves `installed_provider` from the approved dvtp or dvtm installation and validates the saved decision for this checkout and phase before supplying its normalized `selection`. Its `work("01.1", "implementation")` callback supplies the authorized prompt and files for `roadmap.01.1` and `phase-01`.
+In the trusted external supervisor, reuse the isolated Python import path and approved `route` from **Drive one measured Codex turn** and the callbacks from **Advance from a trusted supervisor**. Use the setup portions of those examples. Call only `advance` for this workflow. The host resolves `installed_provider` from the approved dvtp or dvtm installation and validates the saved decision for this checkout and phase before supplying its normalized `selection`. Its `work("01.1", "implementation")` callback supplies the authorized prompt and files for `roadmap.01.1` and `phase-01`.
 
 ```python
-from usage_controller import Blocked, advance, drive
+from usage_controller import Blocked, advance
 
 expected = dict(scope="roadmap", provider=installed_provider, harness="codex",
                 milestone=None, phase="01.1", phases=["01.1"],
                 verification=dict(native=True, capture=True, review=False, refactoring=False))
-qualification = dict(milestone="roadmap.01.1", phase="phase-01", purpose="qualification",
-                     prompt="Reply ready without editing.", files=[], reviews=0)
 try:
     if selection != expected:
         raise Blocked("Restore the approved capture-only selection for phase 01.1.")
-    if drive(route, qualification, authorize_turn)["status"] != "qualified":
-        raise Blocked("Qualification pending.")
     result = advance(route, selection, supervisor)
     if result["status"] != "completed":
         raise Blocked("Phase completion pending.")

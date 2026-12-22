@@ -204,6 +204,13 @@ directory and trace root per worker. Retain the controller's model, executable,
 version, timeout and turn cap. Limit capture, controller, repair, review and
 commit effects separately. Account for independent reviews before launch.
 
+For automatic qualification, supply `preview_work(unit, stage)` before input
+creation and `qualification_status(outcome, reason)` for public notices. Keep
+`reconcile(unit)` read-only. Authorize work-intent and discovery separately.
+On a miss reserve capture and controller capacity for both the no-edit
+qualification and work. On a hit reserve only the work attempt. Never reuse
+a different worker's grant, receipt or journal.
+
 The child needs fresh access to the run grant, binding and verifier. Supply
 the ordinary controller callbacks `state()`, `receipt(unit)`,
 `reconcile(unit)`, `work(unit, stage)`, `stage(stage, unit, proof)` and

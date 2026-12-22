@@ -1,0 +1,994 @@
+{
+  "schema_version": 1,
+  "inventory": {
+    "ambiguities": [],
+    "census": [
+      {
+        "disposition": "frontier",
+        "path": "skills/coders/scripts/usage_controller.py",
+        "reference_ids": [
+          "frontier:usage-controller"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "reference_ids": [
+          "ev-advance-worker-function",
+          "ev-create-file-function",
+          "ev-distinct-function",
+          "ev-encoded-function",
+          "ev-exact-name-function",
+          "ev-parent-fd-function",
+          "ev-phase-supervisor-class",
+          "ev-phase-supervisor-function",
+          "ev-phase-supervisor-function-fa840d26",
+          "ev-phase-supervisor-function-fa840d26-2",
+          "ev-phase-supervisor-function-fa840d26-3",
+          "ev-phase-supervisor-function-fa840d26-4",
+          "ev-phase-supervisor-function-fa840d26-5",
+          "ev-phase-supervisor-function-fa840d26-6",
+          "ev-read-file-function",
+          "ev-regular-function",
+          "ev-supervisor-class",
+          "ev-supervisor-function",
+          "ev-supervisor-function-2fbd32f2",
+          "ev-supervisor-function-2fbd32f2-10",
+          "ev-supervisor-function-2fbd32f2-11",
+          "ev-supervisor-function-2fbd32f2-12",
+          "ev-supervisor-function-2fbd32f2-13",
+          "ev-supervisor-function-2fbd32f2-14",
+          "ev-supervisor-function-2fbd32f2-15",
+          "ev-supervisor-function-2fbd32f2-16",
+          "ev-supervisor-function-2fbd32f2-17",
+          "ev-supervisor-function-2fbd32f2-18",
+          "ev-supervisor-function-2fbd32f2-19",
+          "ev-supervisor-function-2fbd32f2-2",
+          "ev-supervisor-function-2fbd32f2-20",
+          "ev-supervisor-function-2fbd32f2-21",
+          "ev-supervisor-function-2fbd32f2-22",
+          "ev-supervisor-function-2fbd32f2-23",
+          "ev-supervisor-function-2fbd32f2-3",
+          "ev-supervisor-function-2fbd32f2-4",
+          "ev-supervisor-function-2fbd32f2-5",
+          "ev-supervisor-function-2fbd32f2-6",
+          "ev-supervisor-function-2fbd32f2-7",
+          "ev-supervisor-function-2fbd32f2-8",
+          "ev-supervisor-function-2fbd32f2-9",
+          "ev-unused-function",
+          "ev-write-inputs-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/advance.py",
+        "reference_ids": [
+          "ev-advance-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/drive.py",
+        "reference_ids": [
+          "ev-drive-function"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "slices/ledger.py",
+        "reference_ids": [
+          "frontier:ledger"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/measured_turn.py",
+        "reference_ids": [
+          "ev-measured-turn-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/verified_thread.py",
+        "reference_ids": [
+          "ev-verified-thread-function"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "tests/test_process_roadmap_dispatch.py",
+        "reference_ids": [
+          "frontier:test-process-roadmap-dispatch"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "tests/test_usage_controller.py",
+        "reference_ids": [
+          "frontier:test-usage-controller"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "tests/test_usage_progress.py",
+        "reference_ids": [
+          "frontier:test-usage-progress"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-advance-worker-function",
+        "excerpt_sha256": "8462a22df41c2d13daabdc970808abd1c6b70b9663f8b79ba688df03653e3cfb",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 651,
+          "line_start": 618,
+          "symbol": "advance_worker"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-create-file-function",
+        "excerpt_sha256": "83852fc7e5ab8d37105ebdd003c610ea5d8f51cf17a8e8fa12d4ffa24da70a4a",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 95,
+          "line_start": 86,
+          "symbol": "create_file"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-distinct-function",
+        "excerpt_sha256": "e0b5f5dbe8d7d86aea63cb792a16db0eba4b0c3f1ef281e86be60a0027e266aa",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 103,
+          "line_start": 98,
+          "symbol": "distinct"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-encoded-function",
+        "excerpt_sha256": "5b77bbe66f2d1b3b778dfca50699e8af56a1a42e81686c322e611267533ea384",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 25,
+          "line_start": 24,
+          "symbol": "encoded"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-exact-name-function",
+        "excerpt_sha256": "ba9f25f294fd1385b511d807ed14bbebfe6e37c7b0acdfef2ef27dec7761b048",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 31,
+          "line_start": 28,
+          "symbol": "exact_name"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-parent-fd-function",
+        "excerpt_sha256": "921a7e113dcf20eb742dabf6c926330ebf154618005cbef233e71c499e5f7ea9",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 57,
+          "line_start": 35,
+          "symbol": "parent_fd"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-phase-supervisor-class",
+        "excerpt_sha256": "45b23899bd67323cfb04b73c59c72f03b862d195da3eb5fa02c1c2d743099c7f",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 615,
+          "line_start": 510,
+          "symbol": "PhaseSupervisor"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-phase-supervisor-function",
+        "excerpt_sha256": "f2bd5d276c88fc9ad119b28b3fe2bb4360c1f861b289f92ff970c31a97464dbb",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 532,
+          "line_start": 513,
+          "symbol": "PhaseSupervisor.__init__"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-phase-supervisor-function-fa840d26",
+        "excerpt_sha256": "6d787d4c4a73a1d5cc61a0997ac2a53294c79832eff3ec4a1f0eb87f104d193b",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 551,
+          "line_start": 534,
+          "symbol": "PhaseSupervisor.current"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-phase-supervisor-function-fa840d26-2",
+        "excerpt_sha256": "92671c272809709943217a02e01799bcec9b629ddd2357d4148f9502427bb16e",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 554,
+          "line_start": 553,
+          "symbol": "PhaseSupervisor.state"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-phase-supervisor-function-fa840d26-3",
+        "excerpt_sha256": "c31ae72a40b82b79dbab46c46133beee0b72aab478f3e31a365cd7f7ea88f93f",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 573,
+          "line_start": 556,
+          "symbol": "PhaseSupervisor.authorize"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-phase-supervisor-function-fa840d26-4",
+        "excerpt_sha256": "245bae612f056964765433cb126ec21b19a96928dd7c58e57a7c7ee89867e2f2",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 580,
+          "line_start": 575,
+          "symbol": "PhaseSupervisor.reconcile"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-phase-supervisor-function-fa840d26-5",
+        "excerpt_sha256": "14e8d991b188aa5ae77bbbfb04e1fdce4522a15e05af8feb7fd3e964f144b13b",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 585,
+          "line_start": 582,
+          "symbol": "PhaseSupervisor.review"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-phase-supervisor-function-fa840d26-6",
+        "excerpt_sha256": "e39d786cb2173d0505cd0ed9505d219923527943b84d235c30173687b9668772",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 615,
+          "line_start": 587,
+          "symbol": "PhaseSupervisor.stage"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-read-file-function",
+        "excerpt_sha256": "a5a1481f4422ac005e0fa2ea68c41b5cc2a938ab2c94dc361382f6d90d8d940c",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 74,
+          "line_start": 66,
+          "symbol": "read_file"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-regular-function",
+        "excerpt_sha256": "e9ab905511f066b4ad8689d8f3673f94c262aef5ab01de8e11b3572e26a5f5b5",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 63,
+          "line_start": 60,
+          "symbol": "regular"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-class",
+        "excerpt_sha256": "f2a8e7dc422aba3712fea373964e9e53479aadfb5e7bd7c43764efec07985c5f",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 507,
+          "line_start": 167,
+          "symbol": "Supervisor"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function",
+        "excerpt_sha256": "bcfdb7651e7db565fb344414c8f70dcc91f99dc2a160a58017e556cfcd83d297",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 181,
+          "line_start": 170,
+          "symbol": "Supervisor.__init__"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2",
+        "excerpt_sha256": "2308705c4043e7399d469c064d849337d8f07966a2f19157125f5e21cb6ce7d6",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 190,
+          "line_start": 183,
+          "symbol": "Supervisor.reset"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-10",
+        "excerpt_sha256": "8e7cc46a427d5156f4e1fbe72096c101319386d1402821e712c86f10db8c44fb",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 292,
+          "line_start": 287,
+          "symbol": "Supervisor.check_pins"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-11",
+        "excerpt_sha256": "b6350e1cf90d9d11eb649c6bf9f4c06eb631d7be786bfb96db0b7f29b7af1e91",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 301,
+          "line_start": 294,
+          "symbol": "Supervisor.current"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-12",
+        "excerpt_sha256": "f8970c17c1f257cf7306915e4a54cc662064d5641036d19f06c5c6be819dfa79",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 315,
+          "line_start": 303,
+          "symbol": "Supervisor.verify_commit"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-13",
+        "excerpt_sha256": "8afa2cd8074aceeab6b746b6114d066a855ad7a31573c04c6881a6dfe46dc4d5",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 326,
+          "line_start": 317,
+          "symbol": "Supervisor.exchange"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-14",
+        "excerpt_sha256": "1f9954ea33df572ad6fe65dc24d14f38c64549f3faca4cea930e73f848194506",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 335,
+          "line_start": 328,
+          "symbol": "Supervisor.state"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-15",
+        "excerpt_sha256": "23e66e36f4d5bb0810541557f505e042b06929f428bbd68bd8f4b777c901fc42",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 338,
+          "line_start": 337,
+          "symbol": "Supervisor.receipt"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-16",
+        "excerpt_sha256": "6da9a40e8e982782cb8331c27e9334d7f9e3c75f36e5b67fb5839ff272c424ef",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 368,
+          "line_start": 340,
+          "symbol": "Supervisor.authorize"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-17",
+        "excerpt_sha256": "8ab1465ff4b32447d24451be9fab7f243b18eaf63988ee264e5a1bb9d739dcfb",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 377,
+          "line_start": 370,
+          "symbol": "Supervisor.controller_capacity"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-18",
+        "excerpt_sha256": "df8a2b82d08d0b257cfe6b302e0772e2ae4155296ef2e4b2230e04ec320a2738",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 425,
+          "line_start": 379,
+          "symbol": "Supervisor.prepare_inputs"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-19",
+        "excerpt_sha256": "3e2a454644375bcccb5438962065a7b86236fa099d5993da5395293068168dc0",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 437,
+          "line_start": 427,
+          "symbol": "Supervisor.reconcile"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-2",
+        "excerpt_sha256": "d4aec24d29d987e9edf0e230ad552316f611ac7f65ec3330b7852c8ecba689bf",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 203,
+          "line_start": 192,
+          "symbol": "Supervisor.usage_files"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-20",
+        "excerpt_sha256": "aa417377e7f760ba741f971b4d8ab4af45f1d35c116bffed05d7a11afbfc4101",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 447,
+          "line_start": 439,
+          "symbol": "Supervisor.work"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-21",
+        "excerpt_sha256": "225a59f0feefa50d203984adc5b3827f17a82ad86553c54139ee702a0e0aa274",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 472,
+          "line_start": 449,
+          "symbol": "Supervisor.bind_record"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-22",
+        "excerpt_sha256": "efb164d3a29f4b0280a8dcda3e9e1ae22ec77ba94b2dd906b11ce5c395aa6228",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 480,
+          "line_start": 474,
+          "symbol": "Supervisor.review"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-23",
+        "excerpt_sha256": "076a0bd025b7faca11616bc7583fb37861c4e431b2222f5d41ba5f4ea80d7fea",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 507,
+          "line_start": 482,
+          "symbol": "Supervisor.stage"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-3",
+        "excerpt_sha256": "3ce3f98b323007ba52aba0e1c01ad97d7f6ff25235e17171598988b83f99697e",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 214,
+          "line_start": 205,
+          "symbol": "Supervisor.measured"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-4",
+        "excerpt_sha256": "432d13b53aefd27a1f75eb219a7edc7e19676f5c605337db438de42b7e0ec34d",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 225,
+          "line_start": 216,
+          "symbol": "Supervisor.confirm_wait"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-5",
+        "excerpt_sha256": "7be9f0c3ff301ba36d386e9de0b604f4adcf6ecfa8439f93b9ecddc26846464b",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 250,
+          "line_start": 227,
+          "symbol": "Supervisor.undo_preparation"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-6",
+        "excerpt_sha256": "207e8d2460799ebf849be3a700a6f8e4dbdff2dc1e74313edc2b3a0c46778ebd",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 258,
+          "line_start": 253,
+          "symbol": "Supervisor.check_created"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-7",
+        "excerpt_sha256": "6ec5518f58c71cbf3af4ee0e0d72733f9b80c4be0b311a54883feb7b34ca156d",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 263,
+          "line_start": 260,
+          "symbol": "Supervisor.wait"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-8",
+        "excerpt_sha256": "a2e34e6d903b8c65638beb9dacf0fd9a63b4fb132c1b2702c2f1140f010feabd",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 269,
+          "line_start": 265,
+          "symbol": "Supervisor.permit"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-supervisor-function-2fbd32f2-9",
+        "excerpt_sha256": "51e4614e1d0278acce38f83d33d512c498470a5ef58cf17aee3b85911535bc62",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 285,
+          "line_start": 271,
+          "symbol": "Supervisor.debit"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-unused-function",
+        "excerpt_sha256": "659c0e457187b569eaca3fb9f10f5a213f51c5062c793eb068ac90f87d8f3153",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 83,
+          "line_start": 77,
+          "symbol": "unused"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 29163,
+        "encoding": "utf-8",
+        "evidence_id": "ev-write-inputs-function",
+        "excerpt_sha256": "d74920327804a01b065d18a185c536db7c59b8d65c30d863c9d700ec5f8aa48e",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 164,
+          "line_start": 106,
+          "symbol": "write_inputs"
+        },
+        "media_type": "text/x-python",
+        "path": "skills/milestone/process-roadmap/scripts/worker.py",
+        "sha256": "fdec4c0fc2c543ffb7291e3009bf1ce04fea38f33c4bef4231fbf7ff684d8ad0"
+      },
+      {
+        "byte_length": 738,
+        "encoding": "utf-8",
+        "evidence_id": "ev-advance-function",
+        "excerpt_sha256": "d57a419b70007178f0f1b9c15b451d384a0f9d9a53fbeeb05f5f273c084ca8c1",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 16,
+          "line_start": 1,
+          "symbol": "advance"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/advance.py",
+        "sha256": "d57a419b70007178f0f1b9c15b451d384a0f9d9a53fbeeb05f5f273c084ca8c1"
+      },
+      {
+        "byte_length": 6424,
+        "encoding": "utf-8",
+        "evidence_id": "ev-drive-function",
+        "excerpt_sha256": "97597ca0e086b833cd7cb8336cbad7557edf0839f6090ecfb9ca1e6aa820ddc7",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 105,
+          "line_start": 1,
+          "symbol": "drive"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/drive.py",
+        "sha256": "97597ca0e086b833cd7cb8336cbad7557edf0839f6090ecfb9ca1e6aa820ddc7"
+      },
+      {
+        "byte_length": 5091,
+        "encoding": "utf-8",
+        "evidence_id": "ev-measured-turn-function",
+        "excerpt_sha256": "5a6d6a6829decd701ecb0721ff16807823a4b46f460765e5c1015fe7bba75299",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 88,
+          "line_start": 1,
+          "symbol": "measured_turn"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/measured_turn.py",
+        "sha256": "5a6d6a6829decd701ecb0721ff16807823a4b46f460765e5c1015fe7bba75299"
+      },
+      {
+        "byte_length": 4651,
+        "encoding": "utf-8",
+        "evidence_id": "ev-verified-thread-function",
+        "excerpt_sha256": "3b7643bb30809c05045f9d5a23957ef024a688abac1d95f496877943562a40ca",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 64,
+          "line_start": 1,
+          "symbol": "verified_thread"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/verified_thread.py",
+        "sha256": "3b7643bb30809c05045f9d5a23957ef024a688abac1d95f496877943562a40ca"
+      }
+    ],
+    "frontier": [
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:usage-controller",
+        "path": "skills/coders/scripts/usage_controller.py",
+        "reason": "dynamic-construct",
+        "sha256": "ee75deb7ef07615f5221317ac68f10e1c7a31e415986b53c13359ba96e527015"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:ledger",
+        "path": "slices/ledger.py",
+        "reason": "dynamic-construct",
+        "sha256": "a5a4db85360ec327533a203148906aa270e0a258ce17895f848c19db1c1e14da"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:test-process-roadmap-dispatch",
+        "path": "tests/test_process_roadmap_dispatch.py",
+        "reason": "dynamic-construct",
+        "sha256": "ec33cbb9a55fb59ac9bde055a8cef8933d13ed830a146615b8145207b69ddeb7"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:test-usage-controller",
+        "path": "tests/test_usage_controller.py",
+        "reason": "dynamic-construct",
+        "sha256": "32fe3554332ae1b0a2731a1c3f852e07a638eafb231d5e9fa594df4c8b04854d"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:test-usage-progress",
+        "path": "tests/test_usage_progress.py",
+        "reason": "dynamic-construct",
+        "sha256": "785d738a80611e6b1e5581cb6fce72e538a904c0cf7aa393054f8867f34e3a3c"
+      }
+    ],
+    "scope": {
+      "excluded_roots": [],
+      "max_file_bytes": 2097152,
+      "max_files": 10000,
+      "max_total_bytes": 33554432,
+      "repository_root": "/private/tmp/dev-tools-264.uoShVDmx/entry-264",
+      "selected_roots": [
+        {
+          "category": "source",
+          "path": "skills/coders/scripts"
+        },
+        {
+          "category": "source",
+          "path": "skills/milestone/process-roadmap/scripts"
+        },
+        {
+          "category": "source",
+          "path": "slices"
+        },
+        {
+          "category": "test",
+          "path": "tests"
+        }
+      ]
+    }
+  },
+  "modeled_elements": [
+    {
+      "element_id": "object:signal",
+      "element_kind": "object-type",
+      "model_pointer": "/object_types/0",
+      "evidence_ids": [
+        "ev-advance-function",
+        "ev-drive-function",
+        "ev-measured-turn-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "object:reading",
+      "element_kind": "object-type",
+      "model_pointer": "/object_types/1",
+      "evidence_ids": [
+        "ev-advance-function",
+        "ev-drive-function",
+        "ev-measured-turn-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "object:decision",
+      "element_kind": "object-type",
+      "model_pointer": "/object_types/2",
+      "evidence_ids": [
+        "ev-advance-function",
+        "ev-drive-function",
+        "ev-measured-turn-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "fact:observed",
+      "element_kind": "fact-type",
+      "model_pointer": "/fact_types/0",
+      "evidence_ids": [
+        "ev-advance-function",
+        "ev-drive-function",
+        "ev-measured-turn-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "role:observed:signal",
+      "element_kind": "role",
+      "model_pointer": "/fact_types/0/roles/0",
+      "evidence_ids": [
+        "ev-advance-function",
+        "ev-drive-function",
+        "ev-measured-turn-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "role:observed:reading",
+      "element_kind": "role",
+      "model_pointer": "/fact_types/0/roles/1",
+      "evidence_ids": [
+        "ev-advance-function",
+        "ev-drive-function",
+        "ev-measured-turn-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "fact:allowed",
+      "element_kind": "fact-type",
+      "model_pointer": "/fact_types/1",
+      "evidence_ids": [
+        "ev-advance-function",
+        "ev-drive-function",
+        "ev-measured-turn-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "role:allowed:decision",
+      "element_kind": "role",
+      "model_pointer": "/fact_types/1/roles/0",
+      "evidence_ids": [
+        "ev-advance-function",
+        "ev-drive-function",
+        "ev-measured-turn-function",
+        "ev-verified-thread-function"
+      ]
+    }
+  ],
+  "proposals": [],
+  "outputs": [
+    {
+      "path": "model.orm.yaml",
+      "sha256": "74e932903b14886844665d457c91b5497176690dea83c8bfe0cc42e819e94131"
+    },
+    {
+      "path": "model.verbalization.txt",
+      "sha256": "064e7d9e0cadd4b433743f4e394447054c8f6d51b905f2f2d82592ef26756d43"
+    },
+    {
+      "path": "model.recovery.json",
+      "sha256": null
+    }
+  ]
+}
