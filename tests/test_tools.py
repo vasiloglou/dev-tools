@@ -12469,9 +12469,13 @@ def test_gate_premise_mvp_roadmap_gap_survivors(roadmap_scan):
 
 def test_mvp_roadmap_replay_adoption(roadmap_scan):
     p = roadmap_scan
+    marker = p.root.parent / "outside.txt"
+    marker.write_text("outside")
+    (p.root / "archived").symlink_to(marker)
     p.prepare_scan()
     p.approve_scan()
     p.scanner.write_text(ROADMAP_SCAN + FILTER + PRINT_NAMES)
+    p.index_scanner("phase")
     commit(p.root)
     proposal = p.run("wave-adopt", "01", "--propose")
     p.register.write_text(p.register.read_text() + f"| DEC-100 | Adopt scan | {proposal['marker']} |\n")

@@ -7373,9 +7373,19 @@ def wave_adoption(pl, nn, ref, tip, reviewed, decision=None, *, run_pytest=False
     dedup_require(len(cells) >= 3 and approval_markers(cells[2], pattern) == [marker],
                   f"{decision} does not approve this exact adoption: {marker}")
     if roadmap_mvp(pl, nn):
-        _, evidence = dedup_locations(pl, nn)
+        marker_path, evidence = dedup_locations(pl, nn)
         saved = dedup_read(pl.root, evidence / "adoptions" / (tip + ".json"))
-        result["prototype"] = prototype_proof(pl, nn, reviewed, saved, run_pytest)
+        base = None
+        if saved is None and run_pytest:
+            # Only the reviewed contract can establish which links were inherited.
+            source = dedup_source(pl.root, reviewed, rel(pl.root, marker_path))
+            contract = json.loads(source[1]) if source else None
+            dedup_require(isinstance(contract, dict) and contract.get("phase") == nn,
+                          "missing or mismatched reviewed phase contract")
+            base = dedup_revision(pl.root, contract.get("base_commit"), explicit=True)
+            dedup_require(base != reviewed and git(pl.root, "merge-base", "--is-ancestor", base, reviewed) is not None,
+                          "prototype base must precede the reviewed commit")
+        result["prototype"] = prototype_proof(pl, nn, reviewed, saved, run_pytest, prototype_base=base)
     return dict(result, approval_head=tip, decision=decision, decision_sha256=dedup_digest(row.encode()))
 
 
