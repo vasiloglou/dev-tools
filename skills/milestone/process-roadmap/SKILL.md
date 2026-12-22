@@ -10,6 +10,40 @@ disable-model-invocation: true
 Choose the form first. Use the current client's selected provider and saved workflow.
 Reject mixed forms before starting either protocol. Invoke this skill explicitly.
 
+Keep the strongest authorized reasoning model as the silent driver. It may
+assign smaller approved models to bounded edits. Respect model and spending
+limits. Never launch another agent just to select tools. Use the shared
+capability registry in the usage controller. The driver chooses optional tools and
+cannot waive a project requirement. In the existing response, list tools
+skipped, why, the remaining risk and whether the choice should change.
+Distinguish cached results, disabled checks and checks that actually ran.
+
+At the first working slice, run the approved MVP example on real input.
+Compare the observed public result with the owner's target before expanding.
+If it misses, redirect the worker to the first missing input or unsupported
+operation. Green helper tests and completed phases cannot replace the result.
+Keep unrelated work moving. Reuse the existing checkpoint and progress event.
+
+Whenever work starts, stops or changes, reconsider the whole selected graph.
+Run ready work first. A blocked approval, test or dependency holds only the
+work it governs. Prepare missing scope and assignments within the grant.
+
+Default to focused checks during development and one combined regression on
+the integrated revision. Keep stricter project checks and existing approvals.
+For numbered phases pin `integrated_regression` in the run grant. Named
+milestones keep their own required exit gates. Run the combined regression
+at the project's integration gate, never on an arbitrary topic. Reuse only
+results covering the same code, inputs, environment and policy.
+
+While waiting for verification, review, a dependency or a decision, keep the supervisor responsive. Poll for at most
+30 seconds at a time. Never occupy the session with a wait for the entire run.
+Start independent work first. In automatic mode, when the only missing input
+is the committed revision awaiting verification, start the authorized successor in an
+isolated checkout if a coder is free. Follow the [supervisor contract](references/dispatch.md)
+for `prepare_draft` and `retain_draft`. This applies to detached runs too. Keep the draft out
+of integration until normal dependency checks succeed. Respect project gates,
+scope and worker limits. Discard incompatible drafts and resume ordinary scheduling.
+
 ## Which numbered phases can proceed?
 
 On the phase workflow use `/dvtp:process-roadmap phases=17.1,17.2,17.3,17.4,17.5,17.6 preview`

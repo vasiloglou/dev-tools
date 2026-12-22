@@ -29,6 +29,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 from types import SimpleNamespace
 import uuid
 
@@ -312,13 +313,28 @@ class Context:
         finally:
             temp.unlink(missing_ok=True)
 
+    def recover(self, op, row):
+        return recover_owner(self, op, row)
+
+    def pending_unit(self, ev, slug, reserved):
+        verified = list(dict.fromkeys(link["output"] for unit in ev.orders[slug]
+                                      for link in ev.links.get((slug, unit), [])))
+        unit = None if reserved else first(ev, slug)
+        return unit, verified, None
+
+    def admit(self, ev, slug, unit):
+        return admit((self, ev), slug, unit, host=self.host)
+
+    def settle(self, launch, event):
+        return settle(launch, event, host=self.host)
+
+
+SKILLS = HERE.parents[2] if HERE.parents[1].name == "milestone" else HERE.parents[1]
+
 
 def controller():
     """Load the controller and its two siblings from this delivery."""
-    skills = HERE.parents[1]
-    if skills.name == "milestone" and skills.parent.name == "skills":
-        skills = skills.parent
-    scripts = skills / "coders/scripts"
+    scripts = SKILLS / "coders/scripts"
     names = ("usage_accounting", "usage_capture", "usage_controller")
     for name in names:
         source = scripts / (name + ".py")
@@ -545,9 +561,6 @@ class PhaseContext(Context):
         reason = self.stale_hold if phase in getattr(ev, "stale", ()) else None
         return unit, row["verified"], reason
 
-    def steer(self, active, notices):
-        """Phase workers recheck their inputs at settlement."""
-
     def reconcile_stale(self, held, waits):
         if self.integration != "HEAD":
             final = self.observe()
@@ -629,51 +642,10 @@ class PhaseContext(Context):
              "stale phase inputs", Held)
         return ev
 
-    def launch(self, ticket):
-        t = ticket
+    def launch(self, t):
         ev = self.current(t)
         need(ev.head == t["tip"] and type(ev.rows[t["phase"]]["slot"]) is int, "phase readiness")
-        with self.locked() as book:
-            available(self, book, t, evidence=None)
-            self.check_tip(t["tip"])
-            need(self.db.resolve(t["ref"], fresh=True) == (None if t["new"] else t["tip"]), "topic base")
-            t["generation"] = book["generation"] + 1
-            book["owners"][owner_key(t)] = reservation(t)
-            self.publish(book)
-        try:
-            slot = self.host.reserve(deepcopy(t))
-        except Exception:
-            hold(self, t)
-            raise Held("capacity acknowledgement") from None
-        if slot is None:
-            discard(self, t)
-            raise Wait("account capacity")
-        try:
-            with self.locked() as book:
-                match(book, t)["slot_id"] = fingerprint(slot)
-                self.publish(book)
-            if t["new"]:
-                self.current(t)
-                self.check_tip(t["tip"])
-                checkout(t, absent=True)
-                need(self.db.resolve(t["ref"], fresh=True) is None
-                     and self.host.setup(deepcopy(t)) is True, "checkout setup", Held)
-            self.current(t)
-            phase_checkout(self, t)
-            clean_checkout(t)
-            with self.locked() as book:
-                row = match(book, t)
-                self.check_tip(t["tip"])
-                need(row["state"] == "reserved" and self.db.resolve(t["ref"], fresh=True) == t["tip"],
-                     "changed phase checkout", Held)
-                row["state"] = "active"
-                self.publish(book)
-            handle = self.host.launch(deepcopy(t))
-            need(handle is not None, "launch acknowledgement", Held)
-            return SimpleNamespace(ctx=self, ticket=t, handle=handle, slot=slot)
-        except Exception:
-            hold(self, t)
-            raise Held("dispatch acknowledgement") from None
+        return launch_reserved(self, t)
 
     def settle(self, launch, event):
         t = launch.ticket
@@ -721,13 +693,7 @@ class PhaseContext(Context):
             with self.locked() as book:
                 saved = match(book, t)
                 need(saved["state"] == "yielding" and saved["result"] == "completed", "unsettled phase", Held)
-        if released:
-            with self.locked() as book:
-                need(match(book, t) == saved, "reservation changed", Held)
-                del book["owners"][owner_key(t)]
-                self.publish(book)
-        else:
-            release_stopped(self, t, slot, saved)
+        release_stopped(self, t, slot, saved, released=released)
         return saved
 
     def restart(self, op, saved):
@@ -1090,9 +1056,8 @@ def first(ev, slug):
 
 
 def current_binding(ctx, slug):
-    binding = ctx.host.binding(slug)
-    need(isinstance(binding, dict), "milestone authority")
-    need(binding.get("enforce_paths") is True, "missing host scope enforcement", Integration)
+    binding = scoped_binding(ctx.host, slug)
+    need(binding is not None, "milestone authority")
     return binding
 
 
@@ -1158,7 +1123,7 @@ def relevant_refs(ev, slug, unit):
     return refs, list(sources.values())
 
 
-def candidate(ctx, ev, slug, unit):
+def milestone_binding(ctx, ev, slug):
     binding = current_binding(ctx, slug)
     ref = ev.items[slug]["ref"]
     selection, route = binding.get("selection"), binding.get("route")
@@ -1181,10 +1146,15 @@ def candidate(ctx, ev, slug, unit):
          "milestone authority")
     order = ev.orders[slug]
     need(order[:-1] == selection.get("phases"), "phase order")
+    need(ev.plans[slug] and binding.get("plan_sha256") == ev.plans[slug], "plan authority")
+    return binding
+
+
+def candidate(ctx, ev, slug, unit):
+    binding = milestone_binding(ctx, ev, slug)
+    ref, order = binding["ref"], ev.orders[slug]
     tip = ev.revisions[slug]
     need(tip, "topic base")
-    need(ev.plans[slug], "plan order")
-    need(binding.get("plan_sha256") == ev.plans[slug], "plan authority")
     need(first(ev, slug) == unit, "unit order")
     key = slug, unit
     reason = ev.reasons.get(key)
@@ -1418,9 +1388,12 @@ def hold(ctx, t, *, expected=None):
             ctx.publish(book)
 
 
-def discard(ctx, t):
+def discard(ctx, t, expected=None):
     with ctx.locked() as book:
-        match(book, t)
+        if expected is None:
+            match(book, t)
+        else:
+            need(book["owners"].get(owner_key(t)) == expected, "reservation changed", Held)
         del book["owners"][owner_key(t)]
         ctx.publish(book)
 
@@ -1464,69 +1437,7 @@ def admit(snapshot, slug, unit, *, host):
     if not t["new"]:
         clean_checkout(t)
     t.update(attempt=uuid.uuid4().hex, coordinator_pid=os.getpid())
-    observed = verified_refs(ctx, t, ctx.observe())
-    with ctx.locked() as book:
-        available(ctx, book, t, evidence=ev)
-        check_refs(ctx, t, observed=observed)
-        t["generation"] = book["generation"] + 1
-        book["owners"][owner_key(t)] = reservation(t)
-        ctx.publish(book)
-    # The durable pending owner already excludes every competing local writer.
-    # Account calls, setup, launch, and stop confirmation take no Git lock.
-    try:
-        slot = host.reserve(deepcopy(t))
-    except Exception:
-        hold(ctx, t)
-        raise Held("capacity acknowledgement") from None
-    if slot is None:
-        discard(ctx, t)
-        raise Wait("account capacity")
-    remote_started = False
-    try:
-        with ctx.locked() as book:
-            row = match(book, t)
-            row["slot_id"] = fingerprint(slot)
-            ctx.publish(book)
-        authorize(ctx, t)
-        if t["new"]:
-            observed = verified_refs(ctx, t)
-            with ctx.locked() as book:
-                match(book, t)
-                source_owners(ctx, book, t)
-                check_refs(ctx, t, observed=observed)
-            remote_started = True
-            need(host.setup(deepcopy(t)) is True, "setup acknowledgement", Held)
-            t["pins"] = t["pins"] | {t["ref"]: t["tip"]}
-            checkout(t)
-            clean_checkout(t)
-        checkout(t)
-        need(ctx.provider(Path(t["checkout"])) == ctx.grant["provider"], "provider authority")
-        authorize(ctx, t)
-        observed = verified_refs(ctx, t, ctx.observe())
-        with ctx.locked() as book:
-            row = match(book, t)
-            source_owners(ctx, book, t)
-            check_refs(ctx, t, observed=observed)
-            row["state"] = "active"
-            ctx.publish(book)
-        remote_started = True
-        handle = host.launch(deepcopy(t))
-        need(handle is not None, "launch acknowledgement", Held)
-    except Wait:
-        if remote_started:
-            hold(ctx, t)
-            raise Held("dispatch acknowledgement") from None
-        try:
-            host.release(slot)
-            discard(ctx, t)
-        except Exception:
-            hold(ctx, t)
-            raise Held("capacity acknowledgement") from None
-        raise
-    except Exception:
-        hold(ctx, t)
-        raise Held("dispatch acknowledgement") from None
-    return SimpleNamespace(ctx=ctx, ticket=t, slot=slot, handle=handle)
+    return launch_reserved(ctx, t, ev)
 
 
 STAGES = frozenset(("admission", "inputs", "work-intent", "discovery", "qualification", "requalification",
@@ -1742,11 +1653,7 @@ def settle(ticket, event, *, host):
         need(book["owners"].get(key) == saved, "changed worker disposition", Held)
         if saved["result"] == "completed":
             need(fresh_pins(ctx, refs) == refs, "changed close", Held)
-    host.release(launch.slot)
-    with ctx.locked() as book:
-        need(book["owners"].get(key) == saved, "changed worker disposition", Held)
-        del book["owners"][key]
-        ctx.publish(book)
+    release_stopped(ctx, t, launch.slot, saved)
     return saved
 
 
@@ -1839,14 +1746,11 @@ def saved_owners(ctx, operations):
     return pairs
 
 
-def release_stopped(ctx, t, slot, disposition):
-    released = ctx.host.release(slot)
-    if isinstance(ctx, PhaseContext):
-        need(released is not False, "capacity acknowledgement", Held)
-    with ctx.locked() as book:
-        need(match(book, t) == disposition, "reservation changed", Held)
-        del book["owners"][owner_key(t)]
-        ctx.publish(book)
+def release_stopped(ctx, t, slot, disposition, *, released=False):
+    if not released:
+        acknowledged = ctx.host.release(slot)
+        need(acknowledged is not False or not isinstance(ctx, PhaseContext), "capacity acknowledgement", Held)
+    discard(ctx, t, disposition)
 
 
 def retire_unused(ctx, t, saved, binding, slot):
@@ -1958,30 +1862,319 @@ def scoped_binding(host, name):
     return binding
 
 
-class MilestoneDispatch:
-    """Keep the milestone entry points and their original call order."""
+def draft_targets(ctx, ev, source):
+    """Only direct consumers with one unverified producer. Never draft a close."""
+    if isinstance(ctx, PhaseContext):
+        for slug, phase in ctx.selected.items():
+            row = ev.rows[phase]
+            if row["waiting"] == [source["phase"]] and row["recorded"] == row["verified"]:
+                yield slug, phase
+    else:
+        outputs = {item["id"] for item in ev.outputs[source["slug"], source["unit"]]}
+        for slug in ctx.selected:
+            unit = first(ev, slug)
+            if not unit or unit == "close" or slug == source["slug"]:
+                continue
+            key = slug, unit
+            missing = {e["output"] for e in ev.inputs[key]} - {e["output"] for e in ev.links[key]}
+            if missing and missing <= outputs:
+                yield key
 
-    def __init__(self, ctx):
-        self.ctx = ctx
-        self.host = ctx.host
 
-    def recover(self, op, row):
-        return recover_owner(self.ctx, op, row)
+def draft_storage(binding, identity):
+    return {k: str(Path(binding["route"][k]).with_name(f"dvt-draft-{identity}-{k}"))
+            for k in ("state", "trace_root")}
 
-    def pending_unit(self, ev, slug, reserved):
-        verified = list(dict.fromkeys(link["output"] for unit in ev.orders[slug]
-                                      for link in ev.links.get((slug, unit), [])))
-        unit = None if reserved else first(ev, slug)
-        return unit, verified, None
 
-    def admit(self, ev, slug, unit):
-        return admit((self.ctx, ev), slug, unit, host=self.host)
+def draft_ticket(ctx, ev, source, revision, slug, unit):
+    """Use the approved successor binding, but give the draft its own ref and checkout."""
+    phase = isinstance(ctx, PhaseContext)
+    target = unit if phase else slug
+    if phase:
+        binding = current_binding(ctx, target)
+        ctx.validate_workers()
+        ctx.phase_binding(unit, binding)
+        row, live = ev.rows[unit], ev.report["live"]
+        need(live["status"] == "current" and live["free"] and row["worker"] == "idle"
+             and row["holds"] == ["dependency"], "phase readiness")
+        paths = road.phase_scope(ev, unit, row["state"])
+        need(paths == binding["paths"] and all(p not in ev.landings or
+             ctx.db.ancestor(ev.landings[p]["merge"], source["tip"]) for p in row["verified"]), "inputs")
+        need(all(path in binding.get("catalog", []) for path, _ in road.shared_manifests(ev, paths)),
+             "shared manifest")
+        inputs = [path for key in row["verified"] for path in ev.host["proofs"][key]["outputs"]]
+        order = ["phase-1"]
+    else:
+        binding = milestone_binding(ctx, ev, slug)
+        order = ev.orders[slug]
+        # A separate draft ledger cannot spend or attest a single-ledger milestone budget.
+        need(binding["auto"] and "milestone_budget" not in binding["route"]
+             and ev.reasons[slug, unit] is None, "milestone authority")
+        paths = [p for p in ev.items[slug]["writes"][unit] if not road.overlap(p, ctx.planning)]
+        need(ev.db.ancestor(ev.revisions[slug], revision), "consumer history")
+        outputs = {o["id"]: o["path"] for o in source["outputs"]}
+        inputs = [edge.get("dest") or outputs.get(edge["output"]) or ev.proofs[edge["output"]]["path"]
+                  for edge in ev.inputs[slug, unit]]
+        need(all(ev.db.blob(revision, p) is not None and
+                 (edge["output"] not in outputs or ev.db.blob(revision, outputs[edge["output"]]) == ev.db.blob(revision, p))
+                 for edge, p in zip(ev.inputs[slug, unit], inputs)) and all(
+            ev.db.bound(revision, dict(path=l["dest"], sha256=l["sha256"])) is not None
+            for l in ev.links[slug, unit]), "unavailable input")
+        paths = [p for p in paths if p not in inputs]
+    need(binding.get("create") is True, "setup grant")
+    checks = binding["checks"].get(unit, binding["checks"])
+    need(checks["test_files"] and binding["route"]["max_turns"] >= 2, "draft checks")
+    protected = (*ctx.routing_files, ctx.planning, ".devtools/governed-completion.json", *inputs, *binding.get("catalog", []))
+    need(paths and all(road.path_name(p, scope=True) and not any(road.overlap(p, f) for f in (*protected, *checks["test_files"]))
+                       for p in paths) and all(binding["limits"][k] >= 4 for k in ("controller", "capture")), "scope")
+    identity = fingerprint([ctx.grant, slug, unit])
+    branch = "codex/dvt-draft-" + identity
+    return dict(root=str(ctx.root), project=ctx.grant["project"], harness=ctx.harness, name=ctx.name,
+                grant=deepcopy(ctx.grant), head=ev.head if phase else ctx.head, slug=slug, order=order,
+                unit="phase-1" if phase else unit, phase=unit, paths=paths, shared=[], sources=[], new=True,
+                tip=revision, base=revision, ref="refs/heads/" + branch, checkout=binding["checkout"],
+                account_id=native_hash(binding["account"]), binding_id=fingerprint(binding),
+                attempt=identity[:32], coordinator_pid=os.getpid(),
+                draft=dict(id=identity, target=target, upstream=source["ref"],
+                           consumer=revision if phase else ev.revisions[slug],
+                           storage=draft_storage(binding, identity)))
 
-    def steer(self, active, notices):
-        steer_changed(self.ctx, active, notices)
 
-    def settle(self, launch, event):
-        return settle(launch, event, host=self.host)
+def check_draft(ctx, t, *, admitted=False):
+    ctx.run_authority()
+    binding = current_binding(ctx, t["draft"]["target"])
+    identity = fingerprint([ctx.grant, t["slug"], t["phase"]])
+    upstream = ctx.db.resolve(t["draft"]["upstream"], fresh=True) if not admitted else t["tip"]
+    need(upstream and (upstream == t["tip"] or ctx.db.ancestor(t["tip"], upstream) and
+         all(road.overlap(p, ctx.planning) for p in phase_delta(ctx.db, t["tip"], upstream))),
+         "changed producer", Held)
+    need(identity == t["draft"]["id"] and t["ref"] == "refs/heads/codex/dvt-draft-" + identity
+         and fingerprint(binding) == t["binding_id"] and t["draft"]["storage"] == draft_storage(binding, identity)
+         and ctx.db.resolve(t["ref"], fresh=True) == t["tip"], "changed provisional inputs", Held)
+    checkout(t)
+    need(ctx.provider(Path(t["checkout"])) == ctx.grant["provider"]
+         and ctx.routing_files == route_files(ctx.root, ctx.harness), "draft routing", Held)
+    return binding
+
+
+def launch_reserved(ctx, t, ev=None, source=None):
+    """Reserve paths once under lock, then claim the account slot outside it."""
+    host, draft = ctx.host, t.get("draft")
+    phase = isinstance(ctx, PhaseContext)
+    if draft:
+        checkout(t, absent=True)
+        ctx.run_authority()
+    elif not phase:
+        observed = verified_refs(ctx, t, ctx.observe())
+    with ctx.locked() as book:
+        available(ctx, book, t, evidence=ev)
+        if draft:
+            need(match(book, source)["state"] in ("active", "held")
+                 and ctx.db.resolve(source["ref"], fresh=True) == t["tip"], "draft base")
+        elif phase:
+            ctx.check_tip(t["tip"])
+        else:
+            check_refs(ctx, t, observed=observed)
+        need(ctx.db.resolve(t["ref"], fresh=True) == (None if t["new"] else t["tip"]), "topic base")
+        t["generation"] = book["generation"] + 1
+        row = book["owners"][owner_key(t)] = reservation(t)
+        if draft:
+            row["reason"] = "provisional"
+        ctx.publish(book)
+    try:
+        slot = host.reserve(deepcopy(t))
+    except Exception:
+        hold(ctx, t)
+        raise Held("capacity acknowledgement") from None
+    if slot is None:
+        discard(ctx, t)
+        raise Wait("account capacity")
+    started = False
+    try:
+        with ctx.locked() as book:
+            match(book, t)["slot_id"] = fingerprint(slot)
+            ctx.publish(book)
+        if not (draft or phase):
+            authorize(ctx, t)
+            if t["new"]:
+                observed = verified_refs(ctx, t)
+                with ctx.locked() as book:
+                    match(book, t)
+                    source_owners(ctx, book, t)
+                    check_refs(ctx, t, observed=observed)
+        if t["new"]:
+            if phase and not draft:
+                ctx.current(t)
+                ctx.check_tip(t["tip"])
+            checkout(t, absent=True)
+            started = not draft
+            need(ctx.db.resolve(t["ref"], fresh=True) is None
+                 and host.setup(deepcopy(t)) is True, "setup acknowledgement", Held)
+            if not (draft or phase):
+                t["pins"][t["ref"]] = t["tip"]
+        if draft:
+            check_draft(ctx, t)
+        elif phase:
+            ctx.current(t)
+            phase_checkout(ctx, t)
+        else:
+            checkout(t)
+            need(ctx.provider(Path(t["checkout"])) == ctx.grant["provider"], "provider authority")
+            authorize(ctx, t)
+            observed = verified_refs(ctx, t, ctx.observe())
+        clean_checkout(t)
+        with ctx.locked() as book:
+            row = match(book, t)
+            if not (draft or phase):
+                source_owners(ctx, book, t)
+                check_refs(ctx, t, observed=observed)
+            elif phase and not draft:
+                ctx.check_tip(t["tip"])
+            need(row["state"] == "reserved" and ctx.db.resolve(t["ref"], fresh=True) == t["tip"],
+                 "changed checkout", Held)
+            row["state"] = "active"
+            ctx.publish(book)
+        started = True
+        handle = host.launch(deepcopy(t))
+        need(handle is not None, "launch acknowledgement", Held)
+        return SimpleNamespace(ctx=ctx, ticket=t, handle=handle, slot=slot)
+    except Exception as exc:
+        if not started and (draft or isinstance(exc, Wait) and not phase):
+            try:
+                if draft:
+                    archive(ctx, t)
+                need(host.release(slot) is not False, "release", Held)
+                discard(ctx, t)
+            except Exception:
+                hold(ctx, t)
+                raise Held("capacity acknowledgement") from None
+            raise
+        hold(ctx, t)
+        raise Held("dispatch acknowledgement") from None
+
+
+def start_downstream(ctx, source, revision, active, notices):
+    """A host opts in by supporting preparation and private retention."""
+    phase = isinstance(ctx, PhaseContext)
+    if (source.get("draft") or len(active) >= ctx.grant["workers"] or revision == source["tip"]
+            or phase and not ctx.grant["auto"] or not all(callable(getattr(ctx.host, k, None))
+            for k in ("prepare_draft", "retain_draft", "saved_draft", "completion"))):
+        return
+    ctx.run_authority()
+    if phase:
+        ev = ctx.current(source)
+    else:
+        authorize(ctx, source)
+        ev = ctx.observe()
+        verified_refs(ctx, source, ev)
+    for slug, unit in list(draft_targets(ctx, ev, source)):
+        key = (slug, unit)
+        if key in notices or len(active) >= ctx.grant["workers"]:
+            continue
+        try:
+            with ctx.locked() as book:
+                if any(r["slug"] == slug for r in book["owners"].values()):
+                    continue
+            if ctx.db.resolve("refs/heads/codex/dvt-draft-" + fingerprint([ctx.grant, *key]), fresh=True):
+                notices.add(key)
+                continue
+            if phase and (ev.rows[unit]["holds"] != ["dependency"] or not ev.report["live"]["free"]):
+                continue
+            notices.add(key)
+            if ctx.host.prepare_draft(deepcopy(source), slug, unit, revision) is not True:
+                continue
+            ev = ctx.current(source) if phase else ctx.observe()
+            if (slug, unit) not in draft_targets(ctx, ev, source):
+                continue
+            t = draft_ticket(ctx, ev, source, revision, slug, unit)
+            if phase:
+                need(audit_phase(ctx, source, clean=True) == revision, "draft revision")
+                ctx.check_tip(ev.head)
+            else:
+                need(ctx.db.ancestor(source["tip"], revision), "draft ancestry")
+                work_paths(source, revision=revision)
+                clean_checkout(source)
+            active[t["attempt"]] = launch_reserved(ctx, t, source=source)
+        except Exception:
+            # Uncertain effects retain their own reservation, never the producer's.
+            continue
+
+
+def archive(ctx, t):
+    # Preserve the isolated branch. Only move our own stopped draft, never an ordinary topic.
+    root = Path(t["checkout"])
+    dest = root.with_name("dvt-draft-" + t["draft"]["id"])
+    if root.exists():
+        need(not dest.exists(), "archive collision", Held)
+        checkout(t)
+        need(ctx.db.git("worktree", "move", str(root), str(dest), fresh=True) is not None, "archive", Held)
+    return dict(t, checkout=str(dest))
+
+
+def checked_paths(ctx, d, result):
+    try:
+        check_draft(ctx, d, admitted=True)
+        live, _ = work_paths(d)
+        if live and result["digest"] == draft_digest(d, live):
+            return live
+    except (Wait, Held, OSError, KeyError, road.Invalid):
+        return
+
+
+def offer_draft(ctx, t):
+    """Only a normally admitted worker may consult a privately saved patch."""
+    lookup = getattr(ctx.host, "saved_draft", None)
+    try:
+        saved = lookup and lookup(t["slug"], t.get("phase", t["unit"]))
+        if not saved:
+            return
+        d, result = saved
+        need(result["attempt"] == d["attempt"] and result["settled"] is True and result["result"] == "draft", "draft")
+        need(all(d[k] == t[k] for k in ("grant", "slug", "unit", "project"))
+             and d["phase"] == t.get("phase", t["unit"]) and set(d["paths"]) <= set(t["paths"])
+             and (ctx.db.ancestor(d["tip"], t["tip"]) if isinstance(ctx, PhaseContext) else
+                  all(ctx.db.bound(d["tip"], dict(path=l["dest"], sha256=l["sha256"])) is not None
+                      for l in t["inputs"])), "draft mismatch")
+        live = checked_paths(ctx, d, result)
+        # Named producers can change their own code. Compare the consumer to
+        # its original base and the actual inputs to the draft's checkout.
+        base = d["draft"]["consumer"]
+        need(live and ctx.db.ancestor(base, t["tip"]) and all(road.overlap(p, ctx.planning)
+             for p in phase_delta(ctx.db, base, t["tip"])), "draft drift")
+        if base != d["tip"]:
+            changed = phase_delta(ctx.db, base, d["tip"])
+            checks = current_binding(ctx, t["slug"])["checks"]
+            protected = [*d["paths"], *checks.get(t["unit"], checks)["test_files"]]
+            need(not any(road.overlap(p, q) for p in changed for q in protected), "changed target")
+        return d, result, live
+    except Exception:
+        return  # An unavailable private draft cannot veto ordinary admission.
+
+
+def finish_draft(ctx, t, slot, *, released=False, settled=True):
+    with ctx.locked() as book:
+        row = deepcopy(match(book, t))
+        need(row["reason"] == "provisional" and row["slot_id"] == fingerprint(slot), "draft identity")
+    # A confirmed stop releases capacity even if the private cache was lost.
+    try:
+        result = ctx.host.completion(deepcopy(t)) if settled else None
+    except Exception:
+        result = None
+    original, t = t, archive(ctx, t)
+    keep = (isinstance(result, dict) and result.get("attempt") == t["attempt"]
+            and result.get("settled") is True and result.get("result") == "draft"
+            and bool(checked_paths(ctx, t, result)))
+    try:
+        ctx.host.retain_draft(deepcopy(t), keep)
+    except Exception:
+        pass  # Already parked and stopped. An unavailable cache cannot own a slot.
+    release_stopped(ctx, original, slot, row, released=released)
+
+
+def draft_digest(t, paths, root=None):
+    root = root or Path(t["checkout"])
+    return fingerprint([t["draft"], t["tip"], t["binding_id"],
+                        [(p, (root / p).stat().st_mode, checksum((root / p).read_bytes())) for p in sorted(paths)]])
 
 
 def intervention(progress, current):
@@ -1991,47 +2184,75 @@ def intervention(progress, current):
         return "obsolete-regression"
     if progress["idle_seconds"] >= 600:
         return "stalled"
+    outcome = progress.get("mvp")
+    if outcome is not None and (not isinstance(outcome, dict) or not outcome.get("case")
+            or outcome.get("expected") is None or "observed" not in outcome
+            or fingerprint(outcome["expected"]) != fingerprint(outcome["observed"])):
+        return "mvp-miss"
     if stage == "preparation" and progress["elapsed_seconds"] >= 1200:
         return "preparation-budget"
     if stage in ("verification", "regression") and 0 < 2 * progress["implementation_seconds"] < progress["elapsed_seconds"]:
         return "verification-budget"
 
 
-def wait_event(ctx, active, notices):
+def wait_event(ctx, active, notices, waiting):
     handles = [launch.handle for launch in active.values()]
     poll = getattr(ctx.host, "poll_workers", None)
     if poll is None:
         return ctx.host.wait(handles), None
     event = poll(handles, 30)
-    for attempt, launch in active.items():
+    if event is not None and event.get("attempt") in active and ctx.host.stopped(active[event["attempt"]].handle) is True:
+        return event, None
+    for attempt, launch in list(active.items()):
         signalled = event is not None and event.get("attempt") == attempt
-        if signalled and ctx.host.stopped(launch.handle) is True:
-            continue
         ticket = launch.ticket
-        progress = ctx.host.progress(launch.handle)
-        current = ctx.db.resolve(ticket["ref"], fresh=True) if progress["stage"] == "regression" else None
+        try:
+            if ticket.get("draft") and ctx.host.stopped(launch.handle) is True:
+                return dict(attempt=attempt), None
+            progress = ctx.host.progress(launch.handle)
+            if not isinstance(progress, dict) or not {"stage", "idle_seconds"} <= progress.keys():
+                raise Held("missing worker progress")
+            launch.missing_since = None
+        except Exception:
+            if not ticket.get("draft"):
+                raise
+            now = time.monotonic()
+            if getattr(launch, "missing_since", None) is None:
+                launch.missing_since = now
+            progress = dict(stage="unknown", idle_seconds=now - launch.missing_since)
+        paused = progress["stage"] in ("verification", "regression", "review", "dependency", "decision")
+        current = ctx.db.resolve(ticket["ref"], fresh=True) if paused and progress.get("revision") else None
         reason = intervention(progress, current)
+        if (not event and not ticket.get("draft") and current and progress.get("revision") == current
+                and progress.get("mvp") and reason in (None, "verification-budget")):
+            waiting.append((ticket, current))
+        elif (current and not ticket.get("draft") and progress.get("mvp") is None
+              and callable(getattr(ctx.host, "prepare_draft", None)) and reason in (None, "verification-budget")):
+            reason = "mvp-missing"
         key = (attempt, reason)
-        if ((event is None or signalled) and reason in ("stalled", "obsolete-regression")
+        if (not ticket.get("draft") and (event is None or signalled) and reason in ("stalled", "obsolete-regression")
                 and key in notices and progress["idle_seconds"] >= 1200):
             return None, attempt
         if reason and key not in notices:
-            ctx.host.intervene(deepcopy(ticket), reason, deepcopy(progress))
+            try:
+                ctx.host.intervene(deepcopy(ticket), reason, deepcopy(progress))
+            except Exception:
+                if not ticket.get("draft"):
+                    raise
             notices.add(key)
     return event, None
 
 
 def coordinate(ctx, *, operations=None):
     phases = isinstance(ctx, PhaseContext)
-    work = ctx if phases else MilestoneDispatch(ctx)
     active, waits, stopped, held = {}, {}, set(), set()
     actions = {}
-    notices = set()
+    notices, waiting = set(), []
     proofs = {slug: [] for slug in ctx.selected}
     # Validate scope integration for the whole selection before writing anything.
     if not phases:
         for slug in ctx.selected:
-            scoped_binding(work.host, slug)
+            scoped_binding(ctx.host, slug)
     if operations is not None:
         for op, row in saved_owners(ctx, operations):
             if op is None:
@@ -2039,7 +2260,36 @@ def coordinate(ctx, *, operations=None):
                 waits[row["slug"]] = row["unit"] + " held reservation identity"
                 continue
             try:
-                launch = work.recover(op, row)
+                t = op["ticket"]
+                attach = False
+                if row.get("reason") == "provisional" or t.get("draft"):
+                    need(t.get("draft") and row.get("reason") == "provisional"
+                         and row["state"] in ("reserved", "active", "held"), "draft recovery", Held)
+                    notices.add((t["slug"], t["phase"]))
+                    if op["state"] == "stopped":
+                        finish_draft(ctx, t, op["slot"], released=op.get("released") is True,
+                                     settled=op.get("settled") is True)
+                        continue
+                    need(row["state"] != "reserved" and op["state"] == "live" and not op.get("released"),
+                         "draft recovery", Held)
+                    check_draft(ctx, t)
+                    attach = True
+                elif op.get("detached"):
+                    need(op["state"] == "stopped" and not op.get("released"), "detached job", Held)
+                    finished = ctx.host.regression_stopped(deepcopy(t))
+                    need(type(finished) is bool, "detached job", Held)
+                    attach = not finished
+                    if attach and phases:
+                        ctx.current(t)
+                        audit_phase(ctx, t, clean=True)
+                    elif attach:
+                        authorize(ctx, t)
+                if attach:
+                    handle = ctx.host.attach(deepcopy(t))
+                    need(handle is not None, "missing job", Held)
+                    launch = SimpleNamespace(ctx=ctx, ticket=t, slot=op["slot"], handle=handle)
+                else:
+                    launch = ctx.recover(op, row)
             except Exception as exc:
                 hold(ctx, op["ticket"], expected=row)
                 held.add(row["slug"])
@@ -2070,7 +2320,7 @@ def coordinate(ctx, *, operations=None):
                     waits[slug] = "held changed observation"
                 pending = []
             for slug in pending:
-                unit, proofs[slug], reason = work.pending_unit(ev, slug, slug in owners)
+                unit, proofs[slug], reason = ctx.pending_unit(ev, slug, slug in owners)
                 if reason:
                     held.add(slug)
                     waits[slug] = reason
@@ -2088,7 +2338,7 @@ def coordinate(ctx, *, operations=None):
                     stopped.add(slug)
                     continue
                 try:
-                    launch = work.admit(ev, slug, unit)
+                    launch = ctx.admit(ev, slug, unit)
                 except Wait as exc:
                     reason = str(exc)
                     actions[slug] = wait_action(reason)
@@ -2111,8 +2361,15 @@ def coordinate(ctx, *, operations=None):
                         break
         if not active:
             break
+        for source, revision in waiting:
+            if source["attempt"] in active:
+                try:
+                    start_downstream(ctx, source, revision, active, notices)
+                except Exception:
+                    continue  # A failed optional observation cannot stop another worker.
+        waiting.clear()
         try:
-            event, stalled = wait_event(ctx, active, notices)
+            event, stalled = wait_event(ctx, active, notices, waiting)
             if stalled is not None:
                 ticket = active[stalled].ticket
                 hold(ctx, ticket)
@@ -2120,7 +2377,8 @@ def coordinate(ctx, *, operations=None):
                 waits[ticket["slug"]] = "held stalled worker"
                 del active[stalled]
                 continue
-            work.steer(active, notices)
+            if not phases:
+                steer_changed(ctx, active, notices)
             if event is None and getattr(ctx.host, "poll_workers", None) is not None:
                 continue
             launch = active.get(event.get("attempt"))
@@ -2128,7 +2386,13 @@ def coordinate(ctx, *, operations=None):
                 continue
             slug = launch.ticket["slug"]
             try:
-                saved = work.settle(launch, event)
+                if launch.ticket.get("draft"):
+                    if ctx.host.stopped(launch.handle) is not True:
+                        continue
+                    finish_draft(ctx, launch.ticket, launch.slot)
+                    del active[launch.ticket["attempt"]]
+                    continue
+                saved = ctx.settle(launch, event)
             except Exception:
                 hold(ctx, launch.ticket)
                 held.add(slug)

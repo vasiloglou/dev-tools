@@ -175,6 +175,11 @@ Use the same phase target as the direct phase workflow for each dispatched phase
 
 ## Run the ready phases
 
+Default to focused checks during development. At integration, combine the
+required regression checks into one run on the integrated revision. Preserve
+stricter plan and project gates. Reuse a result only while its code, inputs,
+environment and policy match. A restart alone does not invalidate it.
+
 When the project selects [native milestone progress](../process-milestone-phase/SKILL.md#native-milestone-progress),
 check each unit offline with the selected plugin. Substitute the actual NAME,
 phase-1 and HARNESS (`codex` or `claude`). Use the same planning_dir as the plan.
@@ -202,6 +207,10 @@ prerequisites against the approved example. In sync-only or other prose
 runs the driver checks the ruling, exact command, exit and observed output.
 Native progress checks the declared links and evidence. The owner judges
 usefulness and the test judges the output.
+
+Feed the approved real example's expected and observed public result into
+existing supervisor progress. Count completed outcomes separately from
+synthetic checks. Resolve the first failed dependency before broadening work.
 
 At the checkpoint report the input, action, expected and observed results,
 evidence, elapsed time if measured and outstanding commitments. On a miss

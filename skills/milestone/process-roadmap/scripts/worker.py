@@ -170,12 +170,14 @@ class Supervisor:
 
     def __init__(self, owner, route, selection, host, api):
         self.owner, self.t, self.host = owner, owner.ticket, host
+        self.ctx = owner.ctx
         self.route, self.selection, self.api = route, selection, api
         self.root = Path(self.t["checkout"])
         binding = dispatch.authorize(owner.ctx, self.t)
         dispatch.need(binding["route"] == route and binding["selection"] == selection
                       and selection["scope"] == "milestone" and selection["phase"] is None
                       and selection["phases"] == self.t["order"][:-1], "milestone authority")
+        self.checks = binding.get("checks")
         self.limits = binding["limits"]
         self.charged = set()
         self.wait_reason = None
@@ -190,10 +192,11 @@ class Supervisor:
         self.revision = None
         self.usage_before = self.usage_proof = None
         self.measured_turn = False
+        self.capture_state = self.route["state"]
 
-    def usage_files(self):
+    def usage_files(self, state=None):
         # The controller validates the external state directory before any workflow callback.
-        state = Path(self.route["state"])
+        state = Path(state or self.capture_state)
         digests = []
         for name in ("controller.json", "implementation.json"):
             try:
@@ -207,6 +210,9 @@ class Supervisor:
     def measured(self):
         # advance has verified the stopped turn and its capture. Bind those private
         # bytes across every subsequent effect, including barriers inside host calls.
+        if self.measured_turn and self.usage_proof and self.capture_state != self.route["state"]:
+            self.check_pins()
+            return
         observed = self.usage_files()
         dispatch.need(self.usage_before is not None and all(observed)
                       and all(a != b for a, b in zip(self.usage_before, observed)),
@@ -270,6 +276,42 @@ class Supervisor:
             self.wait(stage)
         dispatch.need(result is True, "milestone authority", dispatch.Held)
 
+    def adopt_implementation(self, unit, prepare, binding):
+        t = getattr(self, "ticket", self.t)
+        saved = dispatch.offer_draft(self.ctx, t)
+        if not saved:
+            return
+        d, result, paths = saved
+        try:
+            proof = result["proof"]
+            state = d["draft"]["storage"]["state"]
+            usage = self.usage_files(state)
+            if (proof["journal"] != str(Path(state) / "implementation.json")
+                    or dispatch.fingerprint([v.hex() for v in usage]) != result["capture"]):
+                return
+            mode = "governed" if (self.root / ".devtools/governed-completion.json").exists() else "legacy"
+            coverage = json.loads(self.api.capture.check_phase(Path(proof["journal"]), self.root, *binding,
+                                  "codex", proof["session"], proof["completed"], False, final=mode))
+            if coverage["trace_issues"] or not coverage["observations"]:
+                return
+        except (OSError, ValueError, KeyError, AttributeError, TypeError):
+            return
+        self.permit(unit, "implementation")
+        if not self.inputs_ready:
+            self.prepare_inputs(unit, adopting=True)
+        prepare(True)
+        self.capture_state, self.usage_proof = state, usage
+        for path in sorted(paths):
+            dispatch.need(not any(road.overlap(path, p) for p in self.pins), "protected input", dispatch.Held)
+            data = read_file(Path(d["checkout"]), path)
+            self.current(audit=False)
+            with parent_fd(self.root, path, create=True):
+                self.api.replace_file(self.root, path, data, lambda parent: self.current(audit=False))
+        self.current(audit=True)
+        dispatch.need(dispatch.draft_digest(d, paths, self.root) == result["digest"], "adopted bytes", dispatch.Held)
+        self.measured_turn = True
+        return proof
+
     def debit(self, stage, actions):
         for action in actions:
             if not self.limits[action]:
@@ -277,13 +319,16 @@ class Supervisor:
         for index, action in enumerate(actions):
             # A resumed phase keeps the same slot and cumulative budget. A new
             # controller launch must not reuse the interrupted generation's debit.
-            charge = [self.t["attempt"], self.t["unit"], stage, action]
+            unit = self.t["unit"]
+            charge = [self.t["attempt"], unit, stage, action]
             if "restart_at" in self.t:
                 charge.append(self.t["generation"])
             key = dispatch.fingerprint(charge)
             if key in self.charged:
                 continue
-            allowed = self.host.debit(self.t["attempt"], self.t["unit"], action, key)
+            if self.t.get("draft"):
+                dispatch.need(len(self.charged) < 4, "reserve ordinary capacity", dispatch.Held)
+            allowed = self.host.debit(self.t["attempt"], unit, action, key)
             if allowed is False:
                 # Retain the attempt if a previous debit in this batch succeeded.
                 dispatch.need(index == 0, "partial debit", dispatch.Held)
@@ -345,37 +390,38 @@ class Supervisor:
         return self.host.receipt(unit)
 
     def authorize(self, route, selection, unit, stage, work=None):
+        phase = isinstance(self, PhaseSupervisor)
         dispatch.need(route == self.route and selection == self.selection, "route changed", dispatch.Held)
-        if stage == "admission" and unit is not None:
+        if not phase and stage == "admission" and unit is not None:
             self.exchange(unit)
-        if unit is None and stage in ("admission", "plan"):
+        if unit is None and (stage == "admission" or stage == "plan" and not phase):
             dispatch.need(work is None, "admission", dispatch.Held)
         else:
             dispatch.need((unit or "close") == self.t["unit"], "unit order", dispatch.Held)
         if stage in ("gates", "affected-gates"):
             self.measured()
-        self.current()
+        self.current(audit=phase and work is None)
         self.permit(unit, stage, work)
-        if work is not None:
-            qualifying = stage in ("qualification", "requalification")
-            dispatch.need((self.inputs_ready or qualifying) and stage in (
-                          "implementation", "repair", "recovery", "qualification", "requalification")
-                          and (not qualifying or work["purpose"] == "qualification" and not work["files"])
-                          and unit == work["phase"] and self.t["slug"] == work["milestone"],
-                          "implementation", dispatch.Held)
-            files = work["files"]
-            if files:
-                self.owner.scope(files)
-            for path in files:
-                dispatch.need(all(not road.overlap(path, pinned) for pinned in (*self.pins, self.record)),
-                              "protected evidence", dispatch.Held)
-            actions = ["capture", "controller"]
-            if stage == "repair":
-                actions.insert(0, "repair")
-            for action in actions:
-                if action != stage:
-                    self.permit(unit, action, work)
-            self.debit(stage, actions)
+        if work is None:
+            return True
+        files = work["files"]
+        qualifying = stage in ("qualification", "requalification")
+        target = (("roadmap." + unit, "phase-" + unit.split(".")[0])
+                  if self.selection["scope"] == "roadmap" else (self.t["slug"], unit))
+        dispatch.need((self.inputs_ready or qualifying) and (work["milestone"], work["phase"]) == target
+                      and (qualifying and work["purpose"] == "qualification" and not files
+                           or stage == "implementation" or not self.t.get("draft") and stage in ("repair", "recovery")),
+                      "implementation", dispatch.Held)
+        if phase:
+            dispatch.need(all(road.inside(self.t["product"], road.path_name(p, scope=True)) for p in files),
+                          "phase work scope", dispatch.Held)
+        elif files:
+            self.owner.scope(files)
+            dispatch.need(not any(road.overlap(p, pin) for p in files for pin in (*self.pins, self.record)),
+                          "protected evidence", dispatch.Held)
+        for action in ("capture", "controller"):
+            self.permit(unit, action, work)
+        self.debit(stage, (["repair"] if stage == "repair" else []) + ["capture", "controller"])
         return True
 
     def qualification_status(self, outcome, reason):
@@ -407,10 +453,11 @@ class Supervisor:
             if not self.api.capacity(book):
                 self.wait("controller")
 
-    def prepare_inputs(self, unit):
+    def prepare_inputs(self, unit, *, adopting=False):
         t, ev = self.t, self.owner.evidence
         self.current(audit=True)
-        if unit is not None:
+        # Adoption has a verified private capture and makes no new reservation.
+        if unit is not None and (not adopting or any(Path(self.route["state"]).iterdir())):
             self.controller_capacity()
         record = self.host.record_path(unit)
         folder = ev.folder(t["slug"])
@@ -456,6 +503,11 @@ class Supervisor:
         self.check_pins()
 
     def reconcile(self, unit):
+        if isinstance(self, PhaseSupervisor):
+            self.current()
+            dispatch.need(unit == self.t["phase"] and self.host.reconcile(unit) is True, "reconcile", dispatch.Held)
+            self.current()
+            return True
         if unit is None:
             self.exchange("close")
         dispatch.need((unit or "close") == self.t["unit"], "unit order", dispatch.Held)
@@ -479,6 +531,7 @@ class Supervisor:
         self.permit(unit, stage)
         self.controller_capacity()
         work = self.host.work(unit, stage)
+        self.capture_state = self.route["state"]
         self.usage_before = self.usage_files()
         self.usage_proof = None
         return work
@@ -514,7 +567,9 @@ class Supervisor:
         self.permit(unit, stage)
         self.permit(unit, "review")
         self.debit(stage, ["review"])
-        return self.host.review(stage, unit)
+        result = self.host.review(stage, unit)
+        self.current()
+        return result
 
     def stage(self, stage, unit, proof):
         self.current(audit=True)
@@ -538,10 +593,16 @@ class Supervisor:
             self.bind_record()
         elif stage in ("commit", "complete", "close"):
             self.verify_commit()
-            if stage in ("complete", "close"):
+            if stage == "complete":
                 self.permit(unit, stage, after=True)
                 self.owner.accept()
         return True
+
+    def accept_close(self):
+        # The controller checked the final range. Credit only that same commit.
+        self.verify_commit()
+        self.permit(None, "close", after=True)
+        self.owner.accept()
 
 
 class PhaseSupervisor(Supervisor):
@@ -549,21 +610,30 @@ class PhaseSupervisor(Supervisor):
 
     def __init__(self, ticket, route, selection, host, api):
         self.ticket, self.host, self.api = ticket, host, api
-        self.route, self.selection = route, selection
-        grant, phase = ticket["grant"], ticket["phase"]
-        self.ctx = dispatch.PhaseContext(ticket["root"], ticket["harness"], ",".join(grant["selected"]),
-                                         grant["workers"], host)
-        self.ctx.bind(grant)
-        binding = dispatch.current_binding(self.ctx, phase)
-        self.ctx.phase_binding(phase, binding)
-        dispatch.need(route == binding["route"] and selection == binding["selection"]
-                      and route["repo"] == ticket["checkout"] and binding["ref"] == ticket["ref"]
-                      and ticket["unit"] == "phase-1", "phase selection", dispatch.Held)
-        # The public book uses phase-1. Controller and debit calls use the full ID.
-        self.t = dict(ticket, unit=phase)
         self.root = Path(ticket["checkout"])
-        self.limits, self.charged = binding["limits"], set()
-        self.tested = None
+        g, phase = ticket["grant"], ticket["phase"]
+        self.t = dict(ticket, unit=phase)
+        if g.get("workflow") == "phase":
+            self.ctx = dispatch.PhaseContext(ticket["root"], ticket["harness"], ",".join(g["selected"]),
+                                             g["workers"], host)
+            self.ctx.bind(g)
+        else:
+            self.ctx = dispatch.Context(ticket["root"], ticket["name"], ticket["harness"],
+                                        g["selected"], g["workers"], host, saved_grant=g)
+        if "draft" in ticket:
+            binding = dispatch.check_draft(self.ctx, ticket)
+            self.t["product"] = ticket["paths"]
+            route = dict(binding["route"], branch=ticket["ref"][11:], **ticket["draft"]["storage"])
+            selection = binding["selection"]
+        else:
+            binding = dispatch.current_binding(self.ctx, phase)
+            self.ctx.phase_binding(phase, binding)
+            dispatch.need(route == binding["route"] and selection == binding["selection"]
+                          and route["repo"] == ticket["checkout"] and binding["ref"] == ticket["ref"]
+                          and ticket["unit"] == "phase-1", "phase selection", dispatch.Held)
+        self.checks = binding.get("checks")
+        self.route, self.selection, self.limits = route, selection, binding["limits"]
+        self.charged, self.tested = set(), None
         self.reset()
         self.inputs_ready = True
         self.current()
@@ -589,39 +659,6 @@ class PhaseSupervisor(Supervisor):
 
     def state(self):
         return self.host.state()
-
-    def authorize(self, route, selection, unit, stage, work=None):
-        dispatch.need(route == self.route and selection == self.selection
-                      and (unit == self.t["phase"] or unit is None and stage == "admission"),
-                      "phase authority", dispatch.Held)
-        if stage in ("gates", "affected-gates"):
-            self.measured()
-        self.current(audit=work is None)
-        self.permit(unit, stage, work)
-        if work is not None:
-            dispatch.need(stage in ("implementation", "repair", "recovery", "qualification", "requalification")
-                          and (stage not in ("qualification", "requalification") or
-                               work["purpose"] == "qualification" and not work["files"])
-                          and work["milestone"] == "roadmap." + unit
-                          and work["phase"] == "phase-" + unit.split(".")[0]
-                          and all(road.inside(self.t["product"], road.path_name(p, scope=True))
-                                  for p in work["files"]), "phase work scope", dispatch.Held)
-            for action in ("capture", "controller"):
-                self.permit(unit, action, work)
-            self.debit(stage, (["repair"] if stage == "repair" else []) + ["capture", "controller"])
-        return True
-
-    def reconcile(self, unit):
-        self.current()
-        dispatch.need(unit == self.t["phase"] and self.host.reconcile(unit) is True,
-                      "phase reconciliation", dispatch.Held)
-        self.current()
-        return True
-
-    def review(self, stage, unit):
-        result = super().review(stage, unit)
-        self.current()
-        return result
 
     def stage(self, stage, unit, proof):
         dispatch.need(unit == self.t["phase"], "phase stage", dispatch.Held)
@@ -666,6 +703,38 @@ class PhaseSupervisor(Supervisor):
         return True
 
 
+class DraftSupervisor(PhaseSupervisor):
+    """Run the measured prefix in a private checkout, with no completion authority."""
+
+    def current(self, *, audit=True):
+        t = self.ticket
+        dispatch.check_draft(self.ctx, t)
+        with self.ctx.locked() as book:
+            row = dispatch.match(book, t)
+            dispatch.need(row.get("reason") == "provisional" and row["state"] == "active"
+                          and row["slot_id"], "draft ownership", dispatch.Held)
+        if audit:
+            dispatch.work_paths(t)
+        self.check_pins()
+
+    def stage(self, stage, unit, proof):
+        dispatch.need(stage in ("reuse", "prepare", "ready", "gates", "tools"), "draft boundary", dispatch.Held)
+        self.current()
+        if stage == "gates":
+            self.checked = dispatch.draft_digest(self.t, dispatch.work_paths(self.t)[0])
+        return self.host.stage(stage, unit, proof)
+
+    def run(self):
+        unit = self.t["phase"]
+        proof = self.api._Progress(self.route, self.selection, self).run(provisional=unit)
+        self.current()
+        live, _ = dispatch.work_paths(self.t)
+        dispatch.need(self.measured_turn and proof["completed"] and live
+                      and dispatch.draft_digest(self.t, live) == self.checked, "draft proof", dispatch.Held)
+        return dict(attempt=self.t["attempt"], result="draft", digest=self.checked, proof=proof,
+                    capture=dispatch.fingerprint([v.hex() for v in self.usage_proof]), settled=True)
+
+
 def advance_worker(ticket, *, route, selection, supervisor):
     """Return the child's disposition. Only confirmed stop can release its slot."""
     owner = adapter = None
@@ -675,6 +744,8 @@ def advance_worker(ticket, *, route, selection, supervisor):
         dispatch.need(os.getpid() != ticket["coordinator_pid"], "checkout", dispatch.Held)
         api.at_checkout(Path(ticket["checkout"]), ticket["ref"].removeprefix("refs/heads/"),
                         ticket["grant"]["common_sha256"])
+        if ticket.get("draft"):
+            return DraftSupervisor(ticket, route, selection, supervisor, api).run()
         if ticket["grant"].get("workflow") == "phase":
             phase = PhaseSupervisor(ticket, route, selection, supervisor, api)
             result = api.advance(route, selection, phase)
@@ -687,6 +758,8 @@ def advance_worker(ticket, *, route, selection, supervisor):
         dispatch.need(result == {"status": "completed"}, "receipt", dispatch.Held)
         status = "completed"
     except Exception:
+        if ticket.get("draft"):
+            return dict(attempt=ticket["attempt"], result="held", settled=True)
         if adapter and adapter.wait_reason:
             try:
                 adapter.confirm_wait()

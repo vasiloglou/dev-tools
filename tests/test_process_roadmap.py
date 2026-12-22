@@ -24,6 +24,7 @@ from pathlib import Path
 import re
 import runpy
 import shutil
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -2729,6 +2730,8 @@ def numbered(tmp_path, monkeypatch, story, capsysbinary):
             removed.unlink()
         roadmap_text, state_text = roadmap.read_text(), state.read_text()
         write(root, "src/base.py", "base\n")
+        if variant == "draft":
+            draft_catalog(root, provider)
         if native:
             # The observer replays the checks. Retain their public Git bindings here.
             unit = dict(project=project, planning_dir=planning, phase=BASE_PHASE)
@@ -2968,15 +2971,20 @@ def numbered_integration(s, api, keys=NUMBERED[:1], *, reverse=False):
         write(root, product, key)
         commit(root, "tested revision")
         tested = git(root, "rev-parse", "HEAD")
-        report = dict(unit, format="phase-verification/1", scope="phase-" + key, revision=tested,
-                      approval_sha256=digest(approval.read_bytes()))
-        folder = host.binding(key)["folder"]
-        receipt = write(root, f"{folder}/{key}-EVIDENCE/attestation.json", json.dumps(report))
-        complete(root, key)
-        commit(root, "native completion")
-        s.host["proofs"][key] = dict(kind="native", transition=git(root, "rev-parse", "HEAD"), revision=tested,
-                                    report_sha256=digest(receipt.read_bytes()),
-                                    outputs={product: ["100644", git(root, "rev-parse", "HEAD:" + product)]})
+        def finish():
+            report = dict(unit, format="phase-verification/1", scope="phase-" + key, revision=tested,
+                          approval_sha256=digest(approval.read_bytes()))
+            folder = host.binding(key)["folder"]
+            receipt = write(root, f"{folder}/{key}-EVIDENCE/attestation.json", json.dumps(report))
+            complete(root, key)
+            commit(root, "native completion")
+            s.host["proofs"][key] = dict(kind="native", transition=git(root, "rev-parse", "HEAD"), revision=tested,
+                                        report_sha256=digest(receipt.read_bytes()),
+                                        outputs={product: ["100644", git(root, "rev-parse", "HEAD:" + product)]})
+        if getattr(host, "pause_testing", False):
+            host.finish_testing = finish
+        else:
+            finish()
         return ticket["attempt"]
 
     def prepare(ticket, parent, proof):
@@ -3042,6 +3050,363 @@ def test_selected_phase_integrated_regression(numbered, dispatch_api, valid):
     assert git(s.root, "rev-parse", "integration") == host.accepted[b if valid else a]["merge"]
 
 
+DRAFT_CHECKS = dict(procedural="fixture", skip=dict.fromkeys(("ontology", "broader-tests", "extra-review"),
+                    dict(reason="focused fixture", risk="local coverage only")), query="read note", test_files=["src/base.py"], red="wrong note", test=[sys.executable, "-I", "-c",
+                    "from pathlib import Path; assert Path('note.txt').read_text() == 'measured', 'wrong note'"])
+
+
+def draft_catalog(root, provider, workflow="phase"):
+    index = ROOT / "plugins" / provider / "skills/components/scripts/components_index.py"
+    write(root, "docs/components/COMPONENTS.md",
+          "### core.reader\n- does: Read the note.\n- verbs: read note\n- status: canonical\n- modules: src/\n")
+    subprocess.run([sys.executable, index, "write"], cwd=root, check=True)
+    from test_commit_install import install
+    installed = install(root, "--prepare-manual", script=index.parents[2] / "commit-checks/scripts/install.py")
+    assert installed.returncode == 0, installed.stderr
+    git(root, "add", ".")
+    probes = dict(version=1, cases=[dict(component="core.reader", positive="read note", negative="unrelated")])
+    subprocess.run([sys.executable, index, "workflow-check", "--workflow", workflow, "--target", "draft",
+                    "--scope-from-index", "--verify-stdin"], cwd=root, check=True, input=json.dumps(probes).encode())
+
+
+def resume_draft(api, ctx, producer, draft):
+    class Attached(BaseException):
+        pass
+
+    def poll(handles, timeout):
+        assert sorted(handles) == sorted([producer.handle, draft.handle])
+        raise Attached
+
+    ctx.host.attach = lambda ticket: ticket["attempt"]
+    ctx.host.regression_stopped = lambda ticket: False
+    ctx.host.poll_workers = poll
+    ops = [dict(ticket=producer.ticket, slot=producer.slot, state="stopped", settled=True, detached=True),
+           dict(ticket=draft.ticket, slot=draft.slot, state="live")]
+    with pytest.raises(Attached):
+        api.coordinate(ctx, operations=ops)
+    ctx.host.regression_stopped = lambda ticket: True
+
+
+def run_draft(t, host, provider, monkeypatch):
+    child = t["draft"]["target"]
+    route = host.binding(child)["route"]
+    private = Path(route["executable"]).parent
+    scratch = Path(t["checkout"])
+    from test_usage_progress import AutomaticSupervisor
+    for module in ("usage_controller", "usage_accounting", "usage_capture"):
+        monkeypatch.delitem(sys.modules, module, raising=False)
+    worker = runpy.run_path(str(ROOT / "plugins" / provider / "skills/process-roadmap/scripts/worker.py"))
+    controller = worker["controller"]()
+    monkeypatch.setattr(controller, "qualification_root", lambda: private / "proofs")
+    monkeypatch.chdir(scratch)
+    write(scratch, "note.txt", "before")
+    for name, folder in t["draft"]["storage"].items():
+        assert folder != route[name]
+        Path(folder).mkdir(mode=0o700)
+    config = dict(route, repo=str(scratch), branch=t["ref"][11:], **t["draft"]["storage"])
+    write(private, "peer.json", json.dumps(dict(config, automatic=True, edit=False, account=PRIVATE,
+          private=PRIVATE, log=str(private / "rpc"), fault="", edit_path="note.txt", text="measured")))
+    walk = AutomaticSupervisor(SimpleNamespace(route=config), host.binding(child)["selection"])
+    milestone, phase = ("roadmap." + child, "phase-17") if "phase" == t["grant"].get("workflow") else (child, P1)
+    walk.work = lambda *args: dict(milestone=milestone, phase=phase, purpose="implementation",
+                                   files=["note.txt"], reviews=0, prompt=PRIVATE + (" core.reader" if "reuse" in checks else ""))
+    for name in ("state", "receipt", "reconcile", "preview_work", "qualification_status", "work"):
+        setattr(host, name, getattr(walk, name))
+    checks, charges = [], []
+    host.authorize = lambda *args: True
+    def stage(name, unit, data):
+        if name == "tools":
+            assert data["ontology"]["risk"] == "local coverage only" and data["green"] == "verified"
+        checks.append(name)
+        if name == "reuse":
+            assert "core.reader" in data
+        if name == "brief":
+            assert "core.reader" in data["prompt"]
+        return True
+    host.stage = stage
+    host.debit = lambda *args: charges.append(args) is None
+    supervisor = worker["DraftSupervisor"](t, None, None, host, controller)
+    result = supervisor.run()
+    assert result["result"] == "draft" and (scratch / "note.txt").read_text() == "measured"
+    assert checks == ["reuse", "prepare", "ready", "gates", "tools"]
+    assert [a[2] for a in charges] == ["capture", "controller"] * 2
+    assert len({a[-1] for a in charges}) == 4
+    assert all(a[1] == t["phase"] for a in charges)
+    assert not git(scratch, "diff", "--cached", "--name-only")
+    assert supervisor.pins["src/base.py"] == digest((scratch / "src/base.py").read_bytes())
+    tools = controller.Checks(SimpleNamespace(route=config, host=host, authorize=lambda *a: True), child, DRAFT_CHECKS)
+    with pytest.raises(controller.Blocked, match="red"):
+        tools.test(red=True)
+    write(scratch, "note.txt", "wrong")
+    with pytest.raises(controller.Blocked, match="green"):
+        tools.test()
+    write(scratch, "note.txt", "measured")
+    return result
+
+
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+def test_downstream_draft(numbered, dispatch_api, provider, monkeypatch):
+    from test_process_roadmap_dispatch import make_peer
+
+    s = numbered(provider=provider, variant="draft")
+    parent, child = NUMBERED[1:3]
+    s.host["scopes"][child] = ["note.txt"]
+    host = numbered_integration(s, dispatch_api, NUMBERED)
+    host.pause_testing = True
+    host.run_grant().update(workers=2, provider=provider)
+    for phase in NUMBERED:
+        host.binding(phase)["selection"]["provider"] = provider
+    private = s.root.parent
+    host.binding(child)["checks"] = DRAFT_CHECKS
+    host.binding(child)["limits"].update(capture=4, controller=4)
+    route = host.binding(child)["route"]
+    peer = Path(make_peer(private))
+    peer.write_text(peer.read_text().replace("signal.alarm(12)", 'signal.alarm(options["timeout"])'))
+    route.update(executable=str(peer), timeout=120)
+    for name in ("state", "trace_root"):
+        Path(route[name]).mkdir(mode=0o700)
+    host.reserve = lambda t: t["phase"]
+    start = host.launch
+    host.launch = lambda t: start(t) if t["phase"] == parent else t["attempt"]
+    host.replay = lambda t, history, live: len(history) in (1, 2) and not live
+    ctx = dispatch_api.PhaseContext(s.root, s.harness, ",".join(NUMBERED), 2, host)
+    ctx.bind(host.run_grant(), starting=True)
+    slug = next(slug for slug, phase in ctx.selected.items() if phase == parent)
+    launch = ctx.admit(ctx.observe(), slug, P1)
+    ticket = launch.ticket
+    root = Path(ticket["checkout"])
+    tip = git(root, "rev-parse", "HEAD")
+    active, retained, sent = {ticket["attempt"]: launch}, [], set()
+    host.poll_workers = lambda handles, timeout: None
+    host.progress = lambda handle: dict(stage="regression", revision=tip, idle_seconds=0,
+                                        mvp=dict(case="read note", expected="measured", observed="measured"),
+                                        implementation_seconds=60, elapsed_seconds=130)
+    host.intervene = lambda *args: None
+    host.retain_draft = lambda t, keep: retained.append(keep) is None
+    host.release = lambda slot: True
+    lookup = host.binding
+    assigned = False
+    host.binding = lambda key: lookup(key) if assigned or key != child else None
+
+    def prepare(source, slug, key, pin):
+        nonlocal assigned
+        assigned = key == child and pin == tip and s.host["gates"][child] == "clear"
+        return assigned
+
+    host.saved_draft = lambda *a: None
+    host.prepare_draft = prepare
+    for gate, free in (("blocked", 4), ("clear", 0), ("clear", 4), ("clear", 4)):
+        s.host["gates"][child] = gate
+        s.host["live"]["free"] = free
+        queue = []
+        dispatch_api.wait_event(ctx, active, sent, queue)
+        for source, revision in queue:
+            dispatch_api.start_downstream(ctx, source, revision, active, sent)
+        assert len(active) == (2 if gate == "clear" and free else 1)
+    draft = list(active.values())[-1]
+    t = draft.ticket
+    scratch = Path(t["checkout"])
+    assert (scratch / "src/p2/out").read_text() == parent
+    resume_draft(dispatch_api, ctx, launch, draft)
+    with monkeypatch.context() as child_process:
+        result = run_draft(t, host, provider, child_process)
+    host.completion = lambda t: result
+    saved = []
+    host.retain_draft = lambda d, keep: (saved.append((d, result)), retained.append(keep))[-1] is None
+    host.finish_testing()  # producer closes before private settlement
+    dispatch_api.check_draft(ctx, t)
+    dispatch_api.finish_draft(ctx, draft.ticket, draft.slot)
+    assert retained == [True]
+    assert git(s.root, "rev-parse", "integration") == s.head
+    assert not Path(host.binding(child)["checkout"]).exists()
+    host.saved_draft = lambda *args: saved[0]
+    host.completion = lambda t: s.host["proofs"][parent]
+    ctx.finish(ticket, launch.slot)
+    successor = next(slug for slug, phase in ctx.selected.items() if phase == child)
+    normal = ctx.admit(ctx.observe(), successor, P1)
+    assert dispatch_api.offer_draft(ctx, normal.ticket)
+    parked = Path(saved[0][0]["checkout"])
+    write(parked, "note.txt", "changed after checks")
+    assert not dispatch_api.offer_draft(ctx, normal.ticket)
+    write(parked, "note.txt", "measured")
+    with monkeypatch.context() as child_process:
+        for name in ("usage_controller", "usage_accounting", "usage_capture"):
+            child_process.delitem(sys.modules, name, raising=False)
+        w = runpy.run_path(str(ROOT / "plugins" / provider / "skills/process-roadmap/scripts/worker.py"))
+        child_process.chdir(normal.ticket["checkout"])
+        from test_usage_progress import AutomaticSupervisor
+        binding = host.binding(child)
+        target = Path(normal.ticket["checkout"])
+        host.replay = lambda t, history, live: True
+        walk = AutomaticSupervisor(SimpleNamespace(route=route), binding["selection"])
+        host.state, host.receipt, host.review = walk.state, walk.receipt, walk.review
+        host.preview_work = lambda *a: pytest.fail("second coding turn")
+        charges, accepted = [], []
+        host.debit = lambda *args: charges.append(args[2]) is None
+        def stage(name, unit, proof):
+            if name == "tools":
+                assert proof["commit checks"] == proof["dedup search"] == "verified"
+                assert any("component index exited 0" in line for line in proof["policy"])
+            if name == "ready":
+                write(target, binding["folder"] + f"/{child}-01-PLAN.md", "<tasks>\n### build\n- **files:** note.txt\n</tasks>\n")
+                write(target, f".planning/{child}-DVT-VERIFICATION.json", json.dumps(phase_marker(s, host, child)))
+                commit(target, "approved plan")
+            if name == "gates":
+                assert Path("note.txt").read_text() == "measured"
+                commit(target, "tested revision")
+            if name == "attest":
+                accepted.append(proof)
+            if name == "local-close":
+                write(target, binding["folder"] + "/result.md", "done")
+                commit(target, "local close")
+                return walk.stage(name, unit)
+            return True
+        host.stage = stage
+        adapter = w["PhaseSupervisor"](normal.ticket, route, binding["selection"], host, w["controller"]())
+        ranges = []
+        original = adapter.api.Checks.commits
+        def traced(self, base, tip):
+            ranges.append((base, tip))
+            return original(self, base, tip)
+        child_process.setattr(adapter.api.Checks, "commits", traced)
+        adapter.api._Progress(route, adapter.selection, adapter).run()
+        head = git(target, "rev-parse", "HEAD")
+        tested = git(target, "rev-parse", "HEAD^")
+        assert ranges == [(normal.ticket["tip"], tested), (tested, head)]
+        resumed = adapter.api.Checks(SimpleNamespace(host=adapter, route=route, authorize=lambda *a: True), child, DRAFT_CHECKS)
+        assert resumed.base == normal.ticket["tip"] != head
+        assert accepted == [result["proof"]] and charges == ["review", "commit"]
+    write(root, "src/p2/out", "changed")
+    commit(root, "changed input")
+    assert not dispatch_api.offer_draft(ctx, dict(normal.ticket, tip=git(root, "rev-parse", "HEAD")))
+
+
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("adopt", [False, True], ids=["crash", "adopt"])
+def test_named_draft(story, dispatch_api, provider, monkeypatch, adopt):
+    from test_process_roadmap_dispatch import Host, seed
+
+    s = story()
+    write(s.writer, "src/base.py", "base\n")
+    s.blob(".devtools/workflow-routing.json", dict(version=1, workflow="milestone",
+           providers={"codex": provider}, delivery={"codex": "plugin", "claude": "disabled"}))
+    write(s.writer, "src/producer.py", "VALUE = 0\n")
+    draft_catalog(s.writer, provider, "milestone")
+    a, b = s.slugs[1:3]
+    for output in s.data["outputs"]:
+        if output["from"] == a:
+            output["unit"] = P1
+    s.items[2]["base"] = {"ref": "refs/heads/main"}
+    if adopt:
+        # One real consumer phase followed by its normal milestone close.
+        for unit in (P2, P3):
+            del s.items[2]["writes"][unit]
+        write(s.writer, s.plan(2), f"# {b}\n\n### Phase 1 · Example 1\n")
+        for edge in s.data["inputs"]:
+            if edge["to"] == b:
+                edge.update(mode="artifact", dest=f"{s.folder(2)}/incoming/{edge['output']}.json")
+                s.blob(edge["dest"], {"fixture": edge["output"]})
+    seed(s, provider=provider, finished=(0,), scopes=[
+        (1, P1, "exports/comparison/"), (1, P1, "src/producer.py"),
+        (1, P1, "docs/components/verification.json"), (2, P1, "note.txt")])
+    host = Host(s, (1, 2), 2, provider=provider)
+    # Only the supervisor's unused checkout is eligible for a private launch.
+    git(s.root, "worktree", "remove", host.binding(b)["checkout"])
+    for slug in (a, b):
+        host.bindings[slug].issue(dict(host.binding(slug), auto=True, create=True, checks=DRAFT_CHECKS))
+    host.launch = lambda t: t["attempt"]
+    host.saved_draft = host.completion = lambda *a: None
+    host.prepare_draft = host.retain_draft = lambda *args: True
+    ctx = dispatch_api.Context(s.root, NAME, "codex", [a, b], 2, host)
+    launch = dispatch_api.admit((ctx, ctx.observe()), a, P1, host=host)
+    t = launch.ticket
+    root = Path(t["checkout"])
+    for output in t["outputs"]:
+        write(root, output["path"], encoded({"fixture": output["id"]}).decode())
+    write(root, "src/producer.py", "VALUE = 1\n")
+    draft_catalog(root, provider, "milestone")
+    commit(root, "candidate")
+    tip = git(root, "rev-parse", "HEAD")
+    active = {t["attempt"]: launch}
+    dispatch_api.start_downstream(ctx, t, tip, active, set())
+    assert len(active) == 2
+    draft = list(active.values())[-1]
+    assert draft.ticket["paths"] == ["note.txt"]
+    resume_draft(dispatch_api, ctx, launch, draft)
+    with monkeypatch.context() as child_process:
+        result = run_draft(draft.ticket, host, provider, child_process)
+    host.stopped = lambda handle: True
+    # An unrelated producer edit must not erase a matching consumer patch.
+    host.saved_draft = lambda *args: (draft.ticket, result)
+    successor = dict(draft.ticket, tip=draft.ticket["draft"]["consumer"],
+                     inputs=[dict(dest=o["path"], sha256=digest((root / o["path"]).read_bytes()), mode="artifact")
+                             for o in t["outputs"]])
+    assert dispatch_api.offer_draft(ctx, successor)
+    successor["inputs"][0]["sha256"] = "0" * 64
+    assert not dispatch_api.offer_draft(ctx, successor)
+    if adopt:
+        saved = []
+        host.completion = lambda d: result
+        host.retain_draft = lambda d, keep: saved.append((d, result)) if keep else pytest.fail("discard")
+        dispatch_api.finish_draft(ctx, draft.ticket, draft.slot)
+        host.saved_draft = lambda *args: saved[0]
+        s.by_tip[tip] = deepcopy(s.by_tip[t["tip"]])
+        s.writer = root
+        s.accept(1, P1)
+        with ctx.locked() as book:
+            dispatch_api.match(book, t).update(state="yielding", result="wait", reason="review")
+            ctx.publish(book)
+        ctx.settle(launch, dict(attempt=t["attempt"]))
+        target = Path(host.binding(b)["checkout"])
+        git(s.root, "worktree", "add", "-q", target, host.binding(b)["ref"][11:])
+        normal = ctx.admit(ctx.observe(), b, P1)
+        ticket = normal.ticket
+        for name in ("usage_controller", "usage_accounting", "usage_capture"):
+            monkeypatch.delitem(sys.modules, name, raising=False)
+        w = runpy.run_path(str(ROOT / "plugins" / provider / "skills/process-roadmap/scripts/worker.py"))
+        monkeypatch.chdir(target)
+        callbacks = SimpleNamespace(saved_draft=host.saved_draft, work=host.work)
+        for name in ("authorize", "reconcile", "state", "receipt", "record_path", "review", "debit"):
+            setattr(callbacks, name, lambda *args, op=name: host.operation(ticket, op, *args))
+        callbacks.preview_work = lambda *args: pytest.fail("second coding turn")
+        def stage(name, unit, data):
+            if name == "attest":
+                assert data == result["proof"]
+                return True
+            return host.operation(ticket, "stage", name, unit, data)
+        callbacks.stage = stage
+        owner = w["dispatch"].Worker(ticket, host)
+        api = w["controller"]()
+        adapter = w["Supervisor"](owner, host.routes[b], host.selections[b], callbacks, api)
+        api._Progress(adapter.route, adapter.selection, adapter).run()
+        assert owner.accepted and host.completed[b] == [P1, "close"]
+        assert not host.cost[b, "controller"] and (target / "note.txt").read_text() == "measured"
+        assert owner.finish("completed") == "completed"
+        assert ctx.settle(normal, dict(attempt=ticket["attempt"]))["result"] == "completed"
+        assert not host.account.active
+        return
+    host.completion = lambda d: dict(result, result="held")
+    kept = []
+    host.retain_draft = lambda d, keep: kept.append(keep) is None
+    # The draft exited while the coordinator was down. Only the producer needs a handle.
+    host.regression_stopped = lambda ticket: False
+    attached = []
+    host.attach = lambda ticket: attached.append(ticket["attempt"]) or ticket["attempt"]
+
+    def stopped(handles, timeout):
+        assert handles == [launch.handle] and kept == [False]
+        with ctx.locked() as book:
+            dispatch_api.match(book, t).update(state="yielding", result="wait", reason="review")
+            ctx.publish(book)
+        return dict(attempt=t["attempt"])
+
+    host.poll_workers = stopped
+    code, report = dispatch_api.coordinate(ctx, operations=[
+        dict(ticket=t, slot=launch.slot, state="stopped", settled=True, detached=True),
+        dict(ticket=draft.ticket, slot=draft.slot, state="stopped", settled=False)])
+    assert code == 0 and attached == [t["attempt"]] and not host.account.active, report
+
+
 def test_worker_intervention(dispatch_api):
     p = dict(stage="preparation", elapsed_seconds=1200, idle_seconds=0)
     alerts = []
@@ -3054,12 +3419,39 @@ def test_worker_intervention(dispatch_api):
                    dict(elapsed_seconds=1201), dict(idle_seconds=600),
                    dict(stage="regression", revision="old")):
         p.update(change)
-        dispatch_api.wait_event(ctx, active, sent)
+        dispatch_api.wait_event(ctx, active, sent, [])
     p["idle_seconds"] = 1200
     host.poll_workers = lambda handles, timeout: dict(attempt="a")
     host.stopped = lambda handle: False
-    assert dispatch_api.wait_event(ctx, active, sent) == (None, "a")
+    assert dispatch_api.wait_event(ctx, active, sent, []) == (None, "a")
     assert alerts == ["preparation-budget", "verification-budget", "stalled", "obsolete-regression"]
+    host.poll_workers = lambda *a: None
+    p.update(stage="verification", revision="new", idle_seconds=0,
+             mvp=dict(case="first comparison", expected=1, observed=0))
+    ready = []
+    for _ in range(2):
+        dispatch_api.wait_event(ctx, active, sent, ready)
+    assert not ready and alerts.count("mvp-miss") == 1
+    p["mvp"]["observed"] = 1
+    dispatch_api.wait_event(ctx, active, sent, ready)
+    assert ready == [(active["a"].ticket, "new")]
+    host.poll_workers = lambda *a: dict(attempt="a")
+    active["draft"] = SimpleNamespace(handle=2, ticket=dict(draft=True))
+    host.stopped = lambda handle: handle == 1
+    host.progress = lambda handle: pytest.fail("dequeued completion must be settled first")
+    assert dispatch_api.wait_event(ctx, active, sent, []) == (dict(attempt="a"), None)
+    del active["a"]
+    host.poll_workers = lambda *a: None
+    host.progress = lambda handle: 1 / 0
+    for _ in range(2):
+        assert dispatch_api.wait_event(ctx, active, sent, []) == (None, None)
+    assert alerts[-1] == "mvp-miss"
+    active["draft"].missing_since -= 1201
+    for _ in range(2):
+        assert dispatch_api.wait_event(ctx, active, sent, []) == (None, None)
+    assert alerts[-1] == "stalled"
+    host.stopped = lambda handle: True
+    assert dispatch_api.wait_event(ctx, active, sent, []) == (dict(attempt="draft"), None)
 
 
 def test_selected_phase_dispatch_bound(numbered, dispatch_api):
