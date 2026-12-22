@@ -3466,6 +3466,7 @@ def test_four_digit_decisions(numbered, provider):
     api = SimpleNamespace(**runpy.run_path(str(s.entry.with_name("dispatch.py"))))
     register = s.roadmap.with_name("DECISIONS.md")
     history = "".join(f"| DEC-{i:03d} | original |\n" for i in range(1000))
+    history += "".join(f"| DEC-{i:03d} | historical reuse |\n" for i in range(64))
     register.write_text(history)
     phase_save(s, "fill three-digit register")
     assert phase_call(s, "preview").count("state=not_started") == 6
@@ -3489,9 +3490,9 @@ def test_four_digit_decisions(numbered, provider):
     assert reader.DEC_ID.fullmatch("DEC-9999")
     for bad in ("DEC-01", "DEC-0001", "DEC-10000", "DEC-1000x", "DEC-１２３"):
         assert not reader.DEC_ID.fullmatch(bad)
-    register.write_text(history + "| DEC-999 | duplicate |\n")
-    phase_save(s, "duplicate decision")
-    phase_call(s, "preview", error="duplicate-decision")
+    write(s.root, ".planning/17.1-DVT-VERIFICATION.json", json.dumps(dict(dec="DEC-001")))
+    phase_save(s, "ambiguous verification")
+    phase_call(s, "preview", error="invalid-decision")
 
 
 @pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
@@ -3559,6 +3560,26 @@ def test_selected_phase_integration_next_run(numbered, dispatch_api):
     code, report = host.execute()
     assert code == 0 and host.released == ["17.2"], report
     assert git(s.root, "rev-parse", "integration-2") == host.accepted["17.2"]["merge"]
+
+
+@pytest.mark.parametrize("duplicate", ["DEC-294", "DEC-1000"])
+def test_new_decision_collision(numbered, dispatch_api, duplicate):
+    s = numbered()
+    write(s.root, ".planning/DECISIONS.md", "| DEC-294 | old |\n| DEC-294 | legacy |\n")
+    phase_save(s, "historical collision")
+    host = numbered_integration(s, dispatch_api)
+    launch = host.launch
+
+    def collide(ticket):
+        with (Path(ticket["checkout"]) / ".planning/DECISIONS.md").open("a") as register:
+            register.write(f"| {duplicate} | unauthorized |\n")
+            if duplicate == "DEC-1000":
+                register.write(f"| {duplicate} | repeated |\n")
+        return launch(ticket)
+
+    host.launch = collide
+    assert host.execute()[0] == 1
+    assert git(s.root, "rev-parse", "integration") == s.head
 
 
 def test_selected_phase_integration_rejected(numbered, dispatch_api):

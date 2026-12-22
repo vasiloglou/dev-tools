@@ -1361,16 +1361,20 @@ PHASE_ACTIONS = dict(dependency="wait", proof="verify", gate="request-gate", sco
 def phase_decisions(ctx, revision, phases):
     """Read the committed register and retain existing verification assignments."""
     register = ctx.db.blob(revision, f"{ctx.planning}/DECISIONS.md") or b""
-    rows = ctx.reader.DEC_ROW.findall(register.decode())
-    used = set(rows)
-    require(len(rows) == len(used), "duplicate-decision")
+    # Historical collisions occupy one ID, but cannot authorize a verification.
+    used = defaultdict(list)
+    for line in register.decode().splitlines():
+        row = ctx.reader.DEC_ROW.match(line)
+        if row:
+            used[row[1]].append(line)
     assigned = {}
     for key in phases:
         raw = ctx.db.blob(revision, f"{ctx.planning}/{key}-DVT-VERIFICATION.json")
         if raw is not None:
             marker = document(raw)
             dec = marker.get("dec") if isinstance(marker, dict) else None
-            require(isinstance(dec, str) and dec in used and dec not in assigned.values(), "invalid-decision")
+            require(isinstance(dec, str) and len(used.get(dec, ())) == 1 and dec not in assigned.values(),
+                    "invalid-decision")
             assigned[key] = dec
     return used, assigned
 

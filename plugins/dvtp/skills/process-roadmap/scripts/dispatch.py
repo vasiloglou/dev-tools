@@ -1000,10 +1000,16 @@ def integrate_phase(ctx, ticket, *, expected_tip, completion):
     require_candidate(changed - shared == exclusive and all(road.inside(t["paths"], p)
                       and db.entry(parent, p) == db.entry(t["tip"], p)
                       and db.entry(merge, p) == db.entry(topic, p) for p in exclusive), "integration delta")
-    if "dec" in t:
-        used, assigned = road.phase_decisions(ctx, merge, [key])
-        previous, _ = road.phase_decisions(ctx, parent, [])
-        require_candidate(assigned.get(key) == t["dec"] and previous <= used, "integration decisions")
+    # Compare against the live parent, including any siblings already published.
+    previous, _ = road.phase_decisions(ctx, parent, [])
+    try:
+        used, assigned = road.phase_decisions(ctx, merge, [key] if "dec" in t else [])
+    except ValueError:
+        require_candidate(False, "integration decisions")
+    added = used.keys() - previous.keys()
+    require_candidate(assigned.get(key) == t.get("dec")
+                      and all(used.get(dec) == rows for dec, rows in previous.items())
+                      and all(len(used[dec]) == 1 for dec in added), "integration decisions")
     verify_manifests(ctx, t, merge, parent=parent)
     result = ctx.evaluate(merge, ctx.host.phase_observation(merge))
     receipt = result.landings[key]
@@ -1037,6 +1043,8 @@ def integrate_phase(ctx, ticket, *, expected_tip, completion):
         available(ctx, book, comparison, evidence=None, exchange=combined)
         ctx.check_tip(expected_tip)
         if not prior:
+            need(all(other is row or other.get("dec") not in added for other in book["owners"].values()),
+                 "reserved decision", Held)
             need(db.git("update-ref", "--no-deref", ctx.integration, merge, expected_tip, fresh=True) == b"",
                  "publication race", Held)
         ctx.check_tip(merge)
@@ -1972,7 +1980,7 @@ def reserve_decision(ctx, book, t):
     reserved = {row["dec"] for row in book["owners"].values() if "dec" in row}
     dec = assigned.get(t["phase"])
     if dec is None:
-        taken = used | reserved
+        taken = used.keys() | reserved
         dec = next((f"DEC-{i:03d}" for i in range(ctx.reader.DEC_LIMIT) if f"DEC-{i:03d}" not in taken), None)
     need(dec and dec not in reserved, "decision-ids")
     return dec
