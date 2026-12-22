@@ -29,16 +29,25 @@ it. Never infer approval from an earlier receipt.
 
 ## Evidence-lane issue entry
 
-For an owner's Codex request to start issue N in the evidence lane,
+For an owner's Codex or Claude Code request to start issue N in the evidence lane,
 require the current request's successful handle-issue qualification before
 planning. If entering directly, use the same installed provider and run
-the check below from the checkout root, substituting the issue number.
+the matching check from the checkout root, substituting the issue number.
 Append `--model MODEL` for an explicitly selected Codex model. This covers
 at most one measured no-edit turn under the owner's limits, even if the
-ordinary version reminder is not due.
+ordinary version reminder is not due. In Codex run
 
 ```sh
 .devtools/bin/dvt-python -E -s {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --driver codex --evidence-issue N
+```
+
+In Claude Code run only the following command instead. Substitute the issue
+number for ISSUE and your exact active model ID for MODEL from your session
+context, without asking the owner. Use the signed-in host CLI for this
+session. Stop if the model is unknown or the owner disallows the turn.
+
+```sh
+.devtools/bin/dvt-python -E -s {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --driver claude --evidence-issue ISSUE --model MODEL
 ```
 
 On exit 0 report the outcome and continue. Otherwise stop and report the

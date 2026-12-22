@@ -262,6 +262,19 @@ Use `scope="direct"` with `phase` equal to the requested member of the full plan
 
 ### Automatic qualification
 
+When the owner asks Claude Code to start an issue in the evidence lane,
+handle-issue or direct start-milestone runs
+`coders versions --driver claude --evidence-issue ISSUE --model MODEL`
+before planning, independently of the reminder. Supply your exact active
+model ID automatically. Check the installed CLI and first-party sign-in
+on every request. A new version, account, workspace or model needs one
+isolated no-tools turn. Only a completed turn with matching model usage
+can qualify. Compatible starts share private proof across providers,
+branches and worktrees. Report performed or reused and continue, or
+report blocked and stop. Respect owner limits. Keep each startup ledger
+separate. This proof grants no work or review and cannot qualify Codex.
+Skip passive triage and fast-lane work.
+
 For an owner-requested Codex evidence-lane issue start, the installed
 handle-issue and start-milestone entries use
 `coders versions --driver codex --evidence-issue N` before planning.

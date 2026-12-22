@@ -17,14 +17,23 @@ can name its labels, its triage rules, or a tracker other than GitHub.
 
 ## Start an issue in the evidence lane
 
-When the owner asks Codex to start work on issue N in the evidence lane,
+When the owner asks Codex or Claude Code to start work on issue N in the evidence lane,
 use the selected installed provider. At the checkout root, before planning,
 branch edits or the routine version reminder, run this startup check once
 per request. Substitute the positive issue number from the owner's request
-or the chosen issue. Use the installed plugin root in Codex.
+or the chosen issue. In Codex use the installed plugin root and run
 
 ```sh
 ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python -E -s ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --driver codex --evidence-issue N
+```
+
+In Claude Code run only the following command instead. Substitute the issue
+number for ISSUE and your exact active model ID for MODEL from your session
+context, without asking the owner. Use the signed-in host CLI for this
+session. Stop if the model is unknown or the owner disallows the turn.
+
+```sh
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python -E -s ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --driver claude --evidence-issue ISSUE --model MODEL
 ```
 
 The request authorizes at most one measured no-edit qualification turn.
@@ -37,7 +46,7 @@ not authorized. Do not ask the owner to invoke a supervisor or qualify by hand.
 On exit 0 report performed or reused briefly, then continue with this issue
 and its ordinary planning gates. Carry that result into start-milestone
 for this request. On failure report the blocker and stop before planning.
-Skip this check for passive triage, fast-lane work and Claude Code.
+Skip this check for passive triage and fast-lane work.
 It grants no review, implementation, commit or publication authority.
 
 ## Local issue export
