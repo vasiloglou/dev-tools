@@ -175,7 +175,11 @@ Every touched legacy module (see **Reuses**) needs a MIGRATION row and a strateg
 
 ## 5. Plan review and gate
 
-Plan only tasks that serve the MVP direction.
+Plan only tasks that serve the MVP direction. Before any optional review,
+compare a real choice with the simplest approach that meets the same locked
+criteria. Skip the comparison if only one approach fits. Prefer the simpler
+one unless a requirement or demonstrated cost rules it out. Explain the
+choice at the existing gate within the owner's delegation.
 
 Independent plan review defaults to zero rounds. If the owner selects one,
 put this line in NN-01 with the actual driver and commit all plans first.

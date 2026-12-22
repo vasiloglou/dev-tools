@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COPIED = ["devtools", "skills", "agents", "plugins", ".claude-plugin", "docs", "examples", ".github"]
 RUNNER = "devtools/plugin_parity.py"
 CELLS = "tests/fixtures/plugin-parity/cells.json"
+DOCUMENTS = "tests/fixtures/plugin-parity/documents.json"
 PROTOCOL = "tests/fixtures/codex-protocol/0.179.0.json"
 INVENTORY = "devtools/plugin_inventory.json"
 READER = "skills/components/references/reader-brief.md"
@@ -82,7 +83,7 @@ def install_checker(root):
 
 def output_state(root):
     """Include the materialized toolchain inputs, modes and links as well as both packages."""
-    files = [root / "CONTRIBUTING.md", root / CELLS, root / PROTOCOL]
+    files = [root / "CONTRIBUTING.md", root / CELLS, root / DOCUMENTS, root / PROTOCOL]
     for name in COPIED:
         files.extend((root / name).rglob("*"))
     return {str(p.relative_to(root)): (p.lstat().st_mode, p.readlink() if p.is_symlink()
@@ -142,7 +143,8 @@ def repo(split_repo):
     # The current installed resolver refuses versions below 0.1.90. Leave both
     # historical trees alone and use a supported, unreleased fixture version.
     (tmp_path / CELLS).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / CELLS, tmp_path / CELLS)
+    for name in (CELLS, DOCUMENTS):
+        shutil.copy2(ROOT / name, tmp_path / name)
     (tmp_path / PROTOCOL).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / PROTOCOL, tmp_path / PROTOCOL)
     (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.96\n")
@@ -210,22 +212,14 @@ def break_route(root):
 
 def review_append(repo, export, addition):
     """Model review of one exact addition, independently of the candidate render."""
-    fixture, runner = repo / CELLS, repo / RUNNER
-    cases = json.loads(fixture.read_bytes())
+    fixture = repo / DOCUMENTS
+    documents = json.loads(fixture.read_bytes())
     approved = {}
     for side in SIDES:
         original = (ROOT / "plugins" / side / export).read_bytes()
         approved[side] = hashlib.sha256(original + addition.encode()).hexdigest()
-    cases["documents"][export] = approved
-    old_cases = hashlib.sha256(fixture.read_bytes()).hexdigest()
-    old_runner = hashlib.sha256(runner.read_bytes()).hexdigest()
-    fixture.write_text(json.dumps(cases, indent=2) + "\n")
-    new_cases = hashlib.sha256(fixture.read_bytes()).hexdigest()
-    runner.write_text(runner.read_text().replace(old_cases, new_cases))
-    new_runner = hashlib.sha256(runner.read_bytes()).hexdigest()
-    for caller in ("devtools/release_plugins.py", "devtools/ci_local.sh"):
-        path = repo / caller
-        path.write_text(path.read_text().replace(old_cases, new_cases).replace(old_runner, new_runner))
+    documents[export] = approved if isinstance(documents[export], dict) else approved[SIDES[0]]
+    fixture.write_text(json.dumps(documents, indent=2) + "\n")
 
 
 def change_a_skill(repo: Path) -> None:
@@ -470,7 +464,7 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
             shutil.rmtree(root / "plugins")
             shutil.copytree(ROOT / "plugins", root / "plugins", ignore=shutil.ignore_patterns("__pycache__"))
             (root / CELLS).parent.mkdir(parents=True, exist_ok=True)
-            for name in (RUNNER, CELLS, PROTOCOL, INVENTORY, ".claude-plugin/marketplace.json", ".github/workflows/gates.yml"):
+            for name in (RUNNER, CELLS, DOCUMENTS, PROTOCOL, INVENTORY, ".claude-plugin/marketplace.json", ".github/workflows/gates.yml"):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / name, root / name)
         (root / "devtools/PLUGIN_VERSION").write_text("0.2.1\n")
@@ -496,7 +490,7 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
         assert (output_state(root), git(root, "tag")) == before
 
 
-@pytest.mark.parametrize("fault", ["route", "missing", "empty", "incomplete", "missing-cases",
+@pytest.mark.parametrize("fault", ["route", "missing", "empty", "incomplete", "missing-cases", "documents",
                                     "hollow", "forged", "skipped", "fixture", "disabled", "tolerated", "needs"])
 def test_parity_behavior_before_tag(repo, fault):
     assert not git(repo, "remote")
@@ -526,6 +520,8 @@ def test_parity_behavior_before_tag(repo, fault):
             assert "required PR step" in done.stderr
         elif fault == "needs":
             assert "unreviewed PR workflow" in done.stderr
+        elif fault == "documents":
+            assert "wrong document digest paths" in done.stderr
         elif fault in ("fixture", "hollow", "forged"):
             assert "unreviewed" in done.stderr
         assert "would tag" not in done.stdout and "tagged" not in done.stdout
@@ -563,6 +559,11 @@ def corrupt_behavior(repo, fault):
         cases = json.loads(fixture.read_text())
         cases["features"]["usage"]["positive"] = "Skipped until later"
         fixture.write_text(json.dumps(cases, indent=2) + "\n")
+    elif fault == "documents":
+        fixture = repo / DOCUMENTS
+        documents = json.loads(fixture.read_bytes())
+        documents.pop("skills/review-pr/SKILL.md")
+        fixture.write_text(json.dumps(documents))
     else:
         summary = "plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=" + "0" * 64
         if fault == "skipped":

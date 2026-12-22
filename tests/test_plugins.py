@@ -1871,6 +1871,12 @@ def test_verified_native_guidance(installed, side):
     for name in ("process-milestone", "process-milestone-phase"):
         assert all(f"`{mode}`" in skill(name) for mode in ("fresh", "nested", "resume", "handoff"))
     issue = skill("handle-issue")
+    roadmap = skill("process-roadmap-phase")
+    assert all("fast lane" in text for text in (issue, phase, roadmap))
+    assert "same faulty decision" in phase.split("## Step 3 — Implement")[1].split("## Step 4")[0]
+    assert "simplest approach" in roadmap.split("## Step 3 — Plan")[1].split("## Step 4")[0]
+    implementation = roadmap.split("## Step 4 — Implement")[1].split("## Step 5")[0]
+    assert "same faulty decision" in " ".join(implementation.split())
     offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
     assert "verification" in offline and "approval" in offline and "gh " not in offline
     assert "ROADMAP" in issue and "start-milestone" in issue and "explicit approval for that" in issue

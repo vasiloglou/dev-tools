@@ -223,9 +223,7 @@ def test_standalone_support_and_reviewed_deletion(provider):
         assert sentence in body
 
     runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
-    cases = json.loads((ROOT / runner["CASES"]).read_bytes())
-    owners = {path: signal for feature in cases["features"].values()
-              for path, signal in feature["owners"].items()}
+    cases, owners, _ = runner["catalog"]()
     guidance = runner["guidance"]
     guidance(files, provider, owners, cases["documents"])
     # Remove just the recovery wording from the checked standalone bytes.

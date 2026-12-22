@@ -81,7 +81,7 @@ outcome at a time and keep the original example green.
 
 ## 1. Orchestration
 
-- **Test-driven, no replanning.** Once the plan is approved, implement to the locked tests and the approved plan. Do not redesign, re-plan, rewrite plans or open new design decisions. When a plan detail turns out wrong (a file list, a home, a task split), take the smallest change that turns the locked tests green, and record it as a deviation in the SUMMARY. Only a **critical** issue — a locked test that cannot go green as written, or an invariant (goldens, locked CX, or a project invariant in `.devtools/project.md`) that the plan would break — goes to the user, as one short question with a recommendation, before anything else changes.
+- **Test-driven, no replanning.** Implement to the locked tests and approved plan. Simplify the method within those limits. Do not rewrite plans, reopen approved design decisions or change scope or invariants. When a plan detail turns out wrong (a file list, a home, a task split), take the smallest change that turns the locked tests green, and record it as a deviation in the SUMMARY. Only a **critical** issue — a locked test that cannot go green as written, or an invariant (goldens, locked CX, or a project invariant in `.devtools/project.md`) that the plan would break — goes to the user, as one short question with a recommendation, before anything else changes.
 
 - **Budget checkpoint.** At 50% of the phase's time budget (set in CONTEXT), and at every subsequent 25%, stop starting new plans and report: the metric now against `prove.md`, the plans still open, and the proposed deferrals. The user decides. The exemption for work a locked test needs no longer applies: a locked test whose plan is deferred moves to `NN.1` under a DEC. This scope review is the sanctioned exception to the no-replanning rule; record deferrals in `.planning/todos/NN.1-<topic>.md` and the SUMMARY.
 
@@ -309,6 +309,12 @@ from the project root with the actual relative path and module function names.
 
 
 ### 2.4 Corrective work
+
+Reconsider the method before another patch if a repair introduced a blocker
+or a reproduced failure exposes the same faulty decision, even on a different
+input or after unrelated fixes. Compare the earlier code and trace the rule
+to its effect. Check the smallest correction against the failure and a known
+good case. Stop expanding once the requirement is met and finish verification.
 
 A failing test drives the next focused fix. Normal fixes within approved scope
 do not require escalation because a write-round counter was reached. Escalate

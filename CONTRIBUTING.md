@@ -227,20 +227,23 @@ refreshing its runner pin, then review the runner and refresh both caller pins.
    and a failing mutation. Check instructions for authority, tool restrictions,
    guard commands, links and template fields. Even a legitimate prose edit
    requires review. An incidental mention of `setup.py` leaves the guard intact.
-2. Update only the reviewed entries in `cells.json`. The `documents` section
-   locks full installed bytes with SHA-256. Use one digest for identical
-   files and one per provider where identity or policy differs. Start from
-   the last reviewed bytes and apply the intended edit. The manifest digest
+2. Update only the reviewed SHA-256 values in
+   [documents.json](tests/fixtures/plugin-parity/documents.json). Review these
+   with the source diff in the PR. For wording alone the pins in the runner,
+   CI and release stay unchanged. Start from the last reviewed installed bytes
+   and apply the intended edit in each namespace. The manifest digest
    uses sorted Python JSON after removing the separately verified version.
    The phase tool checksum must match the installed script exactly.
-3. After reviewing the complete catalog, update `CASE_SHA256` in the runner.
+3. The pinned `documents` section of `cells.json` fixes the exact paths and
+   whether each uses one shared digest or one per provider. Only when the
+   catalog changes, review it and update `CASE_SHA256` in the runner.
 4. For any change to `.github/workflows/gates.yml`, review the entire workflow.
    Check that only Phase checks runs automatically and the manual PR run
    requires both plugin and commit checks. Check the shell and confirm earlier steps leave
    the parity script intact. Even a comment changes the digest. After review,
    run `shasum -a 256 .github/workflows/gates.yml` and set `WORKFLOW_SHA256`
    in `devtools/plugin_parity.py` to that value.
-5. Review the runner changes and refresh its SHA-256 in **both**
+5. If the runner changed, review it and refresh its SHA-256 in **both**
    `ci_local.sh` and `release_plugins.py`. Update the catalog pins there
    only if the reviewed catalog changed. Calculate both digests with
    `shasum -a 256 devtools/plugin_parity.py tests/fixtures/plugin-parity/cells.json`.
@@ -323,13 +326,13 @@ disposable copy of the policy with the existing mappings, rulings and exclusions
 Bring the live mode change to the owner after release. Restore the previous
 policy before rolling back a reader. [Ownership policy](docs/ontology.html#policy)
 
-### A release changes the component scope only when its file list changes
+### When a release changes the component scope
 
 `.devtools/components/scope.json` excludes the generated folders `plugins/dvtm`
 and `plugins/dvtp` by their file list (`"pin": "paths"`), because
-`build_plugins.py --check` already proves their bytes. A version bump or a skill
-or agent edit with its rebuild therefore leaves `scope.json` unchanged and needs
-no approval. A skill or agent edit still changes an indexed source, so
+`build_plugins.py --check` already proves their bytes. A version bump or wording
+edit with its rebuild and updated document hashes leaves `scope.json` unchanged
+and needs no new scope approval. A skill or agent edit still changes an indexed source, so
 regenerate the index proof (`.devtools/components/verification.json`) with
 `workflow-check --verify-stdin --scope-from-index`, as for any indexed edit.
 

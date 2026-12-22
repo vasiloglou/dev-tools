@@ -14,6 +14,11 @@ settings. Stop if unresolved. Silence grants no authority or exemption from fres
 
 In a project with committed `.devtools/governed-completion.json`, leave planning available. Before editing on each prompt, including hand-off, arm and check the driver as below and run the commit-checks skill's `governed.py enter`. For native start, resume, amend and wave entry also pass `--usage-stdin` with the private journal and session. The trusted launcher must supply `DVT_CURRENT_TURN` independently of the journal. Refuse a missing binding. After measured stop, run native attest with the same binding and completed run. Prepare the numbered record, run `governed.py attest --record PATH` with the full scope, then include completion.json in the record commit. Replay the public proof before reporting completion. Procedural projects follow the same entry and record checks using the approved procedural format in commit-checks.
 
+For an authorized routine, reversible edit outside a phase, use the project's
+[fast lane](references/milestone-record-format.md#when-a-record-is-due--the-two-lanes)
+when allowed. Make the edit and run focused checks without starting a phase.
+Governed entry still applies. Keep requested and active phases under their existing gates.
+
 ## Native milestone progress
 
 Roadmap status reads STATE.md. For offline checks of a native milestone in
@@ -684,6 +689,9 @@ brings back.
 
 ## Step 1 — Prepare the spec for its gate
 
+Use [selective discovery]({{devtools:skill_root}}/components/references/rules.md#selective-discovery)
+to identify affected decisions for the spec's reuse or premise evidence.
+
 Expand the phase's plan section into a scannable spec at
 `notes/phase-N-spec.md`: exact schema fragments, exact function signatures, the
 rule list, and the test list with expected exits. Full contract in
@@ -725,6 +733,9 @@ Proceed to the owner or delegated ruling. No implementation file is created, edi
 step 2 clears. This is the protocol's one hard ordering rule.
 
 ## Step 2 — The owner gate
+
+At a real design choice, [compare the simplest approach](references/review-convergence.md#plan-rounds-and-approval)
+that meets the same requirements, even when spec review is omitted.
 
 In manual mode the owner decides the following three items. In auto mode the driver
 records its decisions for this phase under the existing delegation.
@@ -792,6 +803,10 @@ named consumers before acceptance. Keep the approved scope on resume.
   grows materially or the owner asks to simplify, look for what you can
   remove before extending it. Preserve the approved behavior. Use
   judgment rather than a line limit.
+- Even without a review, [reconsider the method](references/review-convergence.md#relevance-is-not-severity--triage-every-finding-before-fixing-any)
+  before another patch if a repair introduced a blocker or a reproduced failure
+  exposes the same faulty decision, even on a different input or after unrelated
+  fixes. Keep the approved scope and required checks.
 - The section 9 row runs as written. Its clauses are the gate, not a summary of
   the gate.
 - Run the verification-selection ledger from the approved spec. Select tests by
