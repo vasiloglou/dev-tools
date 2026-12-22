@@ -1,0 +1,106 @@
+{
+  "milestone": "codex-qualification-reuse",
+  "head": "aa4377f8e2b4486902fed119c5f27cf89d7f2954",
+  "base": "23e4cf4a89dc54000ca45cf346f9c7ed1d36d0d4",
+  "plan_sha256": "23a02e6e4b9c5a41ee5300a5cd4544be302205dc6bec2d69afa9ae7ff269c4f2",
+  "plugin": "0.2.116",
+  "host": "beast-3",
+  "selection": "Owner requested only affected focused tests and no further reviews. Earlier close gates describe their original head.",
+  "previous": {
+    "head": "af843b68ef1c3028588ec4a38e206ecec2a156a5",
+    "gates": "verification.json",
+    "failures": "controls.md",
+    "cancelled_round": "close-r1",
+    "verdict": null
+  },
+  "repair": {
+    "head": "b69a4ba26b4c80297a8daae5dac8cf153d856d08",
+    "gates": [
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q \"$D/close_cases.py\" \"$D/close_origin.py\" --tb=short",
+        "exit": 0,
+        "output": "10 passed in 43.15s"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py -k \"qualification_late_refusal or qualification_replacement or refused_invalidation or qualification_binding or qualification_reuse\" --tb=short",
+        "exit": 0,
+        "output": "22 passed, 264 deselected in 117.66s (0:01:57)"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py -k \"qualification_terminal_gap or settle_qualification or qualification_crash or bound_recovery or work_recovery\" --tb=short",
+        "exit": 0,
+        "output": "20 passed, 266 deselected in 72.88s (0:01:12)"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py -k \"qualification_variants or clear_after_drift or qualification_clear_during_prepare or qualification_private_record or qualification_retry_limit\" --tb=short",
+        "exit": 0,
+        "output": "10 passed, 276 deselected in 64.77s (0:01:04)"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py::test_review_settled_recovery --tb=short",
+        "exit": 0,
+        "output": "6 passed in 23.49s"
+      }
+    ]
+  },
+  "integration": {
+    "head": "695a859bb381a9292417a691cfdf0a0a981d69f9",
+    "tree": "30887a0b43240d5d4bcd0eec22f0b1c481f4739b",
+    "gates": [
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py -k 'selected_phase_recovery' --tb=short",
+        "exit": 0,
+        "output": "7 passed, 435 deselected in 53.44s"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_regression_worker tests/test_process_roadmap.py::test_dispatch_qualification_reuse --tb=short",
+        "exit": 0,
+        "output": "5 passed in 77.21s (0:01:17)"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 23e4cf4a89dc54000ca45cf346f9c7ed1d36d0d4",
+        "exit": 0,
+        "output": ""
+      },
+      {
+        "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+        "exit": 0,
+        "output": ""
+      }
+    ]
+  },
+  "reach": [
+    {
+      "head": "695a859bb381a9292417a691cfdf0a0a981d69f9",
+      "command": "\"$P/bin/dvt-python\" \"$P/skills/commit-checks/scripts/reach_gate.py\" pr --target origin/main --head HEAD --summary",
+      "exit": 1,
+      "output": "enforced cumulative: 8 obligations, 8 missing"
+    },
+    {
+      "head": "aa4377f8e2b4486902fed119c5f27cf89d7f2954",
+      "command": "\"$P/bin/dvt-python\" \"$P/skills/commit-checks/scripts/reach_gate.py\" pr --target origin/main --head HEAD --summary",
+      "exit": 0,
+      "output": "enforced cumulative: 8 obligations, 0 missing"
+    }
+  ],
+  "sweep": {
+    "Which launches consumed a measured turn and what evidence was shared?": {
+      "answer": "The installed O1 example used one measured no-edit qualification and two separately charged work turns in three sessions. The first checkout paid for qualification and its work. The second paid only for work. The OS-user store shares authenticated compatibility evidence. Each checkout retains its own grants, reservations, journal and completion. See test_qualification_reuse and the 22-case selection in notes/phase-1-qualification-repair.md."
+    },
+    "Which changes invalidate reuse, and which stop the run without affecting a valid result?": {
+      "answer": "An exact version, user, workspace or model change selects a separate combination. A binding change needs a verified replacement. Safe inventory drift allows one authorized retry and retains compatible variants. Missing identity, insufficient capacity and refusal do not qualify the new launch. In b69a4ba2 both early and late refusal preserve the prior binding. An uncertain producer blocks use until reconciled. Clear explicitly retires the combination. See tests/test_usage_progress.py and notes/phase-1-qualification-repair.md."
+    },
+    "- **cost-index** for the next milestone planner and the close sweep. How much of the index and reach evidence can be forecast from the changed components, search receipts and both parent comparisons before approval? Estimate inventory and reach rows separately.": {
+      "answer": "The approved comparison in evidence/phase-1/cost.json includes 1,782 lines of .devtools material, including 535 lines of module listings and 612 lines of reach evidence. The parent comparison in evidence/phase-1/comparisons.json isolates 1,497 .devtools lines against #266. For the next estimate, count touched module rows and planned search receipts separately, then budget reach evidence for each changed arm against both parents. Track integrated changes separately."
+    },
+    "- **live-identity** for the owner before any live pilot. Do supported clients actually return both identifiers on each check, and when do they emit account changes? Continue to refuse uncertain identity. No pilot was authorized.": {
+      "deferred": "The saved schemas permit missing identities. The synthetic account and notification tests establish refusal behavior only. No live pilot is authorized. Retain the identity requirement until live availability is established.",
+      "owner": "dev-tools owner",
+      "target": "Before a live Codex qualification pilot or any relaxation of the identity requirement"
+    }
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "The phase shared the restricted thread and preparation path. The repair centralized audit eligibility and replacement generation selection. The merge retains generation-specific restart debits."
+  }
+}
