@@ -259,7 +259,7 @@ class CaptureTest(unittest.TestCase):
             sys.modules, {"usage_capture": None}
         ), mock.patch.dict(
             review["main"].__globals__, preconditions=lambda name: [],
-            command=lambda name, settings: (command, "review.md"),
+            command=lambda name, settings, session=None: (command, "review.md"),
         ):
             self.assertEqual(review["main"](["run", str(folder), "--reviewer", "claude", "--wait",
                                              "--usage-journal", str(self.journal)]), 0)
@@ -382,13 +382,13 @@ class CaptureTest(unittest.TestCase):
         with path.open("a") as stream:
             stream.write("".join(json.dumps(row) + "\n" for row in rows))
 
-    def claude_hook(self, event, prompt, path, session="sess-a", root=None):
+    def claude_hook(self, event, prompt, path, session="sess-a", root=None, cwd=None):
         payload = {"hook_event_name": event, "cwd": str(self.repo), "session_id": session,
                    "transcript_path": str(path), "prompt": SECRET}
         if prompt:
             payload["prompt_id"] = prompt
         return self.invoke(CAPTURE, ["hook", "--harness", "claude", "--journal", self.journal,
-                                     "--trace-root", root or self.traces], data=payload)
+                                     "--trace-root", root or self.traces], data=payload, cwd=cwd)
 
     def claude_check(self, *extra, turn=None, session="sess-a"):
         env = {key: value for key, value in os.environ.items() if key != "DVT_CURRENT_TURN"}
@@ -398,6 +398,47 @@ class CaptureTest(unittest.TestCase):
                                "--milestone", "fixture", "--phase", "phase-1", "--harness", "claude",
                                "--session", session, *extra],
                               cwd=self.repo, env=env, text=True, capture_output=True)
+
+    def test_claude_desktop_hooks_run_from_main_with_linked_event_cwd(self):
+        main = self.repo
+        linked = main / ".claude/worktrees/linked"
+        git(main, "worktree", "add", "-q", "--detach", str(linked))
+        self.arm("phase-1", repository=linked)
+        transcript = self.claude_session()
+        # Delivery with the unarmed main cwd leaves the same evidence as no delivery.
+        before = self.journal.read_bytes()
+        self.claude_hook("UserPromptSubmit", "wrong", transcript)
+        self.assertEqual(self.journal.read_bytes(), before)
+        self.repo = linked
+        self.assertEqual(self.claude_check("--runs").stdout.strip(), "[]")
+        missing = self.claude_check()
+        self.assertEqual((missing.returncode, missing.stderr), (1, f"usage capture: {CLAUDE_NO_MATCH}\n"))
+
+        self.claude_hook("UserPromptSubmit", "fresh", transcript, cwd=main)
+        self.claude_prompt(transcript, "fresh", usage=40)
+        entered = self.claude_check()
+        self.assertEqual(entered.returncode, 0, entered.stderr)
+        self.claude_hook("Stop", "fresh", transcript, cwd=main)
+        done = self.claude_check("--completed", entered.stdout.strip())
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout)["observations"], 1)
+        closed = self.claude_check()
+        self.assertEqual(closed.returncode, 1)
+        self.assertIn("All matching runs have ended", closed.stderr)
+        self.assertNotIn("No run recorded", closed.stderr)
+
+        # A later prompt can reach the transcript while its submit hook is missing.
+        self.claude_prompt(transcript, "next")
+        before = self.journal.read_bytes()
+        missed = self.claude_check()
+        self.assertEqual((missed.returncode, missed.stdout), (1, ""))
+        for detail in ("All matching runs have ended", "--runs", "UserPromptSubmit", "cwd", "journal"):
+            self.assertIn(detail, missed.stderr)
+        self.assertEqual(self.journal.read_bytes(), before)
+        self.claude_hook("UserPromptSubmit", "next", transcript, cwd=main)
+        resumed = self.claude_check()
+        self.assertEqual(resumed.returncode, 0, resumed.stderr)
+        self.assertNotEqual(resumed.stdout, entered.stdout)
 
     def test_claude_prompt_id_binds_entry_and_completion_without_a_launcher(self):
         self.arm("phase-1")
@@ -788,6 +829,9 @@ class VerifiedDriverTest(unittest.TestCase):
 
 MISMATCH = "This driver has an open run in another worktree. Reopen the requested worktree as the driver's checkout."
 NO_MATCH = "No matching open run in this worktree. Check the driver's submit location, hook and journal."
+CLAUDE_NO_MATCH = ("No matching open run in this worktree. No run recorded here for this session and phase "
+                   "since arming. Check UserPromptSubmit, the event cwd and the journal. "
+                   "For Claude Desktop worktrees, check .claude/settings.local.json in the main checkout.")
 MULTIPLE = "Multiple open runs match this driver. Inspect --runs before resuming."
 ARM_FIRST = "arm the implementation worktree for this milestone and phase before its next prompt"
 UNKNOWN_ID = "no matching driver run for this activation; use the ID printed at entry"
@@ -800,6 +844,7 @@ def checkout(request, monkeypatch):
     fixture.setUp()
     request.addfinalizer(fixture.doCleanups)
     fixture.harness = request.param
+    fixture.no_match = CLAUDE_NO_MATCH if fixture.harness == "claude" else NO_MATCH
     fixture.session = "private-session-canary"
     fixture.linked = fixture.base / "B with spaces"
     git(fixture.repo, "worktree", "add", "-q", "--detach", str(fixture.linked))
@@ -892,7 +937,7 @@ def test_entry_without_reliable_location(checkout, case):
         git(target, "worktree", "add", "-q", "--detach", str(third))
         f.arm("phase-1", repository=third)
         submit(f, third)
-    check_entry(f, cwd=target, journal=selected, error=NO_MATCH)
+    check_entry(f, cwd=target, journal=selected, error=f.no_match)
 
 
 @pytest.mark.parametrize("row_edit,binding_edit", [
@@ -913,7 +958,7 @@ def test_entry_without_reliable_location_fields(checkout, row_edit, binding_edit
     state["runs"][0].update(row_edit)
     state["worktrees"][foreign["worktree"]].update(binding_edit)
     f.journal.write_text(json.dumps(state))
-    check_entry(f, error=NO_MATCH)
+    check_entry(f, error=f.no_match)
 
 
 @pytest.mark.parametrize("field,value", [
@@ -928,7 +973,7 @@ def test_malformed_sibling(checkout, field, value):
     else:
         state["worktrees"][foreign["worktree"]] = value
     f.journal.write_text(json.dumps(state))
-    check_entry(f, error=NO_MATCH)
+    check_entry(f, error=f.no_match)
 
 
 def test_unencodable_root(checkout, monkeypatch):
@@ -1085,7 +1130,7 @@ def test_additional_lookup_unavailable(checkout, monkeypatch, capsys, failure):
                              "--session", f.session])
     assert fixture_snapshot(f.base) == before
     assert status == 1
-    assert capsys.readouterr() == ("", f"usage capture: {NO_MATCH}\n")
+    assert capsys.readouterr() == ("", f"usage capture: {f.no_match}\n")
 
 
 @pytest.mark.parametrize("mode", ["entry", "runs", "completed", "empty-list", "foreign-id", "mismatch"])
