@@ -129,6 +129,11 @@ def stdio_server(options):
             reads += 1
             if fault == "account-update":
                 send(method="account/updated", params={})
+            if reads == options.get("notify_read"):
+                event = dict(authMode="chatgpt", planType="pro", reason="workspaceRoutingReady")
+                event.update(options.get("notification", {}))
+                for _ in range(options.get("copies", 1)):
+                    send(method="account/updated", params=event)
             result = dict(account=dict(type="apiKey" if fault == "api" else "chatgpt",
                                        email=options["account"], planType=options.get("plan", "pro")), requiresOpenaiAuth=True,
                           userId=options["private"] if reads == options.get("switch") else options.get("user", "user-a"),
