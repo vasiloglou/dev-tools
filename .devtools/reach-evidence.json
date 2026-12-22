@@ -1,5 +1,56 @@
 {
   "rows": {
+    "b9ade58d7e66fc0809d21ccfc3995beab9b9b7d0ebb5b0914a89c4a686f81002": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "0.2.123 integrate_phase at base line 993. Compare the merged register with its live parent. Preserve historical rows and reject added collisions. Replay both package builds and exercise test_new_decision_collision.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d87f41e659d949457284d42f35e924cfc8322c6c567a3c62cf51ba6f9aa9c66c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "0.2.123 integrate_phase at base line 1004. Compare the merged register with its live parent. Preserve historical rows and reject added collisions. Replay both package builds and exercise test_new_decision_collision.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5763b620ca61437184abecf063e83c489fa06ae8693df8c233384bc3fa0ccfcf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "0.2.123 integrate_phase at base line 1040. Compare the merged register with its live parent. Preserve historical rows and reject added collisions. Replay both package builds and exercise test_new_decision_collision.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c756b935208d298407c37dee276d6992dbbc919a1ce59755aeab1096df0ee843": {
       "base": {
         "argv": [
