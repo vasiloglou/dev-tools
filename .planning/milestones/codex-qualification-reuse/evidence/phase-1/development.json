@@ -1,0 +1,206 @@
+{
+  "review_target": "7fe63b5ff86e8e2b2b962e5d24cf9cfb4511eba5",
+  "host": "beast-3",
+  "selection": "Focused development checks. Inputs evolved during these runs. See the final phase record for gates on the repairs.",
+  "checks": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_reuse",
+      "exit": 0,
+      "output": "4 passed in 26.07s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_concurrency",
+      "exit": 0,
+      "output": "2 passed in 8.86s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_identity",
+      "exit": 0,
+      "output": "12 passed in 10.82s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_authority",
+      "exit": 0,
+      "output": "2 passed in 2.32s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_status",
+      "exit": 0,
+      "output": "2 passed in 10.14s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py",
+      "exit": 0,
+      "output": "280 passed in 229.26s (0:03:49)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py tests/test_process_roadmap_dispatch.py tests/test_usage_journey.py",
+      "exit": 0,
+      "output": "344 passed in 540.19s (0:09:00)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_dispatch_qualification_reuse tests/test_process_roadmap.py::test_dispatch_inputs tests/test_process_roadmap.py::test_dispatch_authority tests/test_dispatch_delivery.py::test_isolated_dispatch",
+      "exit": 0,
+      "output": "70 passed in 570.08s (0:09:30)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugin_parity.py -k 'controller or progress or opposite_provider'",
+      "exit": 0,
+      "output": "25 passed, 350 deselected in 222.16s (0:03:42)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_release_plugins.py::test_parity_behavior_before_tag",
+      "exit": 0,
+      "output": "13 passed in 173.43s (0:02:53)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base $(git merge-base origin/main HEAD)",
+      "exit": 0,
+      "output": null
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=1f6c9c0e70e13554ac241984dfbe85336e6fd9d97c20fa647af2804f36c6135d"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": null
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+      "exit": 0,
+      "output": "changed against origin/main (a1daff5): 108 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "regex review exited 0\ncumulative reachability exited 0\ncomponent index exited 0\ncomponent search exited 0\ncomponent index exited 0\ncomponent search exited 0\ncomponent index exited 0\ncomponent search exited 0\ncomponent index exited 0\ncomponent search exited 0\ncomponent index exited 0\ncomponent search exited 0\ncomponent index exited 0\ncomponent search exited 0\ncomponent index exited 0\ncomponent search exited 0\ncomponent index exited 0\ncomponent search exited 0\ncomponent index exited 0\ncomponent search exited 0\ncomponent index exited 0\ncomponent search exited 0"
+    }
+  ],
+  "corrections": [
+    [
+      "Private account reader",
+      "The audit rejected a regular expression in a structured reader. Used urlsplit to examine the origin. Both audits then exited 0."
+    ],
+    [
+      "Paired probe",
+      "Premature synthetic usage preceded capture. Wait for the open run. Native capture must be selected for measured roadmap scope."
+    ],
+    [
+      "Desktop example",
+      "The checked standalone bytes initially used old documentation digests. Regenerate the installed guides before computing the reviewed document pins."
+    ],
+    [
+      "Policy",
+      "The first policy mutation removed an absent member. The corrected control removes credential_masking from the effective allowlist."
+    ],
+    [
+      "Concurrency",
+      "Two cases failed in the larger run. FileNotFoundError at opening the shared initialization lock reproduced in order. The exclusive create and open protocol cleared the reproducing selection twice."
+    ],
+    [
+      "Model change",
+      "A reversed reuse predicate already stops the first work selection. Fix setup by withholding initial work in all cases and testing a separate work-only ledger."
+    ],
+    [
+      "Recovery",
+      "A failed no-edit turn and a failed work turn exposed different ordering problems. Four cases failed before the repairs."
+    ],
+    [
+      "Clear",
+      "Both providers accepted a changed copy of the authorized clear route. Two controls failed before the repair."
+    ]
+  ],
+  "recovery_checks": {
+    "candidate": "6633ce3d",
+    "checks": [
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_reuse",
+        "exit": 0,
+        "output": "4 passed in 24.32s"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_concurrency",
+        "exit": 0,
+        "output": "2 passed in 7.70s"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_identity",
+        "exit": 0,
+        "output": "12 passed in 9.59s"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_authority",
+        "exit": 0,
+        "output": "2 passed in 1.89s"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_status",
+        "exit": 0,
+        "output": "4 passed in 17.71s"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py",
+        "exit": 0,
+        "output": "280 passed in 229.83s (0:03:49)"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base $(git merge-base origin/main HEAD)",
+        "exit": 0,
+        "output": null
+      },
+      {
+        "command": "bash devtools/ci_local.sh parity",
+        "exit": 0,
+        "output": "plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=4b29f63d46348d93f3aea9301c375af8030d0b73859ac612097d6008b436c868"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+        "exit": 0,
+        "output": null
+      },
+      {
+        "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+        "exit": 0,
+        "output": "changed against origin/main (a1daff5): 109 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py -k \"bound_recovery or work_recovery or qualification_after_hit or qualification_status or clear_rechecks_route or qualification_denials\"",
+        "exit": 0,
+        "output": "26 passed, 224 deselected in 69.42s (0:01:09)"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py tests/test_process_roadmap_dispatch.py tests/test_usage_journey.py",
+        "exit": 0,
+        "output": "368 passed in 552.82s (0:09:12)"
+      },
+      {
+        "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_dispatch_qualification_reuse tests/test_process_roadmap.py::test_dispatch_inputs tests/test_process_roadmap.py::test_dispatch_authority tests/test_dispatch_delivery.py::test_isolated_dispatch",
+        "exit": 0,
+        "output": "70 passed in 496.24s (0:08:16)"
+      }
+    ]
+  },
+  "review_repairs": {
+    "controls_before": "16 failed in 33.63s",
+    "controls_after": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py -k \"refused_invalidation or clear_after_drift or requalification_check or contention or qualification_diagnostic or routing_schema or settle_qualification or qualification_crash or qualification_reuse\"",
+      "exit": 0,
+      "output": "32 passed, 238 deselected in 106.03s (0:01:46)"
+    },
+    "worker_before": "1 failed, 1 passed in 32.45s",
+    "worker_after": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_regression_worker",
+      "exit": 0,
+      "output": "2 passed in 63.77s (0:01:03)"
+    },
+    "paired_before": "2 failed, 23 passed, 350 deselected in 235.81s (0:03:55)",
+    "paired_after": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugin_parity.py -k 'controller or progress or opposite_provider'",
+      "exit": 0,
+      "output": "25 passed, 350 deselected in 195.10s (0:03:15)"
+    }
+  }
+}

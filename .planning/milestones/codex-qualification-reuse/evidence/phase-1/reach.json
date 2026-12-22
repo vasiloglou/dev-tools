@@ -1,0 +1,32 @@
+{
+  "cumulative": {
+    "missing": [],
+    "errors": [],
+    "diagnostic": null,
+    "obligations": [
+      "401280d249b15b35fbae4907c007a49e390a0afe57327c47e9a17865f59498c2",
+      "4abe3dab9ec294e24420ea5ef6de58b95a0f46c3a8f591d6ba6ccb984da87da9",
+      "676a4c2d0d485a887776b7634e66d65b2e625a879d0e15c3dee36ec598cb7aa8",
+      "fb2bc2f3d195dd64a2ffba37f17bfba4f641970b2fcc19fb8e1ea8a150563d9a",
+      "f35649cd50d8cbc4b585b1d71526986c70c11561754b144ed19e2f781e656f2d",
+      "fd569963dc6d07e35535ce6e2334469a6a02da4b6c91362e283b927f448e4243",
+      "a29d982dfeac8c7bc58af91f3fcbd17ae08b5119f53af08577152381e251a903",
+      "f7fb1f4638960ad818377a81552643c30c4dc3fa681923f61e5ce04c49963d3e"
+    ]
+  },
+  "local": {
+    "missing": [],
+    "errors": [],
+    "diagnostic": null,
+    "obligations": [
+      "401280d249b15b35fbae4907c007a49e390a0afe57327c47e9a17865f59498c2",
+      "4abe3dab9ec294e24420ea5ef6de58b95a0f46c3a8f591d6ba6ccb984da87da9",
+      "676a4c2d0d485a887776b7634e66d65b2e625a879d0e15c3dee36ec598cb7aa8",
+      "fb2bc2f3d195dd64a2ffba37f17bfba4f641970b2fcc19fb8e1ea8a150563d9a",
+      "f35649cd50d8cbc4b585b1d71526986c70c11561754b144ed19e2f781e656f2d",
+      "fd569963dc6d07e35535ce6e2334469a6a02da4b6c91362e283b927f448e4243",
+      "a29d982dfeac8c7bc58af91f3fcbd17ae08b5119f53af08577152381e251a903",
+      "f7fb1f4638960ad818377a81552643c30c4dc3fa681923f61e5ce04c49963d3e"
+    ]
+  }
+}

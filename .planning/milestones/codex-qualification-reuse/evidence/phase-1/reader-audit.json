@@ -1,0 +1,37 @@
+[
+  {
+    "ok": true,
+    "tool": "phase_tool.reader-audit",
+    "version": "1.0.0",
+    "data": {
+      "source": "skills/coders/scripts/usage_controller.py",
+      "reader": "read_account",
+      "consumer": "qualification_identity",
+      "inspected": {
+        "read_account": 1668,
+        "sealed": 1663,
+        "insist": 1654,
+        "qualification_identity": 1692
+      },
+      "sha256": "74aa152da0216b3416375ae727f546dfc29368c5ea72cd26279417e77ac1eae0"
+    }
+  },
+  {
+    "ok": true,
+    "tool": "phase_tool.reader-audit",
+    "version": "1.0.0",
+    "data": {
+      "source": "skills/coders/scripts/usage_controller.py",
+      "reader": "read_qualification",
+      "consumer": "select_qualification",
+      "inspected": {
+        "read_qualification": 1708,
+        "insist": 1654,
+        "read_digest": 1702,
+        "sealed": 1663,
+        "select_qualification": 1735
+      },
+      "sha256": "74aa152da0216b3416375ae727f546dfc29368c5ea72cd26279417e77ac1eae0"
+    }
+  }
+]
