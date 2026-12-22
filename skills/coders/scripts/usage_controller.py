@@ -900,7 +900,7 @@ def ledger(state, limit, *, settling=False, max_startups=None, budget=None, auto
                 original = row.copy()
                 settlement = original.pop("settlement")
                 original["status"] = settlement["prior_status"]
-                require(row["status"] == "gap" and original["status"] in INCONCLUSIVE,
+                require(row["status"] == "gap" and auditable_reservation(book, original),
                         "Reconcile inconsistent settlement evidence.")
                 check_audit(settlement["receipt"], number, original)
             status = row["status"]
@@ -1322,26 +1322,40 @@ def bound_unit(row, route, work, project, fingerprint, prior_route):
                                              prior_route["mtime_ns"]))
 
 
+def auditable_reservation(book, row):
+    # A matching terminal is persisted before Stop records its measurement.
+    # A crash in between can strand the automatic producer at a known gap.
+    return row["status"] in INCONCLUSIVE or (
+        book["version"] == 2 and row["status"] == "gap" and row.get("journal") == "qualification.json"
+        and row["purpose"] == "qualification" and "run" in row and "settlement" not in row)
+
+
 def settle(route, work, confirm, *, prior_route=None):
-    """Record a trusted private audit of the exact last reservation, without dispatch."""
+    """Record a trusted private audit of the pending reservation, without dispatch."""
     try:
         project = validate(route, work)
         require(work["purpose"] == "recovery", "Supply the pending recovery unit.")
         state, repo = Path(route["state"]), Path(route["repo"])
         with ledger(state, route["max_turns"], settling=True) as book:
             rows = book["attempts"]
-            row = rows[-1]
+            number = len(rows)
+            # A recovery refused during discovery never acquired a journal.
+            # Its charge remains, but the audit must identify the producer.
+            while (book["version"] == 2 and number > 1 and rows[number - 1]["status"] == "refused"
+                   and "journal" not in rows[number - 1]):
+                number -= 1
+            row = rows[number - 1]
             fingerprint = None
             if "branch" not in row and prior_route is None:
                 fingerprint = route_id(route, Path(route["executable"]).resolve(strict=True), project)
-            require(row["status"] in INCONCLUSIVE
+            require(auditable_reservation(book, row)
                     and bound_unit(row, route, work, project, fingerprint, prior_route),
                     "Confirm the exact pending reservation.")
             try:
                 proof = confirm(route, work)
             except Exception:
                 raise Blocked("Private settlement confirmation unavailable.") from None
-            check_audit(proof, len(rows), row)
+            check_audit(proof, number, row)
             check_location(route, project)
             if row["status"] == "discovering":
                 row.update(status="refused", discovery_audit=proof,
@@ -1891,8 +1905,16 @@ def private_store(route, deadline):
         os.close(fd)
 
 
+def qualification_candidate(record, binding):
+    """Prepare a new generation in memory while the durable head retains the last success."""
+    if record["binding"] == binding:
+        return record
+    return dict(record, binding=binding, variants=[], generation=record["generation"] + 1)
+
+
 def publish_qualification(root, record, proof, *, key, generation):
     row, state, producer = proof
+    record = qualification_candidate(record, row["verified"])
     book = history.decode((state / "controller.json").read_bytes())
     journal = history.read_capture_state(state / row["journal"])
     run, = [r for r in journal["runs"] if r["id"] == row["run"]]
@@ -1902,7 +1924,7 @@ def publish_qualification(root, record, proof, *, key, generation):
                   and run["turn"] == capture.identifier("codex", row["turn"]))
     insist(admits(PUBLICATION, "publish",
                   producer="owned" if producer == record["producer"] else "foreign",
-                  generation="current" if generation == record["generation"] else "stale",
+                  generation="current" if generation == row["generation"] == record["generation"] else "stale",
                   identity="confirmed" if row["account"] == record["combination"] else "changed",
                   terminal=run["status"] if row["status"] == "qualified" else "failed",
                   journal=run["measurement"], minimum_observations=count,
@@ -1914,6 +1936,7 @@ def publish_qualification(root, record, proof, *, key, generation):
     record["variants"].append(variant)
     record["producer"] = None
     root.commit(record)
+    return record
 
 
 def current_identity(peer, route, key):
@@ -2056,9 +2079,9 @@ class Admission:
         if data["producer"]:
             prior = next((r for r in reversed(self.before) if self.owner(r) == data["producer"]), None)
             insist(prior is not None, "pending")
-            if prior["status"] == "qualified" and prior.get("verified") == self.binding == data["binding"]:
-                publish_qualification(store, data, (prior, self.state, self.owner(prior)),
-                                      key=store.key, generation=prior["generation"])
+            if prior["status"] == "qualified" and prior.get("verified") == self.binding:
+                data = publish_qualification(store, data, (prior, self.state, self.owner(prior)),
+                                             key=store.key, generation=prior["generation"])
             elif prior["status"] == "refused" or prior.get("settlement"):
                 data["producer"] = None
                 store.commit(data)
@@ -2113,7 +2136,8 @@ class Admission:
         work = dict(self.work, purpose="qualification", prompt=QUALIFY_PROMPT, files=[], reviews=0)
         stage = "requalification" if retry else "qualification"
         enough = self.room(retry)
-        binding = binding_status(record, self.binding)
+        candidate = qualification_candidate(record, self.binding)
+        binding = binding_status(candidate, self.binding)
         capacity = "both" if enough else "low"
         if retry:
             insist(admits(REUSE, "requalify", binding=binding, inventory=inventory_status(record, target),
@@ -2128,10 +2152,12 @@ class Admission:
 
         authorized()
         self.retry = retry
-        self.thread(work, True, record["generation"])
+        self.thread(work, True, candidate["generation"])
         if target:
             insist(target == self.row["configuration"], "inventory")
         producer = self.owner(self.row)
+        # Mark the attempt on the old binding. A refusal or audited failure
+        # can then remove only the marker, even after a process restart.
         record["producer"] = producer
         store.commit(record)
 
@@ -2490,16 +2516,12 @@ class _Progress:
                             retry = None  # A cleared generation needs ordinary qualification capacity.
                         else:
                             insist(retry.get("binding") == attempt.binding, "identity")
-                    if invalid:
-                        # Leave the durable head alone until a producer has a
-                        # grant, both slots and a verified restricted thread.
-                        record = dict(record, binding=attempt.binding, variants=[], generation=record["generation"] + 1)
-                    if not record["variants"]:
+                    if invalid or not record["variants"]:
                         insist(not performed and not retry, "pending")
                         attempt.qualify(self, unit, record, False, None)
                         if invalid:
                             self.notice("invalidated", "binding")
-                        expected = attempt.identity, attempt.binding, record["generation"]
+                        expected = attempt.identity, attempt.binding, attempt.row["generation"]
                         performed = True
                         self.notice("performed", "binding" if invalid else
                                     "cleared" if record["generation"] > 1 else "first-use")

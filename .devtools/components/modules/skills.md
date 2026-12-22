@@ -348,55 +348,57 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 | `check_location(route, project)` | function | 1295 | (no docstring) |
 | `check_audit(receipt, number, row)` | function | 1300 | (no docstring) |
 | `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 1309 | (no docstring) |
-| `settle(route, work, confirm, *, prior_route)` | function | 1325 | Record a trusted private audit of the exact last reservation, without dispatch. |
-| `last_attempt(rows)` | function | 1381 | A proven pre-connect refusal costs a startup but leaves drift pending. |
-| `qualification_scope(qualified, work)` | function | 1387 | (no docstring) |
-| `remaining_launches(route, work, authorize)` | function | 1427 | Read-only lookup for a live grant. Never infer consent from the journal. |
-| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1435 | Reserve one launch, mediate its writes and return only measured public evidence. |
-| `QualificationBlocked` | class(Blocked) | 1648 | (no docstring) |
-| `insist(condition, reason)` | function | 1654 | (no docstring) |
-| `qualification_root()` | function | 1659 | (no docstring) |
-| `sealed(key, domain, *values)` | function | 1663 | (no docstring) |
-| `read_account(response, *, key)` | function | 1668 | (no docstring) |
-| `qualification_identity(response, route, *, key)` | function | 1692 | (no docstring) |
-| `proof_object(pairs)` | function | 1697 | (no docstring) |
-| `read_digest(value)` | function | 1702 | Decode one canonical SHA-256 field from private state. |
-| `read_qualification(body, combination, *, key)` | function | 1708 | (no docstring) |
-| `select_qualification(body, combination, facts, *, key)` | function | 1735 | (no docstring) |
-| `check_reservation(row, number, reservations)` | function | 1747 | (no docstring) |
-| `private_file(fd, directory)` | function | 1772 | (no docstring) |
-| `proof_lock(directory, name, deadline)` | function | 1780 | (no docstring) |
-| `QualificationStore` | class | 1803 | (no docstring) |
-| `QualificationStore.read(self, name)` | method | 1807 | (no docstring) |
-| `QualificationStore.current(self)` | method | 1815 | (no docstring) |
-| `QualificationStore.replace(self, name, data)` | method | 1820 | (no docstring) |
-| `QualificationStore.load(self)` | method | 1839 | (no docstring) |
-| `QualificationStore.commit(self, record)` | method | 1853 | (no docstring) |
-| `QualificationStore.lock(self, deadline)` | method | 1863 | (no docstring) |
-| `private_store(route, deadline)` | function | 1868 | (no docstring) |
-| `publish_qualification(root, record, proof, *, key, generation)` | function | 1894 | (no docstring) |
-| `current_identity(peer, route, key)` | function | 1919 | (no docstring) |
-| `proof_binding(key, original, protocol, routing)` | function | 1923 | (no docstring) |
-| `pending_gaps(rows)` | function | 1932 | A no-edit qualification cannot settle the local work recovery. |
-| `Admission` | class | 1943 | One precharged connection. Never keep the ledger locked over a host callback. |
-| `Admission.check(self)` | method | 1952 | (no docstring) |
-| `Admission.reserve(self)` | method | 1957 | (no docstring) |
-| `Admission.persist(self)` | method | 1990 | (no docstring) |
-| `Admission.refuse(self, status)` | method | 2009 | (no docstring) |
-| `Admission.open(self, store)` | method | 2016 | (no docstring) |
-| `Admission.owner(self, row)` | method | 2035 | (no docstring) |
-| `Admission.record(self)` | method | 2038 | (no docstring) |
-| `Admission.confirm(self)` | method | 2069 | (no docstring) |
-| `Admission.room(self, retry)` | method | 2076 | (no docstring) |
-| `Admission.thread(self, work, qualification, generation)` | method | 2088 | (no docstring) |
-| `Admission.measured(self, work, authorize, *, dispatch)` | method | 2101 | (no docstring) |
-| `Admission.qualify(self, walk, unit, record, retry, target)` | method | 2111 | (no docstring) |
-| `clear_qualification(route, supervisor)` | function | 2157 | Clear only the combination observed on this authorized connection. |
-| `binding_status(record, binding)` | function | 2194 | (no docstring) |
-| `inventory_status(record, inventory)` | function | 2200 | (no docstring) |
-| `matches_variant(record, inventory, binding)` | function | 2207 | (no docstring) |
-| `advance(route, selection, supervisor)` | function | 2614 | Advance one selected workflow under fresh authority in the supervisor's process. |
-| `main(argv)` | function | 2632 | (no docstring) |
+| `auditable_reservation(book, row)` | function | 1325 | (no docstring) |
+| `settle(route, work, confirm, *, prior_route)` | function | 1333 | Record a trusted private audit of the pending reservation, without dispatch. |
+| `last_attempt(rows)` | function | 1395 | A proven pre-connect refusal costs a startup but leaves drift pending. |
+| `qualification_scope(qualified, work)` | function | 1401 | (no docstring) |
+| `remaining_launches(route, work, authorize)` | function | 1441 | Read-only lookup for a live grant. Never infer consent from the journal. |
+| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1449 | Reserve one launch, mediate its writes and return only measured public evidence. |
+| `QualificationBlocked` | class(Blocked) | 1662 | (no docstring) |
+| `insist(condition, reason)` | function | 1668 | (no docstring) |
+| `qualification_root()` | function | 1673 | (no docstring) |
+| `sealed(key, domain, *values)` | function | 1677 | (no docstring) |
+| `read_account(response, *, key)` | function | 1682 | (no docstring) |
+| `qualification_identity(response, route, *, key)` | function | 1706 | (no docstring) |
+| `proof_object(pairs)` | function | 1711 | (no docstring) |
+| `read_digest(value)` | function | 1716 | Decode one canonical SHA-256 field from private state. |
+| `read_qualification(body, combination, *, key)` | function | 1722 | (no docstring) |
+| `select_qualification(body, combination, facts, *, key)` | function | 1749 | (no docstring) |
+| `check_reservation(row, number, reservations)` | function | 1761 | (no docstring) |
+| `private_file(fd, directory)` | function | 1786 | (no docstring) |
+| `proof_lock(directory, name, deadline)` | function | 1794 | (no docstring) |
+| `QualificationStore` | class | 1817 | (no docstring) |
+| `QualificationStore.read(self, name)` | method | 1821 | (no docstring) |
+| `QualificationStore.current(self)` | method | 1829 | (no docstring) |
+| `QualificationStore.replace(self, name, data)` | method | 1834 | (no docstring) |
+| `QualificationStore.load(self)` | method | 1853 | (no docstring) |
+| `QualificationStore.commit(self, record)` | method | 1867 | (no docstring) |
+| `QualificationStore.lock(self, deadline)` | method | 1877 | (no docstring) |
+| `private_store(route, deadline)` | function | 1882 | (no docstring) |
+| `qualification_candidate(record, binding)` | function | 1908 | Prepare a new generation in memory while the durable head retains the last success. |
+| `publish_qualification(root, record, proof, *, key, generation)` | function | 1915 | (no docstring) |
+| `current_identity(peer, route, key)` | function | 1942 | (no docstring) |
+| `proof_binding(key, original, protocol, routing)` | function | 1946 | (no docstring) |
+| `pending_gaps(rows)` | function | 1955 | A no-edit qualification cannot settle the local work recovery. |
+| `Admission` | class | 1966 | One precharged connection. Never keep the ledger locked over a host callback. |
+| `Admission.check(self)` | method | 1975 | (no docstring) |
+| `Admission.reserve(self)` | method | 1980 | (no docstring) |
+| `Admission.persist(self)` | method | 2013 | (no docstring) |
+| `Admission.refuse(self, status)` | method | 2032 | (no docstring) |
+| `Admission.open(self, store)` | method | 2039 | (no docstring) |
+| `Admission.owner(self, row)` | method | 2058 | (no docstring) |
+| `Admission.record(self)` | method | 2061 | (no docstring) |
+| `Admission.confirm(self)` | method | 2092 | (no docstring) |
+| `Admission.room(self, retry)` | method | 2099 | (no docstring) |
+| `Admission.thread(self, work, qualification, generation)` | method | 2111 | (no docstring) |
+| `Admission.measured(self, work, authorize, *, dispatch)` | method | 2124 | (no docstring) |
+| `Admission.qualify(self, walk, unit, record, retry, target)` | method | 2134 | (no docstring) |
+| `clear_qualification(route, supervisor)` | function | 2183 | Clear only the combination observed on this authorized connection. |
+| `binding_status(record, binding)` | function | 2220 | (no docstring) |
+| `inventory_status(record, inventory)` | function | 2226 | (no docstring) |
+| `matches_variant(record, inventory, binding)` | function | 2233 | (no docstring) |
+| `advance(route, selection, supervisor)` | function | 2636 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 2654 | (no docstring) |
 
 ## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
 Components: commits.audit

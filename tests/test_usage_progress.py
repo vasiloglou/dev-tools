@@ -1700,3 +1700,120 @@ def test_clear_other_model(case, supervised):
     auto_run(case, host)
     assert host.reports == [("reused", "match")]
     assert len(case.events("turn/start")) == 3
+
+
+@pytest.mark.parametrize("deny_at", [1, 2])
+def test_qualification_late_refusal(case, supervised, monkeypatch, deny_at):
+    _, host = supervised
+    auto_run(case, host)
+    api = case.controller
+    other = resume_auto(case, host, "other", 2)
+    original = other.authorize
+    head, = (case.base / "proofs").glob("*.head")
+    before = head.read_bytes()
+    checkout = case.b
+    branch = case.route["branch"]
+    case.b = case.a
+    case.route.update(repo=str(case.b), branch="base")
+    monkeypatch.chdir(case.b)
+    checks = []
+
+    def revoke(unit_route, selected, unit, stage, request=None):
+        if stage == "qualification":
+            checks.append(stage)
+            if len(checks) == deny_at:
+                return False
+        return original(unit_route, selected, unit, stage, request)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(api, "LOCAL_FEATURES", api.LOCAL_FEATURES - {"credential_masking"})
+        patch.setattr(other, "authorize", revoke)
+        auto_stop(case, other)
+    case.b = checkout
+    case.route.update(repo=str(checkout), branch=branch)
+    monkeypatch.chdir(checkout)
+    assert len(checks) == deny_at
+    assert len(case.events("turn/start")) == 2
+    assert review_attempts(case)[-1]["status"] == "refused"
+    assert head.read_bytes() == before
+    back = resume_auto(case, host, "back", 1)
+    auto_run(case, back)
+    assert back.reports == [("reused", "match")]
+
+
+@pytest.mark.parametrize("where", ["failed", "verified"])
+def test_qualification_replacement(case, supervised, monkeypatch, where):
+    _, host = supervised
+    api = case.controller
+    auto_run(case, host)
+    other = resume_auto(case, host, "other", 3)
+    with monkeypatch.context() as patch:
+        patch.setattr(api, "LOCAL_FEATURES", api.LOCAL_FEATURES - {"credential_masking"})
+        if where == "failed":
+            case.fault = "failed"
+            auto_stop(case, other)
+            assert review_attempts(case)[-1]["status"] == "gap"
+            case.fault = ""
+        else:
+            def crash():
+                api.publish_qualification = lambda *args, **kwargs: os._exit(23)
+                auto_run(case, other)
+
+            process = multiprocessing.get_context("fork").Process(target=child_check, args=(crash,))
+            process.start()
+            process.join(30)
+            assert process.exitcode == 23
+            assert review_attempts(case)[-1]["status"] == "qualified"
+            auto_run(case, other)
+            assert other.reports == [("reused", "match")]
+            assert len(case.events("turn/start")) == 4
+            return
+    back = resume_auto(case, host, "back")
+    auto_run(case, back)
+    assert back.reports == [("reused", "match")]
+
+
+@pytest.mark.parametrize("retry_first", [False, True])
+def test_qualification_terminal_gap(case, supervised, retry_first):
+    from test_usage_controller import review_confirmation, review_settle
+
+    _, host = supervised
+    api = case.controller
+    case.route.update(max_turns=6)
+
+    def crash():
+        original = api.capture.hook
+
+        def interrupt(journal, client, event, root):
+            if event["hook_event_name"] == "Stop":
+                os._exit(23)
+            return original(journal, client, event, root)
+
+        api.capture.hook = interrupt
+        auto_run(case, host)
+
+    process = multiprocessing.get_context("fork").Process(target=child_check, args=(crash,))
+    process.start()
+    process.join(30)
+    assert process.exitcode == 23
+    row, = review_attempts(case)
+    assert row["status"] == "gap" and row["charge"] == "turn"
+    proof = review_confirmation(case)
+    unit = dict(milestone="roadmap.01.1", phase="phase-01")
+    host.recovery = True
+    if retry_first:
+        auto_stop(case, host)
+        assert host.reports[-1] == ("blocked", "pending")
+        with pytest.raises(api.Blocked):
+            review_settle(case, review_confirmation(case), **unit)
+    with pytest.raises(api.Blocked):
+        review_settle(case, dict(proof, driver_stopped=False), **unit)
+    assert len(case.events("turn/start")) == 1
+    review_settle(case, proof, **unit)
+    with pytest.raises(api.Blocked):
+        review_settle(case, proof, **unit)
+    settled = review_attempts(case)[0]
+    assert settled == dict(row, settlement=dict(receipt=proof, prior_status="gap"))
+    auto_run(case, host)
+    assert [r["status"] for r in review_attempts(case)][-2:] == ["qualified", "completed"]
+    assert len(case.events("turn/start")) == 3
