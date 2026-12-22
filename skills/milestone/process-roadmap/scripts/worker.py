@@ -1,6 +1,7 @@
 """Run the installed measured milestone controller in one reserved checkout child."""
 
 from contextlib import contextmanager, ExitStack
+from copy import deepcopy
 from hashlib import sha256
 import json
 import os
@@ -633,6 +634,9 @@ class PhaseSupervisor(Supervisor):
                           "changed verification schedule", dispatch.Held)
         if stage == "regression":
             dispatch.verify_manifests(self.ctx, self.ticket, before)
+            if "integrated_regression" in self.ctx.grant:
+                dispatch.need(self.host.preflight(deepcopy(self.ticket), before) is True
+                              and self.current(settling=True) == before, "regression preflight", dispatch.Held)
         if stage in ("attest", "local-close"):
             dispatch.need(self.tested == before, "untested phase revision", dispatch.Held)
         if stage == "attest":

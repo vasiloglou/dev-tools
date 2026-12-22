@@ -34,6 +34,29 @@ def phase_child(skill, ticket, host):
   on ordered (ID, dependencies) pairs and separately on each ID's
   `{"requirements": commands, "regression": command}` for the schedule map.
   Start the unoccupied local integration branch at the protected base. Keep HEAD and base fixed.
+- When policy permits combining regressions, pin an additional command string
+  `integrated_regression` in the grant. Each phase still runs a distinct affected
+  regression in its marker. Claim only that coverage. Use the existing review
+  selection and limits. For routine work choose zero optional reviews. For high
+  risk allow one scoped review and verify fixes directly. Preserve required gates.
+  Before a phase regression and the final combined run, `preflight(ticket, revision)`
+  must confirm generators (including new files), dependencies and architecture
+  on that revision. Reuse cheap results. Keep `verify_integration` focused.
+  On the last unpublished merge, `integrated_regression(request, replay=...)`
+  runs once and retains the exact `{run_id, revision, command, exit: 0}` receipt.
+  Reuse it on retries. With replay true only read it. Never substitute a topic
+  result. Omit the grant field when each phase requires a full suite.
+- For either workflow supply `poll_workers(handles, timeout_seconds)` returning
+  the next wait event or None within 30 seconds. `progress(handle)` reports stage,
+  elapsed_seconds, idle_seconds since meaningful progress (ignore log noise),
+  implementation_seconds and the tested revision during regression.
+  `intervene(ticket, reason, progress)` diagnoses once per attempt and reason.
+  At ten idle minutes, twenty minutes preparing, or verification over twice
+  implementation time, remove redundant work and resume within existing authority.
+  Only cancel an obsolete regression with prior authority, after rechecking the
+  job identity and revision. Keep the slot until confirmed stop. Use the existing
+  restart callback for a settled checkpoint. After intervention, a worker still
+  idle at twenty minutes is held without releasing its slot. Legacy hosts retain blocking wait.
 - `binding(id)` binds `project`, `common_sha256`, `run_id`, `phase`, `agent`, `account`,
   `ref`, `checkout`, `create`, product `paths`, phase `folder`, optional `catalog` paths,
   `enforce_paths=True` and `limits` for capture, controller, repair, review and commit. Give each agent a distinct

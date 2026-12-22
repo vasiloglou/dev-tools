@@ -379,6 +379,10 @@ class PhaseContext(Context):
                           common_sha256=checksum(os.fsencode(self.common)), graph_sha256=fingerprint(self.graph),
                           run_id=self.name, integration_ref=self.integration, auto=grant["auto"],
                           schedule=deepcopy(schedule))
+        if "integrated_regression" in grant:
+            command = grant["integrated_regression"]
+            need(self.native.run_command(command), "invalid integrated regression", Integration)
+            self.grant["integrated_regression"] = command
         need(fingerprint(grant) == fingerprint(self.grant), "phase grant mismatch", Integration)
         self.run_authority()
         self.head = db.resolve(self.integration)
@@ -927,6 +931,7 @@ def phase_schedule(ctx, t, tested):
     need(marker["format"] == "roadmap-verification/1" and isinstance(requirements, dict) and requirements
          and "regression" not in requirements and all(map(ctx.native.run_command, requirements.values()))
          and ctx.native.run_command(regression) and regression not in requirements.values()
+         and ctx.grant.get("integrated_regression") not in [regression, *requirements.values()]
          and marker["phase"] == key and marker["project"] == t["project"] and marker["planning_dir"] == ctx.planning
          and marker["base"] == ctx.grant["base"] and marker["base_branch"] == ctx.base_branch
          and marker["branch"] == t["ref"][11:] and marker["driver"] == ctx.harness
@@ -1037,6 +1042,13 @@ def integrate_phase(ctx, ticket, *, expected_tip, completion):
     # Host replay binds regenerated shared content, governed comparisons and
     # command receipts to this exact candidate, independently of worker events.
     require_candidate(ctx.host.verify_integration(deepcopy(t), parent, topic, merge), "integration replay")
+    command = ctx.grant.get("integrated_regression")
+    if command and set(ctx.grant["selected"]) <= result.history[merge][1]:
+        request = dict(run_id=ctx.name, revision=merge, command=command)
+        ctx.check_tip(expected_tip)
+        require_candidate(ctx.host.preflight(deepcopy(t), merge), "candidate preflight")
+        reply = ctx.host.integrated_regression(deepcopy(request), replay=bool(prior))
+        require_candidate(fingerprint(reply) == fingerprint(dict(request, exit=0)), "integrated regression")
     current = ctx.current(t, completed=bool(prior))
     need(current.head == expected_tip and audit_phase(ctx, t, clean=True) == topic, "integration changed", Held)
     # Shared files are regenerated under reservation against the exact parent.
@@ -1972,6 +1984,43 @@ class MilestoneDispatch:
         return settle(launch, event, host=self.host)
 
 
+def intervention(progress, current):
+    """Decide from host measurements, never from log volume or polling frequency."""
+    stage = progress["stage"]
+    if stage == "regression" and current and progress.get("revision") and progress["revision"] != current:
+        return "obsolete-regression"
+    if progress["idle_seconds"] >= 600:
+        return "stalled"
+    if stage == "preparation" and progress["elapsed_seconds"] >= 1200:
+        return "preparation-budget"
+    if stage in ("verification", "regression") and 0 < 2 * progress["implementation_seconds"] < progress["elapsed_seconds"]:
+        return "verification-budget"
+
+
+def wait_event(ctx, active, notices):
+    handles = [launch.handle for launch in active.values()]
+    poll = getattr(ctx.host, "poll_workers", None)
+    if poll is None:
+        return ctx.host.wait(handles), None
+    event = poll(handles, 30)
+    for attempt, launch in active.items():
+        signalled = event is not None and event.get("attempt") == attempt
+        if signalled and ctx.host.stopped(launch.handle) is True:
+            continue
+        ticket = launch.ticket
+        progress = ctx.host.progress(launch.handle)
+        current = ctx.db.resolve(ticket["ref"], fresh=True) if progress["stage"] == "regression" else None
+        reason = intervention(progress, current)
+        key = (attempt, reason)
+        if ((event is None or signalled) and reason in ("stalled", "obsolete-regression")
+                and key in notices and progress["idle_seconds"] >= 1200):
+            return None, attempt
+        if reason and key not in notices:
+            ctx.host.intervene(deepcopy(ticket), reason, deepcopy(progress))
+            notices.add(key)
+    return event, None
+
+
 def coordinate(ctx, *, operations=None):
     phases = isinstance(ctx, PhaseContext)
     work = ctx if phases else MilestoneDispatch(ctx)
@@ -2063,8 +2112,17 @@ def coordinate(ctx, *, operations=None):
         if not active:
             break
         try:
-            event = work.host.wait([launch.handle for launch in active.values()])
+            event, stalled = wait_event(ctx, active, notices)
+            if stalled is not None:
+                ticket = active[stalled].ticket
+                hold(ctx, ticket)
+                held.add(ticket["slug"])
+                waits[ticket["slug"]] = "held stalled worker"
+                del active[stalled]
+                continue
             work.steer(active, notices)
+            if event is None and getattr(ctx.host, "poll_workers", None) is not None:
+                continue
             launch = active.get(event.get("attempt"))
             if launch is None:
                 continue
@@ -2148,6 +2206,9 @@ def execute_phases(root, phases, *, harness, operation, workers=None, auto=False
                 need(saved.get("exclusive") is True and isinstance(operations, list), "exclusive takeover", Held)
         try:
             ctx.bind(grant, starting=starting)
+            if operation != "status" and "integrated_regression" in grant:
+                need(callable(getattr(host, "preflight", None)) and callable(getattr(host, "integrated_regression", None)),
+                     "missing integrated regression supervisor", Integration)
             ev = ctx.observe()
         except Wait as exc:
             if starting:
