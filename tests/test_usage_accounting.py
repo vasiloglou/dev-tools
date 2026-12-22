@@ -315,6 +315,18 @@ class HistoricalUsageTest(unittest.TestCase):
         self.assertEqual(report["coverage"]["observations"], 1)
         self.assertEqual(report["totals"]["fresh_input"]["known"], 10)
 
+    def test_claude_malformed_rows_keep_project_scope_outside_window(self):
+        folder = re.sub(r"[^A-Za-z0-9-]", "-", str(self.repo))
+        old = dict(claude_message(self.repo), timestamp="2026-12-05T22:12:00Z")
+        trace = rows(self.claude / "projects" / folder / "thread.jsonl", old)
+        with trace.open("a") as stream:
+            stream.write("{truncated\n")
+        report = self.cli()
+        self.assertEqual(report["coverage"]["issues"].get("malformed_rows"), 1)
+        self.assertEqual(report["coverage"]["observations"], 0)
+        self.assertEqual(report["coverage"]["sources"]["claude"]["matched_files"], 0)
+        self.assertEqual(report["totals"]["fresh_input"]["known"], 0)
+
     def test_claude_malformed_rows_follow_the_matching_file(self):
         sibling = self.base / "project-two"
         git(self.repo, "init", "-q", str(sibling))

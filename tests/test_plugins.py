@@ -39,6 +39,39 @@ def test_claude_scope_rules_match_standalone_reader(monkeypatch):
         assert {name: reader[name] for name in expected} == expected
 
 
+def test_build_detects_claude_rule_and_table_drift(tmp_path):
+    for folder in ("skills", "devtools", "agents", ".devtools/gnd-decisions"):
+        shutil.copytree(ROOT / folder, tmp_path / folder, symlinks=True)
+    builder = tmp_path / "devtools/build_plugins.py"
+    reader = tmp_path / "skills/coders/scripts/usage_accounting.py"
+    assert run(tmp_path, builder).returncode == 0
+    original = reader.read_bytes()
+    for name in ("claude_file_scope", "claude_import_diagnostics"):
+        rule = tmp_path / ".devtools/gnd-decisions" / (name + ".json")
+        saved = rule.read_bytes()
+        model = json.loads(saved)
+        clause = model["rule"]["consequent"]
+        clause["absence"] = clause.pop("atom")
+        rule.write_text(json.dumps(model))
+        stale = run(tmp_path, builder, "--check")
+        assert stale.returncode == 1 and reader.read_bytes() == original
+        assert run(tmp_path, builder).returncode == 0
+        for root in [tmp_path, *(tmp_path / "plugins" / p for p in PLUGINS)]:
+            table = runpy.run_path(str(root / reader.relative_to(tmp_path)))[name.upper()]
+            assert table == {False: True, True: False}
+        assert run(tmp_path, builder, "--check").returncode == 0
+        rule.write_bytes(saved)
+        assert run(tmp_path, builder).returncode == 0
+        assert reader.read_bytes() == original
+
+    reader.write_bytes(original.replace(b"CLAUDE_FILE_SCOPE = {False: False", b"CLAUDE_FILE_SCOPE = {False: True"))
+    for side in PLUGINS:
+        shutil.copyfile(reader, tmp_path / "plugins" / side / reader.relative_to(tmp_path))
+    assert run(tmp_path, builder, "--check").returncode == 1
+    assert run(tmp_path, builder).returncode == 0
+    assert reader.read_bytes() == original
+
+
 def markdown(plugin: str):
     return sorted((ROOT / "plugins" / plugin).rglob("*.md"))
 

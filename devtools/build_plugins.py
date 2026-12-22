@@ -30,6 +30,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
 
 
 import argparse
+from contextlib import chdir
 import hashlib
 import io
 import json
@@ -318,10 +319,44 @@ def claude_import_diagnostics(matched: bool) -> bool:
 
 def claude_scope_tables() -> dict[str, dict[bool, bool]]:
     """Compile both GND guards for the standalone reader, which runs without GND."""
-    return {
-        "CLAUDE_FILE_SCOPE": {flag: claude_file_scope(flag) for flag in (False, True)},
-        "CLAUDE_IMPORT_DIAGNOSTICS": {flag: claude_import_diagnostics(flag) for flag in (False, True)},
-    }
+    with chdir(ROOT):
+        sys.path.insert(0, str(ROOT / "skills/components/scripts"))
+        try:
+            return {
+                "CLAUDE_FILE_SCOPE": {flag: claude_file_scope(flag) for flag in (False, True)},
+                "CLAUDE_IMPORT_DIAGNOSTICS": {flag: claude_import_diagnostics(flag) for flag in (False, True)},
+            }
+        finally:
+            sys.path.pop(0)
+
+
+def claude_scope_output(reader: Path) -> bytes:
+    """Bind the compiled block to its two rules. Clean builds need no GND installation."""
+    raw = reader.read_bytes()
+    folder = ROOT / ".devtools/gnd-decisions"
+    # Source-only exports and the reachability replay omit repository policy.
+    if not (ROOT / ".devtools").exists():
+        return raw
+    models = {}
+    for name in ("claude_file_scope", "claude_import_diagnostics"):
+        path = folder / (name + ".json")
+        if path.resolve() != path:
+            raise ValueError(f"expected regular Claude scope rule: {path}")
+        models[name] = json_object(path.read_bytes())
+    start = "# Generated Claude scope tables (delegated, matched)\n"
+    end = "# End Claude scope tables\n"
+    text = raw.decode("utf-8")
+    if text.count(start) != 1 or text.count(end) != 1 or text.index(start) >= text.index(end):
+        raise ValueError(f"{reader}: expected one Claude scope block")
+    before, _, tail = text.partition(start)
+    block, _, after = tail.partition(end)
+    stamp, _, body = block.partition("\n")
+    if stamp == "# " + fingerprint(dict(models=models, tables=body)):
+        return raw
+    tables = claude_scope_tables()
+    body = "".join(f"{key} = {value!r}\n" for key, value in tables.items())
+    stamp = "# " + fingerprint(dict(models=models, tables=body))
+    return (before + start + stamp + "\n" + body + end + after).encode("utf-8")
 
 
 def toolchain_outputs() -> dict[Path, bytes]:
@@ -334,6 +369,8 @@ def toolchain_outputs() -> dict[Path, bytes]:
     if not re.fullmatch(r"[0-9a-f]{40}", revision) or settings["requires-python"] != ">=3.11":
         raise SystemExit("toolchain.json needs a full GND commit and requires-python >=3.11")
     out = {shipped_declaration: declaration.read_bytes()}
+    reader = ROOT / "skills/coders/scripts/usage_accounting.py"
+    out[reader] = claude_scope_output(reader)
     shipped_launcher = ROOT / "skills/commit-checks/hooks/dvt-python"
     launcher = ROOT / "devtools/dvt-python"
     if not launcher.is_file():

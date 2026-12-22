@@ -1,6 +1,6 @@
 {
   "rows": {
-    "7837b34c5df1b66d3281a63540acc012258d7828a1b3f3be39d0407940f9b3e2": {
+    "a10cf9c8ae5af9d807667e354df4dfe77b542f157e80ee444e04b12ad37d3915": {
       "base": {
         "argv": [
           "--check"
@@ -17,7 +17,7 @@
         "stdout": ""
       }
     },
-    "dc78bc86e7b01948c0ff48d39b37c56f77048b5200e9878702ff50fd2b36992e": {
+    "663c93792a3dbd8d73d0a1a79445c6aad136fdb05f5546a62b4b07bf53e0e6e8": {
       "base": {
         "argv": [
           "--check"
@@ -25,7 +25,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "#285 build_snapshot at base line 1403. Keep launch reconciliation after collecting file-specific diagnostics. Only matched Claude files contribute malformed row counts. Replay both package builds.",
+      "disposition": "#285 build_snapshot at base line 1403. Keep launch reconciliation after collecting file-specific diagnostics. A Claude file needs a verified project row at any date to contribute malformed row counts. Replay both package builds.",
       "head": {
         "argv": [
           "--check"
@@ -34,7 +34,7 @@
         "stdout": ""
       }
     },
-    "7fb81d1e2d3c1aeb060273fdc182d7446707e41b2fe143db8d3ae6e51589ae86": {
+    "b0ce4380c5965443c3b1d4a2ad4a54f1f8bfcc7fe55b5c845ea75bc235235e52": {
       "base": {
         "argv": [
           "--check"
@@ -51,7 +51,7 @@
         "stdout": ""
       }
     },
-    "9ec860cf935a131ed82c04240a8c26468dabb37f5f1263042fbb933081d4a5f9": {
+    "8ee1c54e42ce8d1a98418ee69d446e41206d2a5e69f4854e6410b8c6ac0c7ba5": {
       "base": {
         "argv": [
           "--check"
@@ -68,7 +68,7 @@
         "stdout": ""
       }
     },
-    "265713499e4382e84255a1f9ddcdb184e42d1d84eeaf6620704d1f389dd1f5be": {
+    "8faa1dd12b947edd0b431b1f4d58127561188b3249ed08bb6580a2326f1ad8f7": {
       "base": {
         "argv": [
           "--check"
@@ -85,7 +85,7 @@
         "stdout": ""
       }
     },
-    "09ceae4677b2fa91da86acea6bdea7595bb003efb7797fa05f40fe63bd7755ee": {
+    "b11eed664cd2a4524b3f0ed35af7ba39021e4cac9531f04fea0fb29f6ad0bd43": {
       "base": {
         "argv": [
           "--check"
@@ -102,7 +102,7 @@
         "stdout": ""
       }
     },
-    "b17241d18c27fcfdf65f85797df516b4473035b8ecfcfb80195c00ab1e058574": {
+    "02546fd9e2fca8fdbc77b82071797771cc4fd485e7bb47e9c21cb5a04282bb97": {
       "base": {
         "argv": [
           "--check"
@@ -119,7 +119,7 @@
         "stdout": ""
       }
     },
-    "3eb01702d891b297d28b49b96e0b6b05446b3518e086b4b9d7f08f68a0684ecb": {
+    "f5a4dbc09ac8630ef7a7eeb80245bf0ba03d816362fca34b1fca6d9675c89db5": {
       "base": {
         "argv": [
           "--check"
@@ -136,7 +136,7 @@
         "stdout": ""
       }
     },
-    "810f4170034427392c128a52b229d511c7ccae6599ca3a85d01606bd8bc41fb3": {
+    "aa383d6e27300d71ce2c27df92c98e78c4e411deaaf27e8a05dad4fa61ca3dec": {
       "base": {
         "argv": [
           "--check"
@@ -153,7 +153,7 @@
         "stdout": ""
       }
     },
-    "30d1e95c82d9b93f64d1e063576766ad4fd54f5d9ad60fc6ef174ea7deb59569": {
+    "a8d19d9b7e70e33e1459ec45cf12406966716587ed4be8ac025202843882c306": {
       "base": {
         "argv": [
           "--check"
@@ -170,7 +170,7 @@
         "stdout": ""
       }
     },
-    "efb0e8bb3269571d4e87791ec7ada6b2017aa78e4383daff8892ca305eef9f30": {
+    "c9a203542c05e64447c29a370a025326104e254501603be464fa70bb764fca11": {
       "base": {
         "argv": [
           "--check"
@@ -187,7 +187,7 @@
         "stdout": ""
       }
     },
-    "b9fbd88532233e05d95dc7e7a6a1702107c296963dc949c7684f3f8a2638de5b": {
+    "0a3fbfc42a7d79ccb6f9ad5b9ff66347c62eb0c605b3af4ed5ccdd6f350a9e81": {
       "base": {
         "argv": [
           "--check"
@@ -196,6 +196,23 @@
         "stdout": ""
       },
       "disposition": "#285 read_file at base line 320. Retain both usage adapters. The linked-worktree regression measures 40 fresh input tokens and excludes 900. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4d082dae621cf1221be715bdd37d5d912fd6430752308553dd1f4d76a81584f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 scope at base line 93. Unresolvable directories cannot establish project ownership, including malformed path values in out-of-window rows. Replay both package builds.",
       "head": {
         "argv": [
           "--check"
