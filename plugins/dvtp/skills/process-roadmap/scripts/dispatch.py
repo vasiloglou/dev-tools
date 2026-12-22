@@ -726,12 +726,58 @@ class PhaseContext(Context):
             release_stopped(self, t, slot, saved)
         return saved
 
+    def restart(self, op, saved):
+        """Continue a verified checkpoint in its existing slot, without settling it."""
+        old, revision = op["ticket"], op["restart_at"]
+        need(op["state"] == "stopped" and op["settled"] is True and not op.get("released")
+             and saved["state"] == "held" and "result" not in saved and revision != old["tip"]
+             and callable(getattr(self.host, "regression_stopped", None))
+             and callable(getattr(self.host, "save_restart", None)), "unconfirmed restart", Held)
+        need(self.host.regression_stopped(deepcopy(old)) is True, "regression still running", Held)
+        binding = current_binding(self, old["phase"])
+        prior = op.get("previous_binding", binding)
+        need(phase_identity(old, prior) == old["binding_id"], "previous binding", Held)
+        # Authenticate the old history under its original scope, even when the
+        # host has since approved a missing manifest or a fresh repair allowance.
+        need(audit_phase(self, old, clean=True) == revision, "checkpoint changed", Held)
+        ev = self.observe()
+        extra = [p for p, _ in road.shared_manifests(ev, old["product"]) if p not in old["shared"]]
+        expected = dict(prior, limits=binding["limits"])
+        if extra:
+            expected["catalog"] = prior.get("catalog", []) + extra
+        need(fingerprint(binding) == fingerprint(expected), "repair binding", Held)
+        t = dict(deepcopy(old), paths=old["product"], coordinator_pid=os.getpid(),
+                 restart_at=revision, generation=old["generation"] + 1)
+        self.prepare(t, binding, ev)
+        need(t["paths"] == old["paths"] and t["pins"] == old["pins"]
+             and t["shared"] == old["shared"] + extra and not t["new"], "repair scope", Held)
+        # Stage both generations privately before the atomic book exchange.
+        # If interrupted, only the generation matching the book can run.
+        need(self.host.save_restart(deepcopy(t)) is True, "restart acknowledgement", Held)
+        self.current(t)
+        with self.locked() as book:
+            row = match(book, old)
+            need(row == saved and self.db.resolve(t["ref"], fresh=True) == revision,
+                 "changed operation", Held)
+            self.check_tip(ev.head)
+            clean_checkout(t)
+            row.update(state="active", generation=t["generation"], binding_id=t["binding_id"],
+                       coordinator_pid=t["coordinator_pid"])
+            self.publish(book)
+            saved.update(row)
+        handle = self.host.launch(deepcopy(t))
+        need(handle is not None, "restart acknowledgement", Held)
+        return SimpleNamespace(ctx=self, ticket=t, slot=op["slot"], handle=handle)
+
     def recover(self, op, saved):
+        if "restart_at" in op:
+            return self.restart(op, saved)
         t = deepcopy(op["ticket"])
         if op["state"] == "stopped" and op["settled"] is True:
             return self.finish(t, op["slot"], released=op.get("released") is True, recovering=True)
         need(op["state"] == "live" and saved["state"] in ("active", "held")
-             and not op.get("released"), "unsettled operation", Held)
+             and not op.get("released") and callable(getattr(self.host, "attach", None)),
+             "unsettled operation", Held)
         self.current(t)
         revision = audit_phase(self, t)
         with self.locked() as book:
@@ -1945,10 +1991,15 @@ def coordinate(ctx, *, operations=None):
                 continue
             try:
                 launch = work.recover(op, row)
-            except Exception:
+            except Exception as exc:
                 hold(ctx, op["ticket"], expected=row)
                 held.add(row["slug"])
-                waits[row["slug"]] = row["unit"] + " held uncertain worker effects"
+                reason = "uncertain worker effects"
+                if phases and isinstance(exc, Held) and str(exc) in (
+                        "regression still running", "phase checkpoints", "dirty phase checkout",
+                        "checkpoint changed", "repair binding", "unconfirmed restart", "previous binding"):
+                    reason = str(exc)
+                waits[row["slug"]] = row["unit"] + " held " + reason
             else:
                 if phases and isinstance(launch, dict):
                     ctx.record_stop(row["slug"], op["ticket"], launch, stopped, proofs, waits)
@@ -2057,7 +2108,8 @@ def coordinate(ctx, *, operations=None):
     return int(bool(held)), "".join(report)
 
 
-def execute_phases(root, phases, *, harness, operation, workers=None, auto=False, run_id=None, supervisor=None):
+def execute_phases(root, phases, *, harness, operation, workers=None, auto=False, run_id=None, supervisor=None,
+                   takeover=None):
     """The host owns private grants and receipts. Status never opens the owner book."""
     host = supervisor
     try:
@@ -2067,13 +2119,13 @@ def execute_phases(root, phases, *, harness, operation, workers=None, auto=False
                   or not starting and workers is None and not auto and re.fullmatch(road.RUN_ID, run_id or "")),
              "invalid phase request", Integration)
         required = ["run_grant", "phase_observation", "verify"]
-        if not starting:
+        if takeover is not None:
+            need(operation == "resume" and not hasattr(host, "saved_run"), "unexpected takeover", Integration)
+        elif not starting:
             required.append("saved_run")
         if operation != "status":
             required.extend(("binding", "reserve", "release", "setup", "launch", "wait", "stopped",
                              "replay", "completion", "prepare_integration", "verify_integration"))
-            if not starting:
-                required.append("attach")
         need((operation == "status" or harness == "codex")
              and all(callable(getattr(host, method, None)) for method in required),
              "supply a qualified phase supervisor with a measured Codex route", Integration)
@@ -2084,7 +2136,7 @@ def execute_phases(root, phases, *, harness, operation, workers=None, auto=False
             grant = host.run_grant()
             need(isinstance(grant, dict) and grant.get("auto") is auto, "phase delegation", Integration)
         else:
-            saved = host.saved_run(run_id)
+            saved = host.saved_run(run_id) if takeover is None else deepcopy(takeover)
             need(isinstance(saved, dict) and isinstance(saved.get("grant"), dict),
                  "unknown phase run", Integration)
             grant = saved["grant"]

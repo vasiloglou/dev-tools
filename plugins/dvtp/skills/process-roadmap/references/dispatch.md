@@ -98,6 +98,20 @@ first. Reattach verified live workers with `attach(ticket)`, settle confirmed st
 and retain unknown charges. Changed inputs hold descendants.
 Recheck active work and seek an owner ruling before reopening a stale completion.
 
+A trusted host without `saved_run` can supply that same authenticated mapping as
+`takeover=` to `execute_phases` on resume. Only live operations need `attach`.
+For a held, stopped and settled partial commit, set `restart_at` to the approved
+topic SHA only after confirming the worker stopped. Require `regression_stopped(ticket)`
+to confirm detached jobs drained. If the binding changed, include `previous_binding`.
+The current grant may revise limits and append required shared SHA256 manifests to
+`catalog`. Replay the entire clean history under the original scope first.
+`save_restart(ticket)` must durably retain both generations and return True before
+exchange. Use the generation matching the book. Reuse `launch(ticket)` with fresh
+logs and the same checkout, slot, attempt and cumulative debits. Reconcile prior
+preparation at the checkpoint. Regenerate shared files before regression. For
+older portable hooks, run the component check with the matching trusted release
+and project environment. Keep the selected provider and existing proof checks.
+
 ## Named milestones
 
 Bare NAME and NAME preview read the committed roadmap. To request execution use

@@ -274,7 +274,12 @@ class Supervisor:
             if not self.limits[action]:
                 self.wait(action)
         for index, action in enumerate(actions):
-            key = dispatch.fingerprint([self.t["attempt"], self.t["unit"], stage, action])
+            # A resumed phase keeps the same slot and cumulative budget. A new
+            # controller launch must not reuse the interrupted generation's debit.
+            charge = [self.t["attempt"], self.t["unit"], stage, action]
+            if "restart_at" in self.t:
+                charge.append(self.t["generation"])
+            key = dispatch.fingerprint(charge)
             if key in self.charged:
                 continue
             allowed = self.host.debit(self.t["attempt"], self.t["unit"], action, key)

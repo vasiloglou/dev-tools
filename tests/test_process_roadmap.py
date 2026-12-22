@@ -3117,6 +3117,64 @@ def test_selected_phase_recovery(numbered, dispatch_api, state):
     assert not book(s.root / ".git")["owners"]
 
 
+def test_selected_phase_recovery_checkpoint(numbered, dispatch_api):
+    s = numbered()
+    host = numbered_integration(s, dispatch_api)
+    complete = host.launch
+
+    def interrupt(t):
+        tree = Path(t["checkout"])
+        write(tree, "src/p1/out", "checkpoint")
+        commit(tree, "partial work")
+        host.operations.append(dict(ticket=t, slot=t["phase"], state="stopped", settled=True,
+                                    restart_at=git(tree, "rev-parse", "HEAD")))
+        return t["attempt"]
+
+    host.launch, host.stopped = interrupt, lambda handle: None
+    assert host.execute()[0] == 1
+    op, = host.operations
+    original = op["ticket"]
+    saved = host.saved_run("run-248")
+    del host.saved_run, host.attach  # Older host, no live handles.
+
+    def resume():
+        return dispatch_api.execute_phases(s.root, "17.1", harness=s.harness, operation="resume",
+                                           run_id="run-248", supervisor=host, takeover=saved)
+
+    def save_restart(ticket):
+        assert ticket["attempt"] == original["attempt"] and ticket["generation"] > original["generation"]
+        assert git(Path(ticket["checkout"]), "rev-parse", "HEAD") == ticket["restart_at"] == op["restart_at"]
+        return True
+
+    def restart(ticket):
+        worker = runpy.run_path(str(ENTRY.with_name("worker.py")))
+        adapter = worker["PhaseSupervisor"](ticket, binding["route"], binding["selection"], host, worker["controller"]())
+        charges = []
+        host.debit = lambda attempt, unit, action, key: charges.append(key) is None
+        adapter.debit("implementation", ["controller"])
+        adapter.debit("implementation", ["controller"])
+        old = dispatch_api.fingerprint([ticket["attempt"], "17.1", "implementation", "controller"])
+        assert len(charges) == 1 and old not in charges
+        return complete(ticket)
+
+    host.save_restart, host.launch, host.stopped = save_restart, restart, lambda handle: True
+    host.replay = lambda t, history, live: not live and history[0]["revision"] == op["restart_at"]
+    host.regression_stopped = lambda t: False
+    assert "regression still running" in resume()[1]
+    host.regression_stopped = lambda t: True
+    binding = host.binding("17.1")
+    op["previous_binding"] = deepcopy(binding)
+    binding["catalog"] = ["unrelated"]
+    assert "repair binding" in resume()[1]
+    assert not host.released and not host.tickets
+    del binding["catalog"]
+    binding["limits"]["repair"] += 1
+    code, report = resume()
+    assert code == 0 and host.released == ["17.1"], report
+    assert git(s.root, "rev-parse", "integration") == host.accepted["17.1"]["merge"]
+    assert resume()[0] == 1 and len(host.tickets) == 1
+
+
 def test_selected_phase_recovery_unused(numbered, dispatch_api):
     s = numbered()
     host = numbered_supervisor(s, dispatch_api)
