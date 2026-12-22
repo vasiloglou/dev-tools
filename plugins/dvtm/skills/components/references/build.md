@@ -26,6 +26,18 @@ source appears outside configured roots, resolve scope with the owner first.
 4. Submit UTF-8 JSON on stdin to `workflow-check --workflow WORKFLOW --target TARGET --verify-stdin`. Supply the complete document `{"version":1,"cases":[{"component":"<id>","positive":"<purpose query>","negative":"<control>"}]}`. For zero counted sources use one case with null component and positive. Verification replays uncached ranked searches and publishes `verification.json` beside the catalog. On rejection report the cause and hold.
 5. On Ready automatically retry the original admission with the original arguments. A tracked repair may require a separately authorized commit or restoration. Wait on that hold. Keep monitoring and ownership policy decisions with the owner. Search with the same paired workflow and target flags once admission succeeds.
 
+### Planning from an older catalog
+
+For a project with committed advisory ownership, a catalog and settings but no committed scope or
+verification file, the owner can select one trusted planning commit in an
+single-worktree clone. Run `git config --local devtools.componentPlanningBase FULL_COMMIT_ID`
+there. Only that exact HEAD with an unchanged index can use its existing source
+files as the planning inventory. The reader compares their bytes, settings,
+catalog and sync inputs with the commit. It still checks coverage, generated
+pages and search probes. Keep the proof local. This selection never applies to
+`--scope-from-index`. Remove it with `git config --local --unset devtools.componentPlanningBase`
+after planning. Never advance it automatically to cover new work.
+
 ### Tracked directory links
 
 A discovery link such as `.claude/skills/greet -> ../../host` can point at a
