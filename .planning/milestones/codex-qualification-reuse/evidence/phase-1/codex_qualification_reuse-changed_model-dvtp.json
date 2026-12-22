@@ -1,0 +1,10 @@
+{
+  "decision": "codex_qualification_reuse",
+  "challenge": "changed_model",
+  "input": "4277ce07042dda124a4e33d6e523ca0b52ceac2a9dbb9352f1f40058734e3b26",
+  "model": "aec0b457b1629153720a91feaab95dda89b6aebf7447589109e9315822b429c1",
+  "result": {
+    "exit": 1,
+    "output": false
+  }
+}

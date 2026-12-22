@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "decisions": [
+    {
+      "id": "codex_qualification_reuse",
+      "invariant": "One work slot suffices only on an exact inventory match.",
+      "owner": "codex_qualification_reuse",
+      "reuse": {
+        "choice": "adapt",
+        "component": "coders.controller",
+        "evidence": {
+          "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/bindings.txt",
+          "sha256": "ad59cbf3d4cf8e31523b4e57200f1c4eefd0ef243e8bd29d085e47f1ca0b0fbc"
+        }
+      },
+      "observations": {
+        "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-cases.json",
+        "sha256": "17e5ea4de060572336ef87d415fb3103929dfa6c09d70ef56dc318775e9a1806"
+      }
+    },
+    {
+      "id": "codex_qualification_publication",
+      "invariant": "Durable success requires positive observed native usage.",
+      "owner": "codex_qualification_publication",
+      "reuse": {
+        "choice": "adapt",
+        "component": "coders.controller",
+        "evidence": {
+          "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/bindings.txt",
+          "sha256": "ad59cbf3d4cf8e31523b4e57200f1c4eefd0ef243e8bd29d085e47f1ca0b0fbc"
+        }
+      },
+      "observations": {
+        "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-cases.json",
+        "sha256": "0bf891d7abe3bc6e972ae264f3956860004a4d9d71c82abcfcf9359237455656"
+      }
+    }
+  ]
+}

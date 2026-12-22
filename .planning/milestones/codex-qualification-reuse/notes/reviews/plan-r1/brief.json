@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-22T01:29:21.855080+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/codex-qualification-reuse-plan.md",
+      "sha256": "5eccc88d761903f88b266e7b7f5db44684eab4651964166b1b5d54cf5f6e950d"
+    }
+  ],
+  "head": "55aac1522ed6fef29a2e3821673d1b90ebfd2b2b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the proposed supervised first-use and reuse behavior satisfy #264 across sessions and branches, retain #197 recovery and enforce independent authorization, capacity and native proof in both providers? Identify concrete feasibility, scope and acceptance gaps against the existing controller. Read-only source inspection only. Do not run tests, gates, network commands, client probes or helpers on this machine. Return concise numbered findings and a single verdict.",
+  "subject": "plan",
+  "version": 1
+}

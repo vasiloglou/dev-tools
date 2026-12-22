@@ -1,0 +1,82 @@
+{
+  "head": "af843b68ef1c3028588ec4a38e206ecec2a156a5",
+  "approval_sha256": "23a02e6e4b9c5a41ee5300a5cd4544be302205dc6bec2d69afa9ae7ff269c4f2",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_reuse",
+      "exit": 0,
+      "output": "4 passed in 24.58s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_concurrency",
+      "exit": 0,
+      "output": "2 passed in 7.71s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_identity",
+      "exit": 0,
+      "output": "12 passed in 9.73s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_authority",
+      "exit": 0,
+      "output": "2 passed in 1.94s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_qualification_status",
+      "exit": 0,
+      "output": "4 passed in 17.68s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py",
+      "exit": 0,
+      "output": "284 passed in 246.08s (0:04:06)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py tests/test_process_roadmap_dispatch.py tests/test_usage_journey.py",
+      "exit": 0,
+      "output": "392 passed in 624.92s (0:10:24)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base $(git merge-base origin/main HEAD)",
+      "exit": 0,
+      "output": "No output"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "enforced cumulative: 8 obligations, 0 missing / 14 commits checked"
+    }
+  ],
+  "slow": {
+    "command": "bash devtools/ci_local.sh parity",
+    "trigger": "Paired installation verification on beast-3 at phase verification and close",
+    "reason": "Both installed providers must enforce the same supervision and diagnostics"
+  },
+  "round": 1,
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "No additional product changes since the phase record. The phase refactored the shared thread setup, authorization and preparation sequence. The supplemental control results in evidence/close/controls.md need disposition before a close ruling."
+  },
+  "sweep": {
+    "Which launches consumed a measured turn and what evidence was shared?": {
+      "answer": "The O1 run of test_qualification_reuse in tests/test_usage_progress.py uses a synthetic peer in two processes. For each installed provider and cap policy, A records a no-edit qualification and work. B records only its own work, for three distinct measured sessions. Only authenticated compatibility evidence is shared. The local ledger, authorization, charges, journals and completion proof remain separate. See the 002-phase-1.md comparison and the close O1 result."
+    },
+    "Which changes invalidate reuse, and which stop the run without affecting a valid result?": {
+      "answer": "A change to the exact version, user, workspace or model selects a different combination. Binding changes and inventory drift require fresh checks. Missing identity or an early authority refusal blocks without another turn. The refusal timing comparison in evidence/close/controls.md tests whether all refused checkouts preserve the original result. The second authorization refusal leaves the original one-turn checkout blocked in both providers. This part of specification 6.2 remains open."
+    },
+    "- **cost-index** for the next milestone planner and the close sweep. How much of the index and reach evidence can be forecast from the changed components, search receipts and both parent comparisons before approval? Estimate inventory and reach rows separately.": {
+      "answer": "The approved comparison in evidence/phase-1/cost.json includes 1,782 lines of .devtools material, including 535 lines of module listings and 612 lines of reach evidence. The parent comparison in evidence/phase-1/comparisons.json isolates 1,497 .devtools lines against #266. For the next estimate, count touched module rows and planned search receipts separately, then budget reach evidence for each changed arm against both parents. Track integrated changes separately."
+    },
+    "- **live-identity** for the owner before any live pilot. Do supported clients actually return both identifiers on each check, and when do they emit account changes? Continue to refuse uncertain identity. No pilot was authorized.": {
+      "deferred": "The saved schemas permit missing identities. The synthetic account and notification tests establish refusal behavior only. No live pilot is authorized. Retain the identity requirement until live availability is established.",
+      "owner": "dev-tools owner",
+      "target": "Before a live Codex qualification pilot or any relaxation of the identity requirement"
+    }
+  }
+}

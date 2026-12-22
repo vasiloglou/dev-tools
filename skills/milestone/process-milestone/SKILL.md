@@ -224,7 +224,9 @@ For an authorized unattended milestone, the ongoing trusted supervisor calls the
 coders `advance(route, selection, supervisor)` once for the walk. Its callbacks carry
 out the plan, nested phase and close operations below. On hand-off, reconcile the
 last effect and check the saved selection before resuming. A missing controller
-grant or measured completion leaves the phase pending.
+grant or measured completion leaves the phase pending. On fresh measured state,
+`advance` qualifies Codex on first use. A compatible result from another branch
+saves that turn. Preview the work and reserve each milestone's own capacity.
 
 For each phase, follow `process-phase PHASE MILESTONE` with the effective auto setting:
 

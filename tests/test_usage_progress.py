@@ -1,5 +1,7 @@
 """Offline contract for the installed supervisor. All private state belongs to the fixture."""
 import importlib.util
+import os
+import fcntl
 import json
 import multiprocessing
 from pathlib import Path
@@ -9,7 +11,7 @@ import sys
 
 import pytest
 
-from test_usage_controller import EDIT, ORIGINAL, PRIVATE, case, review_attempts
+from test_usage_controller import EDIT, ORIGINAL, PRIVATE, case, install_probe, review_attempts, schemas
 
 
 PHASES = ["phase-1", "phase-2"]
@@ -110,7 +112,11 @@ def setup_walk(case, monkeypatch, selected, *, qualified=True):
     case.route["timeout"] = 15
     case.route["reviews"] = 4
     if qualified:
-        case.drive()
+        if selected["scope"] == "roadmap":
+            unit = selected["phase"]
+            case.drive(milestone="roadmap." + unit, phase="phase-" + unit.split(".")[0])
+        else:
+            case.drive()
     real_drive = case.controller.drive
 
     def observed(route, work, authorize, **kwargs):
@@ -165,7 +171,7 @@ def desktop_section(skills):
 def test_desktop_route_guide(desktop_route):
     skills, _ = desktop_route
     section = desktop_section(skills)
-    for term in ("DVT_CURRENT_TURN", "01.1", "drive(", "advance(", "inspect --repo"):
+    for term in ("DVT_CURRENT_TURN", "01.1", "advance(", "inspect --repo"):
         assert term in section
     roadmap = (skills / "process-roadmap-phase/SKILL.md").read_text()
     assert "From Codex Desktop" in roadmap
@@ -180,25 +186,10 @@ def test_desktop_route_guide(desktop_route):
         assert f"## {heading}" in (root / path).read_text().splitlines()
 
 
-def test_desktop_route_guide_example(desktop_route, case, monkeypatch):
-    skills, host = desktop_route
-    guide = skills / "coders/SKILL.md"
-    snippet, = re.findall(r"^```python\n(.*?)^```$", desktop_section(skills), re.M | re.S)
-
-    def authorize_turn(route, work):
-        return route == case.route and work["purpose"] == "qualification" and work["files"] == []
-
-    original_advance = case.controller.advance
-
-    def advance(route, selection, supervisor):
-        case.edit, case.edit_path = True, "01.1.txt"
-        return original_advance(route, selection, supervisor)
-
-    monkeypatch.setattr(case.controller, "advance", advance)
-    env = dict(route=case.route, selection=host.selected, installed_provider=host.selected["provider"],
-               supervisor=host, authorize_turn=authorize_turn)
-    exec(compile(snippet, str(guide), "exec"), env)
-    assert env["result"] == {"status": "completed"}
+def test_desktop_route_guide_example(supervised, case):
+    skills, host = supervised
+    assert "drive(" not in desktop_section(skills)
+    run_example(skills, host)
     assert (case.b / "01.1.txt").read_text() == EDIT
     assert host.completed == ["01.1"]
 
@@ -1030,4 +1021,799 @@ def test_route_refusal_preserves_retry(case, desktop_route):
     rows = review_attempts(case)
     assert [r["charge"] for r in rows] == ["turn", "startup", "startup", "startup", "turn"]
     assert rows[1]["work_sha256"] == rows[3]["requalifies"] == rows[4]["work_sha256"]
+    assert len(case.events("turn/start")) == 3
+
+
+class AutomaticSupervisor(Supervisor):
+    def __init__(self, case, selected):
+        super().__init__(case, selected)
+        self.reports = []
+        self.case.edit_path = "01.1.txt"
+        self.case.identity = dict(automatic=True)
+
+    def preview_work(self, unit, stage):
+        return self.work(unit, stage)
+
+    def qualification_status(self, outcome, reason):
+        self.reports.append((outcome, reason))
+
+    def authorize_clear(self, route, stage):
+        return route == self.case.route and stage in ("discovery", "clear-qualification")
+
+    def authorize(self, route, selected, unit, stage, work=None):
+        if stage in ("qualification", "requalification"):
+            assert work == dict(self.preview_work(unit, "implementation"), purpose="qualification",
+                                files=[], prompt="Reply ready without editing.")
+            self.decisions.append((unit, stage))
+            return self.denied != (unit, stage)
+        return super().authorize(route, selected, unit, stage, work)
+
+
+@pytest.fixture
+def supervised(case, desktop_route, monkeypatch):
+    skills, host = desktop_route
+    monkeypatch.setattr(case.controller, "qualification_root", lambda: case.base / "proofs", raising=False)
+    case.route.update(version="0.179.0", timeout=30)
+    install_probe(Path(case.route["executable"]).resolve(), "0.179.0", schemas("0.179.0"))
+    return skills, AutomaticSupervisor(case, host.selected)
+
+
+def child_check(action, *args):
+    # Never send a child's private traceback to the public streams.
+    try:
+        action(*args)
+    except (Exception, pytest.fail.Exception) as exc:
+        raise SystemExit(getattr(exc, 'reason', type(exc).__name__)) from None
+
+
+def run_example(skills, host):
+    snippet, = re.findall(r"^```python\n(.*?)^```$", desktop_section(skills), re.M | re.S)
+    env = dict(route=host.case.route, selection=host.selected,
+               installed_provider=host.selected["provider"], supervisor=host,
+               authorize_turn=lambda *_: pytest.fail("unexpected manual qualification"))
+    exec(compile(snippet, "Desktop example", "exec"), env)
+    assert env["result"] == {"status": "completed"}
+
+
+def new_ledger(case, name, turns=1):
+    case.state = case.base / name
+    case.state.mkdir(mode=0o700)
+    case.route.update(state=str(case.state), max_turns=turns)
+
+
+@pytest.mark.parametrize("split", [True, False])
+def test_qualification_reuse(case, supervised, split, monkeypatch):
+    skills, host = supervised
+    if split:
+        case.route["max_startups"] = 2
+    def other_provider():
+        provider = "dvtp" if host.selected["provider"] == "dvtm" else "dvtm"
+        source = Path(__file__).resolve().parents[1] / "plugins" / provider
+        other = Path(shutil.copytree(source, case.base / "other-provider")) / "skills"
+        for name in ("usage_accounting", "usage_capture", "usage_controller"):
+            spec = importlib.util.spec_from_file_location(name, other / "coders/scripts" / (name + ".py"))
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[name] = module
+            spec.loader.exec_module(module)
+        case.controller.qualification_root = lambda: case.base / "proofs"
+        host.selected["provider"] = provider
+        run_example(other, host)
+
+    first = multiprocessing.get_context("fork").Process(target=child_check, args=(other_provider,))
+    first.start()
+    first.join(25)
+    assert first.exitcode == 0
+    rows = review_attempts(case)
+    assert [r["status"] for r in rows] == ["qualified", "completed"]
+    assert [r["charge"] for r in rows] == ["turn", "turn"]
+    assert (case.b / "01.1.txt").read_text() == EDIT
+    new_ledger(case, "branch-two")
+    case.b = case.a
+    case.route.update(repo=str(case.b), branch="base")
+    monkeypatch.chdir(case.b)
+    case.target = case.b / "note.txt"
+    case.target.write_text(ORIGINAL)
+    if split:
+        case.route["max_startups"] = 1
+    host.denied = ("01.1", "qualification")
+    run_example(skills, host)
+    row, = review_attempts(case)
+    assert row["status"] == "completed" and row["charge"] == "turn"
+    assert len({r["session"] for r in [*rows, row]}) == 3
+    assert len(case.events("turn/start")) == 3 and len(case.events("launch")) == 3
+    assert [bool(r["params"]["dynamicTools"]) for r in case.events("thread/start")] == [False, True, True]
+    assert host.reports == [("reused", "match")]
+    assert not (case.state / "qualification.json").exists()
+    assert (case.b / "01.1.txt").read_text() == EDIT
+
+
+def test_qualification_authority(case, supervised):
+    _, host = supervised
+    case.route.update(max_turns=1, max_startups=1)
+    with pytest.raises(case.controller.Blocked):
+        coordinator(case)(case.route, host.selected, host)
+    assert not host.effects and not case.events("turn/start")
+    row, = review_attempts(case)
+    assert (row["status"], row["charge"]) == ("refused", "startup")
+    assert host.reports == [("blocked", "capacity")]
+
+
+@pytest.mark.parametrize("field,value", [("user", None), ("user", ""), ("workspace", None),
+                                         ("workspace", " "), ("workspace", 12), ("user", [PRIVATE])])
+def test_qualification_identity(case, supervised, field, value):
+    _, host = supervised
+    case.identity[field] = value
+    with pytest.raises(case.controller.Blocked):
+        coordinator(case)(case.route, host.selected, host)
+    assert host.reports == [("blocked", "identity")]
+    assert not host.effects and not case.events("turn/start")
+
+
+@pytest.mark.parametrize("split", [True, False])
+def test_qualification_status(case, supervised, split):
+    _, host = supervised
+    assert coordinator(case)(case.route, host.selected, host) == {"status": "completed"}
+    assert host.reports == [("performed", "first-use")]
+    new_ledger(case, "clear")
+    if split:
+        case.route["max_startups"] = 1
+    assert case.controller.clear_qualification(case.route, host) == {"status": "cleared"}
+    row, = review_attempts(case)
+    assert (row["status"], row["charge"]) == ("cleared", "startup" if split else "turn")
+    assert "journal" not in row and len(case.events("turn/start")) == 2
+    case.verify_private(host.reports)
+
+
+def test_qualification_concurrency(case, supervised):
+    _, host = supervised
+    ctx = multiprocessing.get_context("fork")
+    barrier = ctx.Barrier(2)
+
+    def start(name):
+        new_ledger(case, name, 2)
+        barrier.wait(timeout=10)
+        assert coordinator(case)(case.route, host.selected, host) == {"status": "completed"}
+
+    jobs = [ctx.Process(target=child_check, args=(start, name)) for name in ("left", "right")]
+    for job in jobs:
+        job.start()
+    for job in jobs:
+        job.join(timeout=25)
+        assert job.exitcode == 0
+    assert len(case.events("turn/start")) == 3
+    assert sum(not r["params"]["dynamicTools"] for r in case.events("thread/start")) == 1
+
+
+def resume_auto(case, host, name, turns=1):
+    new_ledger(case, name, turns)
+    return AutomaticSupervisor(case, host.selected)
+
+
+def auto_run(case, host):
+    assert coordinator(case)(case.route, host.selected, host) == {"status": "completed"}
+
+
+def auto_stop(case, host):
+    with pytest.raises(case.controller.Blocked) as caught:
+        coordinator(case)(case.route, host.selected, host)
+    case.verify_private([str(caught.value), host.reports])
+
+
+def test_qualification_versions(case, supervised):
+    _, host = supervised
+    auto_run(case, host)
+    auto_run(case, host)  # A receipted phase never rediscovers.
+    assert len(case.events("launch")) == 2
+    auto_stop(case, AutomaticSupervisor(case, host.selected))
+    assert len(case.events("launch")) == 2
+    for field in ("user", "workspace", "model"):
+        host = resume_auto(case, host, field)
+        if field == "model":
+            case.route[field] += "-new"
+        else:
+            case.identity[field] = PRIVATE
+        auto_stop(case, host)
+        assert host.reports == [("blocked", "capacity")]
+    case.route["model"] = case.route["model"].removesuffix("-new")
+    host = resume_auto(case, host, "same")
+    auto_run(case, host)
+    assert host.reports == [("reused", "match")]
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    new_ledger(case, "manual", 2)
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    assert len(case.events("turn/start")) == 3
+    case.route.update(version="0.177.4")
+    install_probe(Path(case.route["executable"]).resolve(), "0.177.4", schemas("0.177.4"))
+    host = resume_auto(case, host, "version")
+    auto_stop(case, host)
+    assert host.reports == [("blocked", "capacity")]
+
+
+def test_qualification_variants(case, supervised):
+    _, host = supervised
+    case.fault = "mcp-disabled"
+    auto_run(case, host)
+    case.route["max_startups"] = 3
+    case.fault = "mcp-changed"
+    host = resume_auto(case, host, "other")
+    auto_run(case, host)
+    assert [(r["status"], r["charge"]) for r in review_attempts(case)] == [
+        ("refused", "startup"), ("qualified", "startup"), ("completed", "turn")]
+    assert host.reports == [("invalidated", "inventory"), ("performed", "inventory")]
+    case.fault = "mcp-reordered"
+    host = resume_auto(case, host, "return")
+    auto_run(case, host)
+    assert host.reports == [("reused", "match")]
+    assert len(case.events("turn/start")) == 5
+
+
+@pytest.mark.parametrize("fault", ["failed", "header-version", "no-observation", "trace-model",
+                                   "network", "early-edit", "unknown-dispatch"])
+def test_qualification_withheld(case, supervised, fault):
+    _, host = supervised
+    case.fault = fault
+    auto_stop(case, host)
+    assert not host.effects and not (case.b / "01.1.txt").exists()
+    attempts = len(case.events("turn/start"))
+    case.fault = ""
+    host = resume_auto(case, host, "later")
+    auto_stop(case, host)
+    assert not host.effects and len(case.events("turn/start")) == attempts
+    assert host.reports[-1] in (("blocked", "pending"), ("blocked", "capacity"))
+
+
+def test_qualification_storage(case, supervised):
+    _, host = supervised
+    auto_run(case, host)
+    root = case.base / "proofs"
+    data, = root.glob("*.json")
+    original = data.read_bytes()
+    case.verify_private(original.decode())
+    for i, damage in enumerate(("permissive", "link", "shared", "tag", "missing")):
+        saved = case.base / "old"
+        data.rename(saved)
+        if damage == "permissive":
+            data.write_bytes(original)
+            data.chmod(0o644)
+        elif damage == "link":
+            data.symlink_to(saved)
+        elif damage == "shared":
+            os.link(saved, data)
+        elif damage == "tag":
+            data.write_bytes(original.replace(b'"tag"', b'"bad"'))
+            data.chmod(0o600)
+        host = resume_auto(case, host, f"damage-{i}", 2)
+        auto_stop(case, host)
+        assert not host.effects and len(case.events("turn/start")) == 2
+        data.unlink(missing_ok=True)
+        saved.rename(data)
+    host = resume_auto(case, host, "restored")
+    auto_run(case, host)
+    assert host.reports == [("reused", "match")]
+
+
+@pytest.mark.parametrize("split", [True, False])
+def test_qualification_wait_deadline(case, supervised, split):
+    _, host = supervised
+    auto_run(case, host)
+    lock, = [p for p in (case.base / "proofs").glob("*.lock") if p.name != "init.lock"]
+    host = resume_auto(case, host, "wait")
+    case.route["timeout"] = 3
+    if split:
+        case.route["max_startups"] = 1
+    with lock.open("r+") as fd:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        auto_stop(case, host)
+    row, = review_attempts(case)
+    assert (row["status"], row["charge"]) == ("refused", "startup" if split else "turn")
+    assert host.reports == [("blocked", "timeout")] and len(case.events("turn/start")) == 2
+
+
+def test_qualification_clear_during_prepare(case, supervised, monkeypatch):
+    _, host = supervised
+    auto_run(case, host)
+    host = resume_auto(case, host, "wait")
+    stage = host.stage
+
+    def clear(effect, unit, proof=None):
+        if effect == "prepare":
+            state = case.base / "clear"
+            state.mkdir(mode=0o700)
+            change = dict(case.route, state=str(state))
+            monkeypatch.setattr(host, "authorize_clear", lambda route, _: route == change)
+            assert case.controller.clear_qualification(change, host) == {"status": "cleared"}
+        return stage(effect, unit, proof)
+
+    monkeypatch.setattr(host, "stage", clear)
+    auto_stop(case, host)
+    row, = review_attempts(case)
+    assert row["status"] == "refused" and len(case.events("turn/start")) == 2
+    host = resume_auto(case, host, "after", 2)
+    auto_run(case, host)
+    assert host.reports == [("performed", "cleared")]
+
+
+@pytest.mark.parametrize("where", ["discovery", "production", "submitted", "published-local"])
+def test_qualification_crash(case, supervised, where):
+    _, host = supervised
+    case.route.update(max_turns=4)
+    api = case.controller
+
+    def crash():
+        if where == "discovery":
+            case.fault = "crash-at-launch"
+        elif where == "production":
+            api.Admission.measured = lambda *a, **kw: os._exit(23)
+        elif where == "submitted":
+            original = api.capture.hook
+
+            def stop(journal, client, event, root):
+                if event["hook_event_name"] == "Stop":
+                    os._exit(23)
+                return original(journal, client, event, root)
+
+            api.capture.hook = stop
+        else:
+            api.publish_qualification = lambda *a, **kw: os._exit(23)
+        auto_run(case, host)
+
+    process = multiprocessing.get_context("fork").Process(target=child_check, args=(crash,))
+    process.start()
+    process.join(35)
+    assert process.exitcode == 23
+    state = case.state
+    original_route = case.route.copy()
+    if where == "discovery":
+        auto_stop(case, host)
+        assert not case.events("turn/start") and host.reports[-1] == ("blocked", "pending")
+        from test_usage_controller import review_confirmation, review_settle
+        review_settle(case, review_confirmation(case), milestone="roadmap.01.1", phase="phase-01")
+        auto_run(case, host)
+        assert review_attempts(case)[0]["discovery_audit"]["attempt"] == 1
+        return
+    host = resume_auto(case, host, "other", 2)
+    auto_stop(case, host)
+    assert host.reports == [("blocked", "pending")]
+    assert len(case.events("turn/start")) == int(where != "production")
+    if where == "published-local":
+        case.state, case.route = state, original_route
+        auto_run(case, host)
+        assert [r["status"] for r in review_attempts(case)] == ["qualified", "completed"]
+        assert len(case.events("turn/start")) == 2
+
+
+@pytest.mark.parametrize("changed", ["binary", "policy", "plan", "routing"])
+def test_qualification_binding(case, supervised, changed, monkeypatch):
+    _, host = supervised
+    auto_run(case, host)
+    host = resume_auto(case, host, changed, 2)
+    if changed == "binary":
+        with Path(case.route["executable"]).open("a") as stream:
+            stream.write("\n# newly installed binary\n")
+    elif changed == "policy":
+        api = case.controller
+        monkeypatch.setattr(api, "LOCAL_FEATURES", api.LOCAL_FEATURES - {"credential_masking"})
+    elif changed == "plan":
+        case.identity.update(plan="plus")
+    else:
+        case.identity.update(routing="us")
+    auto_run(case, host)
+    assert host.reports == [("invalidated", "binding"), ("performed", "binding")]
+    assert len(case.events("turn/start")) == 4
+
+
+@pytest.mark.parametrize("point", [2, 3, 4, 5])
+def test_qualification_peer_switch(case, supervised, point):
+    _, host = supervised
+    case.identity.update(switch=point)
+    auto_stop(case, host)
+    assert not host.effects and len(case.events("turn/start")) == int(point >= 4)
+    assert host.reports == [("blocked", "identity")]
+    host = resume_auto(case, host, "next")
+    auto_stop(case, host)
+    assert not host.effects and len(case.events("turn/start")) == int(point >= 4)
+
+
+def test_qualification_retry_limit(case, supervised, monkeypatch):
+    _, host = supervised
+    auto_run(case, host)
+    host = resume_auto(case, host, "drift")
+    case.fault = "live-features"
+    case.route.update(max_startups=6)
+    host.denied = ("01.1", "requalification")
+    auto_stop(case, host)
+    assert not host.effects and len(case.events("turn/start")) == 2
+    host.denied = None
+    real = host.qualification_status
+
+    def changed(outcome, reason):
+        real(outcome, reason)
+        if (outcome, reason) == ("performed", "inventory"):
+            case.fault = "mcp-disabled"
+
+    monkeypatch.setattr(host, "qualification_status", changed)
+    auto_stop(case, host)
+    auto_stop(case, host)
+    assert not host.effects and len(case.events("turn/start")) == 3
+    assert sum("requalifies" in row for row in review_attempts(case)) == 1
+
+
+def test_qualification_budget(case, supervised):
+    _, host = supervised
+    host.selected = dict(selection("direct", "phase-1"), provider=host.selected["provider"])
+    case.route.update(milestone_budget=milestone_limits(micro_usd=2), reviews=3, max_startups=3)
+    auto_stop(case, host)
+    assert host.reports == [("blocked", "capacity")]
+    assert not host.effects and not case.events("turn/start")
+    assert case.controller.milestone_usage(case.route)["used"]["micro_usd"] == 0
+
+
+def test_qualification_private_record(case, supervised):
+    _, host = supervised
+    auto_run(case, host)
+    api = case.controller
+    root = case.base / "proofs"
+    key = (root / "key").read_bytes()
+    record, = root.glob("*.json")
+    data = json.loads(record.read_bytes())
+    combo = data["combination"]
+    plain = api.read_qualification(record.read_bytes(), combo, key=key)
+    for damage in (dict(version=True), dict(generation=0), dict(extra=True),
+                   dict(variants=plain["variants"] * 2), dict(producer="invalid"),
+                   dict(variants=[dict(plain["variants"][0], observations=False)])):
+        value = plain | damage
+        raw = api.history.serialize(dict(value, tag=api.sealed(key, "record", value)))
+        with pytest.raises(api.Blocked):
+            api.read_qualification(raw, combo, key=key)
+    for raw in (b"{", b'{"version":1,' + record.read_bytes()[1:],
+                api.history.serialize(dict(data, tag="a" * 64)), b"x" * (api.MAX_PROOF + 1)):
+        with pytest.raises((api.Blocked, ValueError)):
+            api.read_qualification(raw, combo, key=key)
+
+def test_bound_recovery(case, supervised):
+    _, host = supervised
+    case.route.update(max_turns=4)
+    case.fault = "failed"
+    auto_stop(case, host)
+    assert review_attempts(case)[-1]["status"] == "gap"
+    case.fault = ""
+    host.recovery = True
+    auto_run(case, host)
+    assert [r["status"] for r in review_attempts(case)] == ["gap", "qualified", "completed"]
+
+
+def test_work_recovery(case, supervised, monkeypatch):
+    _, host = supervised
+    case.route.update(max_turns=4)
+    notice = host.qualification_status
+
+    def fail_work(outcome, reason):
+        notice(outcome, reason)
+        if outcome == "performed":
+            case.fault = "failed"
+
+    monkeypatch.setattr(host, "qualification_status", fail_work)
+    auto_stop(case, host)
+    assert review_attempts(case)[-1]["status"] == "gap"
+    case.fault = ""
+    host.recovery = True
+    auto_run(case, host)
+    assert [r["status"] for r in review_attempts(case)] == ["qualified", "gap", "completed"]
+
+
+def test_clear_rechecks_route(case, supervised, monkeypatch):
+    _, host = supervised
+    auto_run(case, host)
+    new_ledger(case, "discovery")
+    root = case.base / "proofs"
+    head, = root.glob("*.head")
+    old = head.read_bytes()
+
+    def change(route, stage):
+        if stage == "clear-qualification":
+            route["model"] = "another-model"
+        return True
+
+    monkeypatch.setattr(host, "authorize_clear", change)
+    with pytest.raises(case.controller.Blocked):
+        case.controller.clear_qualification(case.route, host)
+    assert head.read_bytes() == old
+    assert len(case.events("turn/start")) == 2
+
+
+@pytest.mark.parametrize("stage", ["admission", "work-intent", "discovery", "qualification"])
+def test_qualification_denials(case, supervised, stage):
+    _, host = supervised
+    host.denied = ("01.1", stage)
+    auto_stop(case, host)
+    assert not host.effects and not case.events("turn/start")
+    assert len(case.events("launch")) == int(stage == "qualification")
+
+
+@pytest.mark.parametrize("damage", ["work", "authority", "report", "deadline"])
+def test_qualification_after_hit(case, supervised, monkeypatch, damage):
+    _, host = supervised
+    auto_run(case, host)
+    host = resume_auto(case, host, "waiting")
+    head, = (case.base / "proofs").glob("*.head")
+    old = head.read_bytes()
+    stage = host.stage
+
+    def revoke(effect, unit, proof=None):
+        if effect == "ready" and damage == "work":
+            original = host.work
+            monkeypatch.setattr(host, "work", lambda *a: dict(original(*a), files=["changed.txt"]))
+        if effect == "ready" and damage == "deadline":
+            from types import SimpleNamespace
+            clock = case.controller.time
+            monkeypatch.setattr(case.controller, "time", SimpleNamespace(
+                monotonic=lambda: clock.monotonic() + case.route["timeout"] + 1,
+                sleep=clock.sleep, time=clock.time))
+        if effect == "ready" and damage == "authority":
+            host.denied = ("01.1", "implementation")
+        return stage(effect, unit, proof)
+
+    def error(*_):
+        raise ValueError(PRIVATE)
+
+    monkeypatch.setattr(host, "stage", revoke)
+    if damage == "report":
+        monkeypatch.setattr(host, "qualification_status", error)
+    auto_stop(case, host)
+    assert len(case.events("turn/start")) == 2
+    assert review_attempts(case)[-1]["status"] == "refused"
+    assert head.read_bytes() == old
+
+def test_refused_invalidation(case, supervised, monkeypatch):
+    _, host = supervised
+    auto_run(case, host)
+    api = case.controller
+    host = resume_auto(case, host, "blocked")
+    with monkeypatch.context() as changed:
+        changed.setattr(api, "LOCAL_FEATURES", api.LOCAL_FEATURES - {"credential_masking"})
+        auto_stop(case, host)
+    host = resume_auto(case, host, "original")
+    auto_run(case, host)
+    assert host.reports == [("reused", "match")]
+
+
+def test_clear_after_drift(case, supervised):
+    _, host = supervised
+    auto_run(case, host)
+    case.fault = "live-features"
+    host = resume_auto(case, host, "drifting", 2)
+    case.route["max_startups"] = 6
+    host.denied = ("01.1", "requalification")
+    auto_stop(case, host)
+    host.denied = None
+    assert case.controller.clear_qualification(case.route, host) == {"status": "cleared"}
+    auto_run(case, host)
+    assert host.reports[-1] == ("performed", "cleared")
+    assert len(case.events("turn/start")) == 4
+
+
+def test_requalification_check_refusal(case, supervised, monkeypatch):
+    _, host = supervised
+    api = case.controller
+    auto_run(case, host)
+    host = resume_auto(case, host, "drifting", 2)
+    case.route["max_startups"] = 6
+    case.fault = "live-features"
+    original = api.Admission.thread
+
+    def expire(attempt, work, qualification, generation):
+        if qualification:
+            attempt.deadline = 0
+        return original(attempt, work, qualification, generation)
+
+    with monkeypatch.context() as context:
+        context.setattr(api.Admission, "thread", expire)
+        auto_stop(case, host)
+    with api.ledger(case.state, 2, settling=True) as book:
+        assert book["attempts"][-1]["status"] == "refused"
+    auto_run(case, host)
+
+
+def test_settlement_reader_contention(case, supervised, monkeypatch):
+    import threading
+    _, host = supervised
+    api = case.controller
+    original = api.Admission.persist
+    delayed = []
+
+    def read_ledger(attempt):
+        if attempt.row.get("entering") and not delayed:
+            lock = (case.state / "controller.lock").open("rb")
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            delayed.append(threading.Timer(0.08, lock.close))
+            delayed[0].start()
+        original(attempt)
+
+    monkeypatch.setattr(api.Admission, "persist", read_ledger)
+    auto_run(case, host)
+    assert delayed and len(case.events("turn/start")) == 2
+
+
+@pytest.mark.parametrize("failure", ["version", "prepare", "failed"])
+def test_qualification_diagnostic(case, supervised, failure):
+    _, host = supervised
+    if failure == "version":
+        case.route["version"] = "0.177.4"
+    elif failure == "prepare":
+        host.fail["prepare"] = False
+    else:
+        case.fault = "failed"
+    with pytest.raises(case.controller.Blocked) as exc:
+        coordinator(case)(case.route, host.selected, host)
+    case.verify_private([str(exc.value), host.reports])
+    assert ("blocked", "authority") not in host.reports
+    if failure == "prepare":
+        assert "prepare" in str(exc.value)
+    if failure == "version":
+        assert str(exc.value) == case.controller.REASONS["version"]
+
+
+def test_routing_schema(case, supervised):
+    api = case.controller
+    account = dict(userId="user", account=dict(type="chatgpt", planType="unknown", email="a@b.invalid"),
+                   workspaceRouting=dict(chatgptAccountId="workspace", backendOrigin="https://example.invalid/backend-api",
+                                         accountRoutingOverride="NO_CONSTRAINT"))
+    assert api.read_account(account, key=bytes(32))[:2] == ("user", "workspace")
+
+
+@pytest.mark.parametrize("fault", ["unknown-dispatch", "disconnect"])
+def test_settle_qualification(case, supervised, fault):
+    from test_usage_controller import review_confirmation, review_settle
+
+    _, host = supervised
+    case.route.update(max_turns=4)
+    case.fault = fault
+    auto_stop(case, host)
+    row, = review_attempts(case)
+    assert row["status"] == "uncertain"
+    case.fault = ""
+    review_settle(case, review_confirmation(case), milestone="roadmap.01.1", phase="phase-01")
+    host.recovery = True
+    auto_run(case, host)
+    assert [r["status"] for r in review_attempts(case)] == ["gap", "qualified", "completed"]
+    assert len(case.events("turn/start")) == 3
+
+
+def test_qualification_account_update(case, supervised):
+    _, host = supervised
+    case.fault = "account-update"
+    auto_stop(case, host)
+    assert not case.events("turn/start")
+
+
+def test_clear_other_model(case, supervised):
+    _, host = supervised
+    auto_run(case, host)
+    original = case.route["model"]
+    new_ledger(case, "clear-other")
+    case.route["model"] = original + "-other"
+    assert case.controller.clear_qualification(case.route, host) == {"status": "cleared"}
+    case.route["model"] = original
+    host = resume_auto(case, host, "original")
+    auto_run(case, host)
+    assert host.reports == [("reused", "match")]
+    assert len(case.events("turn/start")) == 3
+
+
+@pytest.mark.parametrize("deny_at", [1, 2])
+def test_qualification_late_refusal(case, supervised, monkeypatch, deny_at):
+    _, host = supervised
+    auto_run(case, host)
+    api = case.controller
+    other = resume_auto(case, host, "other", 2)
+    original = other.authorize
+    head, = (case.base / "proofs").glob("*.head")
+    before = head.read_bytes()
+    checkout = case.b
+    branch = case.route["branch"]
+    case.b = case.a
+    case.route.update(repo=str(case.b), branch="base")
+    monkeypatch.chdir(case.b)
+    checks = []
+
+    def revoke(unit_route, selected, unit, stage, request=None):
+        if stage == "qualification":
+            checks.append(stage)
+            if len(checks) == deny_at:
+                return False
+        return original(unit_route, selected, unit, stage, request)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(api, "LOCAL_FEATURES", api.LOCAL_FEATURES - {"credential_masking"})
+        patch.setattr(other, "authorize", revoke)
+        auto_stop(case, other)
+    case.b = checkout
+    case.route.update(repo=str(checkout), branch=branch)
+    monkeypatch.chdir(checkout)
+    assert len(checks) == deny_at
+    assert len(case.events("turn/start")) == 2
+    assert review_attempts(case)[-1]["status"] == "refused"
+    assert head.read_bytes() == before
+    back = resume_auto(case, host, "back", 1)
+    auto_run(case, back)
+    assert back.reports == [("reused", "match")]
+
+
+@pytest.mark.parametrize("where", ["failed", "verified"])
+def test_qualification_replacement(case, supervised, monkeypatch, where):
+    _, host = supervised
+    api = case.controller
+    auto_run(case, host)
+    other = resume_auto(case, host, "other", 3)
+    with monkeypatch.context() as patch:
+        patch.setattr(api, "LOCAL_FEATURES", api.LOCAL_FEATURES - {"credential_masking"})
+        if where == "failed":
+            case.fault = "failed"
+            auto_stop(case, other)
+            assert review_attempts(case)[-1]["status"] == "gap"
+            case.fault = ""
+        else:
+            def crash():
+                api.publish_qualification = lambda *args, **kwargs: os._exit(23)
+                auto_run(case, other)
+
+            process = multiprocessing.get_context("fork").Process(target=child_check, args=(crash,))
+            process.start()
+            process.join(30)
+            assert process.exitcode == 23
+            assert review_attempts(case)[-1]["status"] == "qualified"
+            auto_run(case, other)
+            assert other.reports == [("reused", "match")]
+            assert len(case.events("turn/start")) == 4
+            return
+    back = resume_auto(case, host, "back")
+    auto_run(case, back)
+    assert back.reports == [("reused", "match")]
+
+
+@pytest.mark.parametrize("retry_first", [False, True])
+def test_qualification_terminal_gap(case, supervised, retry_first):
+    from test_usage_controller import review_confirmation, review_settle
+
+    _, host = supervised
+    api = case.controller
+    case.route.update(max_turns=6)
+
+    def crash():
+        original = api.capture.hook
+
+        def interrupt(journal, client, event, root):
+            if event["hook_event_name"] == "Stop":
+                os._exit(23)
+            return original(journal, client, event, root)
+
+        api.capture.hook = interrupt
+        auto_run(case, host)
+
+    process = multiprocessing.get_context("fork").Process(target=child_check, args=(crash,))
+    process.start()
+    process.join(30)
+    assert process.exitcode == 23
+    row, = review_attempts(case)
+    assert row["status"] == "gap" and row["charge"] == "turn"
+    proof = review_confirmation(case)
+    unit = dict(milestone="roadmap.01.1", phase="phase-01")
+    host.recovery = True
+    if retry_first:
+        auto_stop(case, host)
+        assert host.reports[-1] == ("blocked", "pending")
+        with pytest.raises(api.Blocked):
+            review_settle(case, review_confirmation(case), **unit)
+    with pytest.raises(api.Blocked):
+        review_settle(case, dict(proof, driver_stopped=False), **unit)
+    assert len(case.events("turn/start")) == 1
+    review_settle(case, proof, **unit)
+    with pytest.raises(api.Blocked):
+        review_settle(case, proof, **unit)
+    settled = review_attempts(case)[0]
+    assert settled == dict(row, settlement=dict(receipt=proof, prior_status="gap"))
+    auto_run(case, host)
+    assert [r["status"] for r in review_attempts(case)][-2:] == ["qualified", "completed"]
     assert len(case.events("turn/start")) == 3

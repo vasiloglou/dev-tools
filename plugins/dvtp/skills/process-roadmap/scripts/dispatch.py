@@ -1517,7 +1517,8 @@ def admit(snapshot, slug, unit, *, host):
     return SimpleNamespace(ctx=ctx, ticket=t, slot=slot, handle=handle)
 
 
-STAGES = frozenset(("admission", "inputs", "prepare", "ready", "plan", "implementation", "gates", "diff",
+STAGES = frozenset(("admission", "inputs", "work-intent", "discovery", "qualification", "requalification",
+                    "prepare", "ready", "plan", "implementation", "gates", "diff",
                     "repair", "affected-gates", "refactoring", "attest", "record", "commit", "complete",
                     "exit-gates", "close-review", "sweep", "close-ruling", "close-record", "close",
                     "capture", "controller", "review", "recovery", "close-reconciliation"))

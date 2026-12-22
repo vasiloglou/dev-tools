@@ -1,0 +1,59 @@
+{
+  "decision": "codex_qualification_publication",
+  "cases": {
+    "original": {
+      "input": {
+        "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-B3.json",
+        "sha256": "4f46309490ede334eac1f32b4a26b81f4bb171281f067f7e3254d6848ba5f30f"
+      },
+      "model": {
+        "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/model.orm.yaml",
+        "sha256": "b0cb39c46c182ac5878b7ade4b7a4973715ad608c775bd6665865d4f878875be"
+      },
+      "expected": {
+        "exit": 0,
+        "output": true
+      },
+      "replay": {
+        "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-original-dvtm.json",
+        "sha256": "85cca5bcf62cd36ae55f53abf9f41fc811939f3a6cc6e9fbf3500b00a2034025"
+      }
+    },
+    "changed_input": {
+      "input": {
+        "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-B4.json",
+        "sha256": "3f0e30383bc09ab1d65f7c9787f24f8e5f1b9424cc0e6001d1f185b6cc417aa4"
+      },
+      "model": {
+        "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/model.orm.yaml",
+        "sha256": "b0cb39c46c182ac5878b7ade4b7a4973715ad608c775bd6665865d4f878875be"
+      },
+      "expected": {
+        "exit": 1,
+        "output": false
+      },
+      "replay": {
+        "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_input-dvtm.json",
+        "sha256": "8d7e9d4e47cda924deb264f1074c243dafe412470de62df92aeef7a14bf7f9d2"
+      }
+    },
+    "changed_model": {
+      "input": {
+        "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-B3.json",
+        "sha256": "4f46309490ede334eac1f32b4a26b81f4bb171281f067f7e3254d6848ba5f30f"
+      },
+      "model": {
+        "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/codex_qualification_publication.orm.yaml",
+        "sha256": "4fef89b00c5ccc73b8ab2a0f827a20e879e0e3bb7067e44dbf2f23e92645903a"
+      },
+      "expected": {
+        "exit": 1,
+        "output": false
+      },
+      "replay": {
+        "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_model-dvtm.json",
+        "sha256": "4d9402d2ab4a70aecee8a9dbe9ec9d904dddb8f944139d3aef0425ef0ad22094"
+      }
+    }
+  }
+}

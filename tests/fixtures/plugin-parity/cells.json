@@ -1358,11 +1358,47 @@
               []
             ]
           ]
-        }
+        },
+        [
+          [
+            [
+              [
+                "performed",
+                "first-use"
+              ]
+            ],
+            [
+              "qualified",
+              "completed"
+            ]
+          ],
+          [
+            [
+              [
+                "reused",
+                "match"
+              ]
+            ],
+            [
+              "completed"
+            ]
+          ]
+        ]
       ],
       [
         "Select the supported Codex client.",
-        "Unsupported Codex turn event format."
+        "Unsupported Codex turn event format.",
+        [
+          [
+            [
+              "blocked",
+              "capacity"
+            ]
+          ],
+          [
+            "refused"
+          ]
+        ]
       ]
     ],
     "regex_review": [

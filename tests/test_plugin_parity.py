@@ -1673,6 +1673,29 @@ raise SystemExit(code)
 
 
 @pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("defect", ["missing", "unconditional"])
+def test_controller_qualification_loss(repo, side, defect):
+    path = "skills/coders/scripts/usage_controller.py"
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["usage_controller"]
+    script = repo / "plugins" / side / path
+    if defect == "missing":
+        script.unlink()
+    else:
+        with script.open("a") as stream:
+            # Force a hit on every lookup, including first use and the foreign workspace.
+            stream.write("""
+def unconditional(self):
+    return dict(binding=self.binding, generation=1, variants=[{}])
+Admission.record = unconditional
+def matches_variant(*args):
+    return True
+""")
+        compile(script.read_bytes(), str(script), "exec")
+    done = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert done.returncode != 0 and path in done.stderr
+
+
+@pytest.mark.parametrize("side", SIDES)
 @pytest.mark.parametrize("harness", ["codex", "claude"])
 @pytest.mark.parametrize("defect", ["false-success", "no-wake"])
 def test_progress_installed_probe_detects_loss(repo, side, harness, defect):

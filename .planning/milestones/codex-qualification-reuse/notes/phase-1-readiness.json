@@ -1,0 +1,107 @@
+{
+  "checkout": "disposable beast-3",
+  "redaction": "Machine paths replaced. Only core.hooksPath in this clone was set to skills/commit-checks/hooks between observations.",
+  "command": "\"$P/bin/dvt-python\" \"$P/skills/commit-checks/scripts/install.py\" --phase-readiness --root . --target origin/main",
+  "observations": [
+    {
+      "exit": 1,
+      "json": {
+        "inspector": {
+          "path": "<released-dvtm>/skills/commit-checks/scripts/install.py",
+          "provider": "dvtm",
+          "version": "0.2.112",
+          "independent": true
+        },
+        "hook": {
+          "state": "missing",
+          "detail": "not installed in this clone",
+          "fix": "<home>/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 <released-dvtm>/skills/commit-checks/scripts/install.py --root <checkout>",
+          "path": "<checkout>/.git/hooks/pre-commit",
+          "dispatch": "unknown",
+          "launcher": "unknown"
+        },
+        "checker": {
+          "path": "unknown",
+          "sha256": "unknown",
+          "reader": "unknown",
+          "reader_sha256": "unknown",
+          "verified": false
+        },
+        "checks": {
+          "regex_review": {
+            "target": "origin/main",
+            "commit": "a1daff59c262603a1211ab6d42823b5f515fff92",
+            "policy": ".devtools/regex-review.json",
+            "selection": "unselected",
+            "result": "unknown",
+            "binding": "absent"
+          },
+          "index": {
+            "configured": true,
+            "installed": true
+          },
+          "project_rules": {
+            "configured": false,
+            "installed": true,
+            "result": "unknown"
+          }
+        },
+        "reachability": {
+          "state": "enabled",
+          "source": "a1daff59c262603a1211ab6d42823b5f515fff92",
+          "detail": "reachability: enabled in a1daff59c262603a1211ab6d42823b5f515fff92"
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "json": {
+        "inspector": {
+          "path": "<released-dvtm>/skills/commit-checks/scripts/install.py",
+          "provider": "dvtm",
+          "version": "0.2.112",
+          "independent": true
+        },
+        "hook": {
+          "state": "managed",
+          "detail": "active",
+          "fix": "",
+          "path": "<checkout>/skills/commit-checks/hooks/pre-commit",
+          "dispatch": "managed",
+          "launcher": "<checkout>/skills/commit-checks/hooks/dvt-python"
+        },
+        "checker": {
+          "path": "<checkout>/skills/commit-checks/scripts/check.py",
+          "sha256": "337d8effa47d79797844f58f5b03d380772e38e6a06e7afc1605a0e5559fe616",
+          "reader": "<checkout>/skills/commit-checks/scripts/regex_review.py",
+          "reader_sha256": "6fdf3e21fdd36cfa55c5ade4221bd583275c51766eab0ac3e5aa9413897ab95d",
+          "verified": true
+        },
+        "checks": {
+          "regex_review": {
+            "target": "origin/main",
+            "commit": "a1daff59c262603a1211ab6d42823b5f515fff92",
+            "policy": ".devtools/regex-review.json",
+            "selection": "unselected",
+            "result": "unknown",
+            "binding": "absent"
+          },
+          "index": {
+            "configured": true,
+            "installed": true
+          },
+          "project_rules": {
+            "configured": false,
+            "installed": true,
+            "result": "unknown"
+          }
+        },
+        "reachability": {
+          "state": "enabled",
+          "source": "a1daff59c262603a1211ab6d42823b5f515fff92",
+          "detail": "reachability: enabled in a1daff59c262603a1211ab6d42823b5f515fff92"
+        }
+      }
+    }
+  ]
+}

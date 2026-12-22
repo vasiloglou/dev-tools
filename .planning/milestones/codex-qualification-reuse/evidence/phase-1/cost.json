@@ -1,0 +1,214 @@
+{
+  "base": "d8c9229bbcba14fb56f3f6fe6f3a7460d3bf8887",
+  "candidate": "0497293d611a8739c24c98773ca2ef2b85fa58b6",
+  "estimate_sha256": "e54de44a7e866bf21e9be53f9412e8cef6588cf70fcc5c7dc454c4e3f8d6a4a5",
+  "original_sha256": "e54de44a7e866bf21e9be53f9412e8cef6588cf70fcc5c7dc454c4e3f8d6a4a5",
+  "approvals": [
+    {
+      "revision": "d8c9229bbcba14fb56f3f6fe6f3a7460d3bf8887",
+      "sha256": "e54de44a7e866bf21e9be53f9412e8cef6588cf70fcc5c7dc454c4e3f8d6a4a5",
+      "estimates": {
+        "source": [
+          1050,
+          2050
+        ],
+        "tests": [
+          750,
+          1350
+        ],
+        "fixtures": [
+          100,
+          500
+        ],
+        "generated": [
+          1550,
+          3400
+        ]
+      }
+    }
+  ],
+  "categories": {
+    "source": {
+      "estimate": [
+        1050,
+        2050
+      ],
+      "original": [
+        1050,
+        2050
+      ],
+      "paths": {
+        ".devtools/components/COMPONENTS.md": 24,
+        ".devtools/components/decisions/0b9d006a135a45b9b892596a473c2729.json": 13,
+        ".devtools/components/decisions/d22089919b6e4950bfe87754ecc112c7.json": 13,
+        ".devtools/components/decisions/e87519f51ed54d569fc89651a3ea3ec6.json": 13,
+        ".devtools/components/modules/_root.md": 82,
+        ".devtools/components/modules/skills.md": 453,
+        ".devtools/components/receipts/822dc19f71db46d8934031b6d076468a.json": 93,
+        ".devtools/components/receipts/9c220147566b49d6b1e4c99f088438f4.json": 86,
+        ".devtools/components/receipts/acf5570c39be40ceac1e136621fb8d05.json": 100,
+        ".devtools/components/receipts/c716be22703145099bc6d3366dbdcbeb.json": 96,
+        ".devtools/components/receipts/e8e0fa515d2745c3826b83dde95e55dc.json": 100,
+        ".devtools/components/receipts/ea4075f2ea77444db92f433a7a9e645f.json": 93,
+        ".devtools/components/scope-rulings/ci-local.json": 1,
+        ".devtools/components/scope.json": 2,
+        ".devtools/components/verification.json": 1,
+        ".devtools/reach-evidence.json": 612,
+        "devtools/PLUGIN_VERSION": 1,
+        "devtools/ci_local.sh": 2,
+        "devtools/plugin_parity.py": 117,
+        "devtools/release_plugins.py": 2,
+        "docs/coders.html": 3,
+        "docs/milestone.html": 1,
+        "docs/phase.html": 1,
+        "docs/token-accounting.html": 2,
+        "skills/coders/SKILL.md": 27,
+        "skills/coders/scripts/usage_controller.py": 871,
+        "skills/components/references/build.md": 12,
+        "skills/components/scripts/components_index.py": 57,
+        "skills/milestone/process-milestone/SKILL.md": 3,
+        "skills/milestone/process-phase/SKILL.md": 6,
+        "skills/milestone/process-roadmap/references/dispatch.md": 20,
+        "skills/milestone/process-roadmap/scripts/dispatch.py": 84,
+        "skills/milestone/process-roadmap/scripts/roadmap.py": 43,
+        "skills/milestone/process-roadmap/scripts/worker.py": 47,
+        "skills/phase/process-phase/SKILL.md": 1,
+        "skills/phase/process-phase/scripts/phase_tool.py": 35
+      },
+      "added": 3117,
+      "ratio": 1.5204878048780488,
+      "status": "measured"
+    },
+    "tests": {
+      "estimate": [
+        750,
+        1350
+      ],
+      "original": [
+        750,
+        1350
+      ],
+      "paths": {
+        "tests/test_plugin_parity.py": 23,
+        "tests/test_plugins.py": 6,
+        "tests/test_process_roadmap.py": 102,
+        "tests/test_process_roadmap_dispatch.py": 10,
+        "tests/test_tools.py": 82,
+        "tests/test_usage_controller.py": 48,
+        "tests/test_usage_journey.py": 1,
+        "tests/test_usage_progress.py": 691
+      },
+      "added": 963,
+      "ratio": 0.7133333333333334,
+      "status": "measured"
+    },
+    "fixtures": {
+      "estimate": [
+        100,
+        500
+      ],
+      "original": [
+        100,
+        500
+      ],
+      "paths": {
+        "tests/fixtures/plugin-parity/cells.json": 38,
+        "tests/fixtures/plugin-parity/documents.json": 10
+      },
+      "added": 48,
+      "ratio": 0.096,
+      "status": "measured"
+    },
+    "generated": {
+      "estimate": [
+        1550,
+        3400
+      ],
+      "original": [
+        1550,
+        3400
+      ],
+      "paths": {
+        "plugins/dvtm/.claude-plugin/plugin.json": 1,
+        "plugins/dvtm/skills/coders/SKILL.md": 27,
+        "plugins/dvtm/skills/coders/scripts/usage_controller.py": 871,
+        "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256": 1,
+        "plugins/dvtm/skills/components/references/build.md": 12,
+        "plugins/dvtm/skills/components/scripts/components_index.py": 57,
+        "plugins/dvtm/skills/process-milestone-phase/SKILL.md": 6,
+        "plugins/dvtm/skills/process-milestone/SKILL.md": 3,
+        "plugins/dvtm/skills/process-phase/scripts/phase_tool.py": 35,
+        "plugins/dvtm/skills/process-roadmap-phase/SKILL.md": 1,
+        "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py": 35,
+        "plugins/dvtm/skills/process-roadmap/references/dispatch.md": 20,
+        "plugins/dvtm/skills/process-roadmap/scripts/dispatch.py": 84,
+        "plugins/dvtm/skills/process-roadmap/scripts/roadmap.py": 43,
+        "plugins/dvtm/skills/process-roadmap/scripts/worker.py": 47,
+        "plugins/dvtp/.claude-plugin/plugin.json": 1,
+        "plugins/dvtp/skills/coders/SKILL.md": 27,
+        "plugins/dvtp/skills/coders/scripts/usage_controller.py": 871,
+        "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256": 1,
+        "plugins/dvtp/skills/components/references/build.md": 12,
+        "plugins/dvtp/skills/components/scripts/components_index.py": 57,
+        "plugins/dvtp/skills/process-milestone-phase/SKILL.md": 6,
+        "plugins/dvtp/skills/process-milestone/SKILL.md": 3,
+        "plugins/dvtp/skills/process-phase/scripts/phase_tool.py": 35,
+        "plugins/dvtp/skills/process-roadmap-phase/SKILL.md": 1,
+        "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py": 35,
+        "plugins/dvtp/skills/process-roadmap/references/dispatch.md": 20,
+        "plugins/dvtp/skills/process-roadmap/scripts/dispatch.py": 84,
+        "plugins/dvtp/skills/process-roadmap/scripts/roadmap.py": 43,
+        "plugins/dvtp/skills/process-roadmap/scripts/worker.py": 47
+      },
+      "added": 2486,
+      "ratio": 0.7311764705882353,
+      "status": "measured"
+    }
+  },
+  "unknown": [],
+  "planning": {
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-B3.json": 5,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-B4.json": 5,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-bypass-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-bypass-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-cases.json": 59,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_input-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_input-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_model-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_model-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-original-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-original-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-restored-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-restored-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-A1.json": 5,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-C4.json": 5,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-bypass-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-bypass-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-cases.json": 59,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-changed_input-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-changed_input-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-changed_model-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-changed_model-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-original-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-original-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-restored-dvtm.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-restored-dvtp.json": 10,
+    ".planning/milestones/codex-qualification-reuse/evidence/phase-1/repair.json": 39,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-capture.md": 14,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/README.md": 162,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/codex_qualification_publication.orm.yaml": 371,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/codex_qualification_reuse.orm.yaml": 371,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/conformance.json": 154,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/delta.json": 1,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/model.orm.yaml": 197,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/model.recovery.json": 994,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/model.verbalization.txt": 24,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/bindings.txt": 14,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/conformance.json": 154,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/model.orm.yaml": 371,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/model.verbalization.txt": 29,
+    ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/recovery-results.json": 68
+  },
+  "questions": [],
+  "reason": null
+}

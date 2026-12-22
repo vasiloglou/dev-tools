@@ -1,0 +1,61 @@
+{
+  "candidate": "af843b68ef1c3028588ec4a38e206ecec2a156a5",
+  "comparison": "e93181e45ba40b2ad26022a21ae373b0b93c0889",
+  "host": "beast-3",
+  "review": "close-r1",
+  "scope": "Approved focused selection and offline supplementary controls only. No live credentials, qualification, full suite or publication.",
+  "parity": {
+    "command": "bash devtools/ci_local.sh parity",
+    "exit": 0,
+    "output": "plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=722f38c617528796dc26b74926f3add60666a45cc2794b29afb339c60017ae97"
+  },
+  "controls_source": {
+    "path": ".planning/milestones/codex-qualification-reuse/evidence/close/controls.md",
+    "sha256": "bd1c1760a29e5f91c283c85797cedb4bf032f429e2d38504a6f393a8f20b94d3"
+  },
+  "supplementary": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q \"$D/close_cases.py\" --tb=short",
+      "exit": 1,
+      "output": "2 failed, 4 passed in 22.90s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q \"$D/close_origin.py\" --tb=short",
+      "exit": 1,
+      "output": "2 failed, 2 passed in 10.48s"
+    }
+  ],
+  "earlier_experiment": {
+    "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q \"$D/close_controls.py\" --tb=short",
+    "exit": 1,
+    "output": "4 failed in 14.66s",
+    "scope": "The original refusal pair used a new ledger in the same checkout. The second authorization refusal blocked subsequent reuse. The other pair simulated an exception after the terminal was known. That did not produce an unresolved producer. See the two corrected controls in controls.md."
+  },
+  "readiness": {
+    "plan": {
+      "citations": 6,
+      "verified": 6
+    },
+    "phase_1": {
+      "citations": 31,
+      "verified": 31
+    },
+    "review_status": [
+      {
+        "round": "plan-r1",
+        "exit": 1,
+        "inputs_changed": 1
+      },
+      {
+        "round": "phase-1-r1",
+        "exit": 1,
+        "inputs_changed": 51
+      }
+    ],
+    "exceptions": [
+      "Development capture only. See the owner ruling in notes/phase-1-capture.md.",
+      "The two commits named in notes/phase-1-attribution.md remain without Coded-By trailers."
+    ]
+  },
+  "delivery": "The local tracking ref advanced to 23e4cf4a (#267) during the review. Both branches use plugin version 0.2.115. The reviewed candidate and beast-3 comparison base are unchanged. No #267 integration or release is included."
+}

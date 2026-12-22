@@ -1,0 +1,10 @@
+{
+  "decision": "codex_qualification_publication",
+  "challenge": "restored",
+  "input": "4f46309490ede334eac1f32b4a26b81f4bb171281f067f7e3254d6848ba5f30f",
+  "model": "b0cb39c46c182ac5878b7ade4b7a4973715ad608c775bd6665865d4f878875be",
+  "result": {
+    "exit": 0,
+    "output": true
+  }
+}

@@ -1009,6 +1009,29 @@ from test_process_roadmap_dispatch import (
 )
 
 
+@pytest.mark.parametrize("deny", [None, "controller", "qualification"])
+def test_dispatch_qualification_reuse(story, deny):
+    from test_process_roadmap_dispatch import Host, seed
+
+    s = seed(story(), finished=(0, 1, 2, 3, 4))
+    h = Host(s, (5,), 1)
+    slug = s.slugs[5]
+    h.faults[slug, "automatic"] = True
+    if deny:
+        h.denied.add((slug, deny))
+    code, report = h.invoke()
+    assert not h.errors
+    if deny:
+        assert code == 0 and deny in report.lower() and not h.seen("effect", slug)
+        assert not h.account.active and set(h.answers.values()) == {"wait"}
+        assert all(r["status"] == "refused" for r in h.usage(slug))
+    else:
+        assert code == 0, (report, h.trace[-12:])
+        rows = h.usage(slug)
+        assert [r["status"] for r in rows].count("qualified") == 1
+        assert sum(r["status"] == "completed" for r in rows) >= 2
+
+
 # G3 ordinary workflow API. Keep the original marker exactly {inputs, outputs}.
 # A new numbered record may add exactly one member:
 #   supersedes = {"record": old_record_pin, "check": blob_pin, "ruling": blob_pin}
@@ -3311,9 +3334,10 @@ def test_selected_phase_regression(numbered, dispatch_api):
         dispatch_api.phase_schedule(ctx, ticket, git(root, "rev-parse", "HEAD"))
 
 
-def test_selected_phase_regression_worker(numbered, dispatch_api, monkeypatch):
+@pytest.mark.parametrize("automatic", [False, True])
+def test_selected_phase_regression_worker(numbered, dispatch_api, monkeypatch, automatic):
     from test_process_roadmap_dispatch import make_peer
-    from test_usage_progress import Supervisor
+    from test_usage_progress import AutomaticSupervisor, Supervisor
 
     s = numbered()
     key = "17.1"
@@ -3343,12 +3367,25 @@ def test_selected_phase_regression_worker(numbered, dispatch_api, monkeypatch):
     write(root, "note.txt", "before")
     work = dict(milestone="roadmap.17.1", phase="phase-17", purpose="implementation",
                 files=["note.txt"], reviews=0, prompt=PRIVATE)
-    controller.drive(route, dict(work, purpose="qualification", files=[]), lambda *_: True)
-    config.write_text(json.dumps(dict(peer, edit=True)))
-    walk = Supervisor(SimpleNamespace(route=route), selection)
+    if automatic:
+        monkeypatch.setattr(controller, "qualification_root", lambda: private / "proofs")
+        config.write_text(json.dumps(dict(peer, automatic=True)))
+        walk = AutomaticSupervisor(SimpleNamespace(route=route), selection)
+        host.preview_work, host.qualification_status = walk.preview_work, walk.qualification_status
+    else:
+        controller.drive(route, dict(work, purpose="qualification", files=[]), lambda *_: True)
+        config.write_text(json.dumps(dict(peer, edit=True)))
+        walk = Supervisor(SimpleNamespace(route=route), selection)
     walk.work = lambda unit, stage: work
     host.state, host.receipt, host.reconcile = walk.state, walk.receipt, walk.reconcile
-    host.work, host.authorize, host.review = walk.work, walk.authorize, walk.review
+
+    def authorize(route, selected, unit, stage, request=None):
+        if stage in ("capture", "controller") and request and request["purpose"] == "qualification":
+            assert request == dict(work, purpose="qualification", files=[], prompt="Reply ready without editing.")
+            return True
+        return walk.authorize(route, selected, unit, stage, request)
+
+    host.work, host.authorize, host.review = walk.work, authorize, walk.review
     host.replay = lambda t, commits, live: True
     charges, checks = [], []
 
@@ -3369,12 +3406,15 @@ def test_selected_phase_regression_worker(numbered, dispatch_api, monkeypatch):
 
     host.stage = stage
     host.debit = lambda *args: charges.append(args) is None
-    assert advance(ticket, route=route, selection=selection, supervisor=host) == "completed", walk.decisions
+    assert advance(ticket, route=route, selection=selection, supervisor=host) == "completed", (walk.decisions[-4:], getattr(walk, "reports", []))
     tested = ctx.db.resolve(ticket["ref"], fresh=True)
     assert checks == [(stage, tested, "measured") for stage in ("regression", "attest")]
+    if automatic:
+        assert walk.reports == [("performed", "first-use")]
+    actions = ["capture", "controller"] * (2 if automatic else 1) + ["review", "commit"]
     assert [(a, u, op) for a, u, op, _ in charges] == [
-        (ticket["attempt"], key, op) for op in ("capture", "controller", "review", "commit")]
-    assert len({charge[-1] for charge in charges}) == 4
+        (ticket["attempt"], key, op) for op in actions]
+    assert len({charge[-1] for charge in charges}) == len(actions)
 
 
 @pytest.mark.parametrize("active", [False, True])

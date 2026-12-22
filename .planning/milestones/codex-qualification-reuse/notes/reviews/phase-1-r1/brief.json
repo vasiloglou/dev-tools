@@ -1,0 +1,433 @@
+{
+  "base": "6b2e6d10d1a1eb844d97d38b2d6c21c9fad86c12",
+  "base_commit": "6b2e6d10d1a1eb844d97d38b2d6c21c9fad86c12",
+  "claims": [
+    "O1 and O2. A fresh supervised walk qualifies once. Compatible installations, branches and sessions reuse evidence without borrowing a local grant or double spending. Locks, settlement and clear preserve this boundary.",
+    "O3. Only the observed account and workspace, exact model, version and compatible policy and inventory allow reuse. Retain #197 retry limits and #256 native proof.",
+    "O4 and O5. Previews, materialization, debits, edits, reporting and public advice respect the current permission and local ledger. Both provider copies and their tests enforce the contract."
+  ],
+  "created": "2026-12-22T02:42:14.318787+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "a2894cebad7fd60e6af0d99ab686f6c3b5fecdccc2a9738a2748d40409ebcd76"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "16d99169544103729f155b05a36ebfbde95cae49defc99d5b155896598a8e991"
+    },
+    {
+      "path": ".devtools/components/decisions/0b9d006a135a45b9b892596a473c2729.json",
+      "sha256": "b5661c0df9b6339150dabffd5839fcd813a26dc5b3b6bc6095ab0cdfddacac01"
+    },
+    {
+      "path": ".devtools/components/decisions/d22089919b6e4950bfe87754ecc112c7.json",
+      "sha256": "5491a5ae4c190e5f6f2a70a4920194743cf93fed43c31db2568a6fd62bc47386"
+    },
+    {
+      "path": ".devtools/components/decisions/e87519f51ed54d569fc89651a3ea3ec6.json",
+      "sha256": "74c883ae791005e5b0c5d93d6231b9fd026771a90c8e2ae1d5e41f476239a01f"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "9f10618be3bbcd7521b8ff2c302d85a9925c6c59b66b675b76d89c9efff24b50"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "bd6f34ad1ab106c2201a24f821ce6c52beddc7e06875c7e725b2bc472db61684"
+    },
+    {
+      "path": ".devtools/components/receipts/822dc19f71db46d8934031b6d076468a.json",
+      "sha256": "2e36c05d820c5da378b1d64a36d8efd89d871c4d49f279a9153de9ce9322f63f"
+    },
+    {
+      "path": ".devtools/components/receipts/9c220147566b49d6b1e4c99f088438f4.json",
+      "sha256": "107690284a6aef578852015848cd26e963541ea89c4b2b90884944ab03a8cc17"
+    },
+    {
+      "path": ".devtools/components/receipts/acf5570c39be40ceac1e136621fb8d05.json",
+      "sha256": "0b40c183e0a83f34ad09a0f72786719c3509ebff70a7ab31160d1fe3822dada7"
+    },
+    {
+      "path": ".devtools/components/receipts/c716be22703145099bc6d3366dbdcbeb.json",
+      "sha256": "1d762c3021bc8e9d13f46230d060af4d5bc97da7d9f2e05da4a8ced5548faf09"
+    },
+    {
+      "path": ".devtools/components/receipts/e8e0fa515d2745c3826b83dde95e55dc.json",
+      "sha256": "d5337773546c6848535191ca67611b1af4c6e5fdc90e410d56c4d68b7c7fc3e0"
+    },
+    {
+      "path": ".devtools/components/receipts/ea4075f2ea77444db92f433a7a9e645f.json",
+      "sha256": "5f82c7fe630c2ac917c6454f8dee3faa12bc2fd2a6793e2e68abc70aa74859c1"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "64b98074527c87102e2b19f02a29f7ddc637c7fd1ca9a4489ef9104277aa10d7"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "38e95a17532358461237ca777d6e865f7373fd6364ad23e71b3dddc6a45d6168"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "be6d3ba097932601426934202346d49225f702ebe567ec58498ca1e2cee3643e"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "5824d6b343159e46fbd13eac122059d813081e47e6f8d2093d0d4990cd3d142f"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-B3.json",
+      "sha256": "b9fdfae1857362591c611834ece9014007c90e325ef4eafb92911a9532c37752"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-B4.json",
+      "sha256": "5e49b5b4b40e0adf6e4ead2691ba207efe155e13886fa7d04ca9fbc7ba6fb3a3"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-bypass-dvtm.json",
+      "sha256": "09b2f081b2e57c9b92a8f40f748c504407079022d89ba11e41a473b70a507ddb"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-bypass-dvtp.json",
+      "sha256": "09b2f081b2e57c9b92a8f40f748c504407079022d89ba11e41a473b70a507ddb"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-cases.json",
+      "sha256": "9e8f03ef0bf531d3804cb0757009e95d87f1dff27fb2c5bbc1e9faa822fb0cc4"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_input-dvtm.json",
+      "sha256": "dfb9df46a8f7743bf6ec4bc591a4625cde279fe32171ee5aeb42e4c511599ce5"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_input-dvtp.json",
+      "sha256": "dfb9df46a8f7743bf6ec4bc591a4625cde279fe32171ee5aeb42e4c511599ce5"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_model-dvtm.json",
+      "sha256": "6eca7c1f99fd9a905c677b1d82d2d0e8367421b448b3e6b8239b7958ab3684ee"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-changed_model-dvtp.json",
+      "sha256": "6eca7c1f99fd9a905c677b1d82d2d0e8367421b448b3e6b8239b7958ab3684ee"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-original-dvtm.json",
+      "sha256": "398655478beb02f6a5878661092aa9b48ef67819e71a0b5d374e18a68ad136a6"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-original-dvtp.json",
+      "sha256": "398655478beb02f6a5878661092aa9b48ef67819e71a0b5d374e18a68ad136a6"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-restored-dvtm.json",
+      "sha256": "77571a867f7541de1501be4de434032500c26cccfe28c4dc4ddab8f74e436876"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_publication-restored-dvtp.json",
+      "sha256": "77571a867f7541de1501be4de434032500c26cccfe28c4dc4ddab8f74e436876"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-A1.json",
+      "sha256": "047ac84be0f0b4d6036112fbdd845911c7cd037a66f2147a98e757bb7a4cb944"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-C2.json",
+      "sha256": "7977a7c2b69f364d219347b404426400cb07cb8d21f6c7664c78b991c6e8bc09"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-bypass-dvtm.json",
+      "sha256": "986f36b90c4d8440fb4d3f979a7fb7f8efb1ae813729280002ab8397d2ce18ef"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-bypass-dvtp.json",
+      "sha256": "986f36b90c4d8440fb4d3f979a7fb7f8efb1ae813729280002ab8397d2ce18ef"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-cases.json",
+      "sha256": "d5df26234616678a05b60f1d8459aa5e8cd828616c50de7302df1192b74e084b"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-changed_input-dvtm.json",
+      "sha256": "b16a83730c04cee55545fe37ab145e18ef91a9abff86f9138a6f24b86e6d46f9"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-changed_input-dvtp.json",
+      "sha256": "b16a83730c04cee55545fe37ab145e18ef91a9abff86f9138a6f24b86e6d46f9"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-changed_model-dvtm.json",
+      "sha256": "c18e3e0ffdcc377dc9b25bdc810ddd6a396362e97103c619af41fe5cc0fcbadf"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-changed_model-dvtp.json",
+      "sha256": "c18e3e0ffdcc377dc9b25bdc810ddd6a396362e97103c619af41fe5cc0fcbadf"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-original-dvtm.json",
+      "sha256": "ee219c3bb389076a20bb59acd2bb301ee6903d559da5899681f49422d744a793"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-original-dvtp.json",
+      "sha256": "ee219c3bb389076a20bb59acd2bb301ee6903d559da5899681f49422d744a793"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-restored-dvtm.json",
+      "sha256": "7dca94022e6a7cd2baaed99c18325134c50f8c5b9e629397ee152956cb427260"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/codex_qualification_reuse-restored-dvtp.json",
+      "sha256": "7dca94022e6a7cd2baaed99c18325134c50f8c5b9e629397ee152956cb427260"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/evidence/phase-1/repair.json",
+      "sha256": "ce1dece30c832fd40a4f12839c78d378036428faf4ae29e33c06e05eb7f19bbf"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-capture.md",
+      "sha256": "1d488769d46e71b21d61e580d4d7de0173986faeb2c76d71f160ab5dc3a6d492"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-corpus/README.md",
+      "sha256": "5a497fc100189facb8ea4ec3464f4ad2350d3f67985a439f2ebe375298d12fbc"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-corpus/account-schema.txt",
+      "sha256": "d933dec61a0316efad1a17f9216da10ac5576c21ec193b6f7dc3ebb3d5efa036"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-corpus/baseline.txt",
+      "sha256": "eed0fca36f61f6cec47538d3c0198c190af52a4ee6dc9a2a3437ae4e16e5006d"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-corpus/expected.json",
+      "sha256": "1587cb738cf1b51a51983a7a12cb658b9a87669126ce9bcb19477b6cd4a74ec8"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-corpus/first-result.txt",
+      "sha256": "cf26e1811f4e80f05888daffc75766e726bf52e076b2e3a88dc1f53543d8f2b3"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-gate.md",
+      "sha256": "5523391925bc82a83502cfb22358dac4a8f05cc1251cdea0dc8edd08093ee97f"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/README.md",
+      "sha256": "00c4427b3ef208f85eb63914d443740eafb561c341cffbab3bf72b0ee74d4149"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/codex_qualification_publication.orm.yaml",
+      "sha256": "4fef89b00c5ccc73b8ab2a0f827a20e879e0e3bb7067e44dbf2f23e92645903a"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/codex_qualification_reuse.orm.yaml",
+      "sha256": "aec0b457b1629153720a91feaab95dda89b6aebf7447589109e9315822b429c1"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/conformance.json",
+      "sha256": "5efb86a0fcd49b3090bb3373d6d52e4864e31552332a61c2f38b1e48aec83839"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/delta.json",
+      "sha256": "2f0ffb0ca673b4aea90cf9e2819de721ccca921b41e4eebe981f9c76c3ee33ec"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/model.orm.yaml",
+      "sha256": "74e932903b14886844665d457c91b5497176690dea83c8bfe0cc42e819e94131"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/model.recovery.json",
+      "sha256": "4d21c261d9ab6ac671bdcaa745655505a713461c473772f60f73589726fb8f06"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/model.verbalization.txt",
+      "sha256": "064e7d9e0cadd4b433743f4e394447054c8f6d51b905f2f2d82592ef26756d43"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/bindings.txt",
+      "sha256": "ad59cbf3d4cf8e31523b4e57200f1c4eefd0ef243e8bd29d085e47f1ca0b0fbc"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/conformance.json",
+      "sha256": "2747939be820ff100efabe26aa711dffce55d82402984d3f0b65d65608041c49"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/model.orm.yaml",
+      "sha256": "b0cb39c46c182ac5878b7ade4b7a4973715ad608c775bd6665865d4f878875be"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/qualification/model.verbalization.txt",
+      "sha256": "96b6fdd597a49e5a8b5eac14bf1a2b205dffd523686af6e82a7c657e3ab1cef5"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-model/recovery-results.json",
+      "sha256": "d2eef07a15ce56b1a61a5bd88c2cbee18d5e0e0313c97382f6441e2d58c5738b"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-readiness.json",
+      "sha256": "3c10a8ca4ba60bd8ef3bdef6a08bf7c1dfd8b2cfe441e83291b3fcd23def6679"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/phase-1-spec.md",
+      "sha256": "e54de44a7e866bf21e9be53f9412e8cef6588cf70fcc5c7dc454c4e3f8d6a4a5"
+    },
+    {
+      "path": ".planning/milestones/codex-qualification-reuse/notes/reach-start.json",
+      "sha256": "3f603a5b175f77726c07ed4468cf925b086df23fbc5314716408cb70e23c62c6"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "157aa2eb5a1c1c510c6cb05272c42b59ffb78970690873a3abe8fce7d8135c08"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "06e7c4eebabc3563d6eef09e14ed149270263b3daa4f9f8b85942b111a9e28d5"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "8f526d00713409741fc6b0b78659150e19f1904f8799837fff35f23d497ea1f3"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "37e1b0f36a3fc9d1cad5b1792c2c34eb10a2d2f2fdc921be3bebeef5fee8eff6"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "d45354b301d4beac24e550557913e6fe1a25378e9e89f5d8f28b7387d8fa91d4"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "65c1d1f144a2c5e09e66bb5607f1ddf74ffc52d0d53f12ecbcaa1883a7c77085"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "2f175009f66aa11f782891e80a78559ba91d74679fb93cd01cc80fd8c0c958ca"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "37d09b297b1d6c4b24418cf8645cf64b2e407493c8e39a82a4b9b671fea2b501"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "3f1f42b201e387547827ee451a8bb26e9ca852449e34ef6202800867c6553a0d"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "72303a98a68a5970c05970edbee038c3cc425546e6b6d9eba738d12aeb179b78"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_controller.py",
+      "sha256": "94d42699603fcd0dc8e7e8dc198b061ecd74dc6d1b4e00dffb0a1c4c8cb7b56d"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone/SKILL.md",
+      "sha256": "492315a706c76f68272d540ff5451b787013d86e9fa330ec89e19c62c0e3c78b"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "ddbbe153692134d3c5ca851a4ef5b9a74e2069a02fd01071a280e7baadeb37bf"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/references/dispatch.md",
+      "sha256": "254b3e74710f90b3f4042123a2df3ea6861d28c265cc98b440ed1f472a01f6ef"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/scripts/worker.py",
+      "sha256": "436d1c1ec8f7275d4daf8aedbdd4d9a8578fd39e1c57f00a9aa0366e480a8744"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "6d57c16d0ea3d5e7f17e23ec1001dcc43318a54a7e20bbaf34474109f604bf82"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "267bba94c027884a19b64a10690f6fb2f73a29874ea75bb94e326a0807becb73"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_controller.py",
+      "sha256": "94d42699603fcd0dc8e7e8dc198b061ecd74dc6d1b4e00dffb0a1c4c8cb7b56d"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone/SKILL.md",
+      "sha256": "500ab7a0b3df3231401a974e74bde3347922fb1724241993c7fa90c68af95860"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "f8230c90c51c14223b3dd764518557a1f2f722f5545c9baffed5c1a762b0b8f1"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/references/dispatch.md",
+      "sha256": "254b3e74710f90b3f4042123a2df3ea6861d28c265cc98b440ed1f472a01f6ef"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/scripts/worker.py",
+      "sha256": "436d1c1ec8f7275d4daf8aedbdd4d9a8578fd39e1c57f00a9aa0366e480a8744"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "481e9b30a5500e54e491b624447332727fb885a47032cb2957154e6419115d09"
+    },
+    {
+      "path": "skills/coders/scripts/usage_controller.py",
+      "sha256": "94d42699603fcd0dc8e7e8dc198b061ecd74dc6d1b4e00dffb0a1c4c8cb7b56d"
+    },
+    {
+      "path": "skills/milestone/process-milestone/SKILL.md",
+      "sha256": "2d83706f6db462cbf149cfcb94ab04714e57c7904c275f8b99d69626e29ce62a"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/references/dispatch.md",
+      "sha256": "254b3e74710f90b3f4042123a2df3ea6861d28c265cc98b440ed1f472a01f6ef"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/scripts/worker.py",
+      "sha256": "436d1c1ec8f7275d4daf8aedbdd4d9a8578fd39e1c57f00a9aa0366e480a8744"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "b5559b9387d55ddcb58914bb2a87b48c7f082e96e5b9e6be65fe82f9acfa3072"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "1d8d89a223d99e6ad629a0f7bb02ced4c62eacb184f0677dd834e3779dc2d259"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "609fa9478472ccfb1a457e258034c1619c2d232e24ca28d8d0f185bb18c9a6a5"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "f80968e02a3fe1ff7b268721a2f382cc6cfbab70bf188ff24f8aa74e25760996"
+    },
+    {
+      "path": "tests/test_process_roadmap.py",
+      "sha256": "cc9abf811571d64a83cbffd5bc3a32c9d4b432645d3a1eac001c203e79e3033e"
+    },
+    {
+      "path": "tests/test_process_roadmap_dispatch.py",
+      "sha256": "2307548a15a7ab44e76935e36f240e079a3fd413efe9d4ed13c68428e70e1051"
+    },
+    {
+      "path": "tests/test_usage_controller.py",
+      "sha256": "2efbc5ee5f65241dd993a798a68229b2fa0acc003c16f7978d15ead9647506bf"
+    },
+    {
+      "path": "tests/test_usage_journey.py",
+      "sha256": "2ecab5e1577da9c14a8973124a03789257fb9386e74f4fa1e008bb17999b63a4"
+    },
+    {
+      "path": "tests/test_usage_progress.py",
+      "sha256": "61b8bf0b6fde4a5000f2e63b2870957205a35cb0cbeec1ba8d9d2a07282a29c7"
+    }
+  ],
+  "head": "7fe63b5ff86e8e2b2b962e5d24cf9cfb4511eba5",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute the approved #264 phase 1 claims. Trace real calls and explain any concrete counterexample with file and line. Focus on skills/coders/scripts/usage_controller.py and skills/milestone/process-roadmap/scripts/worker.py, the parity runner and their tests. Check D1 through D7 and both public adapters. Read-only source inspection only. No tests, gates, network commands, client probes or helpers on this machine. Give concise numbered findings and a single verdict.",
+  "subject": "phase",
+  "version": 1
+}

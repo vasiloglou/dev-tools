@@ -93,7 +93,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "ae9bcdde2200106bad932feb4fe715b3c9157077a6249566c6513dff00b689b0"
 # The independent case review includes owner assignments, both controls,
 # applicability, document identities and the observed answers for every probe.
-CASE_SHA256 = "fa4c83b44ca3173cf1fcdcfce77a92267e010417647370ee43bda965b2da536c"
+CASE_SHA256 = "1d8d89a223d99e6ad629a0f7bb02ced4c62eacb184f0677dd834e3779dc2d259"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1174,6 +1174,89 @@ def repair_brief_probe(tool, root):
     return with_check, without_check
 
 
+class _MeasuredProbe(_RoadmapProbe):
+    def __init__(self):
+        super().__init__(None)
+        self.outcomes = []
+
+    def qualification_status(self, outcome, reason):
+        self.outcomes.append([outcome, reason])
+
+    def work(self, unit, stage):
+        return dict(milestone="roadmap.02.1", phase="phase-02", purpose="implementation",
+                    prompt="Exercise supervised completion.", files=[], reviews=0)
+
+    def stage(self, stage, unit, proof=None):
+        if stage == "attest":
+            require(set(proof) == {"journal", "session", "completed"}, "missing measured proof")
+        else:
+            require(proof is None, "unexpected proof")
+        return super().stage(stage, unit)
+
+    preview_work = work
+
+
+# Separate offline peer for the installed observer. It never imports the project.
+MEASURED_SERVER = """
+from datetime import datetime, timezone
+import uuid, time
+
+config = json.loads(Path(__file__).with_name("request.json").read_bytes())
+repo = str(Path.cwd())
+session, turn = str(uuid.uuid4()), str(uuid.uuid4())
+trace = Path(config["trace_root"]) / ("rollout-2026-12-13T08-30-00-" + session + ".jsonl")
+
+def send(**values):
+    print(json.dumps(values), flush=True)
+
+def append(kind, payload):
+    with trace.open("a") as stream:
+        print(json.dumps(dict(timestamp=datetime.now(timezone.utc).isoformat(),
+                              type=kind, payload=payload)), file=stream)
+
+for line in sys.stdin:
+    message = json.loads(line)
+    if "id" not in message:
+        continue
+    method = message["method"]
+    if method == "initialize":
+        result = dict(userAgent="offline")
+    elif method == "account/read":
+        result = dict(userId="fixture", account=dict(type="chatgpt", email="user@example.invalid", planType="pro"),
+                      workspaceRouting=dict(chatgptAccountId=config["workspace"], backendOrigin="https://example.invalid",
+                                            accountRoutingOverride="NO_CONSTRAINT"))
+    elif method == "experimentalFeature/list":
+        result = dict(data=[dict(name=k, enabled=False) for k in ("hooks", "apps", "plugins")], nextCursor=None)
+    elif method == "mcpServerStatus/list":
+        result = dict(data=[], nextCursor=None)
+    elif method == "thread/start":
+        editing = bool(message["params"]["dynamicTools"])
+        append("session_meta", dict(id=session, cwd=repo, cli_version="0.179.0", model_provider="openai"))
+        result = dict(cwd=repo, thread=dict(id=session, cwd=repo, path=str(trace), cliVersion="0.179.0"),
+                      sandbox=dict(type="readOnly", networkAccess=False), approvalPolicy="never",
+                      model=config["model"], modelProvider="openai")
+    elif method == "turn/start":
+        with Path(__file__).with_name("turns").open("a") as log:
+            print(turn, file=log)
+        start = dict(id=turn, status="inProgress", items=[])
+        send(id=message["id"], result=dict(turn=start))
+        send(method="turn/started", params=dict(threadId=session, turn=start))
+        journal = Path(config["state"]) / ("implementation.json" if editing else "qualification.json")
+        for _ in range(1000):
+            if any(r["status"] == "open" for r in json.loads(journal.read_bytes())["runs"]):
+                break
+            time.sleep(0.01)
+        append("token_usage_record", dict(thread_id=session, turn_id=turn, root_turn_id=turn, response_id=turn,
+               model=config["model"], usage=dict(input_tokens=9, cached_input_tokens=0, output_tokens=1,
+               cache_write_input_tokens=0, reasoning_output_tokens=0)))
+        send(method="turn/completed", params=dict(threadId=session, turn=dict(start, status="completed")))
+        continue
+    else:
+        raise AssertionError(method)
+    send(id=message["id"], result=result)
+"""
+
+
 class Probes:
     """One isolated interpreter and Git fixture per installed probe batch.
 
@@ -1784,6 +1867,33 @@ print(sys.argv[1])
                     "expected a stable provider launcher")
             return len(pair), err.strip()
 
+    def measured_controller(self, tool, route, cli):
+        base = cli.parent
+        trace = base / "traces-264"
+        trace.mkdir(mode=0o700)
+        selected = dict(provider=self.plugin.name, scope="roadmap", harness="codex", milestone=None,
+                        phases=["02.1"], phase="02.1",
+                        verification=dict(native=True, capture=True, review=False, refactoring=False))
+        route = dict(route, trace_root=str(trace), producer="controller", executable=str(cli), reviews=0,
+                     version="0.179.0", model="gpt-6.2-astra", timeout=25)
+        proof = []
+        for i, (workspace, turns) in enumerate((("a", 2), ("a", 1), ("b", 1))):
+            state = base / f"ledger-{i}"
+            state.mkdir(mode=0o700)
+            route.update(state=str(state), max_turns=turns)
+            (base / "request.json").write_text(json.dumps(dict(route, workspace=workspace)))
+            host = _MeasuredProbe()
+            with patch.dict(tool["advance"].__globals__, qualification_root=lambda: base / "qualifications"):
+                if i < 2:
+                    observed(tool["advance"](route, selected, host), {"status": "completed"})
+                else:
+                    refused("capacity", tool["advance"], route, selected, host, error=tool["Blocked"])
+                    observed(host.stages, [])
+            rows = json.loads((state / "controller.json").read_bytes())["attempts"]
+            proof.append([host.outcomes, [r["status"] for r in rows]])
+        observed(len((base / "turns").read_text().splitlines()), 3)
+        return proof
+
     def usage_controller(self, path):
         args = ["inspect", "--repo", str(self.root), "--client"]
         before = self.worktree()
@@ -1797,6 +1907,8 @@ import json, sys
 from pathlib import Path
 if sys.argv[1:] == ["--version"]:
     print("codex-cli 0.179.0")
+elif sys.argv[-2:] == ["app-server", "--stdio"]:
+    exec({MEASURED_SERVER!r})
 else:
     assert sys.argv[1:] == ["app-server","generate-json-schema","--experimental","--out","schema"]
     for name, doc in json.loads(Path({str(fixture)!r}).read_bytes())["documents"].items():
@@ -1807,6 +1919,9 @@ else:
         cli.chmod(0o700)
         selected_cli = [*args, "codex", "--executable", str(cli)]
         checked, _ = command(path, *selected_cli)
+        tool = load(path)
+        route = dict(repo=str(self.root), branch=invoke(self.root, "git", "branch", "--show-current")[0].strip())
+        measured = self.measured_controller(tool, route, cli)
         data = json.loads(fixture.read_bytes())
         docs = data["documents"]
         for params in (docs["ServerNotification.json"]["definitions"]["TurnCompletedNotification"],
@@ -1815,8 +1930,6 @@ else:
         fixture.write_text(json.dumps(data))
         _, unsupported = command(path, *selected_cli, code=1, reason="Unsupported Codex turn event format.")
         require(self.worktree() == before, "controller inspect changed the checkout")
-        tool = load(path)
-        route = dict(repo=str(self.root), branch=invoke(self.root, "git", "branch", "--show-current")[0].strip())
         walks = {}
         for harness in CLIENTS:
             selected = dict(provider=self.plugin.name, scope="roadmap", harness=harness, milestone=None,
@@ -1836,7 +1949,7 @@ else:
                     error=tool["Blocked"])
             walks[harness] = [positive, revoked, observed([host.decisions, host.stages], [[], []])]
         require(self.worktree() == before, "progress probe changed the checkout")
-        return [out.strip(), checked.strip(), walks], [err.strip(), unsupported.strip()]
+        return [out.strip(), checked.strip(), walks, measured[:2]], [err.strip(), unsupported.strip(), measured[2]]
 
     def _launch_capture(self, path, private):
         launch = _LaunchFixture(self.root, private, "codex-exec")
