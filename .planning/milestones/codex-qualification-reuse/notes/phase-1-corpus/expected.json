@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "columns": [
+    "qualification outcome or refusal",
+    "startup reservations",
+    "turn-cap charges",
+    "turn/start calls",
+    "verified new qualifications",
+    "completed work turns"
+  ],
+  "rules": "Rows count deltas per ledger. Startup-only requalification still consumes qualification cost. For textual cases, assert every named property. Successful harness assertions exit 0. Refusals raise Blocked or its documented subtype unless a command exit is specified.",
+  "cases": {
+    "A1": [
+      [
+        "performed",
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      [
+        "reused",
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    ],
+    "A2": [
+      [
+        "reused",
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        "blocked",
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "A3": [
+      "receipt only",
+      "ordinary path only"
+    ],
+    "B1": [
+      "one A1 producer",
+      "one A1 consumer",
+      "one durable result"
+    ],
+    "B2": [
+      [
+        "blocked",
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "blocked",
+        1,
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "B3": [
+      "local pending blocks that ledger until audited",
+      "unresolved production blocks all consumers of key",
+      "no second turn on uncertainty",
+      "publish once from verified reconciliation"
+    ],
+    "B4": [
+      "no reusable result or edit in any case",
+      "retain charge and reconcile uncertain or gap state"
+    ],
+    "B5": [
+      "blocked before turn",
+      "no silent replacement"
+    ],
+    "B6": [
+      "cancel stale hit",
+      "fresh A1 production on next authorized miss",
+      "completed work still provable",
+      "preserve unresolved marker",
+      "second model unchanged"
+    ],
+    "B7": [
+      "local qualification required",
+      "original route only",
+      "changed route blocked",
+      "no shared import"
+    ],
+    "C1": [
+      "one A1 production per new tuple",
+      "original tuple reused"
+    ],
+    "C2": [
+      "no automatic turn on missing identity",
+      "no dispatch on changed identity",
+      "no publication on late mismatch"
+    ],
+    "C3": [
+      "invalidate incompatible evidence and require new qualification",
+      "reuse on packaging alone or reorder",
+      "refuse unsafe or incompatible launch without drift retry"
+    ],
+    "C4": [
+      [
+        "performed",
+        3,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        "reused",
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    ],
+    "C5": [
+      "no unauthorized retry",
+      "at most one measured retry per work binding across restarts",
+      "no write under repeated drift"
+    ],
+    "D1": [
+      [
+        "blocked",
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "blocked",
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "blocked",
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "no plan, prepare, ready or file effects"
+    ],
+    "D2": [
+      "stop at first invalid boundary",
+      "no unauthorized replacement or completion",
+      "retain real charges"
+    ],
+    "D3": [
+      "no bypass via shared proof",
+      "only the pinned recovery is eligible",
+      "no fresh unauthorized turn"
+    ],
+    "D4": [
+      "independent reservations and proofs per work unit",
+      "no debit replay or borrowed last slot",
+      "no dispatch past failure"
+    ],
+    "E1": [
+      "exit 0 on valid plain checkout with no launch or store access",
+      "A1 without manual drive",
+      "only allowlisted reasons visible"
+    ],
+    "E2": [
+      "nonzero gate for each damaged installation or bypass"
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+0.177.4.json ['requiresOpenaiAuth'] ['string', 'null'] [{'$ref': '#/definitions/WorkspaceRouting'}, {'type': 'null'}] string True
+0.179.0.json ['requiresOpenaiAuth'] ['string', 'null'] [{'$ref': '#/definitions/WorkspaceRouting'}, {'type': 'null'}] string True
