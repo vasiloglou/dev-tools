@@ -1681,6 +1681,29 @@ def test_settle_qualification(case, supervised, fault):
     assert len(case.events("turn/start")) == 3
 
 
+def test_qualification_routing_ready(case, supervised):
+    _, host = supervised
+    case.identity.update(notify_read=1)
+    auto_run(case, host)
+    assert host.reports == [("performed", "first-use")]
+    host = resume_auto(case, host, "routing-ready-reuse")
+    auto_run(case, host)
+    assert host.reports == [("reused", "match")]
+    assert len(case.events("turn/start")) == 3
+
+
+@pytest.mark.parametrize("change", [
+    dict(notify_read=2), dict(copies=2), dict(notification={"reason": "login"}),
+    dict(notification={"authMode": "apiKey"}), dict(notification={"planType": "plus"}),
+])
+def test_qualification_routing_refused(case, supervised, change):
+    _, host = supervised
+    case.identity.update({"notify_read": 1, **change})
+    auto_stop(case, host)
+    assert host.reports == [("blocked", "identity")]
+    assert not case.events("turn/start")
+
+
 def test_qualification_account_update(case, supervised):
     _, host = supervised
     case.fault = "account-update"

@@ -954,6 +954,7 @@ class Peer:
         self.deadline = deadline
         self.serial = 0
         self.early_start = None
+        self.account_requested = False
         self.buffer = bytearray()
         for stream in (process.stdin, process.stdout):
             os.set_blocking(stream.fileno(), False)
@@ -975,7 +976,7 @@ class Peer:
                 continue
             data = data[sent:]
 
-    def read(self):
+    def read(self, *, startup=False):
         require(time.monotonic() < self.deadline, "Controller deadline reached.")
         while b"\n" not in self.buffer:
             self.ready(False)
@@ -988,15 +989,28 @@ class Peer:
         line, _, rest = self.buffer.partition(b"\n")
         self.buffer = rest
         message = history.decode(line)
-        if message.get("method") == "account/updated":
+        if message.get("method") == "account/updated" and not startup:
             raise QualificationBlocked("identity")
         return message
 
     def call(self, method, **params):
         self.serial += 1
         self.send(dict(id=self.serial, method=method, params=params))
+        # Codex can announce routing readiness before the first account reply.
+        # It supplies no identity. Only the solicited reply can establish one.
+        startup = method == "account/read" and not self.account_requested
+        if startup:
+            self.account_requested = True
+        routing = None
         while True:
-            message = self.read()
+            message = self.read(startup=startup and routing is None)
+            if message.get("method") == "account/updated":
+                routing = message.get("params")
+                insist("id" not in message and type(routing) is dict and
+                       routing.get("reason") == "workspaceRoutingReady" and
+                       routing.get("authMode") == "chatgpt" and
+                       type(routing.get("planType")) is str and routing["planType"], "identity")
+                continue
             if "method" in message and "id" not in message:
                 if message["method"] == "turn/started":
                     require(method == "turn/start" and self.early_start is None, "Unexpected turn entry.")
@@ -1008,6 +1022,10 @@ class Peer:
             require(type(message.get("id")) is int and message["id"] == self.serial and "method" not in message
                     and isinstance(message.get("result"), dict) and "error" not in message,
                     "App Server refused the requested operation.")
+            if routing is not None:
+                account = message["result"].get("account")
+                insist(type(account) is dict and account.get("type") == routing["authMode"]
+                       and account.get("planType") == routing["planType"], "identity")
             return message["result"]
 
 

@@ -1,5 +1,22 @@
 {
   "rows": {
+    "81bb5e1f41c9d60941edd7639b851a369bf95b238360d4cf7f88de7df11a3e53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 264 follow-up. Peer.read at base 542e0856 line 992 now defers one startup notification to Peer.call for comparison with the initial account reply. Replay both builds. Exercise test_qualification_routing_ready, test_qualification_routing_refused and test_qualification_peer_switch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "07cb278c2a9a76b342de78e399240649c53bb2cd3e50cc12c0caaad2885dd91d": {
       "base": {
         "argv": [
