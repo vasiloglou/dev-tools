@@ -7283,6 +7283,33 @@ def native_progress(tmp_path, request):
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_selected_close_and_resume(tmp_path, side):
+    p = ProgressProject(tmp_path, side, "phase")
+    p.run("setup", "--base-branch", "main")
+    (p.planning / "ROADMAP.md").write_text(ROADMAP + PHASE_BLOCK % ("0.5", "Older", "older", "not_started"))
+    (p.planning / "DECISIONS.md").write_text("| DEC-001 | Owner selects run |\n")
+    state = p.planning / "STATE.md"
+    p.run("activate", "--phase", "1", "--phases", "1,4,3,2", "--dec", "DEC-001")
+    # Each call starts a new process. Only the verification precondition is staged.
+    for current, expected in [("01", "03"), ("03", "02"), ("02", "04"), ("04", "04")]:
+        state.write_text(state.read_text().replace("phase_status: not_started", "phase_status: verified"))
+        if current == "01":
+            p.run("complete", "--phase", current, "--phases", "1,3", error="BAD_SELECTION")
+        closed = p.run("complete", "--phase", current)
+        assert closed["current_phase"] == expected
+        resumed = p.run("status", entry="process-roadmap-phase")
+        assert resumed["requested_phases"] == ["01", "04", "03", "02"]
+        assert resumed["current_phase"] == expected
+    with (p.planning / "ROADMAP.md").open("a") as roadmap:
+        roadmap.write(PHASE_BLOCK % (5, "Later", "later", "not_started"))
+    assert p.run("status", "--brief")["phase_status"] == "complete"
+    p.run("status", "--phase", "next", error="SELECTION_COMPLETE", code=0)
+    p.run("activate", "--phase", "5", "--dec", "DEC-001", error="WRONG_PHASE")
+    p.env["DVT_ROADMAP_PHASES"] = "05"
+    p.run("activate", "--phase", "5", "--phases", "5", "--dec", "DEC-001")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
 def test_progress_roadmap_restart_and_complete(tmp_path, side):
     p = ProgressProject(tmp_path, side, "phase")
     (p.plugin / "skills/process-phase/scripts/milestone_state.py").unlink(missing_ok=True)
