@@ -39,30 +39,30 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `read_answer(path, today)` | function | 596 | (no docstring) |
 | `version_roles(root, driver, settings)` | function | 611 | (no docstring) |
 | `evidence_issue(root, args)` | function | 636 | The issue-start gate runs independently of the maintenance reminder. |
-| `versions(root, args, settings)` | function | 663 | (no docstring) |
-| `task_id(value)` | function | 708 | (no docstring) |
-| `round_path(root, phase, settings)` | function | 714 | (no docstring) |
-| `validate_round(row, tools)` | function | 725 | (no docstring) |
-| `read_rounds(path, tools)` | function | 756 | (no docstring) |
-| `write_round(root, args, settings)` | function | 772 | (no docstring) |
-| `store_rounds(root, path, incoming, settings, replace, idempotent, evidence)` | function | 780 | (no docstring) |
-| `read_phase_rounds(root, phase, settings)` | function | 816 | (no docstring) |
-| `check_round_commits(root, phase, phase_tasks, settings)` | function | 825 | (no docstring) |
-| `round_report(phases)` | function | 870 | (no docstring) |
-| `print_round_report(report)` | function | 901 | (no docstring) |
-| `measured_outcome(cli, scope, test, gate_error)` | function | 916 | (no docstring) |
-| `trial_folder(phase, task, coder)` | function | 942 | (no docstring) |
-| `trial_candidates(policy, task, primary, request)` | function | 950 | (no docstring) |
-| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 961 | Serialize cap and duplicate checks across all tracks of this checkout family. |
-| `trial_argv(raw, label)` | function | 988 | (no docstring) |
-| `trial_process(argv, tree, env, data, timeout)` | function | 995 | Keep provider output private. Stop the process group when its time expires. |
-| `trial_git(tree, env, *args)` | function | 1022 | (no docstring) |
-| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 1030 | (no docstring) |
-| `compare(action, *args)` | function | 1099 | (no docstring) |
-| `import_trial(root, phase, path, settings, args)` | function | 1109 | (no docstring) |
-| `trial(root, args, settings)` | function | 1146 | (no docstring) |
-| `trial_report(phases)` | function | 1237 | (no docstring) |
-| `main(argv)` | function | 1263 | (no docstring) |
+| `versions(root, args, settings)` | function | 665 | (no docstring) |
+| `task_id(value)` | function | 710 | (no docstring) |
+| `round_path(root, phase, settings)` | function | 716 | (no docstring) |
+| `validate_round(row, tools)` | function | 727 | (no docstring) |
+| `read_rounds(path, tools)` | function | 758 | (no docstring) |
+| `write_round(root, args, settings)` | function | 774 | (no docstring) |
+| `store_rounds(root, path, incoming, settings, replace, idempotent, evidence)` | function | 782 | (no docstring) |
+| `read_phase_rounds(root, phase, settings)` | function | 818 | (no docstring) |
+| `check_round_commits(root, phase, phase_tasks, settings)` | function | 827 | (no docstring) |
+| `round_report(phases)` | function | 872 | (no docstring) |
+| `print_round_report(report)` | function | 903 | (no docstring) |
+| `measured_outcome(cli, scope, test, gate_error)` | function | 918 | (no docstring) |
+| `trial_folder(phase, task, coder)` | function | 944 | (no docstring) |
+| `trial_candidates(policy, task, primary, request)` | function | 952 | (no docstring) |
+| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 963 | Serialize cap and duplicate checks across all tracks of this checkout family. |
+| `trial_argv(raw, label)` | function | 990 | (no docstring) |
+| `trial_process(argv, tree, env, data, timeout)` | function | 997 | Keep provider output private. Stop the process group when its time expires. |
+| `trial_git(tree, env, *args)` | function | 1024 | (no docstring) |
+| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 1032 | (no docstring) |
+| `compare(action, *args)` | function | 1101 | (no docstring) |
+| `import_trial(root, phase, path, settings, args)` | function | 1111 | (no docstring) |
+| `trial(root, args, settings)` | function | 1148 | (no docstring) |
+| `trial_report(phases)` | function | 1239 | (no docstring) |
+| `main(argv)` | function | 1265 | (no docstring) |
 
 ## skills.coders.scripts.codex_hooks — `skills/coders/scripts/codex_hooks.py`
 Components: coders.capture
@@ -396,13 +396,17 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 | `Admission.measured(self, work, authorize, *, dispatch)` | method | 2168 | (no docstring) |
 | `Admission.qualify(self, walk, unit, record, retry, target)` | method | 2178 | (no docstring) |
 | `Admission.publish_measurement(self, record, work, authorized)` | method | 2203 | (no docstring) |
-| `start_evidence_issue(root, issue, model)` | function | 2230 | Authorize one no-edit measurement for this issue only. Never start work. |
-| `clear_qualification(route, supervisor)` | function | 2281 | Clear only the combination observed on this authorized connection. |
-| `binding_status(record, binding)` | function | 2318 | (no docstring) |
-| `inventory_status(record, inventory)` | function | 2324 | (no docstring) |
-| `matches_variant(record, inventory, binding)` | function | 2331 | (no docstring) |
-| `advance(route, selection, supervisor)` | function | 2734 | Advance one selected workflow under fresh authority in the supervisor's process. |
-| `main(argv)` | function | 2752 | (no docstring) |
+| `claude_command(cli, args, directory, deadline, correction, prompt)` | function | 2235 | (no docstring) |
+| `claude_identity(cli, directory, deadline, key, model)` | function | 2256 | (no docstring) |
+| `claude_measure(cli, directory, deadline, model)` | function | 2271 | (no docstring) |
+| `start_claude_issue(root, issue, model)` | function | 2298 | Bind one issue request to an isolated turn or an authenticated compatibility hit. |
+| `start_evidence_issue(root, issue, model)` | function | 2365 | Authorize one no-edit measurement for this issue only. Never start work. |
+| `clear_qualification(route, supervisor)` | function | 2416 | Clear only the combination observed on this authorized connection. |
+| `binding_status(record, binding)` | function | 2453 | (no docstring) |
+| `inventory_status(record, inventory)` | function | 2459 | (no docstring) |
+| `matches_variant(record, inventory, binding)` | function | 2466 | (no docstring) |
+| `advance(route, selection, supervisor)` | function | 2869 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 2887 | (no docstring) |
 
 ## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
 Components: commits.audit

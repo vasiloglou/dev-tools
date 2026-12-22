@@ -2227,6 +2227,141 @@ class Admission:
                               key=store.key, generation=self.row["generation"])
 
 
+CLAUDE_FLAGS = ("-p", "--safe-mode", "--restricted", "--tools", "", "--strict-mcp-config",
+                "--mcp-config", '{"mcpServers":{}}', "--disable-slash-commands", "--no-session-persistence",
+                "--no-chrome", "--max-turns", "1", "--permission-mode", "dontAsk", "--output-format", "json")
+
+
+def claude_command(cli, args, directory, deadline, correction, prompt=None):
+    remaining = deadline - time.monotonic()
+    insist(remaining > 0, "capacity")
+    try:
+        result = subprocess.run([cli, *args], cwd=directory, env={k: os.environ[k] for k in ENV if k in os.environ},
+                                capture_output=True, input=prompt or b"", timeout=remaining)
+    except subprocess.TimeoutExpired:
+        raise QualificationBlocked("timeout") from None
+    except OSError:
+        raise Blocked("Check permission to run the installed Claude Code CLI.") from None
+    require(result.returncode == 0, correction)
+    if args == ["--version"]:
+        return result.stdout.strip()
+    try:
+        data = json.loads(result.stdout, object_pairs_hook=proof_object)
+    except ValueError:
+        raise Blocked(correction) from None
+    require(type(data) is dict, correction)
+    return data
+
+
+def claude_identity(cli, directory, deadline, key, model):
+    incompatible = "Select a compatible Claude Code CLI with measured no-tools print mode."
+    banner = claude_command(cli, ["--version"], directory, deadline, incompatible)
+    match = re.fullmatch(rb"(2\.[0-9]+\.[0-9]+) \(Claude Code\)", banner)
+    require(match, incompatible)
+    version = match[1].decode()
+    login = "Sign in to Claude Code with a confirmed first-party account and workspace."
+    auth = claude_command(cli, ["auth", "status", "--json"], directory, deadline, login)
+    user, workspace = auth.get("email"), auth.get("orgId")
+    require(auth.get("loggedIn") is True and auth.get("authMethod") == "claude.ai"
+            and auth.get("apiProvider") == "firstParty" and workspace == auth.get("storedLoginOrganizationUuid")
+            and all(type(v) is str and v.strip() == v and v and v.isprintable() for v in (user, workspace)), login)
+    return version, sealed(key, "claude-issue-v1", version, user, workspace, model)
+
+
+def claude_measure(cli, directory, deadline, model):
+    session = str(uuid.uuid4())
+    args = [*CLAUDE_FLAGS, "--model", model, "--session-id", session]
+    result = claude_command(cli, args, directory, deadline,
+                            "Check Claude Code print-mode compatibility, model authorization and available capacity.",
+                            QUALIFY_PROMPT.encode())
+    require(result.get("type") == "result" and result.get("subtype") == "success"
+            and result.get("is_error") is False and result.get("stop_reason") == "end_turn"
+            and result.get("session_id") == session and result.get("permission_denials") == []
+            and type(result.get("num_turns")) is int and result["num_turns"] == 1,
+            "Claude Code did not complete one authorized no-tools turn. Check permissions and capacity.")
+    models, usage = result.get("modelUsage"), result.get("usage")
+    require(type(models) is dict and set(models) == {model} and type(models[model]) is dict
+            and models[model].get("provider") == "firstParty" and type(usage) is dict,
+            "Confirm the exact Claude Code model and first-party usage reporting.")
+    counts = {}
+    for field, name in (("input_tokens", "inputTokens"), ("output_tokens", "outputTokens"),
+                        ("cache_read_input_tokens", "cacheReadInputTokens"),
+                        ("cache_creation_input_tokens", "cacheCreationInputTokens")):
+        count = usage.get(field)
+        require(type(count) is int and count >= 0 and type(models[model].get(name)) is int
+                and models[model][name] == count, "Claude Code returned incomplete or inconsistent usage.")
+        counts[field] = count
+    require(counts["input_tokens"] and counts["output_tokens"], "Claude Code returned no measured usage.")
+    return counts
+
+
+def start_claude_issue(root, issue, model):
+    """Bind one issue request to an isolated turn or an authenticated compatibility hit."""
+    import shutil
+
+    require(re.fullmatch(r"[1-9][0-9]{0,17}", issue), "Supply a positive issue number.")
+    require(model and re.fullmatch(r"claude-[a-z]+-[0-9]+(?:-[0-9]+)*", model),
+            "Use the exact active Claude Code model ID.")
+    require(not any(os.environ.get(k) for k in ("CLAUDE_CONFIG_DIR", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
+            "ANTHROPIC_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX",
+            "CLAUDE_CODE_USE_FOUNDRY")), "Use the default signed-in Claude Code account and workspace.")
+    cli = shutil.which("claude")
+    require(cli and Path(cli).is_absolute() and all(
+        not Path(cli).resolve().is_relative_to(tree) and not Path(cli).is_relative_to(tree)
+        for tree in history.worktree_roots(root)), "Select a trusted Claude Code executable outside the checkout.")
+    binary = identity(cli)
+    branch = history.git(root, "symbolic-ref", "--short", "HEAD").decode().strip()
+    project = at_checkout(root, branch)
+    parent = qualification_root().parent
+    require(outside_git(parent.parent), "Keep qualification state outside Git checkouts.")
+    parent.mkdir(mode=0o700, exist_ok=True)
+    insist(parent.resolve() == parent and parent.stat().st_uid == os.getuid()
+           and not parent.stat().st_mode & 0o022 and outside_git(parent))
+    state = Path(tempfile.mkdtemp(prefix="issue-start-", dir=parent))
+    row = dict(driver="claude", issue=issue, branch=branch, model=model, purpose="qualification",
+               status="pending", charge="startup", reviews=0)
+    save(state, row)
+    deadline = time.monotonic() + 120
+    try:
+        with tempfile.TemporaryDirectory(dir=state) as directory:
+            route = dict(repo=root, state=state, trace_root=directory)
+            with private_store(route, deadline) as store:
+                version, combo = claude_identity(cli, directory, deadline, store.key, model)
+                row.update(version=version)
+                store.combo = "claude-" + combo
+                binding = sealed(store.key, "claude-no-tools-v1", combo, list(map(str, binary)),
+                                 CLAUDE_FLAGS, QUALIFY_PROMPT)
+                with store.lock(deadline):
+                    body = store.load()
+                    if body is not None:
+                        proof = json.loads(body, object_pairs_hook=proof_object)
+                        tag = read_digest(proof.pop("tag"))
+                        insist(hmac.compare_digest(tag, sealed(store.key, "record", proof))
+                               and proof["combo"] == combo)
+                    if body is None or proof["binding"] != binding:
+                        at_checkout(root, branch, project)
+                        insist(identity(cli) == binary and claude_identity(
+                            cli, directory, deadline, store.key, model) == (version, combo), "identity")
+                        row.update(charge="turn")
+                        save(state, row)
+                        row.update(usage=claude_measure(cli, directory, deadline, model))
+                    at_checkout(root, branch, project)
+                    insist(identity(cli) == binary and claude_identity(
+                        cli, directory, deadline, store.key, model) == (version, combo), "identity")
+                    store.current()
+                    if "usage" in row:
+                        store.commit(dict(combo=combo, binding=binding, usage=row["usage"]))
+                        outcome = "performed"
+                    else:
+                        outcome = "reused"
+        row.update(status=outcome)
+        return dict(qualification=outcome, version=version, model=model)
+    finally:
+        if row["status"] == "pending":
+            row.update(status="blocked")
+        save(state, row)
+
+
 def start_evidence_issue(root, issue, model=None):
     """Authorize one no-edit measurement for this issue only. Never start work."""
     import shutil

@@ -1,5 +1,22 @@
 {
   "rows": {
+    "ecac258a83259af7f7bc2d5ac6b6bffe15a2e9d1b50e9d463d9f7be1621a8b9b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 273. Base d7ab0289 rejected every non-Codex driver at evidence_issue line 639. Require an explicit driver and admit Claude Code through its own qualification path. Replay both builds. Exercise test_evidence_issue_claude_upgrade and test_evidence_issue_blocked.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "48bca91f477add9ce6651538ae253d8140c6087a39b0d444790e4d587679a014": {
       "base": {
         "argv": [

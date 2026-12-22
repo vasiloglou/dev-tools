@@ -1984,3 +1984,135 @@ def test_evidence_issue_invalidates_inventory(case, evidence_start):
     assert code == 0 and "performed" in output
     assert "reused" in evidence_start()[1]
     assert len(case.events("turn/start")) == 2
+
+
+@pytest.fixture
+def claude_issue(case, supervised, evidence_start, monkeypatch):
+    """Use the installed entry and isolate only the Claude Code process boundary."""
+    import shlex
+    import subprocess
+
+    skills, _ = supervised
+    commands = []
+    for entry in ("handle-issue", "start-milestone"):
+        body = (skills / entry / "SKILL.md").read_text()
+        line, = [line for line in body.splitlines() if "--driver claude --evidence-issue" in line]
+        commands.append(shlex.split(line.replace("${CLAUDE_PLUGIN_ROOT}", str(skills.parent))))
+    assert commands[0] == commands[1]
+    assert commands[0][:4] == [str(skills.parent / "bin/dvt-python"), "-E", "-s",
+                              str(skills / "coders/scripts/coders_tool.py")]
+    assert commands[0][4:] == ["versions", "--driver", "claude", "--evidence-issue", "ISSUE", "--model", "MODEL"]
+    cli = case.base / "claude"
+    cli.write_text("#!/bin/sh\nexit 1\n")
+    cli.chmod(0o700)
+    case.banner = "2.1.348 (Claude Code)"
+    case.login = dict(loggedIn=True, authMethod="claude.ai", apiProvider="firstParty", email=case.account,
+                      orgId=PRIVATE, storedLoginOrganizationUuid=PRIVATE)
+    case.turns = case.base / "measurements"
+    run = subprocess.run
+
+    def launch(args, **kwargs):
+        if args[0] != str(cli):
+            return run(args, **kwargs)
+        assert "CONTROLLER_FIXTURE_SECRET" not in kwargs["env"]
+        assert not list(Path(kwargs["cwd"]).iterdir())
+        if args[1:] == ["--version"]:
+            return subprocess.CompletedProcess(args, 0, case.banner.encode())
+        if args[1:] == ["auth", "status", "--json"]:
+            return subprocess.CompletedProcess(args, 0, json.dumps(case.login).encode())
+        assert kwargs["input"] == b"Reply ready without editing."
+        assert args[args.index("--tools") + 1] == "" and "--safe-mode" in args and "--restricted" in args
+        assert "--no-session-persistence" in args and args[args.index("--max-turns") + 1] == "1"
+        with case.turns.open("a") as log:
+            print("turn", file=log)
+        model = args[args.index("--model") + 1]
+        session = args[args.index("--session-id") + 1]
+        usage = dict(input_tokens=3, output_tokens=4, cache_creation_input_tokens=10, cache_read_input_tokens=0)
+        measured = dict(inputTokens=3, outputTokens=4, cacheCreationInputTokens=10, cacheReadInputTokens=0,
+                        provider="firstParty")
+        answer = dict(type="result", subtype="success", is_error=False, session_id=session, num_turns=1,
+                      stop_reason="end_turn", permission_denials=[], usage=usage, modelUsage={model: measured})
+        if case.fault == "capacity":
+            return subprocess.CompletedProcess(args, 1, PRIVATE.encode())
+        if case.fault == "drift":
+            case.login.update(email="other@invalid")
+        if case.fault == "mismatch":
+            measured.update(outputTokens=0)
+        if isinstance(case.fault, dict):
+            answer.update(case.fault)
+        return subprocess.CompletedProcess(args, 0, json.dumps(answer).encode())
+
+    monkeypatch.setattr(subprocess, "run", launch)
+
+    def start(model="claude-sonnet-5-5"):
+        return evidence_start("273", "--model", model, driver="claude")
+
+    return start
+
+
+def test_evidence_issue_claude_upgrade(case, claude_issue, monkeypatch, evidence_start):
+    assert "performed" in claude_issue()[1]
+    monkeypatch.chdir(case.a)
+    assert "reused" in claude_issue()[1]
+    case.banner = "2.1.354 (Claude Code)"
+    assert "performed" in claude_issue()[1]
+    monkeypatch.chdir(case.b)
+    assert "reused" in claude_issue()[1]
+    assert case.turns.read_text().splitlines() == ["turn"] * 2
+    rows = [json.loads(p.read_bytes()) for p in case.base.glob("issue-start-*/controller.json")]
+    assert sorted(r["charge"] for r in rows) == ["startup", "startup", "turn", "turn"]
+    assert all((r["charge"] == "turn") == ("usage" in r) for r in rows)
+    assert "performed" in evidence_start()[1]
+    assert "reused" in claude_issue()[1]
+    assert len(case.events("turn/start")) == 1
+    case.login.update(email="other@invalid")
+    assert "performed" in claude_issue()[1]
+    case.login.update(orgId="other", storedLoginOrganizationUuid="other")
+    assert "performed" in claude_issue()[1]
+    assert "performed" in claude_issue("claude-opus-5-5")[1]
+    assert len(case.turns.read_text().splitlines()) == 5
+    for path in (case.base / "proofs").glob("claude-*.json"):
+        case.verify_private(path.read_text())
+    assert case.target.read_text() == ORIGINAL
+
+
+def test_evidence_issue_claude_blocked(case, claude_issue, monkeypatch):
+    assert claude_issue("sonnet")[0] == 1
+    case.login.update(loggedIn=False)
+    assert "workspace" in claude_issue()[1]
+    case.login.update(loggedIn=True)
+    case.banner = "unknown"
+    assert "compatible" in claude_issue()[1]
+    case.banner = "2.1.354 (Claude Code)"
+    with monkeypatch.context() as env:
+        env.setenv("ANTHROPIC_API_KEY", PRIVATE)
+        assert claude_issue()[0] == 1
+    assert not case.turns.exists()
+    for case.fault in ("capacity", "mismatch", "drift", dict(is_error=True), dict(num_turns=2),
+                       dict(session_id="wrong"), dict(usage={}), dict(modelUsage={}), dict(stop_reason="max_tokens")):
+        code, message = claude_issue()
+        assert code == 1 and "blocked" in message
+        assert not list((case.base / "proofs").glob("*.head"))
+    case.fault = ""
+    assert "performed" in claude_issue()[1]
+    proof, = (case.base / "proofs").glob("*.json")
+    proof.write_text("{}")
+    assert claude_issue()[0] == 1
+    assert len(case.turns.read_text().splitlines()) == 10
+
+
+def test_evidence_issue_claude_concurrent(case, claude_issue):
+    ctx = multiprocessing.get_context("fork")
+    barrier = ctx.Barrier(2)
+
+    def begin():
+        barrier.wait(timeout=10)
+        assert claude_issue()[0] == 0
+
+    jobs = [ctx.Process(target=child_check, args=(begin,)) for _ in range(2)]
+    for job in jobs:
+        job.start()
+    for job in jobs:
+        job.join(35)
+        assert job.exitcode == 0
+    assert case.turns.read_text().splitlines() == ["turn"]
