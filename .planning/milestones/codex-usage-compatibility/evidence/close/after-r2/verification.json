@@ -1,0 +1,176 @@
+{
+  "head": "da68ac78d72c7875149f875e44aabd0b59d534c6",
+  "approval_sha256": "4636ecc0581e15ce9346e29a3140b4dea94631845a5de93b4295a21a0c6766e7",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py -k inspect_codex_protocol",
+      "exit": 0,
+      "output": "85 passed, 193 deselected in 53.44s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py",
+      "exit": 0,
+      "output": "278 passed in 238.41s (0:03:58)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py tests/test_process_roadmap_dispatch.py tests/test_usage_journey.py",
+      "exit": 0,
+      "output": "266 passed in 253.72s (0:04:13)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base $(git merge-base origin/main HEAD)",
+      "exit": 0,
+      "output": "No output"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "enforced cumulative: 1 obligations, 0 missing / 22 commits checked"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py::test_codex_route_identity",
+      "exit": 0,
+      "output": "9 passed in 7.28s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py::test_codex_usage_evidence",
+      "exit": 0,
+      "output": "29 passed in 40.56s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_progress.py::test_codex_compatibility_diagnostics",
+      "exit": 0,
+      "output": "7 passed in 15.18s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py::test_codex_protocol_exports",
+      "exit": 0,
+      "output": "2 passed in 3.15s"
+    }
+  ],
+  "slow": {
+    "command": "bash devtools/ci_local.sh parity",
+    "trigger": "Focused paired installation check on beast-3 at phase verification and close",
+    "reason": "Both plugins ship the controller and supervisor guidance"
+  },
+  "round": 2,
+  "after_review": true,
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Build a single map of required string tags to branches in project. Reuse resolve_shape, options and properties. No new model operation or runtime dependency."
+  },
+  "sweep": {
+    "- Close sweep. What evidence distinguishes configuration drift from a protocol mismatch?": {
+      "answer": "O1 and O2 change the schema at the same CLI version and refuse before a server starts. O4 and the downstream preflight cases vary effective flags, registrations or capabilities after a compatible probe. Order alone has no effect. Only confirmed configuration drift can trigger one authorized retry with capacity. The two historical inventory refusals do not establish their cause."
+    },
+    "- Close sweep. Which protocol checks ran on real executables and which versions have measured turn evidence?": {
+      "answer": "Both installed copies invoked only --version and the experimental schema export with 0.177.4 and 0.179.0 on beast-3. See evidence/close/after-r2/observations.json for four results and independent call counts. The O3 tests exercise synthetic qualification and edits. Only 0.177.4 has earlier live evidence in unattended-phase-progress/evidence/phase-2/pilot.md. The owner excepted the development driver capture for phase 1. No live qualification here."
+    },
+    "- F6, owner at the next controller milestone. Should the contract tables become finer model observations and the temporary directory policy be generalized? The three approved operations and the private probe boundary limit this phase.": {
+      "deferred": "Both binary checks now call require_stable. Moving the host contract tables into the model and generalizing the private temporary directory would change the three-operation design approved at ddbeaab2. See phase-1-r1 F6.",
+      "owner": "dev-tools owner",
+      "target": "Next controller milestone, design review before the spec gate"
+    },
+    "- cost-source, next planning decision or close. Why did source add 4918 lines against 635, and how can we narrow the next addition?": {
+      "answer": "The 82e30640 to f74aa1af comparison in evidence/phase-1/cost.json includes 1,700 lines of reach evidence and 1,482 lines of roadmap dispatch, roadmap and worker code alone. Against frozen 80cd27ce the controller adds 603 lines. Freeze the integration base before the next estimate and separate generated inventory from handwritten changes."
+    },
+    "- cost-tests, next planning decision or close. Why did tests add 2232 lines against 610, and how can we narrow the next addition?": {
+      "answer": "The original comparison includes 1,443 lines in test_process_roadmap.py alone. The six Python test files in git diff --numstat 80cd27ce..2419a866 add 543 lines. Estimate against the integrated parent and count imported tests separately. See evidence/phase-1/cost.json and record 002."
+    },
+    "What evidence distinguishes configuration drift from a protocol mismatch?": {
+      "answer": "O1 and O2 change the schema at the same CLI version and refuse before a server starts. O4 and the downstream preflight cases vary effective flags, registrations or capabilities after a compatible probe. Order alone has no effect. Only confirmed configuration drift can trigger one authorized retry with capacity. The two historical inventory refusals do not establish their cause."
+    },
+    "Which protocol checks ran on real executables and which versions have measured turn evidence?": {
+      "answer": "Both installed copies invoked only --version and the experimental schema export with 0.177.4 and 0.179.0 on beast-3. See evidence/close/after-r2/observations.json for four results and independent call counts. The O3 tests exercise synthetic qualification and edits. Only 0.177.4 has earlier live evidence in unattended-phase-progress/evidence/phase-2/pilot.md. The owner excepted the development driver capture for phase 1. No live qualification here."
+    }
+  },
+  "supplementary_controls": {
+    "previous": "evidence/close/controls.json at 94acf018",
+    "previous_mismatches": 4,
+    "current_mismatches": 0,
+    "installed": [
+      {
+        "side": "dvtp",
+        "variation": "baseline",
+        "expected": 0,
+        "exit": 0,
+        "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+        "stderr": ""
+      },
+      {
+        "side": "dvtp",
+        "variation": "request-limit",
+        "expected": 1,
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Missing or incompatible Codex capability.\n"
+      },
+      {
+        "side": "dvtp",
+        "variation": "tool-result",
+        "expected": 1,
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Missing or incompatible Codex capability.\n"
+      },
+      {
+        "side": "dvtp",
+        "variation": "pagination",
+        "expected": 1,
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Missing or incompatible Codex capability.\n"
+      },
+      {
+        "side": "dvtm",
+        "variation": "baseline",
+        "expected": 0,
+        "exit": 0,
+        "stdout": "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.\n",
+        "stderr": ""
+      },
+      {
+        "side": "dvtm",
+        "variation": "request-limit",
+        "expected": 1,
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Missing or incompatible Codex capability.\n"
+      },
+      {
+        "side": "dvtm",
+        "variation": "tool-result",
+        "expected": 1,
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Missing or incompatible Codex capability.\n"
+      },
+      {
+        "side": "dvtm",
+        "variation": "pagination",
+        "expected": 1,
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Missing or incompatible Codex capability.\n"
+      }
+    ],
+    "dispatch": "3 passed in 1.13s",
+    "follow_up": "2 passed in 0.56s",
+    "regression": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_controller.py -k 'inspect_codex_protocol_close or probe_runtime_prefix' --tb=short",
+      "exit": 0,
+      "output": "36 passed, 242 deselected in 14.03s"
+    },
+    "parity": {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=bc7c31a220cde795b15b483fbaccea8033dff91df17d52ebcc78eeb2e8780d6b"
+    },
+    "evidence": "evidence/close/after-r2/observations.json"
+  }
+}
