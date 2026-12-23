@@ -1,5 +1,226 @@
 {
   "rows": {
+    "beec068cb2ff7936f752f6134565ae16be72a723a28625871f30900d46e4b8fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 build_snapshot at base line 1355. Keep path validation and launch scope checks before importing traces. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3003c360e80acaa1c652857bd3a6a7443a8d4fff603dcaec2f012f15237ea8c3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 build_snapshot at base line 1403. Keep launch reconciliation after collecting file-specific diagnostics. A Claude file needs a verified project row at any date to contribute malformed row counts. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a3a5e3edc5e608d5382018c7ad8c356621f91d15f3044ae7bc22761cb88fa754": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 244. Limit the prefix scan to delegated Claude traces. Mixed driver transcripts must reach row-level scoping. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e1eeca4924b966d5421833ca33591e741861e88cbe8eb56a6cf0d5e748a0d00a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 246. Keep the first-cwd search for delegated traces. Driver capture and import now scan all rows. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "59f64e4969a837e3dd866bcd503ace7f41e59896cf1831c657df3b86d4635f8e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 247. Keep decoding the first available cwd for child validation. Driver scope comes from each row. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5d5b49280a463faaebf9259dc16d6f2d7325caa7f430e03c6a7f86c278566bd3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 249. Keep skipping malformed prefix candidates during child validation. The shared row decoder still counts malformed rows. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6fd3a69fb837e5dc5529325c5d5a21b882b3dd0a2d07c0da30f6d25d9f37f1ec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 251. Preserve the first-cwd refusal for delegated traces. A foreign user row no longer hides later driver usage. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5bce9145c493d2b8f6bf4026285bd5cf3aa36b8e0d5184bf26e04f11d08b0854": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 252. Retain the early return for an unconfirmed child. Only delegated traces enter this branch. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b68c6730239a621fb3f903e19bcfcdb9762ad91ec081427c86eb8ba2ae4f4d4c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 253. Preserve the unconfirmed_child counter. The enclosing guard now checks native_session. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fe946a8b121a30e54308f2fd33d033a7e1727835ae38535401eb7beff25aff45": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 260. Use the existing full read for ordinary Claude transcripts as well as Codex. The mixed-worktree regression exercises this path. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4f54229bb152830b145f9b0b0cdbd700eccee10503400e87e0faee7d68678f95": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 276. Keep the shared row decoder unchanged. It now sees later rows after a foreign first cwd. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "90629c6a10c85303feb5442f473a8375881efb08d04a72267504d28b591e56c5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 read_file at base line 320. Retain both usage adapters. The linked-worktree regression measures 40 fresh input tokens and excludes 900. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a90a6c38d0c584d2485aa9ba35844e7cff326b30056e662938cc504baff49e3a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#285 scope at base line 93. Unresolvable directories cannot establish project ownership, including malformed path values in out-of-window rows. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b9ade58d7e66fc0809d21ccfc3995beab9b9b7d0ebb5b0914a89c4a686f81002": {
       "base": {
         "argv": [

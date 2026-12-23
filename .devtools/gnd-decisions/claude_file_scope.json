@@ -1,0 +1,27 @@
+{
+  "consumer": "devtools/build_plugins.py:claude_file_scope",
+  "when": {
+    "delegated": true
+  },
+  "rule": {
+    "id": "claude_file_scope",
+    "type": "guarded",
+    "remedy": "delegated=true",
+    "antecedent": [
+      {
+        "fact_type": "request",
+        "bind": {
+          "subject": "$subject"
+        }
+      }
+    ],
+    "consequent": {
+      "atom": {
+        "fact_type": "delegated",
+        "bind": {
+          "subject": "$subject"
+        }
+      }
+    }
+  }
+}

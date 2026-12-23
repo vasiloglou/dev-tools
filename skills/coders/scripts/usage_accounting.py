@@ -17,6 +17,11 @@ import sys
 import tempfile
 
 HARNESSES = ("codex", "claude")
+# Generated Claude scope tables (delegated, matched)
+# 89f0840207766ea3bf2ccfe3f91cfee03245db2c48b7d9c8bd5cd959bf87c477
+CLAUDE_FILE_SCOPE = {False: False, True: True}
+CLAUDE_IMPORT_DIAGNOSTICS = {False: False, True: True}
+# End Claude scope tables
 BUCKETS = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
 WRITERS = {"agy": "agy-step-v1", "codex": "0.174.0-alpha.17", "claude": "2.1.334"}
 SHA = re.compile(r"[0-9a-f]{64}")
@@ -89,7 +94,7 @@ def scope(cwd, roots, mappings, checksum=None):
         return None
     try:
         recorded = Path(cwd).resolve()
-    except (OSError, RuntimeError):
+    except (OSError, RuntimeError, ValueError):
         return None
     if any(recorded.is_relative_to(root) for root in roots) and git_owner(recorded) in roots:
         return "worktree"
@@ -218,7 +223,7 @@ def normalized(harness, observation, at, basis):
 
 
 def read_file(harness, path, roots, mappings, start, end, issues, *, window_fingerprint=False,
-              native_session=None, native_turn=None, partial=False):
+              native_session=None, native_turn=None, partial=False, project_import=False):
     observations = []
     metadata = {}
     try:
@@ -240,7 +245,9 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
                     if unresolved_local_scope(metadata.get("cwd"), roots):
                         issues["unresolved_scope_files"] += 1
                     return None, observations
-            if harness == "claude":
+            # Only a delegated trace needs file-level child corroboration. Ordinary
+            # Claude transcripts can span checkouts, so scope each row below.
+            if harness == "claude" and CLAUDE_FILE_SCOPE[native_session is not None]:
                 prefix = [first]
                 for line in stream:
                     try:
@@ -249,8 +256,7 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
                         candidate = None
                     if candidate:
                         if not (scope(candidate, roots, mappings) or unresolved_local_scope(candidate, roots)):
-                            if native_session is not None:
-                                issues["unconfirmed_child"] += 1
+                            issues["unconfirmed_child"] += 1
                             return None, observations
                         prefix.append(line)
                         break
@@ -266,6 +272,9 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
     # only the project rows in its window and the Codex session metadata.
     bounded = sha256(first if harness == "codex" else b"") if window_fingerprint else None
     matched_activity = False
+    importing_claude = project_import and harness == "claude"
+    project_file = False
+    malformed = 0
     other_turn = False
     had_snapshot = had_native = False
     codex_basis = scope(metadata.get("cwd"), roots, mappings, checksum)
@@ -275,9 +284,17 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
         try:
             row = decode(line)
         except (ValueError, UnicodeError):
-            issues["malformed_rows"] += 1
+            if importing_claude:
+                malformed += 1
+            else:
+                issues["malformed_rows"] += 1
             continue
         at = wanted_time(row.get("timestamp"), start, end)
+        # A broken line has no reliable timestamp. Establish file ownership
+        # independently of the activity window, using the same verified scope.
+        if harness == "claude" and (at or (importing_claude and not project_file)):
+            basis = scope(row.get("cwd"), roots, mappings, checksum)
+            project_file |= basis is not None
         if not at:
             continue
         if harness == "codex":
@@ -289,7 +306,6 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
             relevant = row.get("type") == "token_usage_record"
             had_native |= relevant
         else:
-            basis = scope(row.get("cwd"), roots, mappings, checksum)
             relevant = row.get("type") == "assistant"
         turn = None
         if harness == "codex" and relevant:
@@ -333,6 +349,8 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
                 if isinstance(turn, str) and turn:
                     item["turn"] = digest(harness + ":" + turn)
             observations.append(item)
+    if malformed and CLAUDE_IMPORT_DIAGNOSTICS[project_file]:
+        issues["malformed_rows"] += malformed
     if other_turn and not matched_activity:
         issues["unconfirmed_child"] += 1
     if had_snapshot and not had_native:
@@ -1372,7 +1390,7 @@ def build_snapshot(args, *, window_fingerprints=False):
         source_issues = Counter()
         for path in source_paths(harness, root, roots, mappings):
             fingerprint, observed = read_file(harness, path, roots, mappings, args.start, args.end, source_issues,
-                                              window_fingerprint=window_fingerprints,
+                                              window_fingerprint=window_fingerprints, project_import=True,
                                               partial=bool(delegated or launch))
             if fingerprint:
                 manifest.add(fingerprint)

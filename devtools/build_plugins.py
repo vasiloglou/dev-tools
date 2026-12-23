@@ -30,13 +30,16 @@ if sys.version_info < (3, 11):  # toolchain minimum
 
 
 import argparse
+from contextlib import chdir
 import hashlib
 import io
 import json
 import re
 import subprocess
 from pathlib import Path
+from types import ModuleType
 from typing import NamedTuple
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "plugins"
@@ -304,6 +307,66 @@ GND_CONSUMERS = (
 )
 
 
+def claude_file_scope(delegated: bool) -> bool:
+    """Does a Claude trace require file-level child corroboration?"""
+    from rules_check import decide
+    return decide("claude_file_scope", delegated=delegated)
+
+
+def claude_import_diagnostics(matched: bool) -> bool:
+    """Can this Claude file contribute malformed rows to a project import?"""
+    from rules_check import decide
+    return decide("claude_import_diagnostics", matched=matched)
+
+
+RULES_CHECK = ROOT / "skills/components/scripts/rules_check.py"
+
+
+def claude_scope_tables(evaluator: bytes | None = None) -> dict[str, dict[bool, bool]]:
+    """Compile both GND guards for the standalone reader, which runs without GND."""
+    # Use the exact source about to ship, even on a pin change or a second
+    # build in the same process with a different rules_check already loaded.
+    module = ModuleType("rules_check")
+    module.__file__ = str(RULES_CHECK)
+    source = RULES_CHECK.read_bytes() if evaluator is None else evaluator
+    with chdir(ROOT), patch.dict(sys.modules, rules_check=module):
+        exec(compile(source, module.__file__, "exec"), module.__dict__)
+        return {
+            "CLAUDE_FILE_SCOPE": {flag: claude_file_scope(flag) for flag in (False, True)},
+            "CLAUDE_IMPORT_DIAGNOSTICS": {flag: claude_import_diagnostics(flag) for flag in (False, True)},
+        }
+
+
+def claude_scope_output(reader: Path, evaluator: bytes) -> bytes:
+    """Bind the compiled block to both rules and the evaluator with its GND pin."""
+    raw = reader.read_bytes()
+    folder = ROOT / ".devtools/gnd-decisions"
+    # Source-only exports and the reachability replay omit repository policy.
+    if not (ROOT / ".devtools").exists():
+        return raw
+    models = {}
+    for name in ("claude_file_scope", "claude_import_diagnostics"):
+        path = folder / (name + ".json")
+        if path.resolve() != path:
+            raise ValueError(f"expected regular Claude scope rule: {path}")
+        models[name] = json_object(path.read_bytes())
+    start = "# Generated Claude scope tables (delegated, matched)\n"
+    end = "# End Claude scope tables\n"
+    text = raw.decode("utf-8")
+    if text.count(start) != 1 or text.count(end) != 1 or text.index(start) >= text.index(end):
+        raise ValueError(f"{reader}: expected one Claude scope block")
+    before, _, tail = text.partition(start)
+    block, _, after = tail.partition(end)
+    stamp, _, body = block.partition("\n")
+    inputs = dict(models=models, evaluator=hashlib.sha256(evaluator).hexdigest())
+    if stamp == "# " + fingerprint(dict(inputs=inputs, tables=body)):
+        return raw
+    tables = claude_scope_tables(evaluator)
+    body = "".join(f"{key} = {value!r}\n" for key, value in tables.items())
+    stamp = "# " + fingerprint(dict(inputs=inputs, tables=body))
+    return (before + start + stamp + "\n" + body + end + after).encode("utf-8")
+
+
 def toolchain_outputs() -> dict[Path, bytes]:
     declaration = ROOT / "devtools/toolchain.json"
     shipped_declaration = ROOT / "skills/commit-checks/references/toolchain.json"
@@ -335,6 +398,8 @@ def toolchain_outputs() -> dict[Path, bytes]:
         if not count:
             raise SystemExit(f"{name}: no materialized GND revision")
         out[path] = rendered.encode("utf-8")
+    reader = ROOT / "skills/coders/scripts/usage_accounting.py"
+    out[reader] = claude_scope_output(reader, out[RULES_CHECK])
     return out
 
 
