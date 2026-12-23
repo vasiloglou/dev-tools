@@ -7281,6 +7281,41 @@ None needed for a Git observation.
         return successor
 
 
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_plugin_activation(tmp_path, side, workflow):
+    p = ProgressProject(tmp_path, side, workflow)
+    tool = p.plugin / "skills/process-phase/scripts/phase_tool.py"
+    version = json.loads((p.plugin / ".claude-plugin/plugin.json").read_text())["version"]
+    selected = f"{side}@{version}"
+
+    def invoke(pin, *args, code=0):
+        result = subprocess.run([p.plugin / "bin/dvt-python", tool, "--format", "json",
+                                 "--expect-plugin", pin, *args], cwd=p.root, env=p.env,
+                                capture_output=True, text=True)
+        assert result.returncode == code, (result.stdout, result.stderr)
+        reply = json.loads(result.stdout)
+        if code:
+            assert reply["error"]["code"] == "PLUGIN_MISMATCH"
+        else:
+            assert reply["ok"] and reply["plugin"] == selected
+
+    if workflow == "phase":
+        setup = ["setup", "--base-branch", "main"]
+        invoke(side + "@0.0.0", *setup, code=2)
+        assert not (p.planning / "STATE.md").exists()
+        invoke(selected, *setup)
+        status = ["status", "--brief"]
+    else:
+        p.prepare()
+        status = ["milestone", "status", "--name", "reader", "--phase", "phase-1", "--harness", "codex"]
+    invoke(selected, *status)
+    other = "dvtp" if side == "dvtm" else "dvtm"
+    invoke(f"{other}@{version}", *status, code=2)
+    tool.write_text(tool.read_text() + "\n# mixed installation\n")
+    invoke(selected, *status, code=2)
+
+
 @pytest.fixture(params=["dvtp", "dvtm"])
 def native_progress(tmp_path, request):
     return ProgressProject(tmp_path, request.param, "milestone")

@@ -49,6 +49,13 @@ contract belongs to the installed milestone phase guide. Its `milestone
 wave-start` reads a committed spec and checkpoint. Keep the following
 roadmap commands, trial registrations and approvals with their own history.
 
+For an explicit plugin upgrade, finish in-flight commands on their original
+release. At the next compatible boundary use the selected root for the launcher,
+instructions and phase tool. Pass `--expect-plugin PROVIDER@VERSION` before
+the phase command, including on resume. Confirm a real status or work command
+returns `ok: true` and the requested `plugin` before reporting activation.
+Keep embedded project verifiers pinned and report any compatibility hold.
+
 ## Optional installed completion checks
 
 At entry and resume, read `phase_tool.py status --phase NN --format json`.
