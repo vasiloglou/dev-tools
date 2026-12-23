@@ -37,7 +37,9 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from types import ModuleType
 from typing import NamedTuple
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "plugins"
@@ -317,21 +319,26 @@ def claude_import_diagnostics(matched: bool) -> bool:
     return decide("claude_import_diagnostics", matched=matched)
 
 
-def claude_scope_tables() -> dict[str, dict[bool, bool]]:
+RULES_CHECK = ROOT / "skills/components/scripts/rules_check.py"
+
+
+def claude_scope_tables(evaluator: bytes | None = None) -> dict[str, dict[bool, bool]]:
     """Compile both GND guards for the standalone reader, which runs without GND."""
-    with chdir(ROOT):
-        sys.path.insert(0, str(ROOT / "skills/components/scripts"))
-        try:
-            return {
-                "CLAUDE_FILE_SCOPE": {flag: claude_file_scope(flag) for flag in (False, True)},
-                "CLAUDE_IMPORT_DIAGNOSTICS": {flag: claude_import_diagnostics(flag) for flag in (False, True)},
-            }
-        finally:
-            sys.path.pop(0)
+    # Use the exact source about to ship, even on a pin change or a second
+    # build in the same process with a different rules_check already loaded.
+    module = ModuleType("rules_check")
+    module.__file__ = str(RULES_CHECK)
+    source = RULES_CHECK.read_bytes() if evaluator is None else evaluator
+    with chdir(ROOT), patch.dict(sys.modules, rules_check=module):
+        exec(compile(source, module.__file__, "exec"), module.__dict__)
+        return {
+            "CLAUDE_FILE_SCOPE": {flag: claude_file_scope(flag) for flag in (False, True)},
+            "CLAUDE_IMPORT_DIAGNOSTICS": {flag: claude_import_diagnostics(flag) for flag in (False, True)},
+        }
 
 
-def claude_scope_output(reader: Path) -> bytes:
-    """Bind the compiled block to its two rules. Clean builds need no GND installation."""
+def claude_scope_output(reader: Path, evaluator: bytes) -> bytes:
+    """Bind the compiled block to both rules and the evaluator with its GND pin."""
     raw = reader.read_bytes()
     folder = ROOT / ".devtools/gnd-decisions"
     # Source-only exports and the reachability replay omit repository policy.
@@ -351,11 +358,12 @@ def claude_scope_output(reader: Path) -> bytes:
     before, _, tail = text.partition(start)
     block, _, after = tail.partition(end)
     stamp, _, body = block.partition("\n")
-    if stamp == "# " + fingerprint(dict(models=models, tables=body)):
+    inputs = dict(models=models, evaluator=hashlib.sha256(evaluator).hexdigest())
+    if stamp == "# " + fingerprint(dict(inputs=inputs, tables=body)):
         return raw
-    tables = claude_scope_tables()
+    tables = claude_scope_tables(evaluator)
     body = "".join(f"{key} = {value!r}\n" for key, value in tables.items())
-    stamp = "# " + fingerprint(dict(models=models, tables=body))
+    stamp = "# " + fingerprint(dict(inputs=inputs, tables=body))
     return (before + start + stamp + "\n" + body + end + after).encode("utf-8")
 
 
@@ -369,8 +377,6 @@ def toolchain_outputs() -> dict[Path, bytes]:
     if not re.fullmatch(r"[0-9a-f]{40}", revision) or settings["requires-python"] != ">=3.11":
         raise SystemExit("toolchain.json needs a full GND commit and requires-python >=3.11")
     out = {shipped_declaration: declaration.read_bytes()}
-    reader = ROOT / "skills/coders/scripts/usage_accounting.py"
-    out[reader] = claude_scope_output(reader)
     shipped_launcher = ROOT / "skills/commit-checks/hooks/dvt-python"
     launcher = ROOT / "devtools/dvt-python"
     if not launcher.is_file():
@@ -392,6 +398,8 @@ def toolchain_outputs() -> dict[Path, bytes]:
         if not count:
             raise SystemExit(f"{name}: no materialized GND revision")
         out[path] = rendered.encode("utf-8")
+    reader = ROOT / "skills/coders/scripts/usage_accounting.py"
+    out[reader] = claude_scope_output(reader, out[RULES_CHECK])
     return out
 
 
