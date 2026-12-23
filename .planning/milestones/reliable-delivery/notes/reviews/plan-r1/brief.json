@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-23T07:48:45.484040+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reliable-delivery-plan.md",
+      "sha256": "83ad4702d242623f38b12084877a0710f96d0c33c8387a0b8ea17420fb038eb6"
+    }
+  ],
+  "head": "64847da17b110523462d3e01660abf8e256703a2",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can this milestone deliver and demonstrate its stated first result and four phase outcomes on the committed baseline while preserving the three holds? Review feasibility, safety, obligation coverage, dependency order, acceptance criteria, authority and the simplest design that meets the same requirements. Separate defects in the plan from details legitimately left to a phase spec. Verify the plan digest. You may inspect relevant tracked public project sources at the brief's commit with read-only tools. Do not run project code, builds, tests, or checks on this Mac. Do not inspect unrelated files, local-only records, private data, settings outside tracked project files, or other worktrees. Do not use the network, delegate, edit files or create temporary files. Identify evidence gaps without assuming results. Give each material finding exactly one identifier in the form F1: Title at column one, increment consecutively, use no other numbered headings or duplicate IDs, and provide plan line references, evidence, observable consequence and a minimal remedy. End with one verdict.",
+  "subject": "plan",
+  "version": 1
+}
