@@ -1,0 +1,23 @@
+{
+  "launcher": "main",
+  "armed": "B",
+  "submit": {
+    "hook_event_name": "UserPromptSubmit",
+    "cwd": "{worktree}",
+    "session_id": "synthetic-b",
+    "prompt_id": "synthetic-turn",
+    "transcript_path": "{transcript_b}",
+    "prompt": "synthetic privacy sentinel"
+  },
+  "probes": [
+    {"event_cwd": null, "expected": "no observation"},
+    {"event_cwd": "main", "expected": "different checkout"},
+    {"event_cwd": "B", "expected": "match"}
+  ],
+  "ordinary": {
+    "event_cwd": "B",
+    "events": ["UserPromptSubmit", "Stop"],
+    "input_tokens": 40,
+    "expected_observations": 1
+  }
+}
