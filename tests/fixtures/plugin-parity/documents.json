@@ -98,7 +98,7 @@
   "skills/process-milestone-phase/references/milestone-record-format.md": "2857a5158d69cd1fa3d8ad0e2bf305acdb13ea8188d0a507c948b8323c16bb86",
   "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
   "skills/process-milestone-phase/references/review-convergence.md": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978",
-  "skills/process-milestone-phase/references/review-tool.md": "5abcc8db9bea00f81ddb140858b5499006527f4e5cf8e9164f14ba9aa06df897",
+  "skills/process-milestone-phase/references/review-tool.md": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116",
   "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
   "skills/process-milestone-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
   "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
@@ -133,7 +133,7 @@
   },
   "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
   "skills/process-phase/references/review-convergence.md": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978",
-  "skills/process-phase/references/review-tool.md": "5abcc8db9bea00f81ddb140858b5499006527f4e5cf8e9164f14ba9aa06df897",
+  "skills/process-phase/references/review-tool.md": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116",
   "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
   "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
   "skills/process-phase/references/specify.md": {
@@ -227,8 +227,8 @@
     "dvtm": "fef495ea476e2b43772a0feed1c3cb96fb1cefa3547d1372de8df2a34a224c8b"
   },
   "skills/review-pr/SKILL.md": {
-    "dvtp": "0144abae5782a5129caf9d6d42342365757aa6400b4c8ab7c2dc717385d99c69",
-    "dvtm": "b2a5c2bd52d172eed2ef2eea7082085cb9ea706372369e90ef291780239fb0fb"
+    "dvtp": "da60452e05e53faf1e7a82caf9cf6713b416e7133ab9c81e3154d6f6284ade06",
+    "dvtm": "1b82a995ef1ab034653d5d4555a684a7cc4b13819266d0fd7fe532afebe9e066"
   },
   "skills/route-roadmap-phase/SKILL.md": {
     "dvtp": "4483a59e0fb958910b0b867a2e1f187c0bb52bb518b28d81e08b030ae5dbfbaf",

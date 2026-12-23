@@ -64,6 +64,18 @@ For a request to post an earlier review, see section 4 and identify any drift.
 | Conflicts resolved | Name the conflicts in the question. Compare the result with both sides. Check for lost changes, stale generated files and regressions in affected behavior. |
 | New push | Reuse evidence only for verified unchanged work. Review additions, removals, repairs and their effects. |
 
+When the revision has not changed, ask the owner which of these they want.
+
+| The owner wants | What to do | What the reviewer knows |
+|---|---|---|
+| The current approval | Reuse it when all four values match. Launch nothing. | No reviewer runs |
+| Another look by the same reviewer | Write a new round and brief, then `run <dir> --reuse-session` | The earlier round |
+| A second opinion | Write a new round and brief, then `run <dir> --no-reuse-session` | Only the new brief |
+
+Each new round needs the owner's authorization and counts once against the review budget.
+Name the option in the command. Plain `run` in a numbered series resumes the
+earlier session if one was saved. Neither choice permits posting.
+
 Combine the applicable checks. Every new round needs owner authorization
 and a fresh brief with the full PR diff. Save the query output for that round
 as a new file beside the round folder, for example `reviews/pr-7-r2-target.json`
@@ -78,6 +90,11 @@ made a commit unavailable, use the verified patch for what it shows. Report
 which comparisons remain impossible. If the patch is missing or fails
 verification, disclose the gap and review the current diff without assuming
 any part is unchanged.
+
+| Missing or unverifiable | Comparison you cannot make |
+|---|---|
+| The approved round's `diff.patch` | What changed in the PR since that round |
+| Its `-target.json` | Whether the target branch or its tip moved since that round |
 
 ```bash
 .devtools/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --file "<dir>-target.json" --question "<the question>"
@@ -165,8 +182,8 @@ findings ledger" has the columns).
   keep it `open` and report that `status` exits 1. These findings alone
   require no PR revision or further review round.
 - **Approval.** With `APPROVE` and no outstanding blocker, end the review
-  for that head and base. Follow section 1 for changed commits, an explicit
-  owner request for a fresh review or a reproduced regression. For a regression,
+  for that head, base, target branch and tip. Follow section 1 for any
+  changed value, an explicit owner request for a fresh review or a reproduced regression. For a regression,
   record what worked before, what fails now and the input that shows it.
   Preserve a `CHANGES_REQUESTED` verdict even if triage finds only follow-ups.
   Report the disagreement to the owner without launching another round.

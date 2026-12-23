@@ -289,8 +289,8 @@ check and available capacity.
 
 ## The findings ledger
 
-`FINDINGS.md`, written empty with the brief, is filled by whoever dispositions
-the review, never by the reviewer: one row per finding, under the reviewer's id.
+`FINDINGS.md` is written empty with the brief. The driver fills the ledger. The
+reviewer only supplies findings. Add one row per finding, under the reviewer's id.
 
 | Column | Values |
 |---|---|
