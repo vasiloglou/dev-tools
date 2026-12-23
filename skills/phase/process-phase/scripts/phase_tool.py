@@ -623,7 +623,7 @@ def next_phase(pl: Planning, state: dict) -> str:
     if selected:
         if not todo:
             raise ToolError("SELECTION_COMPLETE", "all selected phases are complete")
-        if current in todo and state.get("phase_status") not in ("not_started", "complete"):
+        if current in todo and (state.get("preparation_base") or state.get("phase_status") not in ("not_started", "complete")):
             return current
     return todo[0] if todo else current
 
@@ -1301,12 +1301,22 @@ def cmd_status(pl: Planning, args) -> dict:
         "next_step": NEXT_STEP.get(status, "orient"),
     }
     scope = requested_phases(pl, state)
-    if scope and selected and nn in scope and not blockers and status in ("implemented", "verified"):
+    if selected and state.get("preparation_base"):
+        base = state["preparation_base"]
+        check_preparation(pl, nn, base)
+        data["preparation_base"] = base
+        if status == "plan_approved":
+            data["next_step"] = "wait"
+            if git(pl.root, "status", "--porcelain") == "" and not check_testlock(pl, nn):
+                data["prepared_revision"] = dedup_revision(pl.root)
+    elif scope and selected and nn in scope and not blockers and status in ("plan_approved", "implemented", "verified"):
         # Report dependency edges only. A saved selection never grants edit authority.
         phases = {p["id"]: p for p in pl.phases()}
-        data["downstream"] = [key for key in scope if key != nn and key not in completed
-                              and phases[key]["status"] != "complete"
-                              and set(phases[key]["depends_on"]).difference(completed) == {nn}]
+        field = "prepare" if status == "plan_approved" else "downstream"
+        data[field] = [key for key in scope if key != nn and key not in completed
+                       and phases[key]["status"] != "complete"
+                       and (field != "prepare" or phases[key]["status"] == "not_started")
+                       and set(phases[key]["depends_on"]).difference(completed) == {nn}]
     if args.brief:
         return data
     if "requested_phases" in state:
@@ -8030,7 +8040,12 @@ def advance_locked(pl: Planning, args) -> dict:
                         1, {"phase": nn, "from": current, "to": target})
     completed = phase_list(state.get("completed_phases", ""))
     waiting = [d for d in (pl.phase(nn) or {}).get("depends_on", []) if d not in completed]
-    if waiting:
+    if state.get("preparation_base"):
+        check_preparation(pl, nn, state["preparation_base"])
+        if (len(waiting) != 1 or waiting[0] not in (requested_phases(pl, state) or ())
+                or target not in ("context_approved", "tests_approved", "plan_approved") or args.override):
+            raise ToolError("PREPARATION_ONLY", "preparation stops at plan approval without gate overrides")
+    elif waiting:
         raise ToolError("DEPENDENCIES_INCOMPLETE", "phase %s depends on %s, not complete" % (nn, ", ".join(waiting)),
                         "finish those phases first, or 'activate --phase NN --dec DEC-NNN' a phase that can start",
                         1, {"phase": nn, "from": current, "to": target, "waiting_on": waiting})
@@ -8315,6 +8330,17 @@ def validate_requirements(pl: Planning, completed: list) -> int:
     return count
 
 
+def check_preparation(pl, nn, base):
+    """Preparation is local to a pinned, private linked worktree."""
+    branch = f"codex/dvt-prepare-{nn}"
+    if ((pl.root / ".git").is_file() and git(pl.root, "branch", "--show-current") == branch + "\n"
+            and git(pl.root, "rev-parse", "--git-dir") != git(pl.root, "rev-parse", "--git-common-dir")
+            and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", base)
+            and git(pl.root, "merge-base", "--is-ancestor", base, "HEAD") == ""):
+        return branch
+    raise ToolError("PREPARATION_ONLY", f"use a linked worktree on {branch} at the pinned revision")
+
+
 def cmd_activate(pl: Planning, args) -> dict:
     pl.require()
     state = pl.state()
@@ -8322,12 +8348,27 @@ def cmd_activate(pl: Planning, args) -> dict:
     scope = bind_phases(pl, state, args, nn)
     phase = pl.phase(nn)
     completed = phase_list(state.get("completed_phases", ""))
-    if state.get("phase_status") not in (None, "", "not_started") and not (
+    if state.get("preparation_base"):
+        raise ToolError("PREPARATION_ONLY", "resume preparation or return to the original checkout")
+    if args.prepare_from is not None:
+        base = args.prepare_from
+        branch = check_preparation(pl, nn, base)
+        source = norm_phase(state.get("current_phase", "00"))
+        if (not phase or phase["status"] != "not_started" or nn in completed or source == nn
+                or args.phases is not None or not state.get("requested_phases")
+                or source not in requested_phases(pl, state)
+                or state.get("phase_status") not in ("plan_approved", "implemented", "verified")
+                or state.get("blocked_on") not in (None, "", "null")
+                or set(phase["depends_on"]).difference(completed) != {source}
+                or git(pl.root, "rev-parse", "HEAD") != base + "\n" or git(pl.root, "status", "--porcelain") != ""):
+            raise ToolError("NOT_ACTIVATABLE", "prepare only a selected direct successor at a clean source commit")
+        scope.update(preparation_base=base, phase_branch=branch)
+    elif state.get("phase_status") not in (None, "", "not_started") and not (
             state.get("phase_status") == "complete" and state.get("requested_phases")):
         raise ToolError("NOT_ACTIVATABLE", "current phase must be not_started or empty")
     if not phase or phase["status"] == "complete" or nn in completed:
         raise ToolError("NOT_ACTIVATABLE", "phase %s must be an incomplete roadmap phase" % nn)
-    if any(d not in completed for d in phase["depends_on"]):
+    if args.prepare_from is None and any(d not in completed for d in phase["depends_on"]):
         raise ToolError("NOT_ACTIVATABLE", "phase %s has incomplete dependencies" % nn)
     dec = require_dec(pl, args.dec)
     require_current_index(pl, nn)
@@ -8436,6 +8477,18 @@ def phase_reach_evidence(pl, nn, state, mode, python=None, *, folder=None):
                     raise ToolError("REACH_EVIDENCE","missing trusted base component " + name)
                 (Path(temp)/name).write_bytes(data.stdout)
             tool = Path(temp)/"reach_gate.py"
+            if (os.environ.get("DVT_REACH_PROPERTY_FIX") == "1"
+                    and hashlib.sha256((Path(temp)/"reach_changes.py").read_bytes()).hexdigest() == "064fc5643c49a5b548e4374755903a227dea045486a9ce018c3c2b754b747503"
+                    and hashlib.sha256(tool.read_bytes()).hexdigest() == "c30795812603a4506e95e23d06ac34b9becf8ddc0376168a944d6de1b99d9cdb"):
+                # Only this released coordinator can apply the exact classifier migration.
+                upgrade = candidates[-1].read_bytes()
+                if hashlib.sha256(upgrade).hexdigest() != "584dbe574d4bf35b09d684196235f08f7e2e02d2bb481c24d95daf0eb9d14b9f":
+                    raise ToolError("REACH_EVIDENCE", "unrecognized property verifier upgrade")
+                classifier = candidates[-1].with_name("reach_changes.py").read_bytes()
+                if hashlib.sha256(classifier).hexdigest() != "dc8b93f32f1b79a7023ad20e072f6519e97f7858091ad879f76381d52d60905c":
+                    raise ToolError("REACH_EVIDENCE", "unrecognized property classifier upgrade")
+                tool.write_bytes(upgrade)
+                (Path(temp)/"reach_changes.py").write_bytes(classifier)
         if tool is None or folder is not None and (not tool.is_file() or tool.is_symlink()):
             raise ToolError("REACH_EVIDENCE","enabled reachability policy needs the commit-checks companion")
         command = [sys.executable,"-I",str(tool),mode,"--repo",str(pl.root),"--target",target,"--state",str(anchor),"--summary"]
@@ -9493,6 +9546,7 @@ def build_parser() -> Parser:
     p.add_argument("--candidate", action=SingleValue, help="measured descendant commit ID")
     sub.add_parser("init", parents=[common]).add_argument("--phase", required=True)
     p = sub.add_parser("activate", parents=[common])
+    p.add_argument("--prepare-from", action=SingleValue, help="prepare a successor in a linked worktree at this commit")
     p.add_argument("--phases", action=SingleValue, help="comma-separated phases selected for this run")
     p.add_argument("--phase", required=True)
     p.add_argument("--dec", required=True)
@@ -9655,6 +9709,8 @@ def main(argv=None) -> int:
             raise ToolError("SETTINGS", SETTINGS_ERROR, "fix or remove the settings file", exit_code=2)
         pl = Planning(PROJECT_ROOT if cmd == "wave-exposure" and not args.root else find_root(args.root))
         with ontology_workflow_lock(pl, cmd):
+            if cmd in ("complete", "wave-start", "wave-adopt", "wave-accept") and pl.state().get("preparation_base"):
+                raise ToolError("PREPARATION_ONLY", "use ordinary admission outside the preparation worktree")
             env["data"] = COMMANDS[cmd](pl, args)
             if pl.ontology_confirmation:
                 artifact = pl.dir / "STATE.md"

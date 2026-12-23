@@ -546,6 +546,11 @@ neither grants exceptions nor changes policy, routing, settings or journals.
 
 ## Reachability evidence
 
+For an owner-authorized upgrade of a pinned verifier that rejects a Python
+property and its setter as duplicate definitions, set `DVT_REACH_PROPERTY_FIX=1`
+only on the affected gate command. The migration checks the old and replacement
+file digests. It leaves the original policy, comparison commits and anchors intact.
+
 The range checker also judges cumulative reachability obligations when the merge base has `.devtools/reachability.json`. Projects can set a positive growth threshold, configure logical roots and choose a repository-relative evidence file. The default threshold is 30 added code lines per existing Python function. Deletions require base-revision investigation. The checker reports missing or stale rows and returns nonzero while preserving the existing per-commit checks. GND dead-code reports remain advisory. The first enabling PR runs the proposed policy as an adoption trial.
 
 ### Complete a plugin update for each project

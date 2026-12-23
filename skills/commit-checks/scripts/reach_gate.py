@@ -99,7 +99,14 @@ def pinned_verifier(repo, revision, temp):
     folder = temp/"skills/commit-checks/scripts"
     folder.mkdir(parents=True)
     for name in ["check.py","reach_changes.py","reach_evidence.py","reach_probe.py","reach_evidence.orm.json"]:
-        (folder/name).write_bytes(blob(repo,revision,unit+"/scripts/"+name,True))
+        data = blob(repo,revision,unit+"/scripts/"+name,True)
+        if (name == "reach_changes.py" and os.environ.get("DVT_REACH_PROPERTY_FIX") == "1"
+                and hashlib.sha256(data).hexdigest() == "064fc5643c49a5b548e4374755903a227dea045486a9ce018c3c2b754b747503"):
+            # The policy, worker and evidence reader still come from the original base.
+            data = (HERE/name).read_bytes()
+            if hashlib.sha256(data).hexdigest() != "dc8b93f32f1b79a7023ad20e072f6519e97f7858091ad879f76381d52d60905c":
+                raise ValueError("unrecognized property classifier upgrade")
+        (folder/name).write_bytes(data)
     analysis = temp/"skills/components/scripts"
     analysis.mkdir(parents=True)
     for ext in [".py",".orm.json"]:

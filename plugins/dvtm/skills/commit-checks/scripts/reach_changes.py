@@ -103,9 +103,15 @@ class Source:
                 self.code.update(n for n, part in enumerate(t.string.split('\n'), t.start[0]) if part.strip())
         self.visit(self.tree, "")
 
-    def visit(self, node, owner):
+    def visit(self, node, owner, previous=None):
         if isinstance(node, DEFINITIONS):
             owner = ".".join(filter(None, (owner, node.name)))
+            # Only an adjacent property/setter pair in a class shares a Python name.
+            if (isinstance(previous, ast.FunctionDef) and isinstance(node, ast.FunctionDef)
+                    and self.defs.get(owner) is previous
+                    and [ast.unparse(d) for d in previous.decorator_list] == ["property"]
+                    and [ast.unparse(d) for d in node.decorator_list] == [node.name + ".setter"]):
+                owner += ".setter"
             if owner in self.defs:
                 raise ValueError(f"ambiguous definition: {owner}")
             self.defs[owner] = node
@@ -114,8 +120,11 @@ class Source:
         elif isinstance(node, ast.stmt):
             for n in range(node.lineno, node.end_lineno + 1):
                 self.statements[n] = (owner, node)
+        sibling = None
         for child in ast.iter_child_nodes(node):
-            self.visit(child, owner)
+            self.visit(child, owner, sibling)
+            if isinstance(node, ast.ClassDef):
+                sibling = child
 
     def anchors(self, changed, surviving):
         by_owner = defaultdict(list)
