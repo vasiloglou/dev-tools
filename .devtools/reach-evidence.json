@@ -144435,6 +144435,159 @@
         "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
+    },
+    "8dc98dae222039e064d83c8f5e109766d027b1d38dd5eb24415db9399c825972": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 53. Moved to private_lock unchanged. The journal directory must still be private. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4583f1d1e8682902665a9efa388e268849f8b68b28e301c3cf17fa73eb41916c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base lines 56-58. Moved to private_lock unchanged. Delegated callers still check the directory and any existing lock. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1b65e56cd0c4b77ca4d9a8a9594066fcbf30272c24b2763813a081600058958b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 58. Moved to private_lock unchanged. An existing delegated lock must still be a private regular file. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "72e5a48a50c2f8d7d94064fb1d69497f1e7c9dcf97d028fc667025ac43cc31f1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 62. Moved to private_lock unchanged. The opened delegated lock is still checked. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "09399e72ea699aa3253e2d9189e868911b344e99c6c1dc7f61eb484507a298d8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 64. Moved to private_lock unchanged. A readable lock is still refused. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "86b2ac2566a0897254088e61c4974e93aef3d31d8867f802f48036da40a1d13e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 67. The launch read stays in transaction inside private_lock, one level shallower. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1a062d054dde0825469da189fb6db3cc58dab1806d8d6c05fd5926a1b9289956": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 72. Launch validation stays in transaction before the write, one level shallower. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f3efa7e31fd59be544aa342a84b53b9b32b6e90b0d0f591a84d416d8301eeaae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 main at base lines 1469-1470. The check branch is unchanged and now follows the new probe branch. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "06e432d32b9948a5918b28ea479862a419484dcf964c221a107db56f412070e5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 main at base lines 1472-1473. The hook branch is unchanged and now follows the new probe branch. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
     }
   },
   "version": 1

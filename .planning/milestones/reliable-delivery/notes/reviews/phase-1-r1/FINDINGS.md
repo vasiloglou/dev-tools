@@ -15,3 +15,5 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
+
+This attempt failed and returned no review. The completed round is [phase-1-r2](../phase-1-r2/review.md).
