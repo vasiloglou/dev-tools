@@ -213,10 +213,21 @@ def test_conflict_names_path(repo):
         rc.local_base(repo, start, target, head)
 
 
-def test_duplicate_identities_refuse_explicitly(repo):
+def test_property_setter_keeps_separate_obligations(repo):
     source = "class A:\n    @property\n    def x(self): return 1\n    @x.setter\n    def x(self,v): pass\n"
     base = save(repo, "a.py", source)
-    head = save(repo, "a.py", source + "y = 1\n")
+    head = save(repo, "a.py", source.replace("pass", "\n        self.value = v"))
+    rows = rc.classify_changes(repo, base, head, policy={"threshold": 1})
+    assert any(r["kind"] == "growth" and r["name"] == "A.x.setter" for r in rows)
+    assert not any(r["name"] == "A.x" for r in rows)
+
+
+@pytest.mark.parametrize("decorator", ["", "    @other.setter\n", "    @property\n", "    @x.setter\n"])
+def test_duplicate_identities_refuse_explicitly(repo, decorator):
+    source = "class A:\n    @property\n    def x(self): return 1\n"
+    base = save(repo, "a.py", source)
+    count = 2 if decorator == "    @x.setter\n" else 1
+    head = save(repo, "a.py", source + (decorator + "    def x(self,v): pass\n") * count)
     with pytest.raises(ValueError, match="ambiguous definition: A.x"):
         rc.classify_changes(repo, base, head, policy={})
 

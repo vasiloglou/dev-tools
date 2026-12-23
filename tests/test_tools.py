@@ -14231,3 +14231,57 @@ def test_compact_wave_acceptance(tmp_path, side):
         api["wave_acceptance"](root, folder)
     api["dedup_publish"](root, root / "legacy/accepted.json", result)
     assert api["wave_acceptance"](root, root / "legacy") == result
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_isolated_successor_preparation(tmp_path, side):
+    p = ProgressProject(tmp_path, side, "phase")
+    p.run("setup", "--base-branch", "main")
+    (p.planning / "ROADMAP.md").write_text(ROADMAP)
+    (p.planning / "DECISIONS.md").write_text(
+        "| DEC-001 | today | Prepare successor | Owner |\n"
+        "| DEC-002 | today | hook-exception 02 | Fixture | Owner |\n")
+    p.run("activate", "--phase", "1", "--phases", "1,2,4", "--dec", "DEC-001")
+    state = p.planning / "STATE.md"
+    state.write_text(state.read_text().replace("phase_status: not_started", "phase_status: plan_approved"))
+    commit(p.root)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    assert p.run("status", "--brief")["prepare"] == ["02"]
+    activate = ("activate", "--phase", "2", "--dec", "DEC-001", "--prepare-from", base)
+    p.run(*activate, error="PREPARATION_ONLY")
+    git_in(p.root, "worktree", "add", "-qb", "codex/dvt-prepare-02", str(tmp_path / "prep"), base)
+    p.root = tmp_path / "prep"
+    p.planning = p.root / "my plans"
+    p.run(*activate[:-1], "0"*40, error="PREPARATION_ONLY")
+    p.run(*activate)
+    status = p.run("status", "--phase", "next")
+    assert status["current_phase"] == "02" and status["preparation_base"] == base
+    assert not status["deps_complete"] and status["requested_phases"] == ["01", "02", "04"]
+    p.run("advance", "--to", "context_approved", error="GATE_BLOCKED")
+    folder = p.planning / "phases/02-dupes"
+    folder.mkdir(parents=True)
+    (folder / "02-CONTEXT.md").write_text("# Context\n")
+    p.run("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-002")
+    p.run("advance", "--to", "tests_approved", error="GATE_BLOCKED")
+    test = p.root / "tests/acceptance/p02_dupes/test_scan.py"
+    test.parent.mkdir(parents=True)
+    test.write_text("def test_lists_files(): assert False\n")
+    (folder / "02-EVIDENCE").mkdir(exist_ok=True)
+    (folder / "02-EVIDENCE/red.txt").write_text("test_lists_files FAILED\n")
+    p.run("testlock", "--phase", "2", "--write")
+    p.run("advance", "--to", "tests_approved")
+    commit(p.root)
+    (folder / "02-01-PLAN.md").write_text(PLAN.replace("external:", 'capability: {"task":"01-01-T1",'
+        '"target":"src/widget/scan.py","candidate":null,"verdict":"new because no scanner exists",'
+        '"search":"scan"}\nexternal:').replace("01-01", "02-01").replace(
+        'phase: "01"', 'phase: "02"').replace("p01_scan", "p02_dupes"))
+    p.run("advance", "--to", "plan_approved", "--harness", "codex")
+    assert "prepared_revision" not in p.run("status", "--brief")
+    commit(p.root)
+    ready = p.run("status", "--brief")
+    assert ready["prepared_revision"] == git_in(p.root, "rev-parse", "HEAD")
+    assert ready["next_step"] == "wait"
+    p.run("advance", "--to", "implemented", error="PREPARATION_ONLY")
+    p.run("wave-start", "02", "1", error="PREPARATION_ONLY")
+    p.run("complete", "--phase", "2", error="PREPARATION_ONLY")
+    assert git_in(state.parents[1], "status", "--porcelain") == ""
