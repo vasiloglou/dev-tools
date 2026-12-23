@@ -144436,7 +144436,7 @@
         "stdout": ""
       }
     },
-    "ffce719ccc478f8e9f3d184f33d87fc51f2a12f34053116d8485198cb49928db": {
+    "eb36865aecc1c4a1d2b397b856af58e8018454b5c116131f10ab3a7651e79edb": {
       "base": {
         "argv": [
           "--check"
@@ -144453,7 +144453,7 @@
         "stdout": ""
       }
     },
-    "4329c07090f8317f08a3bbb6e422c3683892824a136be60be82362cc9912bf85": {
+    "48de1442e95d1cd9587bbfd52a66dba9ad93378e2a0e43ad16bd9e557dbb76ab": {
       "base": {
         "argv": [
           "--check"
@@ -144470,7 +144470,7 @@
         "stdout": ""
       }
     },
-    "729c734be6036b4c2f7ef9fd4a9369f241e0dc6e69afdf9bfdffacdafbf5c2df": {
+    "30565c555e85ebef2dc9b4c45a16d1e887ac60fa650b76e23baa3155a32a7a8e": {
       "base": {
         "argv": [
           "--check"
@@ -144487,7 +144487,7 @@
         "stdout": ""
       }
     },
-    "1451d87ddc5d92ce11d6f1a23e581eec3993eafcb18fd87eadcfb86f8e7f1f6d": {
+    "954fdaf4a759028176411a90cbeab92c42e6aaf829c7f8aa82449f8f70099966": {
       "base": {
         "argv": [
           "--check"
@@ -144504,7 +144504,7 @@
         "stdout": ""
       }
     },
-    "2c1280a640f04cda1d170f9c38c16693d2d678013058671bfae9c2d424ddc763": {
+    "2a6a1e4da298faaebd57afdc296b5b20b6f413911354a2a58fc187aaf3048339": {
       "base": {
         "argv": [
           "--check"
@@ -144521,7 +144521,7 @@
         "stdout": ""
       }
     },
-    "5a462d8785be8363b8a0e1ab5e17a517ff82c1d9621d0b4ee6a620e54723a650": {
+    "6339ec09807b3a863c5341ef92c976a61a8bd39c601b6f27eac5553bc92427a5": {
       "base": {
         "argv": [
           "--check"
@@ -144538,7 +144538,7 @@
         "stdout": ""
       }
     },
-    "8c7d2d651a6f8cd661eef0096d34f5c5a10a6c0085e5eab92730ba1816481109": {
+    "a1bbc6e6279c7581996253f1218ac84f9f985e5aa27c0010b0545025faf8c199": {
       "base": {
         "argv": [
           "--check"
@@ -144555,7 +144555,7 @@
         "stdout": ""
       }
     },
-    "46d4caa77e7e43f25c15d42de168830de7c21db4d9d7e8e76d2ffc9ceeff8806": {
+    "69f4171d31361e40e680b68b4a3c5c1680bab8ff2ecb66b55f8fc6edb144f783": {
       "base": {
         "argv": [
           "--check"
@@ -144572,7 +144572,7 @@
         "stdout": ""
       }
     },
-    "083129ee0134cfb3d086ed7f996e906722aa9887f5e37834a38fb2f1863be62b": {
+    "9c71acb94c4850bb0b8061f97461364b52f8a18806ddde4cf771891a9af7b757": {
       "base": {
         "argv": [
           "--check"
@@ -144589,7 +144589,7 @@
         "stdout": ""
       }
     },
-    "f3f875e2ce6c407f3d1368cd43929aaa081be8b8b902a9197586ed9310ee5268": {
+    "5964243b25d9a20899b6a8f9a038e6da917dc9fb08a7adfd67f233ad91356ecf": {
       "base": {
         "argv": [
           "--check"
@@ -144606,7 +144606,7 @@
         "stdout": ""
       }
     },
-    "ca070bb826ac683511a120677818c8a2aa39c09cd34acce0ffcc298561eacd07": {
+    "120ff23f1bf23e22eb9b654bf035a2d79091e07e4b685437789d65f7c30828fc": {
       "base": {
         "argv": [
           "--check"
@@ -144623,7 +144623,7 @@
         "stdout": ""
       }
     },
-    "6b206adba7c60dc4f40254097e61c50f912f3c666e000ede36136b164e24f329": {
+    "1f16b780e91c2193d04b6530850793be4ee9cbd0ff7fda8800e8891f458c9735": {
       "base": {
         "argv": [
           "--check"
@@ -144640,7 +144640,7 @@
         "stdout": ""
       }
     },
-    "3812cf7da466e49b8294e118adb6d2a4af9421f0b2b6361a5e3a90bc9324780f": {
+    "00b2f575328554c7b9eecb7031c7818ed26b578159ee63f61ac66896319e5faf": {
       "base": {
         "argv": [
           "--check"
@@ -144657,7 +144657,7 @@
         "stdout": ""
       }
     },
-    "938861a0eb8a69a31a0fd160a20ca50228ce0957a90c67b7d2055e3ccaccd6d3": {
+    "8f08297255d27e0b559f3eb3f7a0a7102c94a187489a21fbdeeaf70617f2074f": {
       "base": {
         "argv": [
           "--check"
@@ -144674,7 +144674,7 @@
         "stdout": ""
       }
     },
-    "93fd48ef63aefe130dda090edfed0d2640d71ebc7caaac2aadf9f22de77a0a42": {
+    "a011c653220755934cbe7c50c01ae85d4d1ec84225771239b01b5ce1b7fb12f9": {
       "base": {
         "argv": [
           "--check"
@@ -144691,41 +144691,7 @@
         "stdout": ""
       }
     },
-    "e172bf1320869c0692a9e41eef05dde0663f02e7de6187083c1180ee1ea5e8ab": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "7834e9398e19a39702a5b9d68281695c1adcf9e8b7597eca1af55104e33d0316": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2dc35285d85113edd49731d10b85687a7ebc440e85c168ad9ebcf059653c91e3": {
+    "c6f1690bb2bbf0bd2628e0f759e2e814735b8d475b6bbd7e4bfda9237b0a9ab6": {
       "base": {
         "argv": [
           "--check"
