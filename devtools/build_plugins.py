@@ -362,12 +362,12 @@ def claude_scope_tables(evaluator: bytes | None = None, revision: str | None = N
 
 def decision_models() -> dict[str, str] | None:
     """The digest of each decision's model, or None in a source-only export, which carries none."""
-    if not (ROOT / ".devtools").exists():
+    if not os.path.lexists(ROOT / ".devtools"):
         return None
     models = {}
     for name in COMPILED:
         path = ROOT / ".devtools/gnd-decisions" / (name + ".json")
-        if path.resolve() != path:
+        if path.resolve() != path or not path.is_file():
             raise ValueError(f"expected regular Claude scope rule: {path}")
         models[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     return models
@@ -383,6 +383,7 @@ def manifest_problem(raw: bytes, *, models: dict[str, str] | None, evaluator: st
     rows = rows if isinstance(rows, dict) else {}
     complete = rows.keys() == COMPILED.keys() and all(
         isinstance(row, dict) and row.keys() == {"model", "fact", "table", "results"}
+        and isinstance(row["model"], str) and re.fullmatch(r"[0-9a-f]{64}", row["model"])
         and (row["table"], row["fact"]) == COMPILED[name][:2] and isinstance(row["results"], dict)
         and row["results"].keys() == {"false", "true"} and all(type(v) is bool for v in row["results"].values())
         for name, row in rows.items())

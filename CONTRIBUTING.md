@@ -111,13 +111,13 @@ evaluator, the GND revision that produced the results, and a digest.
 - **After changing any of those,** run the builder where the pinned GND is on
   `PATH`. It checks the installed revision first. If the revision differs or
   cannot be established, it writes nothing. `--check` reports the same refusal.
-- **Commit together** the changed input, the decision file, the reader and both
-  plugins. The digest shows that the file was not altered by accident. It is
+- **Commit together** every file the build changed. A new pin also rewrites the
+  scripts, examples and docs that name it. The digest shows that the file was not altered by accident. It is
   not a signature, so review a changed result like code.
 - **A source-only export** has no models. It can build and check from the
   decision file but cannot compile a new one. Installed plugins do not carry
   the file because they never build.
-- **To roll back,** revert those files in one commit. Do not edit the tables or
+- **To roll back,** revert that commit as a whole. Do not edit the tables or
   the decision file by hand.
 
 The PR job runs the second check with the merge base's builder. For a base

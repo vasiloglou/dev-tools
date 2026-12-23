@@ -439,7 +439,6 @@ def test_parity_untrusted_bootstrap_runner(tmp_path):
 UNION_RENDER = """
 from devtools import release_plugins as r
 import json
-import runpy
 b = r.build_plugins
 def render(*, release):
     wanted = {b.MARKETPLACE: b.MARKETPLACE.read_bytes()}

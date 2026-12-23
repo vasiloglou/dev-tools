@@ -226,9 +226,16 @@ def test_decision_manifest_parity(tmp_path, claude_build, monkeypatch):
     evaluator.write_bytes(source + b"# changed\n")
     before = tree(tmp_path)
     monkeypatch.setenv("PATH", "%s%s%s" % (unknown, os.pathsep, path))
-    refused = run(tmp_path, builder)
-    assert refused.returncode == 1 and "GND revision" in refused.stderr and tree(tmp_path) == before
+    for args in ((), ("--check",)):
+        refused = run(tmp_path, builder, *args)
+        assert refused.returncode == 1 and "GND revision" in refused.stderr and tree(tmp_path) == before
     evaluator.write_bytes(source)
+
+    # A valid manifest never starts GND, even one that is present and would fail.
+    called = unknown / "called"
+    (unknown / "gnd").write_text("#!/bin/sh\n: > %s\nexit 9\n" % shlex.quote(str(called)))
+    assert run(tmp_path, builder).returncode == 0 and run(tmp_path, builder, "--check").returncode == 0
+    assert tree(tmp_path) == built and not called.exists()
 
     # Without GND a valid manifest builds, in the checkout and in a source-only export.
     without_gnd(monkeypatch, tmp_path.parent / (tmp_path.name + "-bin"))
@@ -249,8 +256,9 @@ def test_decision_manifest_parity(tmp_path, claude_build, monkeypatch):
     assert run(export, offline).returncode == 0 and tree(export) == clean
     (export / DECISIONS).write_bytes(b"")
     before = tree(export)
-    refused = run(export, offline)
-    assert refused.returncode == 1 and "source-only" in refused.stderr and tree(export) == before
+    for args in ((), ("--check",)):
+        refused = run(export, offline, *args)
+        assert refused.returncode == 1 and "source-only" in refused.stderr and tree(export) == before
 
 
 def test_decision_manifest_controls(tmp_path, claude_build, monkeypatch):
@@ -295,8 +303,21 @@ def test_decision_manifest_controls(tmp_path, claude_build, monkeypatch):
         relaxed = {**required, group: {k: v for k, v in required[group].items() if k != fact}}
         with monkeypatch.context() as patch:
             patch.setattr(module, "MANIFEST_RULE", relaxed)
-            if fact != "results":  # Incomplete results have no table to render.
+            if fact == "results":  # Admitted, although an incomplete table cannot be rendered.
+                checksum = json.loads(original)["evaluator"]
+                assert module.manifest_problem(data, models=module.decision_models(), evaluator=checksum,
+                                               revision=json.loads(original)["revision"]) == ""
+            else:
                 module.build()
+    row = lambda **change: signed(lambda r: r["decisions"][first].update(change))
+    for fact, data in (("format", signed(lambda r: r.update(version=True))),
+                       ("format", signed(lambda r: r.update(extra=1))),
+                       ("results", row(results={"false": 0, "true": 1})),
+                       ("results", row(table="CLAUDE_IMPORT_DIAGNOSTICS")),
+                       *(("results", row(model=value)) for value in (None, "", 123, False, {}, "0" * 63, "A" * 64))):
+        manifest.write_bytes(data)
+        with pytest.raises(SystemExit, match=r"damaged \(%s\)" % fact):
+            module.build()
     for junk in (b"", b"[]", b"{", b'{"version": 1, "version": 1}', b"\xff"):
         manifest.write_bytes(junk)
         with pytest.raises(SystemExit, match="damaged"):
@@ -307,6 +328,29 @@ def test_decision_manifest_controls(tmp_path, claude_build, monkeypatch):
         patch.setattr(module, "MANIFEST_RULE", changed)
         with pytest.raises(SystemExit, match=r"\(model\)"):
             module.build()
+    assert module.build() == accepted
+
+    # Irregular inputs are refused. None is read as a source-only export.
+    policy, model_file = tmp_path / ".devtools", tmp_path / ".devtools/gnd-decisions" / (first + ".json")
+    away = tmp_path.parent / (tmp_path.name + "-away")
+    for path, kinds in ((manifest, ("link", "folder")), (model_file, ("missing", "link", "folder", "pipe")),
+                        (policy, ("broken link",))):
+        for kind in kinds:
+            path.rename(away)
+            if kind == "link":
+                path.symlink_to(away)
+            elif kind == "broken link":
+                path.symlink_to(tmp_path / "nowhere")
+            elif kind == "folder":
+                path.mkdir()
+            elif kind == "pipe":
+                os.mkfifo(path)
+            refused = subprocess.run([sys.executable, str(builder), "--check"], cwd=tmp_path, capture_output=True,
+                                     text=True, timeout=30)
+            assert refused.returncode == 1 and "plugin build:" in refused.stderr, (path, kind, refused.stderr)
+            assert "Traceback" not in refused.stderr
+            path.rmdir() if kind == "folder" else path.unlink(missing_ok=True)
+            away.rename(path)
     assert module.build() == accepted
 
 
