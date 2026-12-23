@@ -14,17 +14,16 @@ review, read the supplied PR diff after opening this skill. Use available local
 source to verify findings and cite the affected paths and lines in chat. State
 which PR revision or metadata the supplied evidence cannot establish. This
 route keeps GitHub, independent calls and review records outside the review.
+Separate blockers from proposed follow-up issues in chat.
 
 ## Independent GitHub PR review
 
 An independent review of one pull request, by a reviewer in the other harness,
-kept as a review round: brief, the reviewer's words, findings ledger. Every rule
-for the round lives in process-phase's
-[review helper reference](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md); read it
-before the first command. This skill is the order of the steps and cites the
-rules; it does not restate them. If `.devtools/project.md`
-exists, read it too: a project that names its own review instrument for pull
-requests uses that one instead.
+kept as a review round with the brief, the reviewer's words and the findings ledger.
+Read the [review helper reference](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md)
+before the first command. If `.devtools/project.md`
+exists, read it too. Use the project's chosen PR review instrument if it
+names one.
 
 The helper is `${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/review_tool.py`, run from the root of
 the repository the PR belongs to (it asks `gh` there). Below, `<tool>` is that
@@ -33,9 +32,64 @@ round is one folder" says.
 
 ## 1. Write the brief
 
+Approval covers the PR head, recorded base and actual target branch at its
+reviewed tip. GitHub's `baseRefOid` can stay fixed while the target advances.
+Before reusing approval or preparing a brief, read all four fields together
+from the PR's repository. Replace `NUMBER` with the PR number.
+
 ```bash
-${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --question "<the question>"
+gh api graphql -F owner='{owner}' -F repo='{repo}' -F n=NUMBER \
+  -f query='query($owner:String!, $repo:String!, $n:Int!) {
+    repository(owner:$owner, name:$repo) {
+      pullRequest(number:$n) {
+        headRefOid baseRefOid baseRefName baseRef { target { oid } }
+      }
+    }
+  }' --jq '.data.repository.pullRequest | {head:.headRefOid, base:.baseRefOid, branch:.baseRefName, tip:.baseRef.target.oid}'
 ```
+
+To reuse the last completed round, require approval with no outstanding
+blocker for this PR. Verify its saved
+`<dir>-target.json` against the digest in its brief. Its `head` and `base`
+must match `pr.head` and `pr.base` in that round's `brief.json`. Compare
+all four saved values with the live result. If the earlier snapshot is
+missing, incomplete or unverifiable, report the gap and require integration
+review before reuse. Never infer the old tip from `pr.base`. If the live
+query fails or any value is missing, stop and report what is unknown.
+For a request to post an earlier review, see section 4 and identify any drift.
+
+| What changed | What to reuse and what to review |
+|---|---|
+| All four values match | Reuse the approval unless someone reproduced a regression or the owner explicitly requested a fresh review. In those cases, review the regression or requested scope. |
+| Base, target branch or tip changed | Review integration even if both PR commit IDs stayed fixed. Compare the old and new target commits and check their effect on the PR. Reuse evidence only for verified unchanged work. |
+| Clean merge of the base | Reuse findings for unchanged work. Check integration with the incoming changes, even when Git reported no conflicts. |
+| Conflicts resolved | Name the conflicts in the question. Compare the result with both sides. Check for lost changes, stale generated files and regressions in affected behavior. |
+| New push | Reuse evidence only for verified unchanged work. Review additions, removals, repairs and their effects. |
+
+Combine the applicable checks. Every new round needs owner authorization
+and a fresh brief with the full PR diff. Save the query output for that round
+as a new file beside the round folder, for example `reviews/pr-7-r2-target.json`
+for `reviews/pr-7-r2`. Keep it with the review evidence. The helper ignores
+named inputs inside the round folder.
+
+For comparison with an approved round, verify its `diff.patch` against the
+SHA-256 in its brief. Add `--file <approved-round>/diff.patch` to the command
+below and identify both rounds' head and base commits in the question. A
+commit ID alone does not include the earlier patch. If a rebase or force-push
+made a commit unavailable, use the verified patch for what it shows. Report
+which comparisons remain impossible. If the patch is missing or fails
+verification, disclose the gap and review the current diff without assuming
+any part is unchanged.
+
+```bash
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --file "<dir>-target.json" --question "<the question>"
+```
+
+Check the snapshot's digest and PR IDs against the new brief. Repeat the live
+query before launch and before reporting approval as current. On a mismatch,
+withhold reuse, report the drift and prepare a fresh brief for the new revisions.
+For integration, include the target changes the reviewer needs with `--file`
+if the commits are unavailable to them. Report any unchecked effects.
 
 - **The question is neutral.** It asks what to judge, never states the answer:
   "Does this change do what it sets out to do, and what does it break?" is a
@@ -93,14 +147,35 @@ findings ledger" has the columns).
   `completeness`, by the table in
   `${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-convergence.md`, "Relevance is not
   severity".
-- **The PR's code is not yours to change** unless the owner asks. A finding the
-  PR's author still has to repair stays `open`. A repaired head is new bytes: it
-  is unreviewed until a second round (a second folder) reads it, and `status`
-  says so.
+- Change the PR's code only when the owner asks.
 - A review with no findings gets the reference's `No findings.` line.
 
-Then report to the owner: the verdict line, each finding with its class and
-whether it reproduced, and what the reviewer said it could not check.
+### When to stop
+
+- **Blocking.** A reproduced blocker requires a revision, even if the reviewer
+  returned `APPROVE`. Keep it `open` until repaired. Record the repair commit
+  and regression test. The new head remains unreviewed until a fresh authorized
+  round checks the repair and its effects. Respect the project's review budget.
+  If the budget runs out, report the unresolved blocker to the owner.
+- **Hardening and completeness.** Group related findings in follow-up issues.
+  You may link an existing issue in the ledger. Before you create an issue,
+  add a comment or edit an issue, show the proposed text with finding IDs,
+  reproduction and expected result. Get explicit owner approval for each action.
+  If the owner declines a new issue, propose a named alternative such as
+  the close of a specific milestone. Record the issue link or owner-approved
+  alternative in `Notes` and mark the finding `deferred`. Without a target,
+  keep it `open` and report that `status` exits 1. These findings alone
+  require no PR revision or further review round.
+- **Approval.** With `APPROVE` and no outstanding blocker, end the review
+  for that head and base. Follow section 1 for changed commits, an explicit
+  owner request for a fresh review or a reproduced regression. For a regression,
+  record what worked before, what fails now and the input that shows it.
+  Preserve a `CHANGES_REQUESTED` verdict even if triage finds only follow-ups.
+  Report the disagreement to the owner without launching another round.
+
+Report the exact verdict, each finding's class, reproduction result and
+disposition, any follow-up issues and what the reviewer could not check.
+Keep required checks, panel rules and owner approvals in force.
 
 ## 4. Show the comment; post only on approval
 
