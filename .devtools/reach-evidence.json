@@ -144436,7 +144436,7 @@
         "stdout": ""
       }
     },
-    "9e4f5a61002b03549b4c67bd60d82bdb70d640615861df2041942103613b9f94": {
+    "baaf5a09cc3e8ba768449946ce2849f546cf3a51e35538f76b62ae577c3279c3": {
       "base": {
         "argv": [
           "--check"
@@ -144453,7 +144453,7 @@
         "stdout": ""
       }
     },
-    "a7464c5a9cc2dd0e51537617ee722c89aafca4de657f68f23a017d9c917fea9c": {
+    "ca764e3543c280df21847b2d7d9829e71f5b047c74695c592539f7ffceb305c5": {
       "base": {
         "argv": [
           "--check"
@@ -144470,7 +144470,7 @@
         "stdout": ""
       }
     },
-    "0112085de1c5ffd15eabba26285eeaa230724ff694c61a1bb2a73797090baae5": {
+    "4aa3346ed6f9a4f15a9172644932585e57e8c4bb636b913dfd712e0bfd87b2ee": {
       "base": {
         "argv": [
           "--check"
@@ -144487,7 +144487,7 @@
         "stdout": ""
       }
     },
-    "8c4f14e4e775ca96ac96bd9d97dbf9cf8f15f1c5b698f6909c2181e537bf97b1": {
+    "3128eb03b39102f3daa875706b4d8fb04f2c30d29f76a5a2764c05b51b3dbe2b": {
       "base": {
         "argv": [
           "--check"
@@ -144504,7 +144504,7 @@
         "stdout": ""
       }
     },
-    "69c882d3d2b23742b63b21bebe11fa86a5439eb41cdbd6798a94c6c1d3984963": {
+    "04478ab15790a3b35339559f2cf2e846c6c883fbd95ffa99f52d41f846a7a99f": {
       "base": {
         "argv": [
           "--check"
@@ -144521,7 +144521,7 @@
         "stdout": ""
       }
     },
-    "ea94b8f4772121ca13b2bc43ddf752f405c8ff64e725751f32898c6c806fe27c": {
+    "36cc584dd27595642b656fe94e3b9f4e95b87977449a9cdbfc8f3a69df4fd971": {
       "base": {
         "argv": [
           "--check"
@@ -144538,7 +144538,7 @@
         "stdout": ""
       }
     },
-    "a702eea34852d7e751caf305d48e402592aa328ab2ff55207a44424d7596efa0": {
+    "6f22540acb3bb49c09c40542a422c2abe224adf92fd7bd11c9efd89d8ed345f7": {
       "base": {
         "argv": [
           "--check"
@@ -144555,7 +144555,7 @@
         "stdout": ""
       }
     },
-    "17331114c626ffe139e6dbfcb23333c378302977a1187c1e4a7219cb4777e0f6": {
+    "d10c7fad67bc1b12d1204ebba5b043cabb426302d5eb254fc424d7610890fbb3": {
       "base": {
         "argv": [
           "--check"
@@ -144572,24 +144572,7 @@
         "stdout": ""
       }
     },
-    "75303cd66fdb05155189599537bd7191ae091f08a3892c226734bedbadcf61d2": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "#290 shipped at base line 214. The skip is kept and now also leaves the decision manifest out of both packages. Replay both package builds.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d368112d382d111c4c8fb883969d23b7a692bae12f78ae677fa8c972dc74dd56": {
+    "c10e3fd3aaa97519c14cebd01a3ab90f9529225d2690ba716ec97e9797e2cf38": {
       "base": {
         "argv": [
           "--check"
@@ -144606,24 +144589,7 @@
         "stdout": ""
       }
     },
-    "f6cbbe792e04f5053139a79cbd947ecb879cdc0076847de6df7525b03b09df69": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "#290 claude_scope_output at base line 346. A source-only export no longer returns an unchecked reader. It renders the table from the manifest or refuses. Replay both package builds.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2b8f7bc147593e1848f4e0ef4c603b506677321c9e15fc8b513a5f3fd533d498": {
+    "89e51f9c6d4ff4a8844f679536e920750f59dc87b2c9f1e80b1c561b903e2f11": {
       "base": {
         "argv": [
           "--check"
@@ -144640,24 +144606,7 @@
         "stdout": ""
       }
     },
-    "b2ce01f1c6d24e4d3c58965d17d6f7ebd6453372f9532f913be4773f6c1dcbe6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "#290 claude_scope_output at base lines 349-352. Reading the models moved to decision_models. Replay both package builds.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "41e50fac7cbbbfabbd850dc5ece6b08c45784c5ff51a0dc2a8e8f96e5b263530": {
+    "7b3e4effcec21499d7409c3efa7c28748e1b66c3304b8af73ad00b0fad9b5c65": {
       "base": {
         "argv": [
           "--check"
@@ -144674,24 +144623,7 @@
         "stdout": ""
       }
     },
-    "baa29bd18166ec59a13b225b8abe1cdd336c6d5548ddf9ad5ab5c1d0b62866ed": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "#290 claude_scope_output at base line 351. The refusal of an irregular model moved to decision_models. Replay both package builds.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "057d084ecc22d5192e40ac31dc03204b59ff2d16c42c21acaadfebb65a0c6d8b": {
+    "ce2f1675236e74d9132d1c15ee2ac7c7c4e225768c1d78f4a74bca4e45259ae6": {
       "base": {
         "argv": [
           "--check"
@@ -144708,24 +144640,7 @@
         "stdout": ""
       }
     },
-    "b3df1029b5ece822ab422cd27f3c82b64783953fae348230216f91f4797ef817": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "#290 claude_scope_output at base line 363. The early return on a matching stamp moved to manifest_problem. A valid manifest still needs no GND. Replay both package builds.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "f042d624b1ef85139b41b33a49909c821f0b290442db9432d0a15f1866f462b6": {
+    "44946a9a96ee34a4aa4faaa80bb874cfeb5c0531b4c4e1597e2ddebc3abf18be": {
       "base": {
         "argv": [
           "--check"
@@ -144742,7 +144657,7 @@
         "stdout": ""
       }
     },
-    "e93955cdfd66b0789c68333e4680d28fcf39116c000a1c1997a650e29af44e55": {
+    "b33885d0c87d1c8becfb6ba54dfed01c1aac1e65fd836d138d104d9802061cf5": {
       "base": {
         "argv": [
           "--check"
@@ -144751,6 +144666,74 @@
         "stdout": ""
       },
       "disposition": "#292 main at base lines 1472-1473. The hook branch is unchanged and now follows the new probe branch. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0be20cfad0b84e072e08e99a3d4936611115616f531ed16752f0f8603bf451b8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bededcddc29905020e93315b649b87c9f86806c9df24384c2c884f07bbdb057d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "40050f4457749132f98d0ab55585e33508cb7751e2d89f018334fb55c987b9d3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "43e114cb5589214331dc4208ff0e7c2e7230f25cda4fff09904fe7041ff5bc16": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
       "head": {
         "argv": [
           "--check"
