@@ -120,6 +120,18 @@ For other opted-in phase starts, inspect the direct request with
 
 ## While checks run
 
+As soon as the current plan is committed, check `status --brief --phase NN
+--format json`. For an authorized automatic selection, start preparing the
+first independent `prepare` candidate during implementation. Reuse its
+worktree on resume. Otherwise create a linked worktree at that commit with
+branch `codex/dvt-prepare-ID` (normalized successor ID). In that worktree
+only, use `activate --phase ID --prepare-from FULL_SHA --dec DEC-NNN` with
+the existing decision. Run the normal discussion, test lock and plan gates
+there. Never substitute an unverified input for required evidence. Stop at
+plan approval. A clean `prepared_revision` identifies a candidate for the
+driver to validate against the grant, test lock, scope and current inputs.
+Keep the original phase state and dependency intact.
+
 Start long verification and close commands in the background. On entry and
 resume use `status --brief --phase NN --format json`. In a direct automatic
 run, consume `downstream` in order before waiting. These are dependency
@@ -133,7 +145,7 @@ direct coding is authorized, the driver can do the edit itself while the
 check runs. Never start a second copy. Otherwise prepare missing inputs
 within authority and recheck on progress. Keep drafts private, revalidate
 inputs and reuse the edit through ordinary admission after close. Never
-advance a successor, bypass a test lock or merge from this overlap.
+advance a successor beyond planning, bypass a test lock or merge from this overlap.
 
 ## Phase approval
 
