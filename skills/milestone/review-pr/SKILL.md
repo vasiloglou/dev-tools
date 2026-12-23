@@ -30,19 +30,31 @@ round is one folder" says.
 
 ## 1. Write the brief
 
-Check the last completed round first. If it approved the same head and base
-with no outstanding blocker, report that result and skip a new round unless
-there is a reproduced regression or the owner explicitly requests a fresh
-review. For a request to post that review, go directly to section 4.
+Approval covers only the reviewed head and base. Compare the live PR's two
+commit IDs with `pr.head` and `pr.base` in the last completed round's
+`brief.json`. If that round approved the PR with no outstanding blocker,
+use the table below. For a request to post that review, go to section 4.
 
-After resolving merge conflicts on an approved PR, run a
-**focused integration review**. Pin the current head and base in a fresh PR
-brief. Identify the previous head and the conflicts in the question. Compare
-the new head with the previously approved head and the incoming base.
-Ask whether the resolution lost changes from either side, whether
-regenerated files match their sources and whether affected behavior regressed.
-Keep the full PR diff available. Review any new product changes on their own
-merits. Leave unchanged, approved work settled.
+| What changed | What to reuse and what to review |
+|---|---|
+| Neither commit | Reuse the approval unless someone reproduced a regression or the owner explicitly requested a fresh review. In those cases, review the regression or requested scope. |
+| Base only | Reuse the evidence for unchanged PR code. Review how the new base affects the diff and the behavior of the combined changes. |
+| Clean merge of the base | Reuse findings for unchanged work. Check integration with the incoming changes, even when Git reported no conflicts. |
+| Conflicts resolved | Name the conflicts in the question. Compare the result with both sides. Check for lost changes, stale generated files and regressions in affected behavior. |
+| New push | Reuse evidence only for verified unchanged work. Review additions, removals, repairs and their effects. |
+
+Combine the applicable checks. Every new round, including a focused
+integration review, needs owner authorization and a fresh brief with the
+current head, base and full PR diff.
+
+For comparison with an approved round, verify its `diff.patch` against the
+SHA-256 in its brief. Add `--file <approved-round>/diff.patch` to the command
+below and identify both rounds' head and base commits in the question. A
+commit ID alone does not include the earlier patch. If a rebase or force-push
+made a commit unavailable, use the verified patch for what it shows. Report
+which comparisons remain impossible. If the patch is missing or fails
+verification, disclose the gap and review the current diff without assuming
+any part is unchanged.
 
 ```bash
 .devtools/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --question "<the question>"
@@ -114,15 +126,19 @@ findings ledger" has the columns).
   and regression test. The new head remains unreviewed until a fresh authorized
   round checks the repair and its effects. Respect the project's review budget.
   If the budget runs out, report the unresolved blocker to the owner.
-- **Hardening and completeness.** Track confirmed findings in follow-up issues.
-  Group related findings and reuse existing issues. Include the finding IDs,
-  reproduction and expected result. File a new issue only with owner approval.
-  Link the issue in `Notes` and mark the finding `deferred`.
-  Until there is a target, keep it `open` and show the proposed issue to the
-  owner. These findings alone require no PR revision or further review round.
-- **Approval.** With `APPROVE` and no outstanding blocker, end the review.
-  Reopen settled work only for a reproduced regression. Record what worked
-  before, what fails now and the input that demonstrates the difference.
+- **Hardening and completeness.** Group related findings in follow-up issues.
+  You may link an existing issue in the ledger. Before you create an issue,
+  add a comment or edit an issue, show the proposed text with finding IDs,
+  reproduction and expected result. Get explicit owner approval for each action.
+  If the owner declines a new issue, propose a named alternative such as
+  the close of a specific milestone. Record the issue link or owner-approved
+  alternative in `Notes` and mark the finding `deferred`. Without a target,
+  keep it `open` and report that `status` exits 1. These findings alone
+  require no PR revision or further review round.
+- **Approval.** With `APPROVE` and no outstanding blocker, end the review
+  for that head and base. Follow section 1 for changed commits, an explicit
+  owner request for a fresh review or a reproduced regression. For a regression,
+  record what worked before, what fails now and the input that shows it.
   Preserve a `CHANGES_REQUESTED` verdict even if triage finds only follow-ups.
   Report the disagreement to the owner without launching another round.
 
