@@ -748,7 +748,16 @@ def advance_worker(ticket, *, route, selection, supervisor):
             return DraftSupervisor(ticket, route, selection, supervisor, api).run()
         if ticket["grant"].get("workflow") == "phase":
             phase = PhaseSupervisor(ticket, route, selection, supervisor, api)
-            result = api.advance(route, selection, phase)
+            # The private checkout child passes the full run to phase-tool subprocesses.
+            prior = os.environ.get("DVT_ROADMAP_PHASES")
+            os.environ["DVT_ROADMAP_PHASES"] = ",".join(ticket["grant"]["selected"])
+            try:
+                result = api.advance(route, selection, phase)
+            finally:
+                if prior is None:
+                    os.environ.pop("DVT_ROADMAP_PHASES", None)
+                else:
+                    os.environ["DVT_ROADMAP_PHASES"] = prior
             dispatch.need(result == {"status": "completed"}, "phase receipt", dispatch.Held)
             phase.current(settling=True)
             return "completed"

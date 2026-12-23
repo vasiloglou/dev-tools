@@ -118,6 +118,23 @@ For other opted-in phase starts, inspect the direct request with
 `ontology_admission.py --root . status --kind phase --target NN`.
 
 
+## While checks run
+
+Start long verification and close commands in the background. On entry and
+resume use `status --brief --phase NN --format json`. In a direct automatic
+run, consume `downstream` in order before waiting. These are dependency
+candidates only. Leave supervised launches to the roadmap dispatcher.
+
+With a successful MVP on the pinned commit, an explicit successor grant,
+approved scope and satisfied project gates, start the first independent
+implementation edit now in a private worktree at that commit. Use the
+existing wave plan, coder pool limits and required capture route. When
+direct coding is authorized, the driver can do the edit itself while the
+check runs. Never start a second copy. Otherwise prepare missing inputs
+within authority and recheck on progress. Keep drafts private, revalidate
+inputs and reuse the edit through ordinary admission after close. Never
+advance a successor, bypass a test lock or merge from this overlap.
+
 ## Phase approval
 
 An explicit `auto=true` delegates routine Discuss, Specify (initial test lock),
@@ -223,6 +240,11 @@ whatever files that folder holds.
 `phase_tool.py status --phase NN --format json` gives the current step, missing
 artifacts and applicable check IDs. The PG ids in `scripts/gates.json` remain for
 compatibility; `references/gates.md` defines how existing results satisfy them without reruns.
+For an explicit list, pass the complete comma list as `--phases LIST` on the first
+`activate` or `advance`, or on `complete` for an existing run. Resume from
+`requested_phases` in STATE.md. Stop at `SELECTION_COMPLETE`. A different list
+requires explicit activation with its decision. Selection grants no approval.
+
 Keep the requested phase fixed through every transition. If it is inactive, use the existing authorized activation path before advancing. Use `advance --phase NN --to <status>` and `complete --phase NN` for transitions. `advance`
 refuses a transition while a file the step should have produced is missing, or
 while the phase depends on one that is not complete.

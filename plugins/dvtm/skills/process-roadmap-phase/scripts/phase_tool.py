@@ -260,7 +260,7 @@ STATE_KEYS = [
     "base_branch", "release_branch", "manifesto_version",
 ]
 ROADMAP_FIELDS = ["Slug", "Status", "Depends on", "Requirements", "Reuses", "Acceptance tests"]
-QUOTED_KEYS = {"current_phase", "completed_phases"}
+QUOTED_KEYS = {"current_phase", "completed_phases", "requested_phases"}
 PHASE_ID = r"\d+(?:\.\d+){0,3}"
 PHASE_HEADING = re.compile(r"^## Phase (\d+(?:\.\d+)*): (.+?)\s*$", re.M)
 FIELD_LINE = re.compile(r"^- \*\*(.+?):\*\*\s*(.*)$")
@@ -428,8 +428,9 @@ class Planning:
         # When the last phase is completed the state rests on it as ``complete``. A phase added to
         # the roadmap afterwards is then the current one, as ``complete`` would have left it had the
         # phase been there. ``advance``, ``activate`` and ``branch`` write that down.
-        if state.get("phase_status") == "complete":
-            todo = open_phases(self, phase_list(state.get("completed_phases", "")))
+        # A finished selection stays closed until another explicit activation.
+        if state.get("phase_status") == "complete" and "requested_phases" not in state:
+            todo = open_phases(self, phase_list(state.get("completed_phases", "")), requested_phases(self, state))
             if todo:
                 state.update(switched_phase_branches(state, todo[0]))
                 state.update(current_phase=todo[0], phase_status="not_started", active_step="null")
@@ -572,17 +573,59 @@ def finished_elsewhere(phase: dict, status: str) -> bool:
     return status == "complete" and tests.strip().lower().startswith("none")
 
 
-def open_phases(pl: Planning, completed: list) -> list:
-    """Roadmap phases that are not complete, lowest first; those that can start come before blocked ones."""
-    todo = [p for p in pl.phases() if p["id"] not in completed and p["status"] != "complete"]
+def requested_phases(pl, state, args=None):
+    """Keep the run selection separate from the single phase authorized to edit."""
+    saved = state.get("requested_phases")
+    worker = os.environ.get("DVT_ROADMAP_PHASES")
+    supplied = getattr(args, "phases", None)
+    selection = None
+    if getattr(args, "cmd", None) == "activate" and supplied is not None:
+        saved = None  # Replacing a selection requires the existing activation decision.
+    for raw in dict.fromkeys((saved, worker, supplied)):
+        if raw is None:
+            continue
+        if not re.fullmatch(r"[0-9., \t]+", raw):
+            raise ToolError("BAD_SELECTION", "expected a comma-separated list of phase IDs")
+        ids = [norm_phase(part) for part in raw.split(",")]
+        if len(set(ids)) != len(ids) or not set(ids) <= {p["id"] for p in pl.phases()}:
+            raise ToolError("BAD_SELECTION", "expected distinct roadmap phases")
+        if selection and ids != selection:
+            raise ToolError("BAD_SELECTION", "phase list differs from the saved run")
+        selection = ids
+    return selection
+
+
+def bind_phases(pl, state, args, nn):
+    selected = requested_phases(pl, state, args)
+    if not selected:
+        return {}
+    if nn not in selected:
+        raise ToolError("WRONG_PHASE", f"phase {nn} is outside the selected run")
+    return {"requested_phases": ",".join(selected)}
+
+
+def open_phases(pl: Planning, completed: list, selected=None) -> list:
+    """Ready phases first, in requested order or the default roadmap order."""
+    phases = pl.phases()
+    if selected:
+        by_id = {p["id"]: p for p in phases}
+        phases = [by_id[key] for key in selected]
+    todo = [p for p in phases if p["id"] not in completed and p["status"] != "complete"]
     ready = [p["id"] for p in todo if all(d in completed for d in p["depends_on"])]
     return ready + [p["id"] for p in todo if p["id"] not in ready]
 
 
 def next_phase(pl: Planning, state: dict) -> str:
-    """Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one)."""
-    todo = open_phases(pl, phase_list(state.get("completed_phases", "")))
-    return todo[0] if todo else norm_phase(state.get("current_phase", "00"))
+    """Resume active work or pick the first eligible phase in scope."""
+    selected = requested_phases(pl, state)
+    todo = open_phases(pl, phase_list(state.get("completed_phases", "")), selected)
+    current = norm_phase(state.get("current_phase", "00"))
+    if selected:
+        if not todo:
+            raise ToolError("SELECTION_COMPLETE", "all selected phases are complete")
+        if current in todo and state.get("phase_status") not in ("not_started", "complete"):
+            return current
+    return todo[0] if todo else current
 
 
 def synced_commit_inspector(root: Path) -> Path | None:
@@ -1257,8 +1300,17 @@ def cmd_status(pl: Planning, args) -> dict:
         "active_step": None if active in (None, "", "null") else active,
         "next_step": NEXT_STEP.get(status, "orient"),
     }
+    scope = requested_phases(pl, state)
+    if scope and selected and nn in scope and not blockers and status in ("implemented", "verified"):
+        # Report dependency edges only. A saved selection never grants edit authority.
+        phases = {p["id"]: p for p in pl.phases()}
+        data["downstream"] = [key for key in scope if key != nn and key not in completed
+                              and phases[key]["status"] != "complete"
+                              and set(phases[key]["depends_on"]).difference(completed) == {nn}]
     if args.brief:
         return data
+    if "requested_phases" in state:
+        data["requested_phases"] = scope
     pdir = pl.phase_dir(nn)
     branch = git(pl.root, "rev-parse", "--abbrev-ref", "HEAD")
     porcelain = git(pl.root, "status", "--porcelain")
@@ -7965,6 +8017,7 @@ def advance_locked(pl: Planning, args) -> dict:
     if args.phase and (selected := norm_phase(args.phase)) != nn:
         raise ToolError("WRONG_PHASE", f"selected phase {selected} is not active",
                         f"check status --phase {selected} and use activate --phase {selected} --dec DEC-NNN if authorized")
+    scope = bind_phases(pl, state, args, nn)
     current, target = state.get("phase_status", "not_started"), args.to
     require_current_index(pl, nn)
     if target == "plan_approved":
@@ -8050,7 +8103,7 @@ def advance_locked(pl: Planning, args) -> dict:
         records = json.loads(state.get("dedup_moved_overrides", "{}"))
         records.setdefault(nn, []).append(moved_override)
         approved_state["dedup_moved_overrides"] = json.dumps(records, sort_keys=True)
-    update_frontmatter(pl.dir / "STATE.md", {**approved_state,
+    update_frontmatter(pl.dir / "STATE.md", {**approved_state, **scope,
         "current_phase": nn, "phase_status": target, "active_step": NEXT_STEP[target], "last_activity": today()})
     artifact_status = current if (current, target) == ("plan_approved", "gaps_found") else target
     warnings = ["missing artifact: " + m for m in missing_artifacts(pl, nn, artifact_status)]
@@ -8266,9 +8319,11 @@ def cmd_activate(pl: Planning, args) -> dict:
     pl.require()
     state = pl.state()
     nn = norm_phase(args.phase)
+    scope = bind_phases(pl, state, args, nn)
     phase = pl.phase(nn)
     completed = phase_list(state.get("completed_phases", ""))
-    if state.get("phase_status") not in (None, "", "not_started"):
+    if state.get("phase_status") not in (None, "", "not_started") and not (
+            state.get("phase_status") == "complete" and state.get("requested_phases")):
         raise ToolError("NOT_ACTIVATABLE", "current phase must be not_started or empty")
     if not phase or phase["status"] == "complete" or nn in completed:
         raise ToolError("NOT_ACTIVATABLE", "phase %s must be an incomplete roadmap phase" % nn)
@@ -8277,7 +8332,7 @@ def cmd_activate(pl: Planning, args) -> dict:
     dec = require_dec(pl, args.dec)
     require_current_index(pl, nn)
     require_ontology_start(pl, "phase", nn)
-    update_frontmatter(pl.dir / "STATE.md", {"current_phase": nn, "phase_status": "not_started",
+    update_frontmatter(pl.dir / "STATE.md", {**scope, "current_phase": nn, "phase_status": "not_started",
                                            "active_step": None, "last_activity": today()})
     return {"phase": nn, "dec": dec, "phase_status": "not_started"}
 
@@ -8412,6 +8467,7 @@ def cmd_complete(pl: Planning, args) -> dict:
     if nn != norm_phase(state.get("current_phase", "00")) or state.get("phase_status") != "verified":
         raise ToolError("NOT_VERIFIED", "phase %s must be the current phase with status verified" % nn,
                         "run the Verify step and advance --to verified first")
+    scope = bind_phases(pl, state, args, nn)
     require_current_index(pl, nn)
     require_phase_branches(pl, nn, state)
     try:
@@ -8438,11 +8494,11 @@ def cmd_complete(pl: Planning, args) -> dict:
     if nn not in completed:
         completed.append(nn)
     completed = sorted(completed, key=phase_key)
-    later = open_phases(pl, completed)
+    later = open_phases(pl, completed, phase_list(scope.get("requested_phases")))
     updated = []
     if set_roadmap_status(pl, nn, "complete"):
         updated.append(PLANNING + "/ROADMAP.md")
-    updates = {"completed_phases": ",".join(completed), "active_step": None, "last_activity": today()}
+    updates = {**scope, "completed_phases": ",".join(completed), "active_step": None, "last_activity": today()}
     updates.update({"current_phase": later[0], "phase_status": "not_started"} if later
                    else {"phase_status": "complete"})
     update_frontmatter(pl.dir / "STATE.md", updates)
@@ -9437,6 +9493,7 @@ def build_parser() -> Parser:
     p.add_argument("--candidate", action=SingleValue, help="measured descendant commit ID")
     sub.add_parser("init", parents=[common]).add_argument("--phase", required=True)
     p = sub.add_parser("activate", parents=[common])
+    p.add_argument("--phases", action=SingleValue, help="comma-separated phases selected for this run")
     p.add_argument("--phase", required=True)
     p.add_argument("--dec", required=True)
     p = sub.add_parser("roadmap", parents=[common])
@@ -9528,6 +9585,7 @@ def build_parser() -> Parser:
     p.add_argument("--gap-plan")
     p.add_argument("--base")
     p = sub.add_parser("advance", parents=[common])
+    p.add_argument("--phases", action=SingleValue, help="comma-separated phases selected for this run")
     p.add_argument("--phase", action=SingleValue, help="require this active phase before running gates")
     governed_options(p)
     p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
@@ -9535,6 +9593,7 @@ def build_parser() -> Parser:
     p.add_argument("--override")
     p.add_argument("--allow-missing-hook", metavar="DEC-NNN")
     p = sub.add_parser("complete", parents=[common])
+    p.add_argument("--phases", action=SingleValue, help="comma-separated phases selected for this run")
     p.add_argument("--phase", required=True, action=SingleValue)
     governed_options(p)
     p.add_argument("--safety-python", help="project test interpreter for Python safety replay")

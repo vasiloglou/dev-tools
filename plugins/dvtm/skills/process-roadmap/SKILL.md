@@ -76,6 +76,11 @@ scope and worker limits. Discard incompatible drafts and resume ordinary schedul
 
 ## Which numbered phases can proceed?
 
+Keep the whole requested list through close and resume. The numbered worker
+passes its grant’s selection to the phase tool. For direct execution or host
+preparation, pass `--phases LIST` on the first activation or advance (or on
+complete for a run already underway). Stop at the end of that selection.
+
 On the phase workflow use `/dvtp:process-roadmap phases=17.1,17.2,17.3,17.4,17.5,17.6 preview`
 or `/dvtm:process-roadmap phases=17.1,17.2,17.3,17.4,17.5,17.6 status`. Either plugin accepts
 both operations. Map `phases=LIST` to `--phases LIST` with one literal comma list.

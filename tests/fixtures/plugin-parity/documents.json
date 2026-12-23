@@ -1,12 +1,12 @@
 {
   "skills/process-roadmap/SKILL.md": {
-    "dvtp": "d60d552e39eac88ebf11b873b2a2b51cb996344074522e752bfd41e62ebfacfc",
-    "dvtm": "5e508702e0b35a91982b9e20ed8389062177dfa48d61b1979c410c7aac2156a8"
+    "dvtp": "6da6c3791a81f841ddda9685bc81f5c574fe0363768c543d97944a1822b50d2c",
+    "dvtm": "956dda2748af1db455c5bb284bf26495b8d807322b2166e1f4c8f83ef3158de4"
   },
   "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap/references/preview.md": "71d40828f1df8974cc8696ba323a4dfdb5a94dc22c9057476f6e9facd48b52c7",
   "skills/process-roadmap/phase-preview/model.orm.json": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66",
-  "skills/process-roadmap/references/dispatch.md": "34e6ecfcdd040343d8b2ad8a0ae71d9a495d46c5672503d13fd005af3083befa",
+  "skills/process-roadmap/references/dispatch.md": "80bea991f19036966d7f0f850aabadac88d41841ba00734b1c83f2f63773aff4",
   "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
   ".claude-plugin/plugin.json": {
     "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
@@ -172,8 +172,8 @@
   "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
   "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
   "skills/process-roadmap-phase/SKILL.md": {
-    "dvtp": "070912b8547f7898591212cacfb2cdf248543cf0d8eda9cc939f2736d06a118c",
-    "dvtm": "4209461a3f5a3f7c166fb90ce9b4d7932a82002364e423979f2d580791108fea"
+    "dvtp": "1e90d52cd9003d8420dbb89fa325e9ea06509bc9cec05b88d1cf3f059bc92c9c",
+    "dvtm": "0f40d864221c05c72edbfc5e2b70000ad023ae732a39f5768c23d432780a2413"
   },
   "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap-phase/references/artifact-formats.md": "aa19e02f847f5634f9baa91b1612829446e5b26dd81af495e6e1e2237d22e49a",
