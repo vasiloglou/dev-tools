@@ -239,6 +239,39 @@ def test_invalid_evidence_is_diagnostic(comparison):
         ev.verify(*comparison,evidence={"version":1,"rows":{"bad":[]}})
 
 
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_probe_follows_calls_through_untracked_frames(tmp_path, provider):
+    probe = ROOT / "plugins" / provider / "skills/commit-checks/scripts/reach_probe.py"
+    (tmp_path / "app.py").write_text("from bridge import invoke\ndef start(): return invoke()\n")
+    (tmp_path / "bridge.py").write_text(
+        "import sys, subject\ndef invoke(): return sys._getframe().f_trace is None, subject.run()\n")
+    (tmp_path / "subject.py").write_text("def run():\n    return 42\ndef unused():\n    return 0\n")
+    request = dict(entry=dict(path="app.py", name="start"), module="app", case={}, dirs=["."],
+                   paths=["subject.py"], subject_name="run")
+    result = ev.execute(sys.executable, probe, request, tmp_path)
+    assert result["entered"]
+    assert result["observation"] == {"value": [True, 42], "stdout": ""}
+    assert result["hits"] == {"app.py": [], "subject.py": [2]}
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_named_cli_probe(tmp_path, provider):
+    probe = ROOT / "plugins" / provider / "skills/commit-checks/scripts/reach_probe.py"
+    (tmp_path / "cli.py").write_text(
+        "import sys\nargs = sys.argv[1:]\ndef main():\n    print(*args)\n    raise SystemExit(7)\n")
+    case = {"argv": ["tool", "describe"]}
+    request = dict(entry=dict(path="cli.py", name="main"), module="cli", case=case,
+                   dirs=["."], paths=[], subject_name="main")
+    result = ev.execute(sys.executable, probe, request, tmp_path)
+    assert result["entered"] and result["hits"]["cli.py"] == [4, 5]
+    assert result["observation"] == {"value": 7, "stdout": "tool describe\n"}
+    for invalid in ({"argv": [1]}, {**case, "args": []}, {**case, "kwargs": {}}):
+        with pytest.raises(ValueError, match="expected a string list"):
+            ev.execute(sys.executable, probe, dict(request, case=invalid), tmp_path)
+    with pytest.raises(ValueError, match="exited 7"):
+        ev.execute(sys.executable, probe, dict(request, case={}), tmp_path)
+
+
 def test_runtime_side_effect_is_private(tmp_path):
     class View:
         root = tmp_path

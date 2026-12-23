@@ -551,6 +551,15 @@ property and its setter as duplicate definitions, set `DVT_REACH_PROPERTY_FIX=1`
 only on the affected gate command. The migration checks the old and replacement
 file digests. It leaves the original policy, comparison commits and anchors intact.
 
+For an owner-authorized upgrade of the pinned CLI probe, set
+`DVT_REACH_SELECTIVE_TRACE=1` on the upgraded gate from initial evidence discovery
+through phase close and PR verification. Evidence IDs bind the probe digest.
+Keep the original verifier for existing evidence or regenerate affected rows
+with the upgraded gate. Only recognized pins change. Each case still runs in a fresh process.
+For a named CLI function supply `argv` as a list of strings without `args` or
+`kwargs`. Supply `expect` for the return value or exit code and optionally
+`stdout` for exact output matching.
+
 The range checker also judges cumulative reachability obligations when the merge base has `.devtools/reachability.json`. Projects can set a positive growth threshold, configure logical roots and choose a repository-relative evidence file. The default threshold is 30 added code lines per existing Python function. Deletions require base-revision investigation. The checker reports missing or stale rows and returns nonzero while preserving the existing per-commit checks. GND dead-code reports remain advisory. The first enabling PR runs the proposed policy as an adoption trial.
 
 ### Complete a plugin update for each project

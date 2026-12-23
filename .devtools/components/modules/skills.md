@@ -767,11 +767,11 @@ Run cumulative PR and phase-local reachability evidence checks.
 | `phase_tip(repo, raw, additional_inputs)` | function | 54 | Freeze staged source, policy, receipts and behavioral inputs. |
 | `pinned_locations(repo, revision)` | function | 76 | Return the actual committed unit and worker used by the verifier. |
 | `pinned_verifier(repo, revision, temp)` | function | 93 | (no docstring) |
-| `compare(repo, program, base, head, policy, evidence, **options)` | function | 118 | (no docstring) |
-| `anchor_ref(repo, path)` | function | 127 | (no docstring) |
-| `checked_anchor(repo, path)` | function | 133 | (no docstring) |
-| `run(repo, mode, target, head, state_path)` | function | 144 | (no docstring) |
-| `main()` | function | 213 | (no docstring) |
+| `compare(repo, program, base, head, policy, evidence, **options)` | function | 125 | (no docstring) |
+| `anchor_ref(repo, path)` | function | 134 | (no docstring) |
+| `checked_anchor(repo, path)` | function | 140 | (no docstring) |
+| `run(repo, mode, target, head, state_path)` | function | 151 | (no docstring) |
+| `main()` | function | 220 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
 Components: commits.check
@@ -780,7 +780,7 @@ Execute one policy-approved Python scenario and collect file/line observations.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `run(request)` | function | 21 | (no docstring) |
-| `run_console(request, result_path)` | function | 77 | Trace exact function entries through project shutdown callbacks. |
+| `run_console(request, result_path)` | function | 95 | Trace exact function entries through project shutdown callbacks. |
 
 ## skills.commit-checks.scripts.reach_upgrade — `skills/commit-checks/scripts/reach_upgrade.py`
 Components: commits.check
@@ -2523,45 +2523,45 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 | `protected_safety_tool(root, revision, directory)` | function | 8381 | Copy committed verifier modules before trusting code selected by a phase. |
 | `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 8402 | Use the shared comparison at regular phase entry and completion. |
 | `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 8439 | Capture the reach baseline on entry and verify it before marking completion. |
-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 8504 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
-| `cmd_complete(pl, args) -> dict` | function | 8516 | (no docstring) |
-| `module_name(token)` | function | 8579 | (no docstring) |
-| `cmd_migration_check(pl, args) -> dict` | function | 8589 | (no docstring) |
-| `golden_base(pl, state, explicit)` | function | 8618 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
-| `rehearsal_json(value) -> str` | function | 8632 | (no docstring) |
-| `rehearsal_store(path, value) -> None` | function | 8636 | Publish a completed receipt or probe result without exposing a partial write. |
-| `rehearsal_folder(pl, nn) -> Path` | function | 8649 | (no docstring) |
-| `rehearsal_snapshot(root, paths) -> tuple` | function | 8659 | Hash tracked and nonignored untracked files, including Git's executable mode. |
-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 8694 | Only committed, unmodified records for this exact launch are potential overrides. |
-| `cmd_rehearsal(pl, args) -> dict` | function | 8719 | (no docstring) |
-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 8798 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 8843 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
-| `probe_rehearsals(pl, nn) -> list` | function | 8894 | (no docstring) |
-| `check_rehearsal_probes(pl, nn) -> list` | function | 8898 | (no docstring) |
-| `cmd_golden_diff(pl, args) -> dict` | function | 8902 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
-| `cmd_evidence_check(pl, args) -> dict` | function | 8922 | (no docstring) |
-| `trial_checker(pl) -> Path` | function | 8972 | (no docstring) |
-| `judge_phase_facts(pl, facts, family) -> list` | function | 8989 | (no docstring) |
-| `cmd_facts(pl, args) -> dict` | function | 9015 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
-| `native_adapter()` | function | 9072 | Keep partial syncs usable without the optional progress adapter. |
-| `governed_call(root, *command, private)` | function | 9080 | Only the operator-selected full release handles private driver input. |
-| `governed_target(root, branch)` | function | 9095 | (no docstring) |
-| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 9103 | (no docstring) |
-| `governed_replay(root, rev, branch)` | function | 9121 | (no docstring) |
-| `ReaderAudit` | class | 9313 | Syntactic evidence for the named pair and direct local reader dependencies. |
-| `ReaderAudit.refuse(self, name, node, reason)` | method | 9323 | (no docstring) |
-| `ReaderAudit.function(self, name)` | method | 9328 | (no docstring) |
-| `ReaderAudit.calls(self, fn)` | method | 9340 | (no docstring) |
-| `ReaderAudit.inspect_reader(self, name)` | method | 9366 | (no docstring) |
-| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 9379 | (no docstring) |
-| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 9418 | (no docstring) |
-| `cmd_reader_audit(pl, args)` | function | 9436 | (no docstring) |
-| `cmd_milestone(pl, args)` | function | 9458 | (no docstring) |
-| `SingleValue` | class(argparse.Action) | 9462 | Reject conflicting unit selectors instead of silently using the last. |
-| `governed_options(parser)` | function | 9484 | (no docstring) |
-| `build_parser() -> Parser` | function | 9490 | (no docstring) |
-| `render_md(env) -> str` | function | 9670 | (no docstring) |
-| `main(argv) -> int` | function | 9690 | (no docstring) |
+| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 8510 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+| `cmd_complete(pl, args) -> dict` | function | 8522 | (no docstring) |
+| `module_name(token)` | function | 8585 | (no docstring) |
+| `cmd_migration_check(pl, args) -> dict` | function | 8595 | (no docstring) |
+| `golden_base(pl, state, explicit)` | function | 8624 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+| `rehearsal_json(value) -> str` | function | 8638 | (no docstring) |
+| `rehearsal_store(path, value) -> None` | function | 8642 | Publish a completed receipt or probe result without exposing a partial write. |
+| `rehearsal_folder(pl, nn) -> Path` | function | 8655 | (no docstring) |
+| `rehearsal_snapshot(root, paths) -> tuple` | function | 8665 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 8700 | Only committed, unmodified records for this exact launch are potential overrides. |
+| `cmd_rehearsal(pl, args) -> dict` | function | 8725 | (no docstring) |
+| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 8804 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 8849 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+| `probe_rehearsals(pl, nn) -> list` | function | 8900 | (no docstring) |
+| `check_rehearsal_probes(pl, nn) -> list` | function | 8904 | (no docstring) |
+| `cmd_golden_diff(pl, args) -> dict` | function | 8908 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+| `cmd_evidence_check(pl, args) -> dict` | function | 8928 | (no docstring) |
+| `trial_checker(pl) -> Path` | function | 8978 | (no docstring) |
+| `judge_phase_facts(pl, facts, family) -> list` | function | 8995 | (no docstring) |
+| `cmd_facts(pl, args) -> dict` | function | 9021 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+| `native_adapter()` | function | 9078 | Keep partial syncs usable without the optional progress adapter. |
+| `governed_call(root, *command, private)` | function | 9086 | Only the operator-selected full release handles private driver input. |
+| `governed_target(root, branch)` | function | 9101 | (no docstring) |
+| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 9109 | (no docstring) |
+| `governed_replay(root, rev, branch)` | function | 9127 | (no docstring) |
+| `ReaderAudit` | class | 9319 | Syntactic evidence for the named pair and direct local reader dependencies. |
+| `ReaderAudit.refuse(self, name, node, reason)` | method | 9329 | (no docstring) |
+| `ReaderAudit.function(self, name)` | method | 9334 | (no docstring) |
+| `ReaderAudit.calls(self, fn)` | method | 9346 | (no docstring) |
+| `ReaderAudit.inspect_reader(self, name)` | method | 9372 | (no docstring) |
+| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 9385 | (no docstring) |
+| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 9424 | (no docstring) |
+| `cmd_reader_audit(pl, args)` | function | 9442 | (no docstring) |
+| `cmd_milestone(pl, args)` | function | 9464 | (no docstring) |
+| `SingleValue` | class(argparse.Action) | 9468 | Reject conflicting unit selectors instead of silently using the last. |
+| `governed_options(parser)` | function | 9490 | (no docstring) |
+| `build_parser() -> Parser` | function | 9496 | (no docstring) |
+| `render_md(env) -> str` | function | 9676 | (no docstring) |
+| `main(argv) -> int` | function | 9696 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
 Components: phase.state

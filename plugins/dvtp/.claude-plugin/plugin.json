@@ -1,6 +1,6 @@
 {
   "name": "dvtp",
-  "version": "0.2.135",
+  "version": "0.2.136",
   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
   "author": {
     "name": "vasiloglou",

@@ -106,6 +106,13 @@ def pinned_verifier(repo, revision, temp):
             data = (HERE/name).read_bytes()
             if hashlib.sha256(data).hexdigest() != "dc8b93f32f1b79a7023ad20e072f6519e97f7858091ad879f76381d52d60905c":
                 raise ValueError("unrecognized property classifier upgrade")
+        if (name == "reach_probe.py" and os.environ.get("DVT_REACH_SELECTIVE_TRACE") == "1"
+                and hashlib.sha256(data).hexdigest() in {
+                    "02880bbafa56941e788f67c0b6409911c87431b4afbab20b2f9ad9773f697f0c",
+                    "891dba99388419dd6670796715392ef29ecf20a59440e920312cbf072fb0e16a"}):
+            data = (HERE/name).read_bytes()
+            if hashlib.sha256(data).hexdigest() != "686f3cd791fffb403c28e5882c119eb18c7a73a13c8ea8df9341dc8b9acb3005":
+                raise ValueError("unrecognized selective probe upgrade")
         (folder/name).write_bytes(data)
     analysis = temp/"skills/components/scripts"
     analysis.mkdir(parents=True)
