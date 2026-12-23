@@ -6916,12 +6916,24 @@ def wave_audits(pl, nn, w, names, base, tip, tracks, frozen=False, *,
     return tracks, audits, wave_override_result(pl, nn, w, base, tip, findings, decision, row)
 
 
-def wave_registration_only(before, after, *, extra_fields=()):
+def wave_registration_only(before, after, *, extra_fields=(), phase_ref=None):
     if before is None or after is None:
         return False
     a, first = split_frontmatter(before)
     b, second = split_frontmatter(after)
     fields = ("registered_branches:", *extra_fields)
+    if phase_ref and a is not None and b is not None:
+        old, state = parse_frontmatter(before), parse_frontmatter(after)
+        if old.get("phase_branch") != state.get("phase_branch"):
+            branch = state.get("phase_branch") or ""
+            match = BRANCH_NAME.fullmatch(branch)
+            if not match or match.group(1) != state.get("current_phase") or phase_ref != "refs/heads/" + branch:
+                return False
+            # Require explicit registration, without inferring it from the primary branch.
+            registered = phase_registrations({"registered_branches": state.get("registered_branches", "{}")})
+            if branch not in registered.get(match.group(1), []):
+                return False
+            fields += ("phase_branch:",)
     return a is not None and b is not None and first == second and (
         [line for line in a if not line.startswith(fields)] ==
         [line for line in b if not line.startswith(fields)])
@@ -7211,7 +7223,7 @@ def wave_approved_plan_additions(pl, nn, old, current, changed):
     return allowed | {state_path}
 
 
-def wave_unadmitted(pl, nn, old, current, permitted=(), *, allow_approved_additions=False):
+def wave_unadmitted(pl, nn, old, current, permitted=(), *, allow_approved_additions=False, phase_ref=None):
     """The paths changed from old to current that no between-wave rule admits; None when unreadable."""
     if old == current:
         return []
@@ -7229,15 +7241,15 @@ def wave_unadmitted(pl, nn, old, current, permitted=(), *, allow_approved_additi
     return sorted(f for f in paths if not (f in supervisor or (pl.root / f).is_relative_to(folder / (nn+"-EVIDENCE")) or
         (pl.root / f).parent == folder and re.fullmatch(re.escape(nn)+r"-\d+-SUMMARY\.md",Path(f).name)
         or f == rel(pl.root,pl.dir/"STATE.md") and wave_registration_only(
-            git(pl.root,"show",old+":"+f),git(pl.root,"show",current+":"+f))
+            git(pl.root,"show",old+":"+f),git(pl.root,"show",current+":"+f), phase_ref=phase_ref)
         or (not (pl.root/f).is_relative_to(pl.dir) and inside(f,permitted))))
 
 
-def wave_unchanged(pl, nn, old, current, permitted=(), *, allow_approved_additions=False):
-    return wave_unadmitted(pl, nn, old, current, permitted, allow_approved_additions=allow_approved_additions) == []
+def wave_unchanged(pl, nn, old, current, permitted=(), *, allow_approved_additions=False, phase_ref=None):
+    return wave_unadmitted(pl, nn, old, current, permitted, allow_approved_additions=allow_approved_additions, phase_ref=phase_ref) == []
 
 
-def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
+def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later, phase_ref):
     # A legacy wave can continue its approved scope after an adopted predecessor.
     # Record admission before dispatch so unrelated branch movement cannot qualify.
     legacy = [p for p in phase_plans(pl,nn).values() if p["id"] not in plans]
@@ -7248,11 +7260,11 @@ def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
         if record is None:
             continue
         members = [p for p in legacy if p["wave"] == w]
-        if record["plans"] != sorted(p["id"] for p in members) or not wave_unchanged(pl,nn,old,record["base"],permitted, allow_approved_additions=True):
+        if record["plans"] != sorted(p["id"] for p in members) or not wave_unchanged(pl,nn,old,record["base"],permitted, allow_approved_additions=True, phase_ref=phase_ref):
             return False
         old = record["base"]
         permitted = [f for p in members for t in p["tasks"] for f in t["files"]] + wave_shared_paths()
-    return wave_unchanged(pl,nn,old,head,permitted, allow_approved_additions=True)
+    return wave_unchanged(pl,nn,old,head,permitted, allow_approved_additions=True, phase_ref=phase_ref)
 
 
 def prototype_proof(pl, nn, tip, receipt, run_pytest=False, *, prototype_base=None):
@@ -7379,21 +7391,21 @@ def wave_moved_waivable(pl, nn, last, head):
 
 def wave_previous(pl, nn, plans, waves, home, until, head):
     ids = []
-    last, previous_wave = None, 0
+    last, previous_wave, last_ref = None, 0, None
     for w in sorted(i for i in waves if until is None or i < until):
         folder = wave_attempt(wave_home(home, plans, waves, w))
         admission = wave_record(pl,folder,"admitted")
         accepted = wave_record(pl,folder,"accepted")
         dedup_require(admission["prerequisites"] == ids and
-                      (last is None or wave_boundary(pl,nn,plans,waves,home,last,admission["base"],previous_wave,w)), "broken wave admission sequence")
+                      (last is None or wave_boundary(pl,nn,plans,waves,home,last,admission["base"],previous_wave,w,last_ref)), "broken wave admission sequence")
         dedup_require(accepted["base"] == admission["base"] and accepted["ref"] == admission["ref"],
                       "accepted wave is not the admitted wave")
         _, audits, override = wave_replay(pl, nn, w, waves[w], accepted, folder)
         dedup_require(accepted["audits"] == audits, "accepted audit evidence changed")
         dedup_require(accepted.get("override") == override, "accepted override evidence changed")
-        last, previous_wave = accepted["candidate"], w
+        last, previous_wave, last_ref = accepted["candidate"], w, accepted["ref"]
         ids.append(dedup_digest(json.dumps(accepted,sort_keys=True).encode()))
-    if last is not None and not wave_boundary(pl,nn,plans,waves,home,last,head,previous_wave,until):
+    if last is not None and not wave_boundary(pl,nn,plans,waves,home,last,head,previous_wave,until,last_ref):
         raise WaveMoved(last, head)
     return ids
 
@@ -7522,8 +7534,8 @@ def wave_producers(pl, names, plans, head):
     return locations
 
 
-def wave_apply(pl, ref, old, new, integration, pending, result_row):
-    """Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent."""
+def wave_preflight(pl, ref, old, new):
+    """Check the registered checkout before observation and again before installation."""
     current = (git(pl.root,"symbolic-ref","-q","HEAD") or "").strip()
     dedup_require(current == ref, "run wave-accept from the registered phase checkout")
     status_file = rel(pl.root,pl.dir/"STATE.md")
@@ -7533,10 +7545,15 @@ def wave_apply(pl, ref, old, new, integration, pending, result_row):
     if dirty:
         saved = git(pl.root,"show",old+":"+status_file) or ""
         current_state = (pl.dir/"STATE.md").read_text()
-        dedup_require(wave_registration_only(saved,current_state) and
+        dedup_require(wave_registration_only(saved,current_state,phase_ref=ref) and
                       git(pl.root,"diff","--quiet",old,new,"--",status_file) is not None,
                       "only phase branch registration edits can remain in STATE during acceptance")
     dedup_require(git(pl.root,"merge-base","--is-ancestor",old,new) is not None, "candidate is not a fast-forward")
+
+
+def wave_apply(pl, ref, old, new, integration, pending, result_row):
+    """Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent."""
+    wave_preflight(pl, ref, old, new)
     # Switch checks for untracked-file collisions before updating tracked files.
     dedup_require(git(pl.root,"switch","--detach",new) is not None, "cannot check out the reviewed tree safely")
     try:
@@ -7659,6 +7676,8 @@ def cmd_wave(pl, args):
                 if w == 1:
                     dedup_require(not done or done == pending, "prototype integration proof changed")
                     dedup_require(head == base or pending, "missing installed prototype proof")
+                    if not done and head == base:
+                        wave_preflight(pl, ref, base, tip)
                     result["prototype"] = prototype_proof(pl, nn, tip, done or pending, args.run_pytest,
                                                           prototype_base=base)
                 elif head != base and (not done or head == tip):
@@ -7673,10 +7692,10 @@ def cmd_wave(pl, args):
                                (wave_attempt(wave_home(home, plans, waves, i)) / "accepted.json").is_file())
                     wave_previous(pl, nn, plans, waves, home, last + 1, head)
                 else:
-                    dedup_require(wave_unchanged(pl,nn,tip,head), "accepted wave changed")
+                    dedup_require(wave_unchanged(pl,nn,tip,head,phase_ref=ref), "accepted wave changed")
                 return result
             if head != base:
-                dedup_require(pending == result and wave_unchanged(pl,nn,tip,head), "phase branch moved before acceptance")
+                dedup_require(pending == result and wave_unchanged(pl,nn,tip,head,phase_ref=ref), "phase branch moved before acceptance")
                 current = (git(pl.root,"symbolic-ref","-q","HEAD") or "").strip()
                 if not current and (git(pl.root,"rev-parse","HEAD") or "").strip() == head:
                     dedup_require(git(pl.root,"switch","--",ref.removeprefix("refs/heads/")) is not None,
