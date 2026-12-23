@@ -2317,6 +2317,12 @@ def test_claude_delivery_diagnostic(tmp_path, plugin):
             assert private not in shown[1]
         assert case.journal.read_bytes() == before
     assert case.runs() == []
+    # The milestone's close command names this test, so every required control runs on the installed copy.
+    for name, control in (("stale", lambda new: test_probe_refuses(new, "stale")), ("roots", test_probe_trace_root),
+                          ("sessions", test_foreign_and_absent_sessions_match),
+                          ("ordinary", test_probe_then_ordinary_pair)):
+        (tmp_path / name).mkdir()
+        control(ProbeCase(tmp_path / name, installed / "scripts/usage_capture.py"))
 
 
 @pytest.mark.parametrize("fault", ["stale", "future", "wrong", "embedded", "uppercase"])
