@@ -32,22 +32,45 @@ round is one folder" says.
 
 ## 1. Write the brief
 
-Approval covers only the reviewed head and base. Compare the live PR's two
-commit IDs with `pr.head` and `pr.base` in the last completed round's
-`brief.json`. If that round approved the PR with no outstanding blocker,
-use the table below. For a request to post that review, go to section 4.
+Approval covers the PR head, recorded base and actual target branch at its
+reviewed tip. GitHub's `baseRefOid` can stay fixed while the target advances.
+Before reusing approval or preparing a brief, read all four fields together
+from the PR's repository. Replace `NUMBER` with the PR number.
+
+```bash
+gh api graphql -F owner='{owner}' -F repo='{repo}' -F n=NUMBER \
+  -f query='query($owner:String!, $repo:String!, $n:Int!) {
+    repository(owner:$owner, name:$repo) {
+      pullRequest(number:$n) {
+        headRefOid baseRefOid baseRefName baseRef { target { oid } }
+      }
+    }
+  }' --jq '.data.repository.pullRequest | {head:.headRefOid, base:.baseRefOid, branch:.baseRefName, tip:.baseRef.target.oid}'
+```
+
+To reuse the last completed round, require approval with no outstanding
+blocker for this PR. Verify its saved
+`<dir>-target.json` against the digest in its brief. Its `head` and `base`
+must match `pr.head` and `pr.base` in that round's `brief.json`. Compare
+all four saved values with the live result. If the earlier snapshot is
+missing, incomplete or unverifiable, report the gap and require integration
+review before reuse. Never infer the old tip from `pr.base`. If the live
+query fails or any value is missing, stop and report what is unknown.
+For a request to post an earlier review, see section 4 and identify any drift.
 
 | What changed | What to reuse and what to review |
 |---|---|
-| Neither commit | Reuse the approval unless someone reproduced a regression or the owner explicitly requested a fresh review. In those cases, review the regression or requested scope. |
-| Base only | Reuse the evidence for unchanged PR code. Review how the new base affects the diff and the behavior of the combined changes. |
+| All four values match | Reuse the approval unless someone reproduced a regression or the owner explicitly requested a fresh review. In those cases, review the regression or requested scope. |
+| Base, target branch or tip changed | Review integration even if both PR commit IDs stayed fixed. Compare the old and new target commits and check their effect on the PR. Reuse evidence only for verified unchanged work. |
 | Clean merge of the base | Reuse findings for unchanged work. Check integration with the incoming changes, even when Git reported no conflicts. |
 | Conflicts resolved | Name the conflicts in the question. Compare the result with both sides. Check for lost changes, stale generated files and regressions in affected behavior. |
 | New push | Reuse evidence only for verified unchanged work. Review additions, removals, repairs and their effects. |
 
-Combine the applicable checks. Every new round, including a focused
-integration review, needs owner authorization and a fresh brief with the
-current head, base and full PR diff.
+Combine the applicable checks. Every new round needs owner authorization
+and a fresh brief with the full PR diff. Save the query output for that round
+as a new file beside the round folder, for example `reviews/pr-7-r2-target.json`
+for `reviews/pr-7-r2`. Keep it with the review evidence. The helper ignores
+named inputs inside the round folder.
 
 For comparison with an approved round, verify its `diff.patch` against the
 SHA-256 in its brief. Add `--file <approved-round>/diff.patch` to the command
@@ -59,8 +82,14 @@ verification, disclose the gap and review the current diff without assuming
 any part is unchanged.
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --question "<the question>"
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --file "<dir>-target.json" --question "<the question>"
 ```
+
+Check the snapshot's digest and PR IDs against the new brief. Repeat the live
+query before launch and before reporting approval as current. On a mismatch,
+withhold reuse, report the drift and prepare a fresh brief for the new revisions.
+For integration, include the target changes the reviewer needs with `--file`
+if the commits are unavailable to them. Report any unchecked effects.
 
 - **The question is neutral.** It asks what to judge, never states the answer:
   "Does this change do what it sets out to do, and what does it break?" is a
