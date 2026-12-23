@@ -9526,6 +9526,8 @@ def governed_options(parser):
 
 def build_parser() -> Parser:
     parser = Parser(prog="phase_tool.py", description=__doc__.splitlines()[0])
+    parser.add_argument("--expect-plugin", action=SingleValue, metavar="PROVIDER@VERSION",
+                        help="require the selected installed driver before running this command")
     parser.add_argument("--format", choices=["json", "md"], default="md")
     parser.add_argument("--root", default=None)
     # Sub-commands accept the same options; SUPPRESS keeps values given before the command.
@@ -9706,6 +9708,8 @@ def build_parser() -> Parser:
 
 def render_md(env: dict) -> str:
     lines = ["%s: %s" % (env["tool"], "ok" if env["ok"] else "FAILED")]
+    if "plugin" in env:
+        lines.append("plugin: " + env["plugin"])
     if "error" in env:
         err = env["error"]
         lines.append("error %s: %s" % (err["code"], err["message"]))
@@ -9735,6 +9739,22 @@ def main(argv=None) -> int:
         args = build_parser().parse_args(argv)
         fmt, cmd = args.format, args.cmd
         env["tool"] = "phase_tool." + cmd
+        if args.expect_plugin is not None:
+            try:
+                if not PLUGIN:
+                    raise ValueError("no installed plugin")
+                router = runpy.run_path(str(PLUGIN / "skills/workflow-routing/scripts/setup.py"))
+                manifest = router["read_object"](PLUGIN / ".claude-plugin/plugin.json")
+                provider = router["verified_provider"](manifest)
+                pin = PLUGIN / "skills/commit-checks/references/phase_tool.sha256"
+                if not provider or pin.read_text().strip() != dedup_digest(Path(__file__).read_bytes()):
+                    raise ValueError("unrecognized or mixed plugin installation")
+                env["plugin"] = provider + "@" + manifest["version"]
+                if args.expect_plugin != env["plugin"]:
+                    raise ValueError(f"expected {args.expect_plugin}, invoked {env['plugin']}")
+            except (OSError, ValueError) as exc:
+                raise ToolError("PLUGIN_MISMATCH", str(exc),
+                                "Use the selected release for both launcher and phase tool.", 2) from exc
         if getattr(args, "usage_stdin", False):
             # Consume the private object before any project or gate subprocess.
             args.private_input = sys.stdin.buffer.read(65537)
@@ -9766,7 +9786,8 @@ def main(argv=None) -> int:
         env.update(ok=False, error={"code": "INTERNAL", "message": message,
                                     "hint": "report this as a phase_tool bug"})
         code = 1
-    if cmd == "status" and not SETTINGS_ERROR:
+    if cmd == "status" and not SETTINGS_ERROR and not any(
+            arg.split("=", 1)[0] == "--expect-plugin" for arg in argv):
         code = 0
     print(json.dumps(env, indent=2, sort_keys=False) if fmt == "json" else render_md(env))
     return code

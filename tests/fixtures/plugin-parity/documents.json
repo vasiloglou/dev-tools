@@ -90,8 +90,8 @@
   },
   "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
   "skills/process-milestone-phase/SKILL.md": {
-    "dvtp": "67fb53464f584364cf358c0510785a3c109f6c3b22810c13b1151c496ff8872c",
-    "dvtm": "b3bd03015ac927314f77af53e5d1c18d6e9683f324f997caca23a6bd91ea3a00"
+    "dvtp": "8e7bc43c202e9bf996000cfd51167491843820598e27cfa3930c1e657edd618c",
+    "dvtm": "16cd9bbe643d719e9a0193672f8cc51a7c51623703c04ed8ff4565752f0472f7"
   },
   "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
   "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
@@ -172,8 +172,8 @@
   "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
   "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
   "skills/process-roadmap-phase/SKILL.md": {
-    "dvtp": "b0d7ccad0b157d9aebbf78b2a9d8b395d637f7cd3ff4778c6aa40ead5f673174",
-    "dvtm": "29a5279113cabdd8986c7f469db92c21be751996c34c7beaf68b21d43f4fbfd1"
+    "dvtp": "4c42577d08de4f90f33daf4bde8a4cea18a3fc35267f7f98b01fab74b6ba9e20",
+    "dvtm": "c36f0c577e5ae3b9b55230a6bf7f8ab13a4e4bb11de91c0c8fff1b31107d2223"
   },
   "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap-phase/references/artifact-formats.md": "aa19e02f847f5634f9baa91b1612829446e5b26dd81af495e6e1e2237d22e49a",

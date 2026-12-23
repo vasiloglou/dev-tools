@@ -2562,8 +2562,8 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 | `SingleValue` | class(argparse.Action) | 9499 | Reject conflicting unit selectors instead of silently using the last. |
 | `governed_options(parser)` | function | 9521 | (no docstring) |
 | `build_parser() -> Parser` | function | 9527 | (no docstring) |
-| `render_md(env) -> str` | function | 9707 | (no docstring) |
-| `main(argv) -> int` | function | 9727 | (no docstring) |
+| `render_md(env) -> str` | function | 9709 | (no docstring) |
+| `main(argv) -> int` | function | 9731 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
 Components: phase.state
