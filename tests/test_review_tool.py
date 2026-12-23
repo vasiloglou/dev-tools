@@ -783,6 +783,33 @@ def test_a_repair_is_unreviewed_until_a_later_round_reads_its_bytes(project):
     assert data["coverage"] == [{"path": "notes/plan.md", "state": "reviewed", "round": "reviews/plan-r2"}]
 
 
+def test_pr_brief_keeps_the_target_tip_even_when_the_pr_base_stays_put(project):
+    import shlex
+
+    # Exercise the brief command the synced skill actually gives the driver.
+    skill = (project / ".claude/skills/review-pr/SKILL.md").read_text()
+    command = next(line for line in skill.splitlines() if "<tool> brief " in line)
+    args = shlex.split(command.split("<tool> ", 1)[1])
+    (project / "reviews").mkdir(exist_ok=True)
+    snapshots = []
+    for number, tip in enumerate(("c", "c", "d"), 1):
+        directory = f"reviews/pr-7-r{number}"
+        target = project / f"{directory}-target.json"
+        target.write_text(json.dumps(dict(head="a" * 40, base="b" * 40, branch="main", tip=tip * 40)))
+        argv = [arg.replace("<dir>", directory).replace("<N>", "7") for arg in args]
+        code, output = review(project, *argv)
+        assert code == 0, output
+        brief = json.loads((project / directory / "brief.json").read_text())
+        assert (brief["pr"]["head"], brief["pr"]["base"]) == ("a" * 40, "b" * 40)
+        files = {entry["path"]: entry["sha256"] for entry in brief["files"]}
+        assert files.get(f"{directory}-target.json") == sha(target)
+        snapshots.append(files[f"{directory}-target.json"])
+    assert snapshots[0] == snapshots[1] != snapshots[2]
+    target.write_text("changed after capture")
+    code, output = review(project, "run", directory, "--wait")
+    assert code != 0 and "changed since the brief" in output
+
+
 def test_a_pr_review_reads_the_diff_at_its_head_and_posts_only_with_yes(project):
     code, out = review(project, "brief", "reviews/pr7", "--subject", "pr", "--pr", "7", "--question",
                        "Does this PR do what its description says, and nothing else?")
