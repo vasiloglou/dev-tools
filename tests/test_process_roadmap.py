@@ -3973,6 +3973,7 @@ def test_selected_phase_regression_worker(numbered, dispatch_api, monkeypatch, a
     charges, checks = [], []
 
     def stage(stage, unit, proof):
+        assert os.environ["DVT_ROADMAP_PHASES"] == ",".join(ticket["grant"]["selected"])
         if stage == "ready":
             write(root, binding["folder"] + "/17.1-01-PLAN.md", "<tasks>\n### build\n- **files:** note.txt\n</tasks>\n")
             write(root, ".planning/17.1-DVT-VERIFICATION.json", json.dumps(phase_marker(s, host, key)))
@@ -3989,7 +3990,9 @@ def test_selected_phase_regression_worker(numbered, dispatch_api, monkeypatch, a
 
     host.stage = stage
     host.debit = lambda *args: charges.append(args) is None
+    before = os.environ.get("DVT_ROADMAP_PHASES")
     assert advance(ticket, route=route, selection=selection, supervisor=host) == "completed", (walk.decisions[-4:], getattr(walk, "reports", []))
+    assert os.environ.get("DVT_ROADMAP_PHASES") == before
     tested = ctx.db.resolve(ticket["ref"], fresh=True)
     assert checks == [(stage, tested, "measured") for stage in ("regression", "attest")]
     if automatic:
