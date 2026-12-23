@@ -7,7 +7,7 @@ description: Review one pinned diff or named artifact with a seven-seat read-onl
 
 # Review Panel
 
-Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Antigravity CLI and DeepSeek. Every seat receives the same frozen authorized packet under the route's read-only controls and stays at high effort or lower.
+Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Antigravity CLI and DeepSeek. Each seat needs a coding assistant with a recorded version, read-only isolation and capped effort. GLM, Qwen and DeepSeek default to a direct chat API, so a project panel refuses them until the owner accepts a replacement CLI pin. See [which assistant answers](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md#which-assistant-answers-for-a-seat). Every seat receives the same frozen authorized packet under the route's read-only controls and stays at high effort or lower.
 
 The Antigravity seat is `agy` with route identity `https://antigravity.google`.
 Both profiles pin `gemini-4-neon-high` and request high effort. Qualify this pin

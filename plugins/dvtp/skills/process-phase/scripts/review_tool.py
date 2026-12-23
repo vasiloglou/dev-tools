@@ -1749,6 +1749,18 @@ PANEL_ENDPOINTS = {
     "kimi": "https://api.kimi.com", "agy": "https://antigravity.google",
     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
 }
+# Model families each coding assistant's own provider serves. An unknown family is refused.
+PANEL_FAMILIES = {name: prefix + r"[0-9a-z][0-9a-z.-]*" for name, prefix in {
+    "codex": "(?:gpt|codex)-", "claude": "claude-", "kimi": "(?:kimi-|k(?=[1-9]))", "agy": "gemini-"}.items()}
+PANEL_ENFORCED = ("project_panel", "single_reviewer_exception")
+# Generated from the panel_harness_eligible model. Groups are checked in this order.
+PANEL_HARNESS_RULE = {
+    "assistant": {"harness": "coding_assistant"},
+    "model": {"model": "served"},
+    "evidence": {"version": "recorded", "isolation": "read_only", "effort": "capped"},
+}
+PANEL_HARNESS_REFUSALS = {"assistant": "raw_chat_route", "model": "model_incompatible",
+                          "evidence": "route_evidence_missing"}
 
 
 def panel_json(value) -> bytes:
@@ -1970,6 +1982,35 @@ class RoutePin(NamedTuple):
                 or not all(re.fullmatch(r"[a-f0-9]{64}", digest) for digest in
                            (self.adapter_digest, self.launcher_digest, self.policy_digest))):
             raise PanelRefusal("route_unqualified", self.seat)
+
+
+def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
+    """Name why a seat has no verified coding assistant, or return nothing when it has one."""
+    def matches(pattern: str, value: str) -> bool:
+        return isinstance(value, str) and re.fullmatch(pattern, value) is not None
+
+    driver = pin.driver()
+    digests = (pin.adapter_digest, pin.launcher_digest, pin.policy_digest)
+    facts = {
+        "harness": "coding_assistant" if pin.transport == "cli" and driver in PANEL_CLI_DRIVERS else "chat_api",
+        "model": "served" if matches(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
+        "version": "recorded" if matches(r"[0-9]+(?:\.[0-9]+)+(?:[-+][0-9A-Za-z.-]+)?", pin.client_version) else "missing",
+        "isolation": "read_only" if all(matches(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
+        "effort": "capped" if pin.effort(profile) in ("medium", "high") else "uncapped",
+    }
+    for group, required in PANEL_HARNESS_RULE.items():
+        if any(facts[fact] != value for fact, value in required.items()):
+            return PANEL_HARNESS_REFUSALS[group]
+    return ""
+
+
+def panel_route(pin: RoutePin, profile: str, purpose: str = "project_panel") -> dict:
+    """Record who answers for a seat, separately from the seat's name."""
+    refusal = panel_harness_eligible(pin, profile) if purpose in PANEL_ENFORCED else ""
+    if refusal:
+        return {"seat": pin.seat, "model": pin.model, "refusal": refusal}
+    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile),
+            "harness": pin.driver() if pin.transport == "cli" else "chat_api", "harness_version": pin.client_version, "billing": pin.credential_mode}
 
 
 class PanelRecipient(NamedTuple):
@@ -2273,6 +2314,9 @@ def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipi
 def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
                 qualification: QualificationAuthorization | None = None) -> None:
     grant, recipient, pin = admission.grant, admission.recipient, admission.pin
+    refusal = panel_harness_eligible(pin, grant.profile) if grant.purpose in PANEL_ENFORCED else ""
+    if refusal:
+        raise PanelRefusal(refusal, recipient.seat)
     seat = state["seats"][recipient.seat]
     if (seat["generation"] != recipient.seat_generation
             or seat["hold"] != admission.incident or (seat["hold"] and grant.purpose != "qualification")):
@@ -2338,6 +2382,8 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
                   "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
                   "inventory": json.loads(packet.inventory),
                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
+                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile, grant.purpose)
+                             for seat in seats if settings["pins"].get(seat)},
                   "eligibility": "pending", "qualification": {}}
         if budget:
             round_.update(budget=budget, deadline=time.time() + budget["total_seconds"])
@@ -2870,9 +2916,10 @@ def panel_wire_gateway(admission: PanelWireAdmission,
 
 def panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[str], dict]:
     """Describe the isolated CLI launch, without inheriting configuration or granting egress."""
+    refusal = panel_harness_eligible(pin, profile)
+    if refusal:
+        raise PanelRefusal(refusal, pin.seat)
     pin.validate()
-    if pin.transport != "cli":
-        raise PanelRefusal("route_unqualified", pin.seat)
     effort = pin.effort(profile)
     driver = pin.driver()
     if driver == "codex":
@@ -3037,6 +3084,9 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
 
 
 PANEL_ACTIONS = {
+    "raw_chat_route": "Accept a replacement pin that runs a coding assistant for this seat.",
+    "model_incompatible": "Pin a model that the seat's coding assistant serves.",
+    "route_evidence_missing": "Record the assistant's version, its isolation digests and capped effort.",
     "incompatible_startup": "Check the pinned client version and launch options.",
     "authentication_failed": "Restore the approved credential before another launch.",
     "route_unavailable": "Check the approved route and credential.",
@@ -3104,8 +3154,8 @@ def panel_synthesis(report: dict, clusters: list[dict], *, minimum: int = 3) -> 
             "minimum": minimum, "quorum_met": quorum,
             "verdicts": {s: a["verdict"] for s, a in attempts.items() if "verdict" in a},
             "actions": {s: PANEL_ACTIONS[a["reason"]] for s, a in attempts.items() if a.get("reason") in PANEL_ACTIONS},
-            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes, "findings": findings,
-            "coverage": "sufficient" if quorum else "insufficient"}
+            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes,
+            "routes": report.get("routes", {}), "findings": findings, "coverage": "sufficient" if quorum else "insufficient"}
 
 
 def current_panel_report(coordinator: PanelCoordinator, round_id: str) -> dict:

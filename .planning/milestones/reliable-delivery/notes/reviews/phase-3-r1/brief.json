@@ -1,0 +1,89 @@
+{
+  "base": "ba0c9c9b",
+  "base_commit": "ba0c9c9b088fa44b1d7d12713680fdc9fd6f0722",
+  "claims": [
+    "A build with a valid manifest never runs GND.",
+    "Every refusal leaves all files unchanged.",
+    "Usage accounting is unchanged: only the reader's stamp line differs."
+  ],
+  "created": "2026-12-23T14:44:57.492260+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "437e71d1d1d165a68770bc3b85610ba4167936c7bdfd6b53176d11f594877f88"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "f44260d605aff7eab29de486af3753d34327d986ef9c67ed971c5a70051b08a2"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "06edb5fba833d2dbff60f0f79fc4e3b1a73b8020d0307f5223ce4d2d056f2c4a"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "d7ed072949b9fe921acee54a34130c6df38fffa6546d81af71785a46c96cb63e"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "754e4d37a91e960582d76bf05d31104a32cf04ced26f35f157425a1a434e7141"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "8d8c071bd048eeb9a3d9894c28fd0aa0ec33b492f356fe7ed5272ec33c7e7b1e"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-3-model/model.orm.yaml",
+      "sha256": "5b64fb0abf430004bf1df7de3644048613212c182e6e9f96cafcf1ed652f32e4"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reach-start-phase-3.json",
+      "sha256": "57b998808fca1154ea1542f5f145bce814e92332a08ae8cdc086c4a9ede7a76f"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "0288d53effefbc78902203d955a33a9d6172ad0d8e7e8b80facab0b9acd8afc6"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "5c19c7cbb0e3c032fc8dc54d6838db80cad06ce9fc7b72c227616e0a864b9a25"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_accounting.py",
+      "sha256": "4f6a6185f001703d038620594d8037d5b715722bb9e5584065cb29ecd612a4ed"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_accounting.py",
+      "sha256": "4f6a6185f001703d038620594d8037d5b715722bb9e5584065cb29ecd612a4ed"
+    },
+    {
+      "path": "skills/coders/references/gnd-decisions.json",
+      "sha256": "854ac48a28e77475ef6e1f163852a9455550289e6057ad434c03aeeb9449a028"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "4f6a6185f001703d038620594d8037d5b715722bb9e5584065cb29ecd612a4ed"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "77be8adcfa369c3d0154e5ca68b10fe0545f5ab28832a0af224e870acf56fe0e"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "db6c8ccd806eab379ee742e2c624148ff006227223e9234444a4ef0f87cad9eb"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-3-spec.md",
+      "sha256": "4d49210cfbdb53517c42fc0d09888eec224f7ac5ae0d5e8ca4bbc8f5410b1829"
+    }
+  ],
+  "head": "2e64a2aba7f955c505e877edbaa5741d9d7a4003",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "The diff should: compile the usage reader's two decision tables only after the installed GND revision matches the pin; bind models, evaluator, revision and results in one manifest; render every path from it; let a valid manifest build without GND, also in a source-only export with no .devtools folder; refuse a damaged, stale or missing manifest, an edited table and an unverifiable GND before anything is written; keep repeated builds byte identical. Is there any manifest content, folder layout, GND installation or edit order for which a build or --check exits 0 with a wrong or unverified table, writes a partial result, or refuses a valid tree? Does each test fail when its rule is bypassed? Is the contributor text true? Report wrong behavior with a reproducer first, then missing coverage.",
+  "subject": "phase",
+  "version": 1
+}

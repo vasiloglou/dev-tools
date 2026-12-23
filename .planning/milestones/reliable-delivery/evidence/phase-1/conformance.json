@@ -1,0 +1,154 @@
+{
+  "architecture": {
+    "contract": {
+      "relpath": "architecture.contract.yaml",
+      "sha256": "f66ec0855d3f924daab52dbe7b0e602cfae8ab6932c95527eacd10eb87754d7f"
+    },
+    "declared": {
+      "artifact_requirements": 0,
+      "artifacts": 4,
+      "entry_points": 0,
+      "modules": 0,
+      "smoke_rows": 0,
+      "symbols": 0
+    },
+    "scanned": [
+      "architecture.contract.yaml"
+    ]
+  },
+  "assertions": [
+    {
+      "findings": 0,
+      "id": "integrity",
+      "ran": true
+    },
+    {
+      "findings": 0,
+      "id": "currency",
+      "ran": true
+    },
+    {
+      "findings": 0,
+      "id": "structural",
+      "ran": true
+    },
+    {
+      "findings": 0,
+      "id": "architecture",
+      "ran": true
+    }
+  ],
+  "command": "conformance",
+  "error": null,
+  "examined": [
+    {
+      "actual_sha256": "7b4103be2c9f8160086126d9c9e0ae8c9744cb36e21f7fdee10a86030fb9dde3",
+      "recorded_sha256": "7b4103be2c9f8160086126d9c9e0ae8c9744cb36e21f7fdee10a86030fb9dde3",
+      "relpath": "SKILL.md"
+    },
+    {
+      "actual_sha256": "5e47eb68428cde87a245b9300485149fbcfa7b22907138a8bf28e2413f7a3145",
+      "recorded_sha256": "5e47eb68428cde87a245b9300485149fbcfa7b22907138a8bf28e2413f7a3145",
+      "relpath": "artifacts/model.applicable.json"
+    },
+    {
+      "actual_sha256": "f5a12231a782a705624f342464394f41bfbc638e1b20f2dca792775b4c1c4c97",
+      "recorded_sha256": "f5a12231a782a705624f342464394f41bfbc638e1b20f2dca792775b4c1c4c97",
+      "relpath": "artifacts/model.artifacts.json"
+    },
+    {
+      "actual_sha256": "123817475699906fa7100b766e08c4383a2454d114be90977d17c90fee5e3f39",
+      "recorded_sha256": "123817475699906fa7100b766e08c4383a2454d114be90977d17c90fee5e3f39",
+      "relpath": "artifacts/model.projection.schema.json"
+    },
+    {
+      "actual_sha256": "00286f3e59c70ccabce42d8b65a541e7e9358d0a474f545b88174e595f13bc89",
+      "recorded_sha256": "00286f3e59c70ccabce42d8b65a541e7e9358d0a474f545b88174e595f13bc89",
+      "relpath": "artifacts/model.verbalization.txt"
+    },
+    {
+      "actual_sha256": "575d3035a010aaed15173aa761bef32cc4934dd7d5a5ab2d93949806d7cf67b0",
+      "recorded_sha256": "575d3035a010aaed15173aa761bef32cc4934dd7d5a5ab2d93949806d7cf67b0",
+      "relpath": "model/__init__.py"
+    },
+    {
+      "actual_sha256": "116d476c2eba0890dcd475147de4ad01dfd9df661e9c519581d731bcdaa92e51",
+      "recorded_sha256": "116d476c2eba0890dcd475147de4ad01dfd9df661e9c519581d731bcdaa92e51",
+      "relpath": "model/tools.py"
+    }
+  ],
+  "findings": [],
+  "gnd_version": "0.7.4",
+  "limits": {
+    "unchecked": [
+      {
+        "description": "a manifest cannot record its own digest, so an edit to a derived file that is CO-EDITED with its manifest entry is undetectable by digest comparison; this is an integrity bound, not tamper evidence (gnd doctor has the identical limit)",
+        "id": "manifest-co-edit"
+      },
+      {
+        "description": "extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+        "id": "extension-unexamined"
+      },
+      {
+        "description": "a green digest comparison says the derived surface is unedited and current, never that the generated code is correct (G-08)",
+        "id": "green-is-not-correctness"
+      },
+      {
+        "description": "assertion #3 binds the NAMES and SIGNATURES of the emitted tools to the fact types and role names that the model declares; it does not read a function body. A tool whose name and parameters agree with the model may still compute the wrong thing, and the only check that catches that is the runtime verifier over the population the generated agent actually produces",
+        "id": "structural-surface-only"
+      },
+      {
+        "description": "assertion #4 checks declared paths, module-level positional shape, fact-type membership, recognized path expressions and whole-AST flag or subcommand string presence without executing project code; string presence does not prove argparse wiring, declared exits are unverified without smoke rows, unrecognized expressions and cross-module indirection are not guessed, computed-only artifact names can report reference-unfound, dotted entry modules use only project-root flat module paths, weakening remains visible only in declared counts and review, pure-existence artifacts arm no path check, and the two service observations are point-in-time reads rather than an atomic filesystem snapshot",
+        "id": "architecture-static-only"
+      }
+    ]
+  },
+  "model": {
+    "actual_sha256": "3237352e4c61b647257c81165e0f8bb5427f4c87b7bf5b11c49ae6d5be90cf4e",
+    "fact_types": 2,
+    "id": "model.orm.yaml",
+    "recorded_sha256": "3237352e4c61b647257c81165e0f8bb5427f4c87b7bf5b11c49ae6d5be90cf4e"
+  },
+  "project": {
+    "manifest_version": 1,
+    "recorded_files": 11
+  },
+  "satisfied": [
+    {
+      "fact_type_id": "allowed",
+      "ownership": "derived",
+      "relpath": "model/tools.py",
+      "symbol": "allowed"
+    },
+    {
+      "fact_type_id": "observed",
+      "ownership": "derived",
+      "relpath": "model/tools.py",
+      "symbol": "observed"
+    }
+  ],
+  "schema_version": 1,
+  "tool": "gnd",
+  "unexamined": [
+    {
+      "ownership": "extension",
+      "reason": "extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+      "relpath": "architecture.contract.yaml"
+    },
+    {
+      "ownership": "extension",
+      "reason": "extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+      "relpath": "pyproject.toml"
+    },
+    {
+      "ownership": "extension",
+      "reason": "extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+      "relpath": "references/gnd-model-notes.md"
+    },
+    {
+      "ownership": "extension",
+      "reason": "extension files are user- or LLM-authored and therefore not byte-reproducible (G-05); integrity has no record to compare them against and does not digest-gate them, while a separate conformance assertion may statically inspect an explicitly declared extension",
+      "relpath": "test_architecture_smoke_model.py"
+    }
+  ]
+}

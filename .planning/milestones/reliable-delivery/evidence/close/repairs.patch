@@ -1,0 +1,714 @@
+### ccf32757 fix(phase-1): Keep a rejected probe's stop out of the journal
+diff --git a/skills/coders/scripts/usage_capture.py b/skills/coders/scripts/usage_capture.py
+index addd0721..e2b0ef7b 100644
+--- a/skills/coders/scripts/usage_capture.py
++++ b/skills/coders/scripts/usage_capture.py
+@@ -28,7 +28,8 @@ END_EVENTS = {"Stop": "completed", "Interrupt": "interrupted", "StopFailure": "f
+               "SessionEnd": "interrupted", "SubagentStop": "completed"}
+ PROBE = re.compile(r"dvt-capture-probe:[0-9a-f]{32}")
+ PROBE_SECONDS = 600
+-PROBE_FIELDS = {"version", "challenge", "worktree", "issued", "outcome", "trace", "turn"}
++PROBE_TURNS = 16
++PROBE_FIELDS = {"challenge", "worktree", "issued", "outcome", "trace"}
+ # Generated from the capture_probe_matches preconditions of the reliable-delivery phase 1 model.
+ PROBE_RULE = {'admit': {'freshness': 'current', 'correlation': 'equal', 'use': 'unused'}, 'match': {'checkout': 'equal'}}
+ 
+@@ -383,18 +384,33 @@ def probe_path(location, worktree=None):
+ 
+ 
+ def read_probe(path):
+-    """Read one issued probe. Every unusable file is the same refusal."""
++    """Read the probe state. Every unusable file is the same refusal."""
++    hexadecimal = re.compile(r"[0-9a-f]{64}")
+     try:
+         state = history.private_object(path)
+-        if (set(state) != PROBE_FIELDS or state["version"] != 1 or state["outcome"] not in (None, "match", "different")
+-                or state["trace"] not in (None, "authorized", "excluded")
+-                or datetime.fromisoformat(state["issued"]).tzinfo is None):
++        probe, turns = state["probe"], state["turns"]
++        if (set(state) != {"version", "probe", "turns"} or type(state["version"]) is not int or state["version"] != 1
++                or type(turns) is not list or len(turns) > PROBE_TURNS or not all(map(hexadecimal.fullmatch, turns))):
++            raise ValueError("unsupported probe")
++        if probe is not None and (
++                set(probe) != PROBE_FIELDS or not hexadecimal.fullmatch(probe["challenge"])
++                or not hexadecimal.fullmatch(probe["worktree"]) or probe["outcome"] not in (None, "match", "different")
++                or probe["trace"] not in (None, "authorized", "excluded")
++                or datetime.fromisoformat(probe["issued"]).tzinfo is None):
+             raise ValueError("unsupported probe")
+         return state
+-    except (OSError, ValueError, TypeError, AttributeError):
++    except (KeyError, OSError, ValueError, TypeError, AttributeError):
+         raise ValueError("no probe for this worktree. Issue one before reading its result.") from None
+ 
+ 
++def probe_state(path):
++    """Read the state to update, or start empty in place of a missing or unusable file."""
++    try:
++        return read_probe(path)
++    except ValueError:
++        return {"version": 1, "probe": None, "turns": []}
++
++
+ def issue_probe(location, repo):
+     """Replace any earlier probe and return the one-use prompt that observes the next submit."""
+     worktree = history.git_owner(repo.resolve())
+@@ -404,16 +420,16 @@ def issue_probe(location, repo):
+         raise ValueError("arm this worktree before probing it")
+     challenge = "dvt-capture-probe:" + secrets.token_hex(16)
+     with private_lock(path):
+-        atomic_json(path, dict(version=1, challenge=history.digest(challenge), worktree=key, issued=now(),
+-                               outcome=None, trace=None, turn=None), delegated=False)
++        probe = dict(challenge=history.digest(challenge), worktree=key, issued=now(), outcome=None, trace=None)
++        atomic_json(path, {**probe_state(path), "probe": probe}, delegated=False)
+     return challenge
+ 
+ 
+ def probe_result(location, repo):
+     """Describe what was observed. Name no path, identity or other checkout."""
+     worktree = history.git_owner(repo.resolve())
+-    state = read_probe(probe_path(location, worktree))
+-    if worktree is None or state["worktree"] != history.digest(str(worktree)):
++    state = read_probe(probe_path(location, worktree))["probe"]
++    if worktree is None or state is None or state["worktree"] != history.digest(str(worktree)):
+         raise ValueError("no probe for this worktree. Issue one before reading its result.")
+     if state["outcome"] is None:
+         return 1, ("no observation: no matching submit arrived. "
+@@ -429,7 +445,7 @@ def probe_result(location, repo):
+ 
+ 
+ def observe_probe(location, harness, event, key, turn, trace_root):
+-    """Keep a probe and its own stop out of the journal. Return whether the event was one."""
++    """Keep every probe prompt and its own stop out of the journal. Return whether the event was one."""
+     submit = event["hook_event_name"] == "UserPromptSubmit"
+     prompt = event.get("prompt")
+     challenge = prompt.strip() if submit and isinstance(prompt, str) else ""
+@@ -437,26 +453,27 @@ def observe_probe(location, harness, event, key, turn, trace_root):
+         return False
+     path = probe_path(location)
+     if not path.is_file():
+-        return submit
+-    with private_lock(path):
+-        try:
+-            state = read_probe(path)
+-        except ValueError:
++        # Without a request only an armed checkout needs the turn, to set its stop aside.
++        if not submit or key is None or key not in history.read_capture_state(location)["worktrees"]:
+             return submit
++    with private_lock(path):
++        state = probe_state(path)
+         if not submit:
+-            return turn is not None and state["turn"] == turn
+-        age = (datetime.fromisoformat(now()) - datetime.fromisoformat(state["issued"])).total_seconds()
+-        if PROBE_RULE["admit"] != dict(
+-                freshness="current" if 0 <= age <= PROBE_SECONDS else "stale",
+-                correlation="equal" if state["challenge"] == history.digest(challenge) else "different",
+-                use="unused" if state["outcome"] is None else "used"):
+-            return True
+-        same = PROBE_RULE["match"] == dict(checkout="equal" if state["worktree"] == key else "different")
+-        trace = None
+-        if harness == "claude":
+-            trace = "authorized" if trace_path(event.get("transcript_path"), trace_root) else "excluded"
+-        atomic_json(path, {**state, "outcome": "match" if same else "different", "trace": trace, "turn": turn},
+-                    delegated=False)
++            return turn in state["turns"]
++        probe = state["probe"]
++        if probe is not None:
++            age = (datetime.fromisoformat(now()) - datetime.fromisoformat(probe["issued"])).total_seconds()
++            if PROBE_RULE["admit"] == dict(
++                    freshness="current" if 0 <= age <= PROBE_SECONDS else "stale",
++                    correlation="equal" if probe["challenge"] == history.digest(challenge) else "different",
++                    use="unused" if probe["outcome"] is None else "used"):
++                same = PROBE_RULE["match"] == dict(checkout="equal" if probe["worktree"] == key else "different")
++                trace = None
++                if harness == "claude":
++                    trace = "authorized" if trace_path(event.get("transcript_path"), trace_root) else "excluded"
++                probe = {**probe, "outcome": "match" if same else "different", "trace": trace}
++        turns = [t for t in state["turns"] if t != turn] + ([turn] if turn else [])
++        atomic_json(path, {**state, "probe": probe, "turns": turns[-PROBE_TURNS:]}, delegated=False)
+         return True
+ 
+ 
+diff --git a/tests/test_usage_capture.py b/tests/test_usage_capture.py
+index 529ac458..e4d092df 100644
+--- a/tests/test_usage_capture.py
++++ b/tests/test_usage_capture.py
+@@ -2281,7 +2281,10 @@ class ProbeCase:
+         return json.loads(self.journal.read_bytes())["runs"]
+ 
+     def edit(self, **fields):
+-        self.probe_file.write_text(json.dumps({**json.loads(self.probe_file.read_bytes()), **fields}))
++        state = json.loads(self.probe_file.read_bytes())
++        target = state if fields.keys() <= {"version", "turns"} else state["probe"]
++        target.update(fields)
++        self.probe_file.write_text(json.dumps(state))
+ 
+ 
+ @pytest.fixture
+@@ -2369,6 +2372,49 @@ def test_probe_never_enters(probe, harness):
+     assert probe.runs()[0]["status"] == "completed"
+ 
+ 
++@pytest.mark.parametrize("fault", ["none", "stale", "wrong", "replaced", "malformed", "repeated"])
++@pytest.mark.parametrize("end", ["Stop", "StopFailure", "SubagentStop"])
++def test_rejected_probe_stop_leaves_the_journal(probe, fault, end):
++    before = probe.journal.read_bytes()
++    challenge = "dvt-capture-probe:" + "0" * 32 if fault == "none" else probe.issue()
++    if fault == "stale":
++        probe.edit(issued=(datetime.now(timezone.utc) - timedelta(seconds=601)).isoformat())
++    elif fault == "malformed":
++        probe.probe_file.write_text("{")
++    elif fault == "repeated":
++        probe.send(challenge, turn="first")
++        probe.send("", event="Stop", turn="first")
++    probe.send("dvt-capture-probe:" + "0" * 32 if fault == "wrong" else challenge, turn="rejected")
++    if fault == "replaced":
++        probe.issue()
++    probe.send("", event=end, turn="rejected")
++    assert probe.journal.read_bytes() == before
++    for number in range(20):
++        probe.send("dvt-capture-probe:" + "0" * 32, turn=f"later-{number}")
++        probe.send("", event="Stop", turn=f"later-{number}")
++    assert probe.journal.read_bytes() == before
++    assert len(json.loads(probe.probe_file.read_bytes())["turns"]) <= 16
++
++
++def test_probe_turn_identity_keeps_its_parts_apart(probe):
++    probe.send(probe.issue(), session="s1", turn="23")
++    probe.send("ordinary", session="s12", turn="3")
++    probe.send("", event="Stop", session="s12", turn="3")
++    assert [run["status"] for run in probe.runs()] == ["completed"]
++
++
++@pytest.mark.parametrize("fields", [
++    {"version": True}, {"version": 2}, {"challenge": None}, {"challenge": "short"}, {"worktree": None}, {"worktree": 1},
++    {"turns": [42]}, {"turns": None}, {"turns": ["0" * 64] * 17}, {"issued": "2026-12-23T00:00:00"}, {"trace": True},
++    {"outcome": True}, {"extra": 1},
++], ids=str)
++def test_probe_malformed_fields(probe, fields):
++    probe.send(probe.issue())
++    assert probe.result() == (0, PROBE_MATCH, "")
++    probe.edit(**fields)
++    assert probe.result() == (1, "", PROBE_REFUSED)
++
++
+ def test_probe_without_a_request_leaves_no_state(tmp_path):
+     case = ProbeCase(tmp_path)
+     shutil.rmtree(case.journal.parent)
+### d084a2e3 fix(phase-2): Keep a regression from reusing an approval
+diff --git a/docs/milestone.html b/docs/milestone.html
+index d0dab8a6..4334aafe 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -1285,7 +1285,7 @@ Counts: 1 finding, 1 blocking, 0 hardening,
+       <p><strong>When to stop a PR review.</strong> A reproduced blocker requires a repair and a review of the changed behavior. Approval with no outstanding blocker ends the round. Each brief records the PR head, recorded base, target branch name and live branch tip in a separate <code>--file</code> snapshot. Reuse approval only if all four values still match, unless you explicitly request a fresh review or someone reproduces a regression.</p>
+       <p><strong>When the target moves.</strong> GitHub’s <code>baseRefOid</code> can stay unchanged while the target branch advances. Compare its live <code>baseRef.target.oid</code> with the verified snapshot. If the branch, tip or recorded base changes, or the earlier snapshot cannot be verified, review integration before relying on approval. If the live values are unavailable, report the gap and stop.</p>
+       <p>Each new round needs your authorization and a fresh brief with the full diff. Reuse evidence for verified unchanged work. After a clean merge, check how the changes work together. After conflicts, also check that both sides survived the resolution and generated files match their sources. For a new push, review what changed and its effects.</p>
+-      <p><strong>Same reviewer or a second opinion.</strong> At an unchanged revision you can reuse the approval without a launch. For another look by the same reviewer, use a new brief and <code>run &lt;dir&gt; --reuse-session</code>. For a second opinion, use a new brief and <code>run &lt;dir&gt; --no-reuse-session</code>, which starts without the earlier conversation. Each new round needs your authorization and counts once against the review budget.</p>
++      <p><strong>Same reviewer or a second opinion.</strong> You can reuse an approval without a launch when all four values match, no blocker is outstanding and no one reproduced a regression. For another look by the same reviewer, use a new brief and <code>run &lt;dir&gt; --reuse-session</code>. For a second opinion, use a new brief and <code>run &lt;dir&gt; --no-reuse-session</code>, which starts without the earlier conversation. Plain <code>run</code> in a numbered series resumes the earlier session if one was saved. Each new round needs your authorization and counts once against the review budget. None of these choices permits posting.</p>
+       <p>To compare revisions, verify the approved round’s patch against its recorded digest and include it with <code>--file &lt;approved-round&gt;/diff.patch</code>. If a rebase or force-push leaves gaps, say which comparisons were possible. Without a verified baseline, review the full current diff.</p>
+       <p><strong>Follow-up findings.</strong> The driver may link an existing issue in the ledger. Creating an issue, commenting or editing requires your explicit approval for each action. If you decline a new issue, you can approve a named alternative such as a specific milestone’s close. Record the target in <code>Notes</code> and mark the finding <code>deferred</code>. Without a target it stays <code>open</code> and <code>status</code> exits 1. Hardening and completeness findings alone never trigger another round.</p>
+     </div>
+diff --git a/skills/milestone/review-pr/SKILL.md b/skills/milestone/review-pr/SKILL.md
+index ee64c90d..5d0e0cbe 100644
+--- a/skills/milestone/review-pr/SKILL.md
++++ b/skills/milestone/review-pr/SKILL.md
+@@ -64,17 +64,18 @@ For a request to post an earlier review, see section 4 and identify any drift.
+ | Conflicts resolved | Name the conflicts in the question. Compare the result with both sides. Check for lost changes, stale generated files and regressions in affected behavior. |
+ | New push | Reuse evidence only for verified unchanged work. Review additions, removals, repairs and their effects. |
+ 
+-When the revision has not changed, ask the owner which of these they want.
++Then settle which of these the owner wants. The last two apply to changed
++and unchanged revisions.
+ 
+ | The owner wants | What to do | What the reviewer knows |
+ |---|---|---|
+-| The current approval | Reuse it when all four values match. Launch nothing. | No reviewer runs |
++| The current approval | Reuse it when all four values match, no blocker is outstanding and no one reproduced a regression. Launch nothing. | No reviewer runs |
+ | Another look by the same reviewer | Write a new round and brief, then `run <dir> --reuse-session` | The earlier round |
+ | A second opinion | Write a new round and brief, then `run <dir> --no-reuse-session` | Only the new brief |
+ 
+ Each new round needs the owner's authorization and counts once against the review budget.
+ Name the option in the command. Plain `run` in a numbered series resumes the
+-earlier session if one was saved. Neither choice permits posting.
++earlier session if one was saved. None of these choices permits posting.
+ 
+ Combine the applicable checks. Every new round needs owner authorization
+ and a fresh brief with the full PR diff. Save the query output for that round
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index 9c6e76b7..620b107e 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -676,7 +676,7 @@ def test_pr_review_session_choice(project):
+     def reviewer_runs():
+         return [c["argv"] for c in calls(project) if c["argv"][:1] == ["exec"]]
+ 
+-    def run_round(n, *choice):
++    def run_round(n, *choice, exits=0):
+         folder = "reviews/pr-7-r%d" % n
+         target = project / (folder + "-target.json")
+         target.parent.mkdir(exist_ok=True)
+@@ -686,7 +686,7 @@ def test_pr_review_session_choice(project):
+         assert code == 0, out
+         code, out = review(project, "run", folder, "--wait", *choice,
+                            FAKE_REVIEW="No defects found.\nVERDICT: APPROVE\n")
+-        assert code == 0, out
++        assert code == exits, out
+         ledger = project / folder / "FINDINGS.md"
+         ledger.write_text(ledger.read_text() + "\nNo findings.\n")
+         return json.loads((project / folder / "brief.json").read_text())["pr"]
+@@ -696,16 +696,19 @@ def test_pr_review_session_choice(project):
+     assert code == 0, out
+     assert len(reviewer_runs()) == 1
+ 
+-    assert run_round(2, "--reuse-session") == revision
+-    assert run_round(3, "--no-reuse-session") == revision
+-    first, again, second_opinion = reviewer_runs()
+-    assert "resume" not in first and "resume" in again
++    assert run_round(2) == revision
++    assert run_round(3, "--reuse-session") == revision
++    assert run_round(4, "--no-reuse-session") == revision
++    first, default, again, second_opinion = reviewer_runs()
++    assert "resume" not in first and "resume" in default and "resume" in again
+     assert "resume" not in second_opinion and "--ephemeral" in second_opinion
+     thread = "12345678-1234-1234-abcd-123456789012"
+     assert thread in again and thread not in second_opinion
+-    for n, argv in enumerate((first, again, second_opinion), 1):
++    for n, argv in enumerate((first, default, again, second_opinion), 1):
+         assert "pr-7-r%d/BRIEF.md" % n in argv[-1]
+-    assert len({sha(project / ("reviews/pr-7-r%d/BRIEF.md" % n)) for n in (1, 2, 3)}) == 3
++    assert len({sha(project / ("reviews/pr-7-r%d/BRIEF.md" % n)) for n in (1, 2, 3, 4)}) == 4
++    run_round(5, "--reuse-session", exits=1)
++    assert len(reviewer_runs()) == 4, "continuity after a fresh round is refused, not replaced"
+     assert not any(c["argv"][:2] == ["pr", "comment"] for c in calls(project)), "a round never posts"
+ 
+     def words(path):
+@@ -713,20 +716,33 @@ def test_pr_review_session_choice(project):
+ 
+     for root in ("skills/milestone", "plugins/dvtm/skills", "plugins/dvtp/skills"):
+         skill = words(root + "/review-pr/SKILL.md")
+-        for text in ("| The current approval | Reuse it when all four values match. Launch nothing. |",
+-                     "`run <dir> --reuse-session`", "`run <dir> --no-reuse-session`",
+-                     "counts once against the review budget", "Neither choice permits posting",
++        for text in ("| The current approval | Reuse it when all four values match, no blocker is outstanding "
++                     "and no one reproduced a regression. Launch nothing. |",
++                     "| Another look by the same reviewer | Write a new round and brief, then "
++                     "`run <dir> --reuse-session` |",
++                     "| A second opinion | Write a new round and brief, then `run <dir> --no-reuse-session` |",
++                     "The last two apply to changed and unchanged revisions",
++                     "Plain `run` in a numbered series resumes the earlier session if one was saved",
++                     "needs the owner's authorization and counts once against the review budget",
++                     "None of these choices permits posting",
+                      "| The approved round's `diff.patch` | What changed in the PR since that round |",
+                      "| Its `-target.json` | Whether the target branch or its tip moved since that round |",
+                      "end the review for that head, base, target branch and tip"):
+             assert text in skill, (root, text)
+-        name = "process-phase" if root == "skills/milestone" else "process-milestone-phase"
+-        assert "The driver fills the ledger. The reviewer only supplies findings." in words(
+-            root + "/%s/references/review-tool.md" % name), root
++        for name in ("process-phase", "process-milestone-phase")[:1 if root == "skills/milestone" else 2]:
++            assert "The driver fills the ledger. The reviewer only supplies findings." in words(
++                root + "/%s/references/review-tool.md" % name), (root, name)
+     guide = words("docs/milestone.html")
+     assert "The driver may link an existing issue" in guide and "The reviewer may link" not in guide
+-    for option in ("--reuse-session", "--no-reuse-session"):
+-        assert "<code>run &lt;dir&gt; %s</code>" % option in guide, option
++    for text in ("reuse an approval without a launch when all four values match, no blocker is outstanding "
++                 "and no one reproduced a regression",
++                 "another look by the same reviewer, use a new brief and <code>run &lt;dir&gt; --reuse-session</code>",
++                 "a second opinion, use a new brief and <code>run &lt;dir&gt; --no-reuse-session</code>, which starts "
++                 "without the earlier conversation",
++                 "Plain <code>run</code> in a numbered series resumes the earlier session if one was saved",
++                 "needs your authorization and counts once against the review budget",
++                 "None of these choices permits posting"):
++        assert text in guide, text
+ 
+ 
+ def test_run_starts_codex_read_only_with_stdin_closed_and_keeps_the_review(project):
+### a6cbff3b fix(phase-3): Refuse malformed digests and irregular policy paths
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 043c2248..f7be34c2 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -111,13 +111,13 @@ evaluator, the GND revision that produced the results, and a digest.
+ - **After changing any of those,** run the builder where the pinned GND is on
+   `PATH`. It checks the installed revision first. If the revision differs or
+   cannot be established, it writes nothing. `--check` reports the same refusal.
+-- **Commit together** the changed input, the decision file, the reader and both
+-  plugins. The digest shows that the file was not altered by accident. It is
++- **Commit together** every file the build changed. A new pin also rewrites the
++  scripts, examples and docs that name it. The digest shows that the file was not altered by accident. It is
+   not a signature, so review a changed result like code.
+ - **A source-only export** has no models. It can build and check from the
+   decision file but cannot compile a new one. Installed plugins do not carry
+   the file because they never build.
+-- **To roll back,** revert those files in one commit. Do not edit the tables or
++- **To roll back,** revert that commit as a whole. Do not edit the tables or
+   the decision file by hand.
+ 
+ The PR job runs the second check with the merge base's builder. For a base
+diff --git a/devtools/build_plugins.py b/devtools/build_plugins.py
+index 7ac2df00..ce5d9b0d 100644
+--- a/devtools/build_plugins.py
++++ b/devtools/build_plugins.py
+@@ -362,12 +362,12 @@ def claude_scope_tables(evaluator: bytes | None = None, revision: str | None = N
+ 
+ def decision_models() -> dict[str, str] | None:
+     """The digest of each decision's model, or None in a source-only export, which carries none."""
+-    if not (ROOT / ".devtools").exists():
++    if not os.path.lexists(ROOT / ".devtools"):
+         return None
+     models = {}
+     for name in COMPILED:
+         path = ROOT / ".devtools/gnd-decisions" / (name + ".json")
+-        if path.resolve() != path:
++        if path.resolve() != path or not path.is_file():
+             raise ValueError(f"expected regular Claude scope rule: {path}")
+         models[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+     return models
+@@ -383,6 +383,7 @@ def manifest_problem(raw: bytes, *, models: dict[str, str] | None, evaluator: st
+     rows = rows if isinstance(rows, dict) else {}
+     complete = rows.keys() == COMPILED.keys() and all(
+         isinstance(row, dict) and row.keys() == {"model", "fact", "table", "results"}
++        and isinstance(row["model"], str) and re.fullmatch(r"[0-9a-f]{64}", row["model"])
+         and (row["table"], row["fact"]) == COMPILED[name][:2] and isinstance(row["results"], dict)
+         and row["results"].keys() == {"false", "true"} and all(type(v) is bool for v in row["results"].values())
+         for name, row in rows.items())
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 5d86cc80..d3271e6c 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -226,10 +226,17 @@ def test_decision_manifest_parity(tmp_path, claude_build, monkeypatch):
+     evaluator.write_bytes(source + b"# changed\n")
+     before = tree(tmp_path)
+     monkeypatch.setenv("PATH", "%s%s%s" % (unknown, os.pathsep, path))
+-    refused = run(tmp_path, builder)
+-    assert refused.returncode == 1 and "GND revision" in refused.stderr and tree(tmp_path) == before
++    for args in ((), ("--check",)):
++        refused = run(tmp_path, builder, *args)
++        assert refused.returncode == 1 and "GND revision" in refused.stderr and tree(tmp_path) == before
+     evaluator.write_bytes(source)
+ 
++    # A valid manifest never starts GND, even one that is present and would fail.
++    called = unknown / "called"
++    (unknown / "gnd").write_text("#!/bin/sh\n: > %s\nexit 9\n" % shlex.quote(str(called)))
++    assert run(tmp_path, builder).returncode == 0 and run(tmp_path, builder, "--check").returncode == 0
++    assert tree(tmp_path) == built and not called.exists()
++
+     # Without GND a valid manifest builds, in the checkout and in a source-only export.
+     without_gnd(monkeypatch, tmp_path.parent / (tmp_path.name + "-bin"))
+     assert run(tmp_path, builder).returncode == 0 and tree(tmp_path) == built
+@@ -249,8 +256,9 @@ def test_decision_manifest_parity(tmp_path, claude_build, monkeypatch):
+     assert run(export, offline).returncode == 0 and tree(export) == clean
+     (export / DECISIONS).write_bytes(b"")
+     before = tree(export)
+-    refused = run(export, offline)
+-    assert refused.returncode == 1 and "source-only" in refused.stderr and tree(export) == before
++    for args in ((), ("--check",)):
++        refused = run(export, offline, *args)
++        assert refused.returncode == 1 and "source-only" in refused.stderr and tree(export) == before
+ 
+ 
+ def test_decision_manifest_controls(tmp_path, claude_build, monkeypatch):
+@@ -295,8 +303,21 @@ def test_decision_manifest_controls(tmp_path, claude_build, monkeypatch):
+         relaxed = {**required, group: {k: v for k, v in required[group].items() if k != fact}}
+         with monkeypatch.context() as patch:
+             patch.setattr(module, "MANIFEST_RULE", relaxed)
+-            if fact != "results":  # Incomplete results have no table to render.
++            if fact == "results":  # Admitted, although an incomplete table cannot be rendered.
++                checksum = json.loads(original)["evaluator"]
++                assert module.manifest_problem(data, models=module.decision_models(), evaluator=checksum,
++                                               revision=json.loads(original)["revision"]) == ""
++            else:
+                 module.build()
++    row = lambda **change: signed(lambda r: r["decisions"][first].update(change))
++    for fact, data in (("format", signed(lambda r: r.update(version=True))),
++                       ("format", signed(lambda r: r.update(extra=1))),
++                       ("results", row(results={"false": 0, "true": 1})),
++                       ("results", row(table="CLAUDE_IMPORT_DIAGNOSTICS")),
++                       *(("results", row(model=value)) for value in (None, "", 123, False, {}, "0" * 63, "A" * 64))):
++        manifest.write_bytes(data)
++        with pytest.raises(SystemExit, match=r"damaged \(%s\)" % fact):
++            module.build()
+     for junk in (b"", b"[]", b"{", b'{"version": 1, "version": 1}', b"\xff"):
+         manifest.write_bytes(junk)
+         with pytest.raises(SystemExit, match="damaged"):
+@@ -309,6 +330,29 @@ def test_decision_manifest_controls(tmp_path, claude_build, monkeypatch):
+             module.build()
+     assert module.build() == accepted
+ 
++    # Irregular inputs are refused. None is read as a source-only export.
++    policy, model_file = tmp_path / ".devtools", tmp_path / ".devtools/gnd-decisions" / (first + ".json")
++    away = tmp_path.parent / (tmp_path.name + "-away")
++    for path, kinds in ((manifest, ("link", "folder")), (model_file, ("missing", "link", "folder", "pipe")),
++                        (policy, ("broken link",))):
++        for kind in kinds:
++            path.rename(away)
++            if kind == "link":
++                path.symlink_to(away)
++            elif kind == "broken link":
++                path.symlink_to(tmp_path / "nowhere")
++            elif kind == "folder":
++                path.mkdir()
++            elif kind == "pipe":
++                os.mkfifo(path)
++            refused = subprocess.run([sys.executable, str(builder), "--check"], cwd=tmp_path, capture_output=True,
++                                     text=True, timeout=30)
++            assert refused.returncode == 1 and "plugin build:" in refused.stderr, (path, kind, refused.stderr)
++            assert "Traceback" not in refused.stderr
++            path.rmdir() if kind == "folder" else path.unlink(missing_ok=True)
++            away.rename(path)
++    assert module.build() == accepted
++
+ 
+ def markdown(plugin: str):
+     return sorted((ROOT / "plugins" / plugin).rglob("*.md"))
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index b3d965a5..b7bde051 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -439,7 +439,6 @@ def test_parity_untrusted_bootstrap_runner(tmp_path):
+ UNION_RENDER = """
+ from devtools import release_plugins as r
+ import json
+-import runpy
+ b = r.build_plugins
+ def render(*, release):
+     wanted = {b.MARKETPLACE: b.MARKETPLACE.read_bytes()}
+### 9afb4451 fix(phase-4): Match whole models and versions and record real routes
+diff --git a/skills/milestone/process-phase/references/review-tool.md b/skills/milestone/process-phase/references/review-tool.md
+index 042529d0..b74fdd25 100644
+--- a/skills/milestone/process-phase/references/review-tool.md
++++ b/skills/milestone/process-phase/references/review-tool.md
+@@ -51,10 +51,12 @@ pin = old._replace(transport="cli", cli_driver="codex", backend=None,
+                    client_version=installed_version)
+ ```
+ 
+-Set the adapter, launcher and policy digests for the new CLI too. The round's
++Set the credential mode and the adapter, launcher and policy digests for the new
++CLI too. Give the plain version number, such as `2.1.355`. The round's
+ `routes` and the synthesis then show the seat, the harness and the model
+ that answered. Single reviews with `run --reviewer glm`, `qwen` or `deepseek`
+-keep their API route.
++keep their API route. Qualification and verification rounds can still use one,
++and their routes show `chat_api` as the harness.
+ 
+ Set `panel_minimum` to require 3 to 7 distinct valid reviewers (default 3).
+ For a higher minimum or reserve seats, the trusted runner supplies the budget
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index ef4eb845..85ee8cf9 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -1750,7 +1750,9 @@ PANEL_ENDPOINTS = {
+     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
+ }
+ # Model families each coding assistant's own provider serves. An unknown family is refused.
+-PANEL_FAMILIES = {"codex": r"(?:gpt|codex)-", "claude": r"claude-", "kimi": r"(?:kimi-|k[0-9])", "agy": r"gemini-"}
++PANEL_FAMILIES = {name: prefix + r"[0-9a-z][0-9a-z.-]*" for name, prefix in {
++    "codex": "(?:gpt|codex)-", "claude": "claude-", "kimi": "(?:kimi-|k(?=[1-9]))", "agy": "gemini-"}.items()}
++PANEL_ENFORCED = ("project_panel", "single_reviewer_exception")
+ # Generated from the panel_harness_eligible model. Groups are checked in this order.
+ PANEL_HARNESS_RULE = {
+     "assistant": {"harness": "coding_assistant"},
+@@ -1984,13 +1986,16 @@ class RoutePin(NamedTuple):
+ 
+ def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
+     """Name why a seat has no verified coding assistant, or return nothing when it has one."""
++    def matches(pattern: str, value: str) -> bool:
++        return isinstance(value, str) and re.fullmatch(pattern, value) is not None
++
+     driver = pin.driver()
+     digests = (pin.adapter_digest, pin.launcher_digest, pin.policy_digest)
+     facts = {
+         "harness": "coding_assistant" if pin.transport == "cli" and driver in PANEL_CLI_DRIVERS else "chat_api",
+-        "model": "served" if re.match(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
+-        "version": "recorded" if re.search(r"[0-9]+\.[0-9]+", pin.client_version) else "missing",
+-        "isolation": "read_only" if all(re.fullmatch(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
++        "model": "served" if matches(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
++        "version": "recorded" if matches(r"[0-9]+(?:\.[0-9]+)+(?:[-+][0-9A-Za-z.-]+)?", pin.client_version) else "missing",
++        "isolation": "read_only" if all(matches(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
+         "effort": "capped" if pin.effort(profile) in ("medium", "high") else "uncapped",
+     }
+     for group, required in PANEL_HARNESS_RULE.items():
+@@ -1999,13 +2004,13 @@ def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
+     return ""
+ 
+ 
+-def panel_route(pin: RoutePin, profile: str) -> dict:
++def panel_route(pin: RoutePin, profile: str, purpose: str = "project_panel") -> dict:
+     """Record who answers for a seat, separately from the seat's name."""
+-    refusal = panel_harness_eligible(pin, profile)
++    refusal = panel_harness_eligible(pin, profile) if purpose in PANEL_ENFORCED else ""
+     if refusal:
+         return {"seat": pin.seat, "model": pin.model, "refusal": refusal}
+-    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile), "harness": pin.driver(),
+-            "harness_version": pin.client_version, "billing": pin.credential_mode}
++    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile),
++            "harness": pin.driver() if pin.transport == "cli" else "chat_api", "harness_version": pin.client_version, "billing": pin.credential_mode}
+ 
+ 
+ class PanelRecipient(NamedTuple):
+@@ -2309,8 +2314,7 @@ def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipi
+ def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
+                 qualification: QualificationAuthorization | None = None) -> None:
+     grant, recipient, pin = admission.grant, admission.recipient, admission.pin
+-    refusal = (panel_harness_eligible(pin, grant.profile)
+-               if grant.purpose in ("project_panel", "single_reviewer_exception") else "")
++    refusal = panel_harness_eligible(pin, grant.profile) if grant.purpose in PANEL_ENFORCED else ""
+     if refusal:
+         raise PanelRefusal(refusal, recipient.seat)
+     seat = state["seats"][recipient.seat]
+@@ -2378,7 +2382,7 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
+                   "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
+                   "inventory": json.loads(packet.inventory),
+                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
+-                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile)
++                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile, grant.purpose)
+                              for seat in seats if settings["pins"].get(seat)},
+                   "eligibility": "pending", "qualification": {}}
+         if budget:
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index dbdfb94a..b3fff864 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -2106,7 +2106,7 @@ def test_panel_cli_recipes_cap_effort_and_disable_tool_configuration(panel, tmp_
+             assert full_config["thinking"]["effort"] == "high"
+ 
+ 
+-def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel", **approval):
++def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel", profile="full", **approval):
+     m, settings, *_ = panel
+     root = (tmp_path / "project" / round_id).resolve()
+     root.mkdir(parents=True)
+@@ -2116,15 +2116,15 @@ def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel", **
+     document.write_text("Frozen project document")
+     brief = {"subject": "spec", "question": "Review the frozen document.", "claims": [], "pr": None,
+              "base": None, "head": "", "dirty": False, "files": [{"path": "spec.md", "sha256": m["sha256"](document)}],
+-             "notes": [], "deleted": [], "left_out": [], "panel_profile": "full",
++             "notes": [], "deleted": [], "left_out": [], "panel_profile": profile,
+              "answer_contract": {"form": "text_final_verdict", "allowed_verdicts": ["READY", "REVISE"]}}
+     (round_dir / "BRIEF.md").write_text(m["brief_text"](root, round_dir, brief))
+     packet = m["freeze_panel_packet"](root, round_dir, brief)
+     seats = m["PANEL_SEATS"] if purpose == "project_panel" else ("codex",)
+     with settings["coordinator"].transaction() as state:
+-        recipients = tuple(m["panel_recipient"](settings["pins"][seat], state["seats"][seat]["generation"], "full")
++        recipients = tuple(m["panel_recipient"](settings["pins"][seat], state["seats"][seat]["generation"], profile)
+                            for seat in seats)
+-    grant = m["PanelAuthorization"](round_id, purpose, packet.sha256, "full", recipients, "codex")
++    grant = m["PanelAuthorization"](round_id, purpose, packet.sha256, profile, recipients, "codex")
+     settings["coordinator"].authorize(grant, owner_ruling="fixture project authorization", **approval)
+     return packet, grant, document
+ 
+@@ -2155,14 +2155,15 @@ PANEL_CHAT_SEATS = {"glm", "qwen", "deepseek"}
+ 
+ 
+ @pytest.mark.parametrize("script", PANEL_INSTALLED, ids=["dvtp", "dvtm"])
+-@pytest.mark.parametrize(("case", "change", "reason"), [
+-    ("matrix", {}, None),
++@pytest.mark.parametrize(("case", "change", "reason", "profile"), [("matrix", {}, None, "full")] + [
++    (*row, profile) for profile in ("light", "full") for row in (
+     ("model", {"model": "gpt-other"}, "identity_unverified"),
+     ("packet", {"packet_sha256": "0" * 64}, "evidence_missing"),
+     ("authorization", {"status": "authentication_failed"}, "authentication_failed"),
+     ("tool", {"tool_requested": True}, "boundary_violation"),
++    )
+ ])
+-def test_panel_harness_routes(tmp_path, script, case, change, reason):
++def test_panel_harness_routes(tmp_path, script, case, change, reason, profile):
+     panel = m, settings, seen, _, corrupt = open_panel(tmp_path, script)
+     if case == "matrix":
+         for profile in m["PANEL_PROFILES"]:
+@@ -2182,18 +2183,29 @@ def test_panel_harness_routes(tmp_path, script, case, change, reason):
+ 
+         # Accepted API pins stop a project panel before any launch.
+         activate_panel_fixture(panel, enlarged=True, api=True)
++        # Qualification and verification do launch these pins, and record the API that answered.
++        for prefix in ("qual-", "verify-"):
++            for profile in m["PANEL_PROFILES"]:
++                with settings["coordinator"].transaction(read_only=True) as state:
++                    round_ = state["rounds"][prefix + profile]
++                assert round_["attempts"]["glm"]["status"] == "completed"
++                assert round_["routes"]["glm"] == {
++                    "seat": "glm", "model": m["MODELS"]["glm"], "effort": "high", "harness": "chat_api",
++                    "harness_version": "1.0", "billing": "fixture"}
+         seen.clear()
+-        packet, grant, _ = project_panel_fixture(panel, tmp_path, "chat")
+-        ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+-        assert not ready.admissions and not seen
+-        assert {out.reviewer: out.reason for out in ready.outcomes} == {
+-            seat: "raw_chat_route" if seat in PANEL_CHAT_SEATS else "round_preflight_failed"
+-            for seat in m["PANEL_SEATS"]}
+-        report = m["current_panel_report"](settings["coordinator"], "chat")
+-        summary = m["panel_synthesis"](report, [])
+-        assert not summary["quorum_met"] and summary["completed"] == summary["transport_successes"] == 0
+-        assert set(summary["outcomes"].values()) == {"refused"} and summary["roster"] == 7
+-        assert set(summary["actions"]) == PANEL_CHAT_SEATS and "coding assistant" in summary["actions"]["glm"]
++        for profile in m["PANEL_PROFILES"]:
++            packet, grant, _ = project_panel_fixture(panel, tmp_path, "chat-" + profile, profile=profile)
++            ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
++            assert not ready.admissions and not seen
++            assert {out.reviewer: out.reason for out in ready.outcomes} == {
++                seat: "raw_chat_route" if seat in PANEL_CHAT_SEATS else "round_preflight_failed"
++                for seat in m["PANEL_SEATS"]}
++            report = m["current_panel_report"](settings["coordinator"], "chat-" + profile)
++            summary = m["panel_synthesis"](report, [])
++            assert summary["routes"]["glm"]["refusal"] == "raw_chat_route"
++            assert not summary["quorum_met"] and summary["completed"] == summary["transport_successes"] == 0
++            assert set(summary["outcomes"].values()) == {"refused"} and summary["roster"] == 7
++            assert set(summary["actions"]) == PANEL_CHAT_SEATS and "coding assistant" in summary["actions"]["glm"]
+         cli_panel(panel)
+         for seat in PANEL_CHAT_SEATS:
+             assert "refusal" not in m["panel_route"](settings["pins"][seat], "full")
+@@ -2201,11 +2213,12 @@ def test_panel_harness_routes(tmp_path, script, case, change, reason):
+ 
+     activate_panel_fixture(panel, enlarged=True)
+     seen.clear()
+-    packet, grant, _ = project_panel_fixture(panel, tmp_path, case)
++    packet, grant, _ = project_panel_fixture(panel, tmp_path, case, profile=profile)
+     ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+     with settings["coordinator"].transaction(read_only=True) as state:
+         routes = state["rounds"][case]["routes"]
+-    assert routes["glm"] == {"seat": "glm", "model": "gpt-6.2-sol", "effort": "high", "harness": "codex",
++    assert routes["glm"] == {"seat": "glm", "model": "gpt-6.2-sol",
++                             "effort": "medium" if profile == "light" else "high", "harness": "codex",
+                              "harness_version": "1.0", "billing": "fixture"}
+     corrupt["glm"] = change
+     admission, = (row for row in ready.admissions if row.recipient.seat == "glm")
+@@ -2228,24 +2241,34 @@ def test_panel_harness_controls(panel, tmp_path, monkeypatch):
+     glm = settings["pins"]["glm"]
+     cases = [("assistant", glm._replace(cli_driver="codex", model="gpt-6.2-sol"), "raw_chat_route")]
+     cases += [("model", pin._replace(model=name), "model_incompatible")
+-              for name in ("glm-5.4", "gemini-4-neon-high", "claude-sonnet-5-5", "gpt", "my-gpt-6", "GPT-6", " gpt-6")]
++              for name in ("glm-5.4", "gemini-4-neon-high", "claude-sonnet-5-5", "gpt", "my-gpt-6", "GPT-6", " gpt-6",
++                           "gpt-", "gpt-5/glm-5", "gpt-5\nglm-5", "gpt-5 ", "gpt-5\n", None)]
++    cases += [("model", settings["pins"][seat]._replace(model=name), "model_incompatible")
++              for seat, name in (("claude", "claude-"), ("agy", "gemini-"), ("agy", "claude-sonnet-5-5"),
++                                 ("kimi", "kimi-"), ("kimi", "k0"), ("kimi", "k3/qwen"))]
++    cases += [("assistant", pin._replace(cli_driver="gemini"), "raw_chat_route")]
+     cases += [("model", settings["pins"]["claude"]._replace(model="gpt-6.2-sol"), "model_incompatible"),
+               ("model", settings["pins"]["kimi"]._replace(model="qwen/k3"), "model_incompatible")]
+     cases += [("evidence", pin._replace(client_version=value), "route_evidence_missing")
+-              for value in ("", "unknown", "latest")]
++              for value in ("", "unknown", "latest", "unknown (0.0)", "latest 1.0\ninjected", "1.0\n", "1", None)]
+     cases += [("evidence", pin._replace(**{field: value}), "route_evidence_missing")
+-              for field in ("adapter_digest", "launcher_digest", "policy_digest") for value in ("", "A" * 64)]
++              for field in ("adapter_digest", "launcher_digest", "policy_digest") for value in ("", "A" * 64, None)]
+     for group, changed, reason in cases:
+         assert eligible(changed, "full") == reason, changed
+         with pytest.raises(m["PanelRefusal"], match=reason):
+             m["panel_cli_recipe"](changed, "full", tmp_path)
+         with monkeypatch.context() as bypass:
+             bypass.setitem(rule, group, {})
+-            assert eligible(changed, "full") == ""
++            # A driver outside the list serves no known model either.
++            assert eligible(changed, "full") == ("model_incompatible" if changed.cli_driver == "gemini" else "")
+     assert eligible(pin, "full") == eligible(pin, "light") == ""
+     with monkeypatch.context() as uncapped:
+         uncapped.setattr(m["RoutePin"], "effort", lambda self, profile: "max")
+         assert eligible(pin, "full") == "route_evidence_missing"
++        uncapped.setitem(rule, "evidence", {})
++        assert eligible(pin, "full") == ""
++    for version in ("2.1.355", "0.140.0-alpha.3", "1.0"):
++        assert eligible(pin._replace(client_version=version), "full") == ""
+     with monkeypatch.context() as stricter:
+         stricter.setitem(rule, "evidence", {**rule["evidence"], "effort": "none"})
+         assert eligible(pin, "full") == "route_evidence_missing"

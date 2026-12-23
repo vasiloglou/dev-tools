@@ -241,8 +241,8 @@
     },
     "usage": {
       "mode": "both",
-      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Record a delegated child and replay its partial phase totals by digest. Measure a scoped Codex helper and replay its launch totals from a private snapshot. Inspect the checkout passively and check the selected Codex protocol with qualification pending. Advance and resume one ordinary roadmap through local close for each harness. Install one stable Codex pair from the verified provider.",
-      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Reject a child event claiming implementation authority and a different independent journal without changing private state. Refuse a duplicate helper dispatch and a relocated launch journal. Refuse controller inspection for an unsupported client and a completion without a required thread identity. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness. Refuse setup without a single-source confirmation.",
+      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Record a delegated child and replay its partial phase totals by digest. Measure a scoped Codex helper and replay its launch totals from a private snapshot. Inspect the checkout passively and check the selected Codex protocol with qualification pending. Advance and resume one ordinary roadmap through local close for each harness. Install one stable Codex pair from the verified provider. Match one submit probe to the armed checkout without a journal change.",
+      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Reject a child event claiming implementation authority and a different independent journal without changing private state. Refuse a duplicate helper dispatch and a relocated launch journal. Refuse controller inspection for an unsupported client and a completion without a required thread identity. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness. Refuse setup without a single-source confirmation. Report a submit probe that named another directory.",
       "owners": {
         "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
         "skills/coders/scripts/codex_hooks.py": "@codex_hooks",
@@ -1016,12 +1016,14 @@
             "reasoning_output": null
           }
         },
-        ["codex-exec", "completed", "helper", 8, 3, 7, 2]
+        ["codex-exec", "completed", "helper", 8, 3, 7, 2],
+        "match: the submit event named this checkout."
       ],
       [
         "usage capture: arm the implementation worktree for this milestone and phase before its next prompt",
         ["", "usage capture: delegated event refused or private journal unavailable\n"],
-        "usage capture: launch refused or private evidence unavailable"
+        "usage capture: launch refused or private evidence unavailable",
+        "different checkout: the submit event named another directory. Open the driver in this worktree."
       ]
     ],
     "review_tool": [

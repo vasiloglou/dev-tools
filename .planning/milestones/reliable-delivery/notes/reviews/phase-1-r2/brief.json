@@ -1,0 +1,172 @@
+{
+  "base": "origin/main",
+  "base_commit": "52127c179dc3317c877bbe6fbf6c98af11ccfc04",
+  "claims": [],
+  "created": "2026-12-23T13:48:43.414246+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "d06b610d679126fa5d80bac2fe22b1d079eaec0863f752da46bf70f3d35634e6"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "d04e9bfffc9ea8fd48d7cdd16a20f01d0ce196ba069759f72df1f73f019b211a"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "dc72268f715474c2622f129696bf0c1e5cb2df8e790ce22899fc61b3b130a48e"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "ff92015020decb4844bfc1e4e6b33f74915a9e45e75022aae3b9ea68f62e6b8d"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "75da04fe8bd6e7c49867a71703eaa8d2370ffa9dbdba3ed2b0d4385a1184b064"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "b3954906f245da0e6aed055feb38e3b8f644e744dc3d21588f88041e1bb8c2fa"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "5a57b403ccfdd20201ee79523443a84339448433d2164f869d782d2ae6316020"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/auto-intake.md",
+      "sha256": "70800c2be59b2fb6fe6fb51a013e47705d76b93b9339a8d742e38e1d2fb62112"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-1-gate.md",
+      "sha256": "774e017229fb8192e8ff51857ca9aa3bc8a31d135cfa812688d61a4605d6acb1"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-1-model/model.orm.yaml",
+      "sha256": "3237352e4c61b647257c81165e0f8bb5427f4c87b7bf5b11c49ae6d5be90cf4e"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-1-spec.md",
+      "sha256": "9c44c7a7d2d73ccb5c3d36c377505a80278f6ef34840f36af3cbe1d047b0d564"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-2-gate.md",
+      "sha256": "b66f7c9aed51b727fb41f6fadf21db088a4085a996962b5777002955c0816fad"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-2-spec.md",
+      "sha256": "71e854e461536f056280b9d3361f33e7d995df1fbf861d12ee0318a1bbf03dbc"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-3-gate.md",
+      "sha256": "731d1bd413c41ae3df26c9017e9ca0b64aee4b98a8eb9f7ffdd28a9ea922cfe1"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-3-spec.md",
+      "sha256": "4d49210cfbdb53517c42fc0d09888eec224f7ac5ae0d5e8ca4bbc8f5410b1829"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reach-start.json",
+      "sha256": "eab1114d70ba227dd7d9098bd5d6fbf83fad65718c60824c11ff60f9787f02e8"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "391236a0689c05bbe2894bd5f42e6666aebd988ea23c45309cb9de6764694a6a"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "437956488775f121871775a24faec11853c18ed44b418c1a36fc4b1e465ebd29"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "811736e0f1d972b36a81b1aa8dd1874d0cbd990b0e365195c08f1d6ace51f176"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "276f13210e96feca4093f5d4e71ab38e309c9080c4d5d7985c81ef9d669574a8"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reviews/phase-1-r1/run.json",
+      "sha256": "f9496d4447c35a91654a30f0f3a3bc29329db46463cd89f22b8f1e4d1dbe3fe5"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/scope-approvals.md",
+      "sha256": "fed03b5a37737afaa9c3ca486b4374b45b7058f1b9e5c48fd126e2f0f47d8e94"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "511a100eedfb9ea66441e5d506392dba2d8aa290f98c4c544c70ae75ec3c3396"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "85e927d34e653dd7890b7476d9e0c9e08d3b84a888484189d4e22613a2cd57b2"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "70a62c0adda9d89b6b2fadda79429e61525d2ff53dc2ebe8f77ba0aa8276a305"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "5eff50dac79c73de0706b900715c583c2d60d249e72bf4b4058750ec680460aa"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "4df2386b627746eac926d676fdb5885f88123ca6234a235a1c8c91dfba9338af"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "236353ba39941cd200bd7124062676e31955a5a7e9cc0d51659721b4f82d2215"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "e86bbf27a596bee49e6e83685c5e0b5e8235337db1c9e4a73d666be66845c858"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "158778f71d01a5287d370752409784db322a9bba3759f379193fb41d6a2854ca"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "96909b616a3c82475f10085956ae051e436752adffc4c529de77b7fb8f6d96a6"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "ec6685bd517de8aa194c633d724253bc233b49222d4bd40f892dc37a2b5be90a"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "158778f71d01a5287d370752409784db322a9bba3759f379193fb41d6a2854ca"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "316bb3d4381492807ecf3bcfa68756d462001dc85ca423c01047372a968c157d"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "158778f71d01a5287d370752409784db322a9bba3759f379193fb41d6a2854ca"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "6fbc563051477381d3e59750b21c666f4be4a79469ce0f05c0a0c923cb38d7c6"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "0669c67f4e6302094880a15412e06a22ed90d394bbc433e7f615f54970e87154"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "ae0210f94a30251524f49171b7fe2f553b7ef4b7d02c75eb0d92f271a4302be3"
+    }
+  ],
+  "head": "c658e013d44ca2697051815b7c0d0a9b844c97c3",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/milestones/reliable-delivery/notes/reviews/phase-1-r1/diff.patch"
+  ],
+  "question": "Can any submit or stop event, clock, malformed probe file or concurrent hook make the probe open or alter a run, change the journal, leak a path or identity, or report match for another checkout? Does moving the lock body of transaction into private_lock change any existing behavior? Do the skill and docs text match the code? Report wrong behavior with a reproducer first, then missing coverage of the spec's obligations.",
+  "subject": "phase",
+  "version": 1
+}
