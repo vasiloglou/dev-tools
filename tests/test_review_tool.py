@@ -676,7 +676,7 @@ def test_pr_review_session_choice(project):
     def reviewer_runs():
         return [c["argv"] for c in calls(project) if c["argv"][:1] == ["exec"]]
 
-    def run_round(n, *choice):
+    def run_round(n, *choice, exits=0):
         folder = "reviews/pr-7-r%d" % n
         target = project / (folder + "-target.json")
         target.parent.mkdir(exist_ok=True)
@@ -686,7 +686,7 @@ def test_pr_review_session_choice(project):
         assert code == 0, out
         code, out = review(project, "run", folder, "--wait", *choice,
                            FAKE_REVIEW="No defects found.\nVERDICT: APPROVE\n")
-        assert code == 0, out
+        assert code == exits, out
         ledger = project / folder / "FINDINGS.md"
         ledger.write_text(ledger.read_text() + "\nNo findings.\n")
         return json.loads((project / folder / "brief.json").read_text())["pr"]
@@ -696,16 +696,19 @@ def test_pr_review_session_choice(project):
     assert code == 0, out
     assert len(reviewer_runs()) == 1
 
-    assert run_round(2, "--reuse-session") == revision
-    assert run_round(3, "--no-reuse-session") == revision
-    first, again, second_opinion = reviewer_runs()
-    assert "resume" not in first and "resume" in again
+    assert run_round(2) == revision
+    assert run_round(3, "--reuse-session") == revision
+    assert run_round(4, "--no-reuse-session") == revision
+    first, default, again, second_opinion = reviewer_runs()
+    assert "resume" not in first and "resume" in default and "resume" in again
     assert "resume" not in second_opinion and "--ephemeral" in second_opinion
     thread = "12345678-1234-1234-abcd-123456789012"
     assert thread in again and thread not in second_opinion
-    for n, argv in enumerate((first, again, second_opinion), 1):
+    for n, argv in enumerate((first, default, again, second_opinion), 1):
         assert "pr-7-r%d/BRIEF.md" % n in argv[-1]
-    assert len({sha(project / ("reviews/pr-7-r%d/BRIEF.md" % n)) for n in (1, 2, 3)}) == 3
+    assert len({sha(project / ("reviews/pr-7-r%d/BRIEF.md" % n)) for n in (1, 2, 3, 4)}) == 4
+    run_round(5, "--reuse-session", exits=1)
+    assert len(reviewer_runs()) == 4, "continuity after a fresh round is refused, not replaced"
     assert not any(c["argv"][:2] == ["pr", "comment"] for c in calls(project)), "a round never posts"
 
     def words(path):
@@ -713,20 +716,33 @@ def test_pr_review_session_choice(project):
 
     for root in ("skills/milestone", "plugins/dvtm/skills", "plugins/dvtp/skills"):
         skill = words(root + "/review-pr/SKILL.md")
-        for text in ("| The current approval | Reuse it when all four values match. Launch nothing. |",
-                     "`run <dir> --reuse-session`", "`run <dir> --no-reuse-session`",
-                     "counts once against the review budget", "Neither choice permits posting",
+        for text in ("| The current approval | Reuse it when all four values match, no blocker is outstanding "
+                     "and no one reproduced a regression. Launch nothing. |",
+                     "| Another look by the same reviewer | Write a new round and brief, then "
+                     "`run <dir> --reuse-session` |",
+                     "| A second opinion | Write a new round and brief, then `run <dir> --no-reuse-session` |",
+                     "The last two apply to changed and unchanged revisions",
+                     "Plain `run` in a numbered series resumes the earlier session if one was saved",
+                     "needs the owner's authorization and counts once against the review budget",
+                     "None of these choices permits posting",
                      "| The approved round's `diff.patch` | What changed in the PR since that round |",
                      "| Its `-target.json` | Whether the target branch or its tip moved since that round |",
                      "end the review for that head, base, target branch and tip"):
             assert text in skill, (root, text)
-        name = "process-phase" if root == "skills/milestone" else "process-milestone-phase"
-        assert "The driver fills the ledger. The reviewer only supplies findings." in words(
-            root + "/%s/references/review-tool.md" % name), root
+        for name in ("process-phase", "process-milestone-phase")[:1 if root == "skills/milestone" else 2]:
+            assert "The driver fills the ledger. The reviewer only supplies findings." in words(
+                root + "/%s/references/review-tool.md" % name), (root, name)
     guide = words("docs/milestone.html")
     assert "The driver may link an existing issue" in guide and "The reviewer may link" not in guide
-    for option in ("--reuse-session", "--no-reuse-session"):
-        assert "<code>run &lt;dir&gt; %s</code>" % option in guide, option
+    for text in ("reuse an approval without a launch when all four values match, no blocker is outstanding "
+                 "and no one reproduced a regression",
+                 "another look by the same reviewer, use a new brief and <code>run &lt;dir&gt; --reuse-session</code>",
+                 "a second opinion, use a new brief and <code>run &lt;dir&gt; --no-reuse-session</code>, which starts "
+                 "without the earlier conversation",
+                 "Plain <code>run</code> in a numbered series resumes the earlier session if one was saved",
+                 "needs your authorization and counts once against the review budget",
+                 "None of these choices permits posting"):
+        assert text in guide, text
 
 
 def test_run_starts_codex_read_only_with_stdin_closed_and_keeps_the_review(project):

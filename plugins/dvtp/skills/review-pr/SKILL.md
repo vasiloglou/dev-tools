@@ -66,17 +66,18 @@ For a request to post an earlier review, see section 4 and identify any drift.
 | Conflicts resolved | Name the conflicts in the question. Compare the result with both sides. Check for lost changes, stale generated files and regressions in affected behavior. |
 | New push | Reuse evidence only for verified unchanged work. Review additions, removals, repairs and their effects. |
 
-When the revision has not changed, ask the owner which of these they want.
+Then settle which of these the owner wants. The last two apply to changed
+and unchanged revisions.
 
 | The owner wants | What to do | What the reviewer knows |
 |---|---|---|
-| The current approval | Reuse it when all four values match. Launch nothing. | No reviewer runs |
+| The current approval | Reuse it when all four values match, no blocker is outstanding and no one reproduced a regression. Launch nothing. | No reviewer runs |
 | Another look by the same reviewer | Write a new round and brief, then `run <dir> --reuse-session` | The earlier round |
 | A second opinion | Write a new round and brief, then `run <dir> --no-reuse-session` | Only the new brief |
 
 Each new round needs the owner's authorization and counts once against the review budget.
 Name the option in the command. Plain `run` in a numbered series resumes the
-earlier session if one was saved. Neither choice permits posting.
+earlier session if one was saved. None of these choices permits posting.
 
 Combine the applicable checks. Every new round needs owner authorization
 and a fresh brief with the full PR diff. Save the query output for that round

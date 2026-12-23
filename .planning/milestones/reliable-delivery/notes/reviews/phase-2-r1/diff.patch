@@ -1,0 +1,330 @@
+diff --git a/docs/milestone.html b/docs/milestone.html
+index f22a5e83..d0dab8a6 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -1285,8 +1285,9 @@ Counts: 1 finding, 1 blocking, 0 hardening,
+       <p><strong>When to stop a PR review.</strong> A reproduced blocker requires a repair and a review of the changed behavior. Approval with no outstanding blocker ends the round. Each brief records the PR head, recorded base, target branch name and live branch tip in a separate <code>--file</code> snapshot. Reuse approval only if all four values still match, unless you explicitly request a fresh review or someone reproduces a regression.</p>
+       <p><strong>When the target moves.</strong> GitHub’s <code>baseRefOid</code> can stay unchanged while the target branch advances. Compare its live <code>baseRef.target.oid</code> with the verified snapshot. If the branch, tip or recorded base changes, or the earlier snapshot cannot be verified, review integration before relying on approval. If the live values are unavailable, report the gap and stop.</p>
+       <p>Each new round needs your authorization and a fresh brief with the full diff. Reuse evidence for verified unchanged work. After a clean merge, check how the changes work together. After conflicts, also check that both sides survived the resolution and generated files match their sources. For a new push, review what changed and its effects.</p>
++      <p><strong>Same reviewer or a second opinion.</strong> At an unchanged revision you can reuse the approval without a launch. For another look by the same reviewer, use a new brief and <code>run &lt;dir&gt; --reuse-session</code>. For a second opinion, use a new brief and <code>run &lt;dir&gt; --no-reuse-session</code>, which starts without the earlier conversation. Each new round needs your authorization and counts once against the review budget.</p>
+       <p>To compare revisions, verify the approved round’s patch against its recorded digest and include it with <code>--file &lt;approved-round&gt;/diff.patch</code>. If a rebase or force-push leaves gaps, say which comparisons were possible. Without a verified baseline, review the full current diff.</p>
+-      <p><strong>Follow-up findings.</strong> The reviewer may link an existing issue in the ledger. Creating an issue, commenting or editing requires your explicit approval for each action. If you decline a new issue, you can approve a named alternative such as a specific milestone’s close. Record the target in <code>Notes</code> and mark the finding <code>deferred</code>. Without a target it stays <code>open</code> and <code>status</code> exits 1. Hardening and completeness findings alone never trigger another round.</p>
++      <p><strong>Follow-up findings.</strong> The driver may link an existing issue in the ledger. Creating an issue, commenting or editing requires your explicit approval for each action. If you decline a new issue, you can approve a named alternative such as a specific milestone’s close. Record the target in <code>Notes</code> and mark the finding <code>deferred</code>. Without a target it stays <code>open</code> and <code>status</code> exits 1. Hardening and completeness findings alone never trigger another round.</p>
+     </div>
+     <div>
+ <pre class="code"><span class="dim"># one review round, one folder</span>
+diff --git a/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md b/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
+index 52ed94f9..12e15d45 100644
+--- a/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
++++ b/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
+@@ -289,8 +289,8 @@ check and available capacity.
+ 
+ ## The findings ledger
+ 
+-`FINDINGS.md`, written empty with the brief, is filled by whoever dispositions
+-the review, never by the reviewer: one row per finding, under the reviewer's id.
++`FINDINGS.md` is written empty with the brief. The driver fills the ledger. The
++reviewer only supplies findings. Add one row per finding, under the reviewer's id.
+ 
+ | Column | Values |
+ |---|---|
+diff --git a/plugins/dvtm/skills/process-phase/references/review-tool.md b/plugins/dvtm/skills/process-phase/references/review-tool.md
+index 52ed94f9..12e15d45 100644
+--- a/plugins/dvtm/skills/process-phase/references/review-tool.md
++++ b/plugins/dvtm/skills/process-phase/references/review-tool.md
+@@ -289,8 +289,8 @@ check and available capacity.
+ 
+ ## The findings ledger
+ 
+-`FINDINGS.md`, written empty with the brief, is filled by whoever dispositions
+-the review, never by the reviewer: one row per finding, under the reviewer's id.
++`FINDINGS.md` is written empty with the brief. The driver fills the ledger. The
++reviewer only supplies findings. Add one row per finding, under the reviewer's id.
+ 
+ | Column | Values |
+ |---|---|
+diff --git a/plugins/dvtm/skills/review-pr/SKILL.md b/plugins/dvtm/skills/review-pr/SKILL.md
+index 3a15d5d5..60ba19df 100644
+--- a/plugins/dvtm/skills/review-pr/SKILL.md
++++ b/plugins/dvtm/skills/review-pr/SKILL.md
+@@ -66,6 +66,18 @@ For a request to post an earlier review, see section 4 and identify any drift.
+ | Conflicts resolved | Name the conflicts in the question. Compare the result with both sides. Check for lost changes, stale generated files and regressions in affected behavior. |
+ | New push | Reuse evidence only for verified unchanged work. Review additions, removals, repairs and their effects. |
+ 
++When the revision has not changed, ask the owner which of these they want.
++
++| The owner wants | What to do | What the reviewer knows |
++|---|---|---|
++| The current approval | Reuse it when all four values match. Launch nothing. | No reviewer runs |
++| Another look by the same reviewer | Write a new round and brief, then `run <dir> --reuse-session` | The earlier round |
++| A second opinion | Write a new round and brief, then `run <dir> --no-reuse-session` | Only the new brief |
++
++Each new round needs the owner's authorization and counts once against the review budget.
++Name the option in the command. Plain `run` in a numbered series resumes the
++earlier session if one was saved. Neither choice permits posting.
++
+ Combine the applicable checks. Every new round needs owner authorization
+ and a fresh brief with the full PR diff. Save the query output for that round
+ as a new file beside the round folder, for example `reviews/pr-7-r2-target.json`
+@@ -81,6 +93,11 @@ which comparisons remain impossible. If the patch is missing or fails
+ verification, disclose the gap and review the current diff without assuming
+ any part is unchanged.
+ 
++| Missing or unverifiable | Comparison you cannot make |
++|---|---|
++| The approved round's `diff.patch` | What changed in the PR since that round |
++| Its `-target.json` | Whether the target branch or its tip moved since that round |
++
+ ```bash
+ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --file "<dir>-target.json" --question "<the question>"
+ ```
+@@ -167,8 +184,8 @@ findings ledger" has the columns).
+   keep it `open` and report that `status` exits 1. These findings alone
+   require no PR revision or further review round.
+ - **Approval.** With `APPROVE` and no outstanding blocker, end the review
+-  for that head and base. Follow section 1 for changed commits, an explicit
+-  owner request for a fresh review or a reproduced regression. For a regression,
++  for that head, base, target branch and tip. Follow section 1 for any
++  changed value, an explicit owner request for a fresh review or a reproduced regression. For a regression,
+   record what worked before, what fails now and the input that shows it.
+   Preserve a `CHANGES_REQUESTED` verdict even if triage finds only follow-ups.
+   Report the disagreement to the owner without launching another round.
+diff --git a/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md b/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
+index 52ed94f9..12e15d45 100644
+--- a/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
++++ b/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
+@@ -289,8 +289,8 @@ check and available capacity.
+ 
+ ## The findings ledger
+ 
+-`FINDINGS.md`, written empty with the brief, is filled by whoever dispositions
+-the review, never by the reviewer: one row per finding, under the reviewer's id.
++`FINDINGS.md` is written empty with the brief. The driver fills the ledger. The
++reviewer only supplies findings. Add one row per finding, under the reviewer's id.
+ 
+ | Column | Values |
+ |---|---|
+diff --git a/plugins/dvtp/skills/process-phase/references/review-tool.md b/plugins/dvtp/skills/process-phase/references/review-tool.md
+index 52ed94f9..12e15d45 100644
+--- a/plugins/dvtp/skills/process-phase/references/review-tool.md
++++ b/plugins/dvtp/skills/process-phase/references/review-tool.md
+@@ -289,8 +289,8 @@ check and available capacity.
+ 
+ ## The findings ledger
+ 
+-`FINDINGS.md`, written empty with the brief, is filled by whoever dispositions
+-the review, never by the reviewer: one row per finding, under the reviewer's id.
++`FINDINGS.md` is written empty with the brief. The driver fills the ledger. The
++reviewer only supplies findings. Add one row per finding, under the reviewer's id.
+ 
+ | Column | Values |
+ |---|---|
+diff --git a/plugins/dvtp/skills/review-pr/SKILL.md b/plugins/dvtp/skills/review-pr/SKILL.md
+index 8c0ea123..188f8aad 100644
+--- a/plugins/dvtp/skills/review-pr/SKILL.md
++++ b/plugins/dvtp/skills/review-pr/SKILL.md
+@@ -66,6 +66,18 @@ For a request to post an earlier review, see section 4 and identify any drift.
+ | Conflicts resolved | Name the conflicts in the question. Compare the result with both sides. Check for lost changes, stale generated files and regressions in affected behavior. |
+ | New push | Reuse evidence only for verified unchanged work. Review additions, removals, repairs and their effects. |
+ 
++When the revision has not changed, ask the owner which of these they want.
++
++| The owner wants | What to do | What the reviewer knows |
++|---|---|---|
++| The current approval | Reuse it when all four values match. Launch nothing. | No reviewer runs |
++| Another look by the same reviewer | Write a new round and brief, then `run <dir> --reuse-session` | The earlier round |
++| A second opinion | Write a new round and brief, then `run <dir> --no-reuse-session` | Only the new brief |
++
++Each new round needs the owner's authorization and counts once against the review budget.
++Name the option in the command. Plain `run` in a numbered series resumes the
++earlier session if one was saved. Neither choice permits posting.
++
+ Combine the applicable checks. Every new round needs owner authorization
+ and a fresh brief with the full PR diff. Save the query output for that round
+ as a new file beside the round folder, for example `reviews/pr-7-r2-target.json`
+@@ -81,6 +93,11 @@ which comparisons remain impossible. If the patch is missing or fails
+ verification, disclose the gap and review the current diff without assuming
+ any part is unchanged.
+ 
++| Missing or unverifiable | Comparison you cannot make |
++|---|---|
++| The approved round's `diff.patch` | What changed in the PR since that round |
++| Its `-target.json` | Whether the target branch or its tip moved since that round |
++
+ ```bash
+ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --file "<dir>-target.json" --question "<the question>"
+ ```
+@@ -167,8 +184,8 @@ findings ledger" has the columns).
+   keep it `open` and report that `status` exits 1. These findings alone
+   require no PR revision or further review round.
+ - **Approval.** With `APPROVE` and no outstanding blocker, end the review
+-  for that head and base. Follow section 1 for changed commits, an explicit
+-  owner request for a fresh review or a reproduced regression. For a regression,
++  for that head, base, target branch and tip. Follow section 1 for any
++  changed value, an explicit owner request for a fresh review or a reproduced regression. For a regression,
+   record what worked before, what fails now and the input that shows it.
+   Preserve a `CHANGES_REQUESTED` verdict even if triage finds only follow-ups.
+   Report the disagreement to the owner without launching another round.
+diff --git a/skills/milestone/process-phase/references/review-tool.md b/skills/milestone/process-phase/references/review-tool.md
+index 6cfcde33..edd7557b 100644
+--- a/skills/milestone/process-phase/references/review-tool.md
++++ b/skills/milestone/process-phase/references/review-tool.md
+@@ -289,8 +289,8 @@ check and available capacity.
+ 
+ ## The findings ledger
+ 
+-`FINDINGS.md`, written empty with the brief, is filled by whoever dispositions
+-the review, never by the reviewer: one row per finding, under the reviewer's id.
++`FINDINGS.md` is written empty with the brief. The driver fills the ledger. The
++reviewer only supplies findings. Add one row per finding, under the reviewer's id.
+ 
+ | Column | Values |
+ |---|---|
+diff --git a/skills/milestone/review-pr/SKILL.md b/skills/milestone/review-pr/SKILL.md
+index 6c1a0dd3..ee64c90d 100644
+--- a/skills/milestone/review-pr/SKILL.md
++++ b/skills/milestone/review-pr/SKILL.md
+@@ -64,6 +64,18 @@ For a request to post an earlier review, see section 4 and identify any drift.
+ | Conflicts resolved | Name the conflicts in the question. Compare the result with both sides. Check for lost changes, stale generated files and regressions in affected behavior. |
+ | New push | Reuse evidence only for verified unchanged work. Review additions, removals, repairs and their effects. |
+ 
++When the revision has not changed, ask the owner which of these they want.
++
++| The owner wants | What to do | What the reviewer knows |
++|---|---|---|
++| The current approval | Reuse it when all four values match. Launch nothing. | No reviewer runs |
++| Another look by the same reviewer | Write a new round and brief, then `run <dir> --reuse-session` | The earlier round |
++| A second opinion | Write a new round and brief, then `run <dir> --no-reuse-session` | Only the new brief |
++
++Each new round needs the owner's authorization and counts once against the review budget.
++Name the option in the command. Plain `run` in a numbered series resumes the
++earlier session if one was saved. Neither choice permits posting.
++
+ Combine the applicable checks. Every new round needs owner authorization
+ and a fresh brief with the full PR diff. Save the query output for that round
+ as a new file beside the round folder, for example `reviews/pr-7-r2-target.json`
+@@ -79,6 +91,11 @@ which comparisons remain impossible. If the patch is missing or fails
+ verification, disclose the gap and review the current diff without assuming
+ any part is unchanged.
+ 
++| Missing or unverifiable | Comparison you cannot make |
++|---|---|
++| The approved round's `diff.patch` | What changed in the PR since that round |
++| Its `-target.json` | Whether the target branch or its tip moved since that round |
++
+ ```bash
+ .devtools/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --file "<dir>-target.json" --question "<the question>"
+ ```
+@@ -165,8 +182,8 @@ findings ledger" has the columns).
+   keep it `open` and report that `status` exits 1. These findings alone
+   require no PR revision or further review round.
+ - **Approval.** With `APPROVE` and no outstanding blocker, end the review
+-  for that head and base. Follow section 1 for changed commits, an explicit
+-  owner request for a fresh review or a reproduced regression. For a regression,
++  for that head, base, target branch and tip. Follow section 1 for any
++  changed value, an explicit owner request for a fresh review or a reproduced regression. For a regression,
+   record what worked before, what fails now and the input that shows it.
+   Preserve a `CHANGES_REQUESTED` verdict even if triage finds only follow-ups.
+   Report the disagreement to the owner without launching another round.
+diff --git a/tests/fixtures/plugin-parity/documents.json b/tests/fixtures/plugin-parity/documents.json
+index d4670a24..5cc00dc0 100644
+--- a/tests/fixtures/plugin-parity/documents.json
++++ b/tests/fixtures/plugin-parity/documents.json
+@@ -98,7 +98,7 @@
+   "skills/process-milestone-phase/references/milestone-record-format.md": "2857a5158d69cd1fa3d8ad0e2bf305acdb13ea8188d0a507c948b8323c16bb86",
+   "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+   "skills/process-milestone-phase/references/review-convergence.md": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978",
+-  "skills/process-milestone-phase/references/review-tool.md": "5abcc8db9bea00f81ddb140858b5499006527f4e5cf8e9164f14ba9aa06df897",
++  "skills/process-milestone-phase/references/review-tool.md": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116",
+   "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+   "skills/process-milestone-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
+   "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
+@@ -133,7 +133,7 @@
+   },
+   "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+   "skills/process-phase/references/review-convergence.md": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978",
+-  "skills/process-phase/references/review-tool.md": "5abcc8db9bea00f81ddb140858b5499006527f4e5cf8e9164f14ba9aa06df897",
++  "skills/process-phase/references/review-tool.md": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116",
+   "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+   "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
+   "skills/process-phase/references/specify.md": {
+@@ -227,8 +227,8 @@
+     "dvtm": "fef495ea476e2b43772a0feed1c3cb96fb1cefa3547d1372de8df2a34a224c8b"
+   },
+   "skills/review-pr/SKILL.md": {
+-    "dvtp": "0144abae5782a5129caf9d6d42342365757aa6400b4c8ab7c2dc717385d99c69",
+-    "dvtm": "b2a5c2bd52d172eed2ef2eea7082085cb9ea706372369e90ef291780239fb0fb"
++    "dvtp": "da60452e05e53faf1e7a82caf9cf6713b416e7133ab9c81e3154d6f6284ade06",
++    "dvtm": "1b82a995ef1ab034653d5d4555a684a7cc4b13819266d0fd7fe532afebe9e066"
+   },
+   "skills/route-roadmap-phase/SKILL.md": {
+     "dvtp": "4483a59e0fb958910b0b867a2e1f187c0bb52bb518b28d81e08b030ae5dbfbaf",
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index fd3c6167..9c6e76b7 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -671,6 +671,64 @@ def test_follow_up_refuses_missing_session_and_separate_usage_route(project):
+     assert not any(c["argv"][0] == "exec" for c in calls(project))
+ 
+ 
++def test_pr_review_session_choice(project):
++    """At one PR revision: reuse launches nothing, a follow-up resumes, a second opinion starts fresh."""
++    def reviewer_runs():
++        return [c["argv"] for c in calls(project) if c["argv"][:1] == ["exec"]]
++
++    def run_round(n, *choice):
++        folder = "reviews/pr-7-r%d" % n
++        target = project / (folder + "-target.json")
++        target.parent.mkdir(exist_ok=True)
++        target.write_text(json.dumps({"head": "a" * 40, "base": "b" * 40, "branch": "main", "tip": "c" * 40}))
++        code, out = review(project, "brief", folder, "--subject", "pr", "--pr", "7", "--file",
++                           folder + "-target.json", "--question", "What does round %d of this PR break?" % n)
++        assert code == 0, out
++        code, out = review(project, "run", folder, "--wait", *choice,
++                           FAKE_REVIEW="No defects found.\nVERDICT: APPROVE\n")
++        assert code == 0, out
++        ledger = project / folder / "FINDINGS.md"
++        ledger.write_text(ledger.read_text() + "\nNo findings.\n")
++        return json.loads((project / folder / "brief.json").read_text())["pr"]
++
++    revision = run_round(1)
++    code, out = review(project, "status", "reviews/pr-7-r1")
++    assert code == 0, out
++    assert len(reviewer_runs()) == 1
++
++    assert run_round(2, "--reuse-session") == revision
++    assert run_round(3, "--no-reuse-session") == revision
++    first, again, second_opinion = reviewer_runs()
++    assert "resume" not in first and "resume" in again
++    assert "resume" not in second_opinion and "--ephemeral" in second_opinion
++    thread = "12345678-1234-1234-abcd-123456789012"
++    assert thread in again and thread not in second_opinion
++    for n, argv in enumerate((first, again, second_opinion), 1):
++        assert "pr-7-r%d/BRIEF.md" % n in argv[-1]
++    assert len({sha(project / ("reviews/pr-7-r%d/BRIEF.md" % n)) for n in (1, 2, 3)}) == 3
++    assert not any(c["argv"][:2] == ["pr", "comment"] for c in calls(project)), "a round never posts"
++
++    def words(path):
++        return " ".join((ROOT / path).read_text().split())
++
++    for root in ("skills/milestone", "plugins/dvtm/skills", "plugins/dvtp/skills"):
++        skill = words(root + "/review-pr/SKILL.md")
++        for text in ("| The current approval | Reuse it when all four values match. Launch nothing. |",
++                     "`run <dir> --reuse-session`", "`run <dir> --no-reuse-session`",
++                     "counts once against the review budget", "Neither choice permits posting",
++                     "| The approved round's `diff.patch` | What changed in the PR since that round |",
++                     "| Its `-target.json` | Whether the target branch or its tip moved since that round |",
++                     "end the review for that head, base, target branch and tip"):
++            assert text in skill, (root, text)
++        name = "process-phase" if root == "skills/milestone" else "process-milestone-phase"
++        assert "The driver fills the ledger. The reviewer only supplies findings." in words(
++            root + "/%s/references/review-tool.md" % name), root
++    guide = words("docs/milestone.html")
++    assert "The driver may link an existing issue" in guide and "The reviewer may link" not in guide
++    for option in ("--reuse-session", "--no-reuse-session"):
++        assert "<code>run &lt;dir&gt; %s</code>" % option in guide, option
++
++
+ def test_run_starts_codex_read_only_with_stdin_closed_and_keeps_the_review(project):
+     plan_brief(project)
+     code, out = review(project, "run", "reviews/plan-r1", "--no-reuse-session", "--wait", typed="the owner's answer\n")
