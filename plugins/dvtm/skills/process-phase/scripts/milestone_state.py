@@ -637,7 +637,7 @@ def decision_note(raw, expected, *, decisions=None):
 def verification():
     return Milestone.companion("phase_verification.py", record_header=record_header,
                                check_sections=check_sections, Milestone=Milestone, PHASE=PHASE,
-                               run_command=run_command, close_selection=close_selection)
+                               run_command=run_command, close_selection=close_selection, declaration=declaration)
 
 
 def roadmap(pl, args, tool, nn, state, path, replay):
@@ -1109,6 +1109,8 @@ class Milestone:
             return self.git.historical(rev, path, PREMISE)
 
         premise_binding(self.git.root, spec, spec, history=(self.git.root, rev), read=evidence)
+        if declaration(spec, "dvt-handoff", "BAD_VERIFICATION", optional=True) is not None:
+            require("verification" in receipt, "BAD_VERIFICATION", "bind the handoff check to phase verification")
         if "verification" in receipt:
             verification()["validate"](receipt)
         if "acceptance" in receipt:
