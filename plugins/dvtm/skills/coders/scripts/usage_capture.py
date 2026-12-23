@@ -269,6 +269,12 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
                                 harness=harness, identity=identity):
             raise ValueError("This driver has an open run in another worktree. "
                              "Reopen the requested worktree as the driver's checkout.")
+        if harness == "claude":
+            detail = ("All matching runs have ended. Inspect --runs. The current prompt's submit may be missing."
+                      if candidates else "No run recorded here for this session and phase since arming.")
+            raise ValueError(f"No matching open run in this worktree. {detail} "
+                             "Check UserPromptSubmit, the event cwd and the journal. "
+                             "For Claude Desktop worktrees, check .claude/settings.local.json in the main checkout.")
         raise ValueError("No matching open run in this worktree. Check the driver's submit location, hook and journal.")
     for run in candidates:
         if run["id"] == completed:

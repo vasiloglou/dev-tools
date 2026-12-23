@@ -760,6 +760,9 @@ GRANT="$P/skills/process-milestone-phase/scripts/milestone_grants.py"
     For <code>claude</code> list the
     active worktree's present <code>.claude/settings.json</code> and
     <code>.claude/settings.local.json</code>. Only the local Claude file is editable.
+    For a linked session started from Claude Desktop, the main checkout supplies
+    project hooks. Use <a href="coders.html#direct-hooks">manual setup</a>
+    when the active worktree’s files differ from the loaded sources.
     External sources must be protected JSON settings objects with the same hook
     structure. Unknown formats, inaccessible scopes, a new inheritor or a difference
     between the client and files require manual inspection.</p>
