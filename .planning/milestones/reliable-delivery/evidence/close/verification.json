@@ -6,10 +6,28 @@
   "host": "beast-3",
   "gates": [
     {
-      "requirement": "delivery, continuity, manifest, harness",
-      "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q --tb=short tests/test_usage_capture.py::test_claude_delivery_diagnostic tests/test_review_tool.py::test_pr_review_session_choice tests/test_plugins.py::test_decision_manifest_parity tests/test_review_tool.py::test_panel_harness_routes",
+      "requirement": "delivery",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_claude_delivery_diagnostic",
       "exit": 0,
-      "output": "22 passed in 38.13s"
+      "output": "2 passed in 6.56s"
+    },
+    {
+      "requirement": "continuity",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_review_tool.py::test_pr_review_session_choice",
+      "exit": 0,
+      "output": "1 passed in 3.60s"
+    },
+    {
+      "requirement": "manifest",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugins.py::test_decision_manifest_parity",
+      "exit": 0,
+      "output": "1 passed in 6.87s"
+    },
+    {
+      "requirement": "harness",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_review_tool.py::test_panel_harness_routes",
+      "exit": 0,
+      "output": "18 passed in 2.68s"
     },
     {
       "requirement": "slow",
@@ -26,13 +44,13 @@
       "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q --tb=short -n 5 tests/test_review_tool.py",
       "exit": 1,
       "output": "24 failed, 420 passed, 1 skipped in 258.56s (0:04:18)",
-      "note": "The same 24 tests fail on main 52127c17 (evidence/phase-2/main-failures.txt)."
+      "note": "The failing tests are in evidence/close/failures.txt. They are the same tests as in the main-failures.txt files of phases 2 and 3, measured on main 52127c17."
     },
     {
       "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q --tb=short -n 4 tests/test_plugins.py",
       "exit": 1,
       "output": "9 failed, 270 passed in 87.22s (0:01:27)",
-      "note": "The same nine tests fail on main 52127c17 (evidence/phase-3/main-failures.txt)."
+      "note": "The failing tests are in evidence/close/failures.txt. They are the same tests as in the main-failures.txt files of phases 2 and 3, measured on main 52127c17."
     },
     {
       "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q --tb=short -n 6 tests/test_release_plugins.py",
@@ -58,6 +76,17 @@
       "command": "reach_gate.py pr --target origin/main",
       "exit": 0,
       "output": ""
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/coders/scripts/coders_tool.py check --base origin/main",
+      "exit": 1,
+      "output": "check: 19 commit(s) checked after origin/main, 1 refused",
+      "note": "Commit a2376d26 has no Coded-By line. Rewriting it would break the hashes in later records."
     }
   ],
   "sweep": {
@@ -72,22 +101,22 @@
       "owner": "the maintainer"
     },
     "#288 · Does a measured wait justify an overlap trial, and who owns the decision?": {
-      "answer": "No measured wait exists. The owner ruled hold on 2026-12-23. Evidence: notes/study-decisions.md.",
+      "answer": "No measured wait exists. The owner ruled hold on 2026-12-23. Evidence: notes/study-rulings.md. Issue 288. Gap: commit aa1d0bb1 and its review are in no reachable copy and no wait was measured.",
       "deferred": "A new trial plan",
       "owner": "the maintainer",
-      "target": "#288, after a recorded wait with two approved plans"
+      "target": "#288, after a recorded wait with two approved plans and an approved trial plan with its findings settled"
     },
     "#209 · Should the timing pilot remain paused, and who owns any renewed budget?": {
-      "answer": "Yes. The owner ruled keep paused on 2026-12-23 and owns any budget. Evidence: notes/study-decisions.md.",
+      "answer": "Yes. The owner ruled keep paused on 2026-12-23 and owns any budget. Evidence: notes/study-rulings.md. Issue 209. Its latest comment reports zero complete pairs. Gap: amendment d0441bf6 is in no reachable copy.",
       "deferred": "Phase 2 of the pilot",
       "owner": "the maintainer",
-      "target": "#209, after an amended spec, frozen inputs and a budget are approved"
+      "target": "#209, after a ruling on the amendment, a revised spec, frozen inputs and a budget"
     },
     "#221 · Is there explicit authority to start the CLI study, and who owns the hold?": {
-      "answer": "No. The owner ruled hold on 2026-12-23 and owns it. Evidence: notes/study-decisions.md.",
+      "answer": "No. The owner ruled hold on 2026-12-23 and owns it. Evidence: notes/study-rulings.md. Issue 221. Gap: no setup or trial has run, so there are no observations.",
       "deferred": "The CLI study",
       "owner": "the maintainer",
-      "target": "#221, after an explicit start"
+      "target": "#221, after an explicit start, within two engineering days and with no paid prompts"
     },
     "Does a current Claude Code or Codex client deliver the prompt text unchanged in the `prompt` field of a submit?": {
       "answer": "Unknown. No live client was qualified. A client that changes it gives the no-event outcome. Evidence: 002-phase-1.md.",
@@ -95,13 +124,13 @@
       "owner": "the maintainer"
     },
     "Who repairs the 65 wave and branch tests and the one workflow test that fail on main on beast-3?": {
-      "answer": "The maintainer. They fail on unchanged main and this milestone does not touch them.",
+      "answer": "The maintainer. 002-phase-1.md reports them on unchanged main, but no file lists the test names, so that comparison cannot be rechecked from the evidence.",
       "deferred": "Repair of the failures on beast-3",
       "owner": "the maintainer",
       "target": "a separate change"
     },
     "Should the helper refuse or warn when an agy packet exceeds what the client delivers?": {
-      "answer": "It should at least warn. Gemini read only the start of the packets in phases 2 to 4. Evidence: their review.md files.",
+      "answer": "It should at least warn. Gemini's packets were truncated in phases 1 to 4. Evidence: their review.md files.",
       "deferred": "A size warning for agy packets",
       "owner": "the maintainer",
       "target": "the next change to the review helper"
@@ -131,5 +160,18 @@
       "disposition": "retired",
       "reason": "The commits are in no copy we can reach. notes/study-decisions.md names the gap. The plan's bytes stay as approved because every spec binds them."
     }
-  ]
+  ],
+  "target_merge": {
+    "commit": "70cff7b2",
+    "target": "4f7c290b",
+    "answer": "The parity digest differs from 005-phase-4.md because main's pull requests 305, 306 and 307 were merged after phase 4. Of the 12 source, test and doc paths that changed after 9afb4451, only devtools/PLUGIN_VERSION (0.3.4) has a change that is not main's own. The plugins are generated from those paths and build --check exits 0."
+  },
+  "evidence": {
+    "evidence/close/failures.txt": "98c6e7a4ce068011a56ac9f4c61d815001b9e810b558e73be5ad20160c9110c6",
+    "evidence/close/repairs.patch": "ad67e2232d90e199fb4f0503d72ae445bdb45c4fbc577881ef52e705011e2914",
+    "evidence/phase-2/main-failures.txt": "5d6998f54bf5e8a0eecab1b792d958d24b139a23692c63a779cef995c70a13ac",
+    "evidence/phase-3/main-failures.txt": "92e026f39654dafb3f03947d7ca7fd1e1e3a91923f661f68d192f7c803bb2780",
+    "notes/study-decisions.md": "3ed01bfcbf34796e7250407cf9505dd5df4f8aca4f92fb5d39221cde183fa4fd",
+    "notes/study-rulings.md": "088231624f8d5de60c7e2c163e6a9f5c6bff33600f4e40a7a3cb77ce2fb6ecd5"
+  }
 }
