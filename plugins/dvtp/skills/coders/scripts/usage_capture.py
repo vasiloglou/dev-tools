@@ -28,7 +28,8 @@ END_EVENTS = {"Stop": "completed", "Interrupt": "interrupted", "StopFailure": "f
               "SessionEnd": "interrupted", "SubagentStop": "completed"}
 PROBE = re.compile(r"dvt-capture-probe:[0-9a-f]{32}")
 PROBE_SECONDS = 600
-PROBE_FIELDS = {"version", "challenge", "worktree", "issued", "outcome", "trace", "turn"}
+PROBE_TURNS = 16
+PROBE_FIELDS = {"challenge", "worktree", "issued", "outcome", "trace"}
 # Generated from the capture_probe_matches preconditions of the reliable-delivery phase 1 model.
 PROBE_RULE = {'admit': {'freshness': 'current', 'correlation': 'equal', 'use': 'unused'}, 'match': {'checkout': 'equal'}}
 
@@ -383,16 +384,31 @@ def probe_path(location, worktree=None):
 
 
 def read_probe(path):
-    """Read one issued probe. Every unusable file is the same refusal."""
+    """Read the probe state. Every unusable file is the same refusal."""
+    hexadecimal = re.compile(r"[0-9a-f]{64}")
     try:
         state = history.private_object(path)
-        if (set(state) != PROBE_FIELDS or state["version"] != 1 or state["outcome"] not in (None, "match", "different")
-                or state["trace"] not in (None, "authorized", "excluded")
-                or datetime.fromisoformat(state["issued"]).tzinfo is None):
+        probe, turns = state["probe"], state["turns"]
+        if (set(state) != {"version", "probe", "turns"} or type(state["version"]) is not int or state["version"] != 1
+                or type(turns) is not list or len(turns) > PROBE_TURNS or not all(map(hexadecimal.fullmatch, turns))):
+            raise ValueError("unsupported probe")
+        if probe is not None and (
+                set(probe) != PROBE_FIELDS or not hexadecimal.fullmatch(probe["challenge"])
+                or not hexadecimal.fullmatch(probe["worktree"]) or probe["outcome"] not in (None, "match", "different")
+                or probe["trace"] not in (None, "authorized", "excluded")
+                or datetime.fromisoformat(probe["issued"]).tzinfo is None):
             raise ValueError("unsupported probe")
         return state
-    except (OSError, ValueError, TypeError, AttributeError):
+    except (KeyError, OSError, ValueError, TypeError, AttributeError):
         raise ValueError("no probe for this worktree. Issue one before reading its result.") from None
+
+
+def probe_state(path):
+    """Read the state to update, or start empty in place of a missing or unusable file."""
+    try:
+        return read_probe(path)
+    except ValueError:
+        return {"version": 1, "probe": None, "turns": []}
 
 
 def issue_probe(location, repo):
@@ -404,16 +420,16 @@ def issue_probe(location, repo):
         raise ValueError("arm this worktree before probing it")
     challenge = "dvt-capture-probe:" + secrets.token_hex(16)
     with private_lock(path):
-        atomic_json(path, dict(version=1, challenge=history.digest(challenge), worktree=key, issued=now(),
-                               outcome=None, trace=None, turn=None), delegated=False)
+        probe = dict(challenge=history.digest(challenge), worktree=key, issued=now(), outcome=None, trace=None)
+        atomic_json(path, {**probe_state(path), "probe": probe}, delegated=False)
     return challenge
 
 
 def probe_result(location, repo):
     """Describe what was observed. Name no path, identity or other checkout."""
     worktree = history.git_owner(repo.resolve())
-    state = read_probe(probe_path(location, worktree))
-    if worktree is None or state["worktree"] != history.digest(str(worktree)):
+    state = read_probe(probe_path(location, worktree))["probe"]
+    if worktree is None or state is None or state["worktree"] != history.digest(str(worktree)):
         raise ValueError("no probe for this worktree. Issue one before reading its result.")
     if state["outcome"] is None:
         return 1, ("no observation: no matching submit arrived. "
@@ -429,7 +445,7 @@ def probe_result(location, repo):
 
 
 def observe_probe(location, harness, event, key, turn, trace_root):
-    """Keep a probe and its own stop out of the journal. Return whether the event was one."""
+    """Keep every probe prompt and its own stop out of the journal. Return whether the event was one."""
     submit = event["hook_event_name"] == "UserPromptSubmit"
     prompt = event.get("prompt")
     challenge = prompt.strip() if submit and isinstance(prompt, str) else ""
@@ -437,26 +453,27 @@ def observe_probe(location, harness, event, key, turn, trace_root):
         return False
     path = probe_path(location)
     if not path.is_file():
-        return submit
-    with private_lock(path):
-        try:
-            state = read_probe(path)
-        except ValueError:
+        # Without a request only an armed checkout needs the turn, to set its stop aside.
+        if not submit or key is None or key not in history.read_capture_state(location)["worktrees"]:
             return submit
+    with private_lock(path):
+        state = probe_state(path)
         if not submit:
-            return turn is not None and state["turn"] == turn
-        age = (datetime.fromisoformat(now()) - datetime.fromisoformat(state["issued"])).total_seconds()
-        if PROBE_RULE["admit"] != dict(
-                freshness="current" if 0 <= age <= PROBE_SECONDS else "stale",
-                correlation="equal" if state["challenge"] == history.digest(challenge) else "different",
-                use="unused" if state["outcome"] is None else "used"):
-            return True
-        same = PROBE_RULE["match"] == dict(checkout="equal" if state["worktree"] == key else "different")
-        trace = None
-        if harness == "claude":
-            trace = "authorized" if trace_path(event.get("transcript_path"), trace_root) else "excluded"
-        atomic_json(path, {**state, "outcome": "match" if same else "different", "trace": trace, "turn": turn},
-                    delegated=False)
+            return turn in state["turns"]
+        probe = state["probe"]
+        if probe is not None:
+            age = (datetime.fromisoformat(now()) - datetime.fromisoformat(probe["issued"])).total_seconds()
+            if PROBE_RULE["admit"] == dict(
+                    freshness="current" if 0 <= age <= PROBE_SECONDS else "stale",
+                    correlation="equal" if probe["challenge"] == history.digest(challenge) else "different",
+                    use="unused" if probe["outcome"] is None else "used"):
+                same = PROBE_RULE["match"] == dict(checkout="equal" if probe["worktree"] == key else "different")
+                trace = None
+                if harness == "claude":
+                    trace = "authorized" if trace_path(event.get("transcript_path"), trace_root) else "excluded"
+                probe = {**probe, "outcome": "match" if same else "different", "trace": trace}
+        turns = [t for t in state["turns"] if t != turn] + ([turn] if turn else [])
+        atomic_json(path, {**state, "probe": probe, "turns": turns[-PROBE_TURNS:]}, delegated=False)
         return True
 
 

@@ -2281,7 +2281,10 @@ class ProbeCase:
         return json.loads(self.journal.read_bytes())["runs"]
 
     def edit(self, **fields):
-        self.probe_file.write_text(json.dumps({**json.loads(self.probe_file.read_bytes()), **fields}))
+        state = json.loads(self.probe_file.read_bytes())
+        target = state if fields.keys() <= {"version", "turns"} else state["probe"]
+        target.update(fields)
+        self.probe_file.write_text(json.dumps(state))
 
 
 @pytest.fixture
@@ -2367,6 +2370,49 @@ def test_probe_never_enters(probe, harness):
     # Another turn's stop still reaches ordinary capture.
     probe.send("", event="Stop", harness=harness, turn="working")
     assert probe.runs()[0]["status"] == "completed"
+
+
+@pytest.mark.parametrize("fault", ["none", "stale", "wrong", "replaced", "malformed", "repeated"])
+@pytest.mark.parametrize("end", ["Stop", "StopFailure", "SubagentStop"])
+def test_rejected_probe_stop_leaves_the_journal(probe, fault, end):
+    before = probe.journal.read_bytes()
+    challenge = "dvt-capture-probe:" + "0" * 32 if fault == "none" else probe.issue()
+    if fault == "stale":
+        probe.edit(issued=(datetime.now(timezone.utc) - timedelta(seconds=601)).isoformat())
+    elif fault == "malformed":
+        probe.probe_file.write_text("{")
+    elif fault == "repeated":
+        probe.send(challenge, turn="first")
+        probe.send("", event="Stop", turn="first")
+    probe.send("dvt-capture-probe:" + "0" * 32 if fault == "wrong" else challenge, turn="rejected")
+    if fault == "replaced":
+        probe.issue()
+    probe.send("", event=end, turn="rejected")
+    assert probe.journal.read_bytes() == before
+    for number in range(20):
+        probe.send("dvt-capture-probe:" + "0" * 32, turn=f"later-{number}")
+        probe.send("", event="Stop", turn=f"later-{number}")
+    assert probe.journal.read_bytes() == before
+    assert len(json.loads(probe.probe_file.read_bytes())["turns"]) <= 16
+
+
+def test_probe_turn_identity_keeps_its_parts_apart(probe):
+    probe.send(probe.issue(), session="s1", turn="23")
+    probe.send("ordinary", session="s12", turn="3")
+    probe.send("", event="Stop", session="s12", turn="3")
+    assert [run["status"] for run in probe.runs()] == ["completed"]
+
+
+@pytest.mark.parametrize("fields", [
+    {"version": True}, {"version": 2}, {"challenge": None}, {"challenge": "short"}, {"worktree": None}, {"worktree": 1},
+    {"turns": [42]}, {"turns": None}, {"turns": ["0" * 64] * 17}, {"issued": "2026-12-23T00:00:00"}, {"trace": True},
+    {"outcome": True}, {"extra": 1},
+], ids=str)
+def test_probe_malformed_fields(probe, fields):
+    probe.send(probe.issue())
+    assert probe.result() == (0, PROBE_MATCH, "")
+    probe.edit(**fields)
+    assert probe.result() == (1, "", PROBE_REFUSED)
 
 
 def test_probe_without_a_request_leaves_no_state(tmp_path):
