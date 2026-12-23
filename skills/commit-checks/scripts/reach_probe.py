@@ -35,22 +35,39 @@ def run(request):
                 hits[code.co_filename].add(frame.f_lineno)
             if code.co_filename == filename and event == "call" and code.co_qualname == (entry["name"] or "<module>"):
                 entered = True
-        return trace
+            return trace
+        # Nested calls still reach the global tracer, even through an untracked frame.
+        return None
 
     sys.path[:0] = [str(root / d) for d in request["dirs"]]
     output = io.StringIO()
+    saved_argv = sys.argv
     sys.settrace(trace)
     try:
         with redirect_stdout(output):
             if entry["name"]:
+                # CLI entry points read sys.argv and often terminate via SystemExit.
+                # Ordinary function scenarios still use their Python call signature.
+                cli = "argv" in case
+                if cli:
+                    argv = case["argv"]
+                    if (not isinstance(argv, list) or not all(isinstance(a, str) for a in argv)
+                            or "args" in case or "kwargs" in case):
+                        raise ValueError("expected a string list for argv without args or kwargs")
+                    sys.argv = [filename, *argv]
                 fn = importlib.import_module(request["module"])
                 for name in entry["name"].split("."):
                     fn = getattr(fn, name)
-                if inspect.iscoroutinefunction(fn):
-                    import asyncio
-                    value = asyncio.run(fn(*case.get("args", []), **case.get("kwargs", {})))
-                else:
-                    value = fn(*case.get("args", []), **case.get("kwargs", {}))
+                try:
+                    if inspect.iscoroutinefunction(fn):
+                        import asyncio
+                        value = asyncio.run(fn(*case.get("args", []), **case.get("kwargs", {})))
+                    else:
+                        value = fn(*case.get("args", []), **case.get("kwargs", {}))
+                except SystemExit as exc:
+                    if not cli:
+                        raise
+                    value = 0 if exc.code is None else exc.code
             else:
                 sys.argv = [filename, *case.get("argv", [])]
                 try:
@@ -60,6 +77,7 @@ def run(request):
                     value = exc.code or 0
     finally:
         sys.settrace(None)
+        sys.argv = saved_argv
     observation = {"value":value, "stdout":output.getvalue()}
     metadata = case.get("metadata")
     if metadata:

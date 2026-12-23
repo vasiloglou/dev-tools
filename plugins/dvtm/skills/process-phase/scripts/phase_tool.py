@@ -8477,18 +8477,24 @@ def phase_reach_evidence(pl, nn, state, mode, python=None, *, folder=None):
                     raise ToolError("REACH_EVIDENCE","missing trusted base component " + name)
                 (Path(temp)/name).write_bytes(data.stdout)
             tool = Path(temp)/"reach_gate.py"
-            if (os.environ.get("DVT_REACH_PROPERTY_FIX") == "1"
-                    and hashlib.sha256((Path(temp)/"reach_changes.py").read_bytes()).hexdigest() == "064fc5643c49a5b548e4374755903a227dea045486a9ce018c3c2b754b747503"
-                    and hashlib.sha256(tool.read_bytes()).hexdigest() == "c30795812603a4506e95e23d06ac34b9becf8ddc0376168a944d6de1b99d9cdb"):
-                # Only this released coordinator can apply the exact classifier migration.
+            property_fix = (os.environ.get("DVT_REACH_PROPERTY_FIX") == "1"
+                            and hashlib.sha256((Path(temp)/"reach_changes.py").read_bytes()).hexdigest() == "064fc5643c49a5b548e4374755903a227dea045486a9ce018c3c2b754b747503")
+            selective = os.environ.get("DVT_REACH_SELECTIVE_TRACE") == "1"
+            coordinator = hashlib.sha256(tool.read_bytes()).hexdigest()
+            if (((property_fix or selective) and coordinator == "c30795812603a4506e95e23d06ac34b9becf8ddc0376168a944d6de1b99d9cdb")
+                    or (selective and coordinator == "584dbe574d4bf35b09d684196235f08f7e2e02d2bb481c24d95daf0eb9d14b9f")):
+                # The coordinator verifies each replacement against its original pinned file.
                 upgrade = candidates[-1].read_bytes()
-                if hashlib.sha256(upgrade).hexdigest() != "584dbe574d4bf35b09d684196235f08f7e2e02d2bb481c24d95daf0eb9d14b9f":
-                    raise ToolError("REACH_EVIDENCE", "unrecognized property verifier upgrade")
-                classifier = candidates[-1].with_name("reach_changes.py").read_bytes()
-                if hashlib.sha256(classifier).hexdigest() != "dc8b93f32f1b79a7023ad20e072f6519e97f7858091ad879f76381d52d60905c":
-                    raise ToolError("REACH_EVIDENCE", "unrecognized property classifier upgrade")
+                if hashlib.sha256(upgrade).hexdigest() != "78813eed06fc84eae59f92818e06503684bdfa36dc9df8123c5fd04220e4b9a3":
+                    raise ToolError("REACH_EVIDENCE", "unrecognized reach verifier upgrade")
                 tool.write_bytes(upgrade)
-                (Path(temp)/"reach_changes.py").write_bytes(classifier)
+                if property_fix:
+                    classifier = candidates[-1].with_name("reach_changes.py").read_bytes()
+                    if hashlib.sha256(classifier).hexdigest() != "dc8b93f32f1b79a7023ad20e072f6519e97f7858091ad879f76381d52d60905c":
+                        raise ToolError("REACH_EVIDENCE", "unrecognized property classifier upgrade")
+                    (Path(temp)/"reach_changes.py").write_bytes(classifier)
+                if selective:
+                    (Path(temp)/"reach_probe.py").write_bytes(candidates[-1].with_name("reach_probe.py").read_bytes())
         if tool is None or folder is not None and (not tool.is_file() or tool.is_symlink()):
             raise ToolError("REACH_EVIDENCE","enabled reachability policy needs the commit-checks companion")
         command = [sys.executable,"-I",str(tool),mode,"--repo",str(pl.root),"--target",target,"--state",str(anchor),"--summary"]
