@@ -1417,6 +1417,7 @@ def build_index(root: Path, *, lookup=None) -> tuple[dict[str, str], list[str]]:
             BASE + 'graph.md': graph_text(entries, edges, runs)}, errors
 
 
+@functools.lru_cache(maxsize=4096)
 def tokens(text: str) -> set[str]:
     def stem(word):
         if len(word) > 4 and word.endswith('ies'):
@@ -3363,7 +3364,8 @@ def authorized_exclusions(root, docs, candidates, modules, aliases, stale=None, 
                     or len(directory.relative_to(milestones).parts) < 2 or not directory.is_dir()
                     or any(overlaps(directory, source) for source in source_roots)):
                 raise IndexHold('unsafe_path', alias.relative_to(root).as_posix())
-        members = sorted(p for p in candidates if (root / p).is_relative_to(directory))
+        prefix = row['root'] + '/'
+        members = sorted(p for p in candidates if p == row['root'] or p.startswith(prefix))
         if (not members or modules.intersection(members) or docs.is_relative_to(directory)
                 or directory.is_relative_to(docs) or (roots and row['root'] <= roots[-1])
                 or any(directory.is_relative_to(root / earlier) for earlier in roots)):
@@ -3664,11 +3666,11 @@ def workflow_scope(root, routing=None, *, stale=None):
             equipment[str(name)] = hashlib.sha256(path.read_bytes()).hexdigest()
     for name in sorted(names | modules):
         path = root / name
+        if path.suffix.lower() not in unsupported and path.suffix.lower() != '.py':
+            continue
         directory = next((d for d in roots if path.is_relative_to(d)), root)
         relative = path.relative_to(directory)
         if not relative.parts:
-            continue
-        if path.suffix.lower() not in unsupported and path.suffix.lower() != '.py':
             continue
         if not counted_source(relative.with_suffix('.py')):
             continue
