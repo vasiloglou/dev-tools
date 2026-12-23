@@ -32,3 +32,13 @@ The ticket digests are SHA-256 of each issue body as GitHub returned it on 2026-
 - **#288:** no evidence shows a wait that overlap would remove. Preparing the successor plan earlier may be enough.
 - **#209:** the pilot has zero complete pairs. This milestone measured no comparison that would change that.
 - **#221:** nobody has given the start instruction. Phases 1 to 4 do not depend on it.
+
+## Rulings
+
+The owner ruled on all three in this session on 2026-12-23. These are the owner's own rulings, not delegated ones.
+
+| Study | Ruling | Standing condition |
+|---|---|---|
+| #288 | Hold | No trial until a real wait with two approved plans is recorded and a trial plan is approved |
+| #209 | Keep paused | No runs and no new budget until the owner approves an amended spec, frozen inputs and a budget |
+| #221 | Hold | No setup, build or trial until the owner says to start. The approved scope and two-day cap stay |

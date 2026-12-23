@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "milestone": "reliable-delivery",
+  "plan_sha256": "710c892bf22f550965336520837eb0289d60bc562e706227aed44569cc4e4448",
+  "revision": "cb86c3b67c72cc8b64360a8904d2a42239544f70",
+  "host": "beast-3",
+  "gates": [
+    {
+      "requirement": "delivery, continuity, manifest, harness",
+      "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q --tb=short tests/test_usage_capture.py::test_claude_delivery_diagnostic tests/test_review_tool.py::test_pr_review_session_choice tests/test_plugins.py::test_decision_manifest_parity tests/test_review_tool.py::test_panel_harness_routes",
+      "exit": 0,
+      "output": "22 passed in 38.13s"
+    },
+    {
+      "requirement": "slow",
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=cd1007d6e57d676735d2b37dd1366e53ecffe4e3e686370188c646e10739435b"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q --tb=short -n 4 tests/test_usage_capture.py",
+      "exit": 0,
+      "output": "332 passed, 2 subtests passed in 249.74s (0:04:09)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q --tb=short -n 5 tests/test_review_tool.py",
+      "exit": 1,
+      "output": "24 failed, 420 passed, 1 skipped in 258.56s (0:04:18)",
+      "note": "The same 24 tests fail on main 52127c17 (evidence/phase-2/main-failures.txt)."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q --tb=short -n 4 tests/test_plugins.py",
+      "exit": 1,
+      "output": "9 failed, 270 passed in 87.22s (0:01:27)",
+      "note": "The same nine tests fail on main 52127c17 (evidence/phase-3/main-failures.txt)."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q --tb=short -n 6 tests/test_release_plugins.py",
+      "exit": 0,
+      "output": "40 passed in 491.75s (0:08:11)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "reach_gate.py pr --target origin/main",
+      "exit": 0,
+      "output": ""
+    }
+  ],
+  "sweep": {
+    "What can a failed submit prove without a live client?": {
+      "answer": "Only which of three offline outcomes occurred: no event, an event for another session or checkout, or a matching event. It cannot prove that a current client delivers the prompt text. Evidence: 002-phase-1.md and test_claude_delivery_diagnostic.",
+      "residual": "Live delivery is unverified for both clients",
+      "owner": "the maintainer"
+    },
+    "Which panel routes have live evidence?": {
+      "answer": "None from this milestone. All 16 CLI routes were described offline and 12 chat API routes are refused. Evidence: 005-phase-4.md.",
+      "residual": "No live seat is qualified",
+      "owner": "the maintainer"
+    },
+    "#288 · Does a measured wait justify an overlap trial, and who owns the decision?": {
+      "answer": "No measured wait exists. The owner ruled hold on 2026-12-23. Evidence: notes/study-decisions.md.",
+      "deferred": "A new trial plan",
+      "owner": "the maintainer",
+      "target": "#288, after a recorded wait with two approved plans"
+    },
+    "#209 · Should the timing pilot remain paused, and who owns any renewed budget?": {
+      "answer": "Yes. The owner ruled keep paused on 2026-12-23 and owns any budget. Evidence: notes/study-decisions.md.",
+      "deferred": "Phase 2 of the pilot",
+      "owner": "the maintainer",
+      "target": "#209, after an amended spec, frozen inputs and a budget are approved"
+    },
+    "#221 · Is there explicit authority to start the CLI study, and who owns the hold?": {
+      "answer": "No. The owner ruled hold on 2026-12-23 and owns it. Evidence: notes/study-decisions.md.",
+      "deferred": "The CLI study",
+      "owner": "the maintainer",
+      "target": "#221, after an explicit start"
+    },
+    "Does a current Claude Code or Codex client deliver the prompt text unchanged in the `prompt` field of a submit?": {
+      "answer": "Unknown. No live client was qualified. A client that changes it gives the no-event outcome. Evidence: 002-phase-1.md.",
+      "residual": "The same live gap as the first question",
+      "owner": "the maintainer"
+    },
+    "Who repairs the 65 wave and branch tests and the one workflow test that fail on main on beast-3?": {
+      "answer": "The maintainer. They fail on unchanged main and this milestone does not touch them.",
+      "deferred": "Repair of the failures on beast-3",
+      "owner": "the maintainer",
+      "target": "a separate change"
+    },
+    "Should the helper refuse or warn when an agy packet exceeds what the client delivers?": {
+      "answer": "It should at least warn. Gemini read only the start of the packets in phases 2 to 4. Evidence: their review.md files.",
+      "deferred": "A size warning for agy packets",
+      "owner": "the maintainer",
+      "target": "the next change to the review helper"
+    },
+    "Who repairs the 24 native review tests that fail on main on beast-3?": {
+      "answer": "The maintainer. They fail on unchanged main.",
+      "deferred": "Repair of the failures on beast-3",
+      "owner": "the maintainer",
+      "target": "a separate change"
+    },
+    "Who repairs the nine plugin tests that fail on main on beast-3?": {
+      "answer": "The maintainer. They fail on unchanged main.",
+      "deferred": "Repair of the failures on beast-3",
+      "owner": "the maintainer",
+      "target": "a separate change"
+    },
+    "Should the panel's activation also refuse an API pin, or is the refusal at launch enough?": {
+      "answer": "The refusal at launch is enough. test_panel_harness_routes activates API pins and shows that a project panel launches nothing.",
+      "residual": "An owner can activate pins that a project panel then refuses",
+      "owner": "the maintainer"
+    }
+  },
+  "plan_repairs": [
+    {
+      "premise": "The plan cites commits aa1d0bb1 and d0441bf6 as evidence for #288 and #209",
+      "raised_by": "005-phase-4.md",
+      "disposition": "retired",
+      "reason": "The commits are in no copy we can reach. notes/study-decisions.md names the gap. The plan's bytes stay as approved because every spec binds them."
+    }
+  ]
+}
