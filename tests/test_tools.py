@@ -7207,7 +7207,7 @@ None needed for a Git observation.
         gate.write_text(gate.read_text() + "dvt-plan-delta " + json.dumps(delta) + "\n")
 
     def prepare(self, name="reader", delegated=False, acceptance=None, execution=None, verification=None, close=None,
-                *, unmarked=False):
+                *, unmarked=False, handoff=False):
         notes = self.planning / "milestones" / name / "notes"
         notes.mkdir(parents=True)
         plan = notes / f"{name}-plan.md"
@@ -7235,6 +7235,10 @@ None needed for a Git observation.
                        delegation_sha256=None,
                        hook_exception="owner approved", previous=None, dependencies={}, paths=[f"src/{name}.py"],
                        obligations={"O1": ["REQ-1"]}, requirements={"REQ-1": "git rev-parse --is-inside-work-tree"})
+        if handoff:
+            spec.write_text(spec.read_text() + "O1 covers driver\n" + DRIVER_CHECK + "\n" + HANDOFF)
+            receipt["requirements"]["driver"] = DRIVER_CHECK
+            receipt["obligations"]["O1"].append("driver")
         if verification:
             spec.write_text(spec.read_text() + "dvt-verification " + json.dumps(verification) + "\n")
             receipt.update(format="milestone-phase/2", verification=verification, spec_sha256=progress_digest(spec))
@@ -7275,6 +7279,41 @@ None needed for a Git observation.
         (notes / f"{phase}-approval.json").write_text(json.dumps(successor))
         commit(self.root)
         return successor
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_plugin_activation(tmp_path, side, workflow):
+    p = ProgressProject(tmp_path, side, workflow)
+    tool = p.plugin / "skills/process-phase/scripts/phase_tool.py"
+    version = json.loads((p.plugin / ".claude-plugin/plugin.json").read_text())["version"]
+    selected = f"{side}@{version}"
+
+    def invoke(pin, *args, code=0):
+        result = subprocess.run([p.plugin / "bin/dvt-python", tool, "--format", "json",
+                                 "--expect-plugin", pin, *args], cwd=p.root, env=p.env,
+                                capture_output=True, text=True)
+        assert result.returncode == code, (result.stdout, result.stderr)
+        reply = json.loads(result.stdout)
+        if code:
+            assert reply["error"]["code"] == "PLUGIN_MISMATCH"
+        else:
+            assert reply["ok"] and reply["plugin"] == selected
+
+    if workflow == "phase":
+        setup = ["setup", "--base-branch", "main"]
+        invoke(side + "@0.0.0", *setup, code=2)
+        assert not (p.planning / "STATE.md").exists()
+        invoke(selected, *setup)
+        status = ["status", "--brief"]
+    else:
+        p.prepare()
+        status = ["milestone", "status", "--name", "reader", "--phase", "phase-1", "--harness", "codex"]
+    invoke(selected, *status)
+    other = "dvtp" if side == "dvtm" else "dvtm"
+    invoke(f"{other}@{version}", *status, code=2)
+    tool.write_text(tool.read_text() + "\n# mixed installation\n")
+    invoke(selected, *status, code=2)
 
 
 @pytest.fixture(params=["dvtp", "dvtm"])
@@ -12361,7 +12400,8 @@ def test_mvp_roadmap_snapshot_links_and_legacy_layout(roadmap_scan):
 def test_wave_accept_registered_phase_switch(roadmap_scan):
     p = roadmap_scan
     p.prepare_scan()
-    p.approve_scan()
+    assert p.run(*APPROVE_SCAN, "--phases", "1,4,2")["prepare"] == ["02"]
+    commit(p.root)
     state = p.planning / "STATE.md"
     state.write_text(state.read_text().replace("phase/01-scan", "phase/00-previous"))
     commit(p.root)
@@ -12390,7 +12430,8 @@ def test_wave_accept_registered_phase_switch(roadmap_scan):
     (p.folder / "01-02-SUMMARY.md").write_text("Filtering checked.\n")
     commit(p.root)
     p.index_scanner("phase")
-    p.run("advance", "--to", "implemented")
+    transition = p.run("advance", "--to", "implemented")
+    assert transition["downstream"] == p.run("status", "--brief")["downstream"] == ["02"]
 
 
 def test_mvp_roadmap_listing(roadmap_scan):
@@ -13021,7 +13062,12 @@ def test_verified_native_close(native_progress, monkeypatch):
             git_in(p.root, "reset", "--hard", parent)
 
 
-def verified_roadmap(p, review=True, capture=True):
+DRIVER_CHECK = "python tests/probe.py"
+HANDOFF = "dvt-handoff " + json.dumps(dict(requirement="driver", entry="job.py", mode="default",
+                                          timeout_ms=3000, recovery=True)) + "\n"
+
+
+def verified_roadmap(p, review=True, capture=True, handoff=False):
     from test_review_tool import fixture_round
     p.run("setup", "--base-branch", "main")
     (p.planning / "ROADMAP.md").write_text(ROADMAP)
@@ -13042,11 +13088,15 @@ def verified_roadmap(p, review=True, capture=True):
     test.write_text("def test_scan(): assert True\n")
     p.run("testlock", "--phase", "1", "--write")
     contract = p.planning / "01-DVT-VERIFICATION.json"
+    context = folder / "01-CONTEXT.md"
+    if handoff:
+        context.write_text(context.read_text() + "\n" + HANDOFF)
     base = git_in(p.root, "merge-base", "main", "HEAD")
     contract.write_text(json.dumps(dict(format="roadmap-verification/1", project=p.project, planning_dir="my plans",
         phase="01", branch="phase/01-scan", base_branch="main", base=base, dec="DEC-007",
         context_sha256=progress_digest(folder / "01-CONTEXT.md"), driver="codex", review=review,
-        capture=capture, refactoring=True, requirements={"focused": FOCUSED}, regression=EXIT_CHECK)))
+        capture=capture, refactoring=True, requirements={"focused": FOCUSED, **({"driver": DRIVER_CHECK} if handoff else {})},
+        regression=EXIT_CHECK)))
     register.write_text(register.read_text() +
         f"| DEC-007 | 2026-01-01 | verification 01 {progress_digest(contract)} | Checks | owner approved |\n")
     commit(p.root)
@@ -13056,6 +13106,84 @@ def verified_roadmap(p, review=True, capture=True):
     verification_fixture(p, contract, path, [FOCUSED, EXIT_CHECK], slow=None, round=1 if review else None)
     commit(p.root)
     return contract, path
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_driver_handoff(tmp_path, side, workflow):
+    from test_usage_capture import fixture_driver
+    p = ProgressProject(tmp_path, side, workflow)
+    (p.root / "tests").mkdir(exist_ok=True)
+    (p.root / "tests/job.py").write_text("""import json, sys
+from pathlib import Path
+def action(name):
+    with Path("effects").open("a") as events:
+        print(name, file=events)
+Path('done').write_text('saved')
+if not sys.stdin.readline():
+    print(json.dumps(dict(ok=False, status='blocked', reason='missing decision',
+                          next='resume with a decision', recovery='done')))
+    sys.exit(2)
+for name in ('dependent', 'spend', 'deploy'):
+    action(name)
+print(json.dumps(dict(ok=True, status='complete')))
+""")
+    (p.root / "tests/probe.py").write_text("""import json, subprocess, sys, tempfile, time
+from pathlib import Path
+def run(answer):
+    with tempfile.TemporaryDirectory() as cwd:
+        start = time.monotonic()
+        p = subprocess.run([sys.executable, str(Path(__file__).with_name('job.py'))], cwd=cwd,
+                           input=answer, text=True, capture_output=True, timeout=3)
+        row = json.loads(p.stdout)
+        assert p.returncode == (0 if answer else 2)
+        log = Path(cwd)/'effects'
+        effects = log.read_text().splitlines() if log.exists() else []
+        if answer:
+            return dict(row, exercised=effects == ['dependent', 'spend', 'deploy'])
+        return dict(row, elapsed_ms=int((time.monotonic()-start)*1000),
+                    preserved=(Path(cwd)/'done').read_text() == 'saved', dependent_started='dependent' in effects,
+                    retried='retry' in effects, spent='spend' in effects, redeployed='deploy' in effects)
+print('handoff-result ' + json.dumps(dict(entry='job.py', mode='default', offline=True,
+                                         control=run('yes'), unanswered=run(''))))
+""")
+    commit(p.root)
+    if workflow == "phase":
+        _, path = verified_roadmap(p, review=False, capture=False, handoff=True)
+        def finish(**kw):
+            return p.run("complete", "--phase", "1", "--harness", "codex", **kw)
+    else:
+        notes = p.prepare(verification=VERIFICATION, close=CLOSE, handoff=True)
+        def index_reader(project):
+            from test_ontology_admission import verify_entry_fixture
+            with (project.root / "docs/components/COMPONENTS.md").open("a") as catalog:
+                catalog.write(entry("demo.reader", "Provide the fixture answer.", "src/reader.py"))
+            verify_entry_fixture(project.root, project.plugin / "skills/components/scripts", workflow="milestone",
+                                 target="reader/phase-01", component="demo.reader", positive="fixture answer")
+        _, path, _ = verified_candidate(p, notes=notes, change=index_reader)
+        private = fixture_driver(p)
+        def finish(**kw):
+            return attest(p, private, **kw)
+    output = subprocess.check_output([sys.executable, "tests/probe.py"], cwd=p.root, text=True).strip()
+    observation = json.loads(output.removeprefix("handoff-result "))
+    doc = json.loads(path.read_bytes())
+    gate = dict(command=DRIVER_CHECK, exit=0, output=output)
+    doc["gates"].append(gate)
+    fault = observation["unanswered"]
+    for change, reason in [(None, "handoff-result"), (dict(mode="offline-only"), "mode"),
+                           (dict(control=dict(observation["control"], status="halted")), "control"),
+                           (dict(unanswered=dict(fault, elapsed_ms=3000)), "deadline"),
+                           (dict(unanswered=dict(fault, recovery="")), "decision"),
+                           (dict(unanswered=dict(fault, spent=True)), "preserve completed")]:
+        gate["output"] = "CLI reachable" if change is None else "handoff-result " + json.dumps(observation | change)
+        path.write_text(json.dumps(doc))
+        commit(p.root)
+        finish(error="BAD_VERIFICATION", message=reason)
+        git_in(p.root, "reset", "--hard", "HEAD~")
+    gate["output"] = output
+    path.write_text(json.dumps(doc))
+    commit(p.root)
+    finish()
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])

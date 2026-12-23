@@ -14,7 +14,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from milestone_state import (Milestone, PHASE, Refusal, check_sections, decision_note, digest,
+    from milestone_state import (Milestone, PHASE, Refusal, check_sections, decision_note, declaration, digest,
                                  document, encode, git, record_header, require, run_command, safe)
 
 
@@ -186,11 +186,43 @@ def single_review(helper, run, peer, settings, raw, rendered, answer):
     return name
 
 
+def check_handoff(source, required, gates):
+    """Read the offline public-entry probe from an existing approved gate. Never rerun it on replay."""
+    spec = declaration(source, "dvt-handoff", BAD, optional=True)
+    if spec is None:
+        require("driver-handoff" not in required, BAD, "bind the driver-handoff requirement with dvt-handoff")
+        return
+    key, limit = spec.get("requirement"), spec.get("timeout_ms")
+    require(text(key) and key in required and text(spec.get("entry"))
+            and spec.get("mode") in ("default", "opt-in", "offline-only")
+            and type(limit) is int and limit > 0 and type(spec.get("recovery")) is bool,
+            BAD, "select the handoff requirement, public entry, mode, timeout_ms and recovery flag")
+    output = next(g["output"] for g in gates if g["command"] == required[key])
+    result = declaration(output.encode(), "handoff-result", BAD)
+    require(result.get("offline") is True and result.get("entry") == spec["entry"]
+            and result.get("mode") == spec["mode"], BAD, "exercise the selected public entry and mode offline")
+    if spec["mode"] == "opt-in":
+        require(result.get("default_unchanged") is True, BAD, "check the ordinary path without the enabling option")
+    control = result.get("control")
+    require(isinstance(control, dict) and control.get("ok") is True and control.get("status") == "complete"
+            and control.get("exercised") is True, BAD, "the control must exercise the feature and finish successfully")
+    fault = result.get("unanswered")
+    require(isinstance(fault, dict) and fault.get("ok") is False and fault.get("status") == "blocked"
+            and type(fault.get("elapsed_ms")) is int and 0 <= fault["elapsed_ms"] < limit
+            and text(fault.get("reason")) and text(fault.get("next"))
+            and (not spec["recovery"] or text(fault.get("recovery"))),
+            BAD, "return an actionable blocked decision to the driver before the deadline")
+    require(fault.get("preserved") is True and all(fault.get(k) is False for k in
+            ("dependent_started", "retried", "spent", "redeployed")), BAD,
+            "preserve completed work and stop dependent work, retries, spending and redeployment")
+
+
 class Verification:
     """Bind both structures to their own selection, tested revision and retained artifacts."""
 
     def __init__(self, db, unit, approval, scope, base, folder, reviews, selection, required, files,
-                 branch, anchor_prefix):
+                 branch, anchor_prefix, handoff_source=None):
+        self.handoff_source = handoff_source
         self.db, self.unit, self.approval = db, unit, approval
         self.scope, self.base, self.folder, self.reviews = scope, base, folder, reviews
         self.selection, self.required, self.files = selection, required, files
@@ -224,6 +256,8 @@ class Verification:
                 and len(gates) == len(set(self.required.values()))
                 and {g["command"] for g in gates} == set(self.required.values()),
                 BAD, "supply one current exit 0 with output per selected command")
+        if self.handoff_source:
+            check_handoff(self.db.historical(rev, self.handoff_source, BAD), self.required, gates)
         slow = self.selection["slow"]
         if slow and "trigger" not in slow:
             observed = row["slow"]
@@ -563,7 +597,7 @@ def phase_check(m, state):
     selection = dict(state.receipt["verification"], review=True, capture=True, refactoring=True)
     return Verification(m.git, m.unit, state.approval, m.phase, state.activation, f"{m.home}/evidence/{m.phase}",
                         m.notes + "/reviews", selection, state.receipt["requirements"], [m.spec],
-                        state.receipt["base_branch"], f"{m.notes}/{m.phase}")
+                        state.receipt["base_branch"], f"{m.notes}/{m.phase}", m.spec)
 
 
 def replay(m, state, rev, path, citations):
@@ -727,7 +761,7 @@ def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
     return Verification(db, unit, digest(raw), "phase-" + nn, selection["base"], evidence,
                         evidence + "/reviews", dict(selection, slow=None),
                         dict(selection["requirements"], regression=selection["regression"]), [],
-                        state["base_branch"], folder.relative_to(db.root).as_posix() + "/" + nn)
+                        state["base_branch"], folder.relative_to(db.root).as_posix() + "/" + nn, context)
 
 
 def roadmap(db, pl, args, nn, state, path):

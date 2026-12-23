@@ -3155,6 +3155,9 @@ def run_draft(t, host, provider, monkeypatch):
 def test_downstream_draft(numbered, dispatch_api, provider, monkeypatch):
     from test_process_roadmap_dispatch import make_peer
 
+    # The source dispatcher and installed workers run in separate processes in production.
+    for name in ("usage_controller", "usage_accounting", "usage_capture"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
     s = numbered(provider=provider, variant="draft")
     parent, child = NUMBERED[1:3]
     s.host["scopes"][child] = ["note.txt"]
@@ -3340,12 +3343,19 @@ def test_named_draft(story, dispatch_api, provider, monkeypatch, adopt):
     root = Path(t["checkout"])
     for output in t["outputs"]:
         write(root, output["path"], encoded({"fixture": output["id"]}).decode())
+    commit(root, "initial outputs")
+    active = {t["attempt"]: launch}
+    notices = set()
+    first = git(root, "rev-parse", "HEAD")
+    host.prepare_draft = lambda source, slug, unit, pin: prepared.append((slug, unit, pin)) or pin != first
+    for _ in range(2):
+        dispatch_api.start_downstream(ctx, t, first, active, notices)
+    assert prepared == [(b, P1, None), (b, P1, first)] and len(active) == 1
     write(root, "src/producer.py", "VALUE = 1\n")
     draft_catalog(root, provider, "milestone")
-    commit(root, "candidate")
+    commit(root, "revised candidate")
     tip = git(root, "rev-parse", "HEAD")
-    active = {t["attempt"]: launch}
-    dispatch_api.start_downstream(ctx, t, tip, active, set())
+    dispatch_api.start_downstream(ctx, t, tip, active, notices)
     assert len(active) == 2
     draft = list(active.values())[-1]
     assert draft.ticket["paths"] == ["note.txt"]

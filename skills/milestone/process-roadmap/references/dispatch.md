@@ -47,7 +47,8 @@ def phase_child(skill, ticket, host):
   Reuse it on retries. With replay true only read it. Never substitute a topic
   result. Omit the grant field when each phase requires a full suite.
 - For either workflow supply `poll_workers(handles, timeout_seconds)` returning
-  the next wait event or None within 30 seconds. `progress(handle)` reports stage,
+  the next wait event or None within 30 seconds. Return None promptly on
+  verification entry so the dispatcher can use short windows. `progress(handle)` reports stage,
   elapsed_seconds, idle_seconds since meaningful progress (ignore log noise),
   including progress by child tools. For local process handles expose `pid`
   so the dispatcher can observe preparation CPU time. Report
@@ -72,7 +73,8 @@ def phase_child(skill, ticket, host):
   A clean `prepared_revision` is a locator only. Validate the committed plan
   and lock independently before binding any writes. Preserve the dependency.
   Prepare only authorized prerequisites. Return `"pending"` while setup runs.
-  Repeated calls for that pin must poll the same setup. False declines.
+  Repeated calls for that pin must poll the same setup. False declines that
+  pin. A different verified MVP revision can be offered again.
   Return True only when an unused
   successor checkout, private storage, automatic assignment and budget are
   available. Existing worktrees stay untouched. Use the normal setup and

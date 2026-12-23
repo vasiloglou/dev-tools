@@ -19,6 +19,13 @@ For an authorized routine, reversible edit outside a phase, use the project's
 when allowed. Make the edit and run focused checks without starting a phase.
 Governed entry still applies. Keep requested and active phases under their existing gates.
 
+For an explicit plugin upgrade, finish in-flight commands on their original
+release. At the next compatible boundary use the selected root for the launcher,
+instructions and phase tool. Pass `--expect-plugin PROVIDER@VERSION` before
+`milestone`, including on resume. Confirm a real status or work command
+returns `ok: true` and the requested `plugin` before reporting activation.
+Keep embedded project verifiers pinned and report any compatibility hold.
+
 ## Native milestone progress
 
 Roadmap status reads STATE.md. For offline checks of a native milestone in
@@ -88,6 +95,13 @@ before starting.
 ```
 
 ### Verified completion in an installed plugin
+
+For changes to public pipeline behavior, require the driver handoff check in
+the approved phase spec and verification requirements. Follow
+`{{devtools:skill_root}}/process-phase/references/verify.md` under Driver handoff.
+Check changes to defaults, decision waits, recovery, dependent work and
+external effects. Block completion on missing or failed coverage even if
+reachability succeeds. Reuse existing focused results.
 
 The earlier checkpoint proved approval and progress but could reach a record
 without checking the final review or observed driver turn. New native starts

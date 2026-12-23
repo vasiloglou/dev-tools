@@ -49,6 +49,13 @@ contract belongs to the installed milestone phase guide. Its `milestone
 wave-start` reads a committed spec and checkpoint. Keep the following
 roadmap commands, trial registrations and approvals with their own history.
 
+For an explicit plugin upgrade, finish in-flight commands on their original
+release. At the next compatible boundary use the selected root for the launcher,
+instructions and phase tool. Pass `--expect-plugin PROVIDER@VERSION` before
+the phase command, including on resume. Confirm a real status or work command
+returns `ok: true` and the requested `plugin` before reporting activation.
+Keep embedded project verifiers pinned and report any compatibility hold.
+
 ## Optional installed completion checks
 
 At entry and resume, read `phase_tool.py status --phase NN --format json`.
@@ -61,6 +68,11 @@ trusted full release outside the checkout. Check the planning directory,
 committed settings and state. Follow the recovery guidance below.
 For `arrange_capture` or `check_entry`, wait for a matching live check before
 edits. Follow the [entry and stop checks](references/verify.md#capture-at-entry-and-resume).
+
+When public pipeline behavior changes, require the [driver handoff check](references/verify.md#driver-handoff)
+in the approved context and verification selection. Include defaults, decision
+waits, recovery, dependent work and external effects in the applicability check.
+Block completion if applicable coverage is missing, even when reachability succeeds.
 
 Both plugins include review and capture tools. Their presence grants no
 permission. Ordinary roadmaps keep their existing verification policy.
@@ -120,8 +132,8 @@ For other opted-in phase starts, inspect the direct request with
 
 ## While checks run
 
-As soon as the current plan is committed, check `status --brief --phase NN
---format json`. For an authorized automatic selection, start preparing the
+Use `prepare` from plan approval as soon as the plan is committed. On resume
+check `status --brief --phase NN --format json`. For an authorized automatic selection, start preparing the
 first independent `prepare` candidate during implementation. Reuse its
 worktree on resume. Otherwise create a linked worktree at that commit with
 branch `codex/dvt-prepare-ID` (normalized successor ID). In that worktree
@@ -132,9 +144,12 @@ plan approval. A clean `prepared_revision` identifies a candidate for the
 driver to validate against the grant, test lock, scope and current inputs.
 Keep the original phase state and dependency intact.
 
-Start long verification and close commands in the background. On entry and
-resume use `status --brief --phase NN --format json`. In a direct automatic
-run, consume `downstream` in order before waiting. These are dependency
+Start long verification and close commands in the background. In a direct
+automatic run, consume `downstream` from the implemented and verified
+transitions before the first wait. On resume use the same brief status.
+If a project defers tests until close, identify that hold during preparation.
+Use an isolated test-first exception only with explicit owner authority.
+These are dependency
 candidates only. Leave supervised launches to the roadmap dispatcher.
 
 With a successful MVP on the pinned commit, an explicit successor grant,

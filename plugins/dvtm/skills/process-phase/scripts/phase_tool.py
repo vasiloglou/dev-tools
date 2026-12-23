@@ -1273,6 +1273,18 @@ def _usage_status(pl, nn):
                 verification="unverified", action=actions[policy])
 
 
+def successor_hints(pl, nn, status, scope, completed):
+    """Selected dependency edges only. Never grant edit authority."""
+    if not scope or nn not in scope or status not in ("plan_approved", "implemented", "verified"):
+        return {}
+    phases = {p["id"]: p for p in pl.phases()}
+    field = "prepare" if status == "plan_approved" else "downstream"
+    return {field: [key for key in scope if key != nn and key not in completed
+                    and phases[key]["status"] != "complete"
+                    and (field != "prepare" or phases[key]["status"] == "not_started")
+                    and set(phases[key]["depends_on"]).difference(completed) == {nn}]}
+
+
 def cmd_status(pl: Planning, args) -> dict:
     if getattr(args, "planning", False):
         return planning_status(pl, args)
@@ -1309,14 +1321,8 @@ def cmd_status(pl: Planning, args) -> dict:
             data["next_step"] = "wait"
             if git(pl.root, "status", "--porcelain") == "" and not check_testlock(pl, nn):
                 data["prepared_revision"] = dedup_revision(pl.root)
-    elif scope and selected and nn in scope and not blockers and status in ("plan_approved", "implemented", "verified"):
-        # Report dependency edges only. A saved selection never grants edit authority.
-        phases = {p["id"]: p for p in pl.phases()}
-        field = "prepare" if status == "plan_approved" else "downstream"
-        data[field] = [key for key in scope if key != nn and key not in completed
-                       and phases[key]["status"] != "complete"
-                       and (field != "prepare" or phases[key]["status"] == "not_started")
-                       and set(phases[key]["depends_on"]).difference(completed) == {nn}]
+    elif selected and not blockers:
+        data.update(successor_hints(pl, nn, status, scope, completed))
     if args.brief:
         return data
     if "requested_phases" in state:
@@ -8149,6 +8155,8 @@ def advance_locked(pl: Planning, args) -> dict:
         warnings.append("ROADMAP.md has no Status line for phase %s" % nn)
     result = {"phase": nn, "from": current, "to": target, "active_step": NEXT_STEP[target],
               "warnings": warnings, "override": override, "readiness": readiness, "hook_exception": exception}
+    if scope and not waiting and not state.get("preparation_base") and state.get("blocked_on") in (None, "", "null"):
+        result.update(successor_hints(pl, nn, target, scope["requested_phases"].split(","), completed))
     if moved_override:  # only a waived branch movement adds the key; other outputs keep their shape
         result["moved_override"] = moved_override
     return result
@@ -8532,6 +8540,10 @@ def roadmap_verification(pl, nn, state, args, *, replay=False):
     selection = pl.root / path
     history = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", ":(literal)" + path)
     if not selection.exists() and not selection.is_symlink() and not history:
+        folder = pl.phase_dir(nn)
+        context = folder and folder / f"{nn}-CONTEXT.md"
+        if context and context.is_file() and _declaration_lines(context.read_bytes(), "dvt-handoff"):
+            raise ToolError("VERIFICATION_REQUIRED", "bind the driver handoff check to the approved phase selection")
         if getattr(args, "usage_stdin", False):
             raise ToolError("VERIFICATION_REQUIRED", "private input needs an approved verification contract")
         return None
@@ -9514,6 +9526,8 @@ def governed_options(parser):
 
 def build_parser() -> Parser:
     parser = Parser(prog="phase_tool.py", description=__doc__.splitlines()[0])
+    parser.add_argument("--expect-plugin", action=SingleValue, metavar="PROVIDER@VERSION",
+                        help="require the selected installed driver before running this command")
     parser.add_argument("--format", choices=["json", "md"], default="md")
     parser.add_argument("--root", default=None)
     # Sub-commands accept the same options; SUPPRESS keeps values given before the command.
@@ -9694,6 +9708,8 @@ def build_parser() -> Parser:
 
 def render_md(env: dict) -> str:
     lines = ["%s: %s" % (env["tool"], "ok" if env["ok"] else "FAILED")]
+    if "plugin" in env:
+        lines.append("plugin: " + env["plugin"])
     if "error" in env:
         err = env["error"]
         lines.append("error %s: %s" % (err["code"], err["message"]))
@@ -9723,6 +9739,22 @@ def main(argv=None) -> int:
         args = build_parser().parse_args(argv)
         fmt, cmd = args.format, args.cmd
         env["tool"] = "phase_tool." + cmd
+        if args.expect_plugin is not None:
+            try:
+                if not PLUGIN:
+                    raise ValueError("no installed plugin")
+                router = runpy.run_path(str(PLUGIN / "skills/workflow-routing/scripts/setup.py"))
+                manifest = router["read_object"](PLUGIN / ".claude-plugin/plugin.json")
+                provider = router["verified_provider"](manifest)
+                pin = PLUGIN / "skills/commit-checks/references/phase_tool.sha256"
+                if not provider or pin.read_text().strip() != dedup_digest(Path(__file__).read_bytes()):
+                    raise ValueError("unrecognized or mixed plugin installation")
+                env["plugin"] = provider + "@" + manifest["version"]
+                if args.expect_plugin != env["plugin"]:
+                    raise ValueError(f"expected {args.expect_plugin}, invoked {env['plugin']}")
+            except (OSError, ValueError) as exc:
+                raise ToolError("PLUGIN_MISMATCH", str(exc),
+                                "Use the selected release for both launcher and phase tool.", 2) from exc
         if getattr(args, "usage_stdin", False):
             # Consume the private object before any project or gate subprocess.
             args.private_input = sys.stdin.buffer.read(65537)
@@ -9754,7 +9786,8 @@ def main(argv=None) -> int:
         env.update(ok=False, error={"code": "INTERNAL", "message": message,
                                     "hint": "report this as a phase_tool bug"})
         code = 1
-    if cmd == "status" and not SETTINGS_ERROR:
+    if cmd == "status" and not SETTINGS_ERROR and not any(
+            arg.split("=", 1)[0] == "--expect-plugin" for arg in argv):
         code = 0
     print(json.dumps(env, indent=2, sort_keys=False) if fmt == "json" else render_md(env))
     return code
