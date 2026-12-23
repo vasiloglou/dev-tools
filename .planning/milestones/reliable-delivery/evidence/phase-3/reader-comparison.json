@@ -1,0 +1,25 @@
+{
+  "base": "52127c179dc3317c877bbe6fbf6c98af11ccfc04",
+  "base_version": "0.3.1",
+  "head": "2e64a2aba7f955c505e877edbaa5741d9d7a4003",
+  "readers": {
+    "skills/coders/scripts/usage_accounting.py": {
+      "changed_lines": [
+        21
+      ],
+      "sha256_without_stamp": "072a7012f58bc0a05f21b15960d60e7a6b3eb2296579bf8e9012e3cd4d7d9ef4"
+    },
+    "plugins/dvtp/skills/coders/scripts/usage_accounting.py": {
+      "changed_lines": [
+        21
+      ],
+      "sha256_without_stamp": "072a7012f58bc0a05f21b15960d60e7a6b3eb2296579bf8e9012e3cd4d7d9ef4"
+    },
+    "plugins/dvtm/skills/coders/scripts/usage_accounting.py": {
+      "changed_lines": [
+        21
+      ],
+      "sha256_without_stamp": "072a7012f58bc0a05f21b15960d60e7a6b3eb2296579bf8e9012e3cd4d7d9ef4"
+    }
+  }
+}

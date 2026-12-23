@@ -93,7 +93,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "ae9bcdde2200106bad932feb4fe715b3c9157077a6249566c6513dff00b689b0"
 # The independent case review includes owner assignments, both controls,
 # applicability, document identities and the observed answers for every probe.
-CASE_SHA256 = "1d8d89a223d99e6ad629a0f7bb02ced4c62eacb184f0677dd834e3779dc2d259"
+CASE_SHA256 = "6fbc563051477381d3e59750b21c666f4be4a79469ce0f05c0a0c923cb38d7c6"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1960,6 +1960,19 @@ else:
         require(_snapshot(launch.folder) == before, "duplicate helper changed private state or dispatched")
         return effect, denial.strip()
 
+    def _capture_probe(self, path, journal, elsewhere):
+        """Send one synthetic probe to the armed checkout and one to another directory."""
+        before, results = journal.read_bytes(), []
+        for cwd, code in ((self.root, 0), (elsewhere, 1)):
+            challenge = command(path, "probe", "--journal", journal, "--repo", self.root)[0].strip()
+            event = dict(hook_event_name="UserPromptSubmit", cwd=str(cwd), session_id="fixture",
+                         turn_id="probe", prompt=challenge)
+            command(path, "hook", "--journal", journal, "--harness", "codex", stdin=json.dumps(event))
+            results.append(invoke(self.root, sys.executable, "-B", path, "probe", "--result", "--journal", journal,
+                                  "--repo", self.root, code=code)[0].strip())
+        require(journal.read_bytes() == before, "probe changed synthetic journal")
+        return results
+
     def usage_capture(self, path):
         # Read synthetic journal states. Never arm capture or invoke a hook.
         key = digest(os.fsencode(self.root))
@@ -1988,6 +2001,7 @@ else:
                 invoke(self.root, "git", "worktree", "remove", sibling)
             coverage = [actual["observations"], actual["tokens"]["fresh_input"]["known"]]
             private = Path(folder)
+            probes = self._capture_probe(path, journal, private)
             delegated, route, event = self._delegated_child(path, private)
             state = json.loads(delegated.read_bytes())
             attempt, = state["attempts"]
@@ -1999,7 +2013,7 @@ else:
                              code=1, reason="delegated event refused")
             require(_snapshot(private) == before, "refused delegated event changed private state")
             launched, refused_launch = self._launch_capture(path, private)
-            return [coverage, checks, effect, launched], [err.strip(), denial, refused_launch]
+            return [coverage, checks, effect, launched, probes[0]], [err.strip(), denial, refused_launch, probes[1]]
 
     def governed(self, path):
         """Exercise one protected PR and both clients without client hooks or settings."""

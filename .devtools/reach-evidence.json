@@ -144435,6 +144435,278 @@
         "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
+    },
+    "eb36865aecc1c4a1d2b397b856af58e8018454b5c116131f10ab3a7651e79edb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 53. Moved to private_lock unchanged. The journal directory must still be private. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "48de1442e95d1cd9587bbfd52a66dba9ad93378e2a0e43ad16bd9e557dbb76ab": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base lines 56-58. Moved to private_lock unchanged. Delegated callers still check the directory and any existing lock. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "30565c555e85ebef2dc9b4c45a16d1e887ac60fa650b76e23baa3155a32a7a8e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 58. Moved to private_lock unchanged. An existing delegated lock must still be a private regular file. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "954fdaf4a759028176411a90cbeab92c42e6aaf829c7f8aa82449f8f70099966": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 62. Moved to private_lock unchanged. The opened delegated lock is still checked. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2a6a1e4da298faaebd57afdc296b5b20b6f413911354a2a58fc187aaf3048339": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 64. Moved to private_lock unchanged. A readable lock is still refused. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6339ec09807b3a863c5341ef92c976a61a8bd39c601b6f27eac5553bc92427a5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 67. The launch read stays in transaction inside private_lock, one level shallower. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a1bbc6e6279c7581996253f1218ac84f9f985e5aa27c0010b0545025faf8c199": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 transaction at base line 72. Launch validation stays in transaction before the write, one level shallower. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "69f4171d31361e40e680b68b4a3c5c1680bab8ff2ecb66b55f8fc6edb144f783": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#290 shipped at base line 214. The skip is kept and now also leaves the decision manifest out of both packages. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9c71acb94c4850bb0b8061f97461364b52f8a18806ddde4cf771891a9af7b757": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#290 claude_scope_output at base line 346. A source-only export no longer returns an unchecked reader. It renders the table from the manifest or refuses. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5964243b25d9a20899b6a8f9a038e6da917dc9fb08a7adfd67f233ad91356ecf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#290 claude_scope_output at base lines 349-352. Reading the models moved to decision_models. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "120ff23f1bf23e22eb9b654bf035a2d79091e07e4b685437789d65f7c30828fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#290 claude_scope_output at base line 351. The refusal of an irregular model moved to decision_models. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1f16b780e91c2193d04b6530850793be4ee9cbd0ff7fda8800e8891f458c9735": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#290 claude_scope_output at base line 363. The early return on a matching stamp moved to manifest_problem. A valid manifest still needs no GND. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "00b2f575328554c7b9eecb7031c7818ed26b578159ee63f61ac66896319e5faf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 main at base lines 1469-1470. The check branch is unchanged and now follows the new probe branch. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8f08297255d27e0b559f3eb3f7a0a7102c94a187489a21fbdeeaf70617f2074f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#292 main at base lines 1472-1473. The hook branch is unchanged and now follows the new probe branch. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a011c653220755934cbe7c50c01ae85d4d1ec84225771239b01b5ce1b7fb12f9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c6f1690bb2bbf0bd2628e0f759e2e814735b8d475b6bbd7e4bfda9237b0a9ab6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
     }
   },
   "version": 1

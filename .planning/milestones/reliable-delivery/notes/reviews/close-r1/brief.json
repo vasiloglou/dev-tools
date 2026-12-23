@@ -1,0 +1,60 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "No study started and no live seat or client was qualified.",
+    "The failing tests listed also fail on unchanged main."
+  ],
+  "created": "2026-12-23T16:42:09.322082+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-delivery/evidence/close/repairs.patch",
+      "sha256": "ad67e2232d90e199fb4f0503d72ae445bdb45c4fbc577881ef52e705011e2914"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/evidence/close/verification.json",
+      "sha256": "b5173ec0f481564430710f7df29b758b339d76d4b25822be7b1eac82960dbc78"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reliable-delivery-plan.md",
+      "sha256": "710c892bf22f550965336520837eb0289d60bc562e706227aed44569cc4e4448"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/001-plan.md",
+      "sha256": "937b7e2b6f7f845fa8edac2afb4ebc5dd1159b87761ef75aebfbe83be9e59721"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/002-phase-1.md",
+      "sha256": "5fb1cae871f8a69cf2fd71ef213768c90cbd3e096368ea400062ca23bad90b96"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/003-phase-2.md",
+      "sha256": "d1f372313f86ef1f782864a046eefe467ea353c4be28c8ddd91122ce683364f5"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/004-phase-3.md",
+      "sha256": "1242825f45333216ddf8b638b11ca1b807d0c0f8fd4a174b2697139e4c5c5fa4"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/005-phase-4.md",
+      "sha256": "38f75162cb237a8826329477cfb62383ca3005b1a1f586d91369e75571494933"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/study-decisions.md",
+      "sha256": "e6d1a3419f7ae6bab6eab031620cf81bfff656d0fccd126b2a67a7eb398a3986"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "7ad1ed35fe2dad8b7406bda1dba1923949b3ba436ddbbab939940e2a3cd89f0f"
+    }
+  ],
+  "head": "4856e6d75ed26afbf4615480f5106c658c426a4d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can this milestone close? First, repairs.patch holds the four repairs made after each phase's review. No reviewer has read them. Is any repair wrong, incomplete or untested? Give a reproducer. Second, does each of the four phase obligations and each exit requirement in the plan have evidence in the records and verification.json, with nothing claimed beyond it? Third, does the sweep answer every plan question and every open question in the records, each with an owner, and does each study have its issue, evidence or explicit gap, owner, disposition and next authorization condition? Name any required evidence that is missing, any contradiction between records, and any overclaim.",
+  "subject": "close",
+  "version": 1
+}

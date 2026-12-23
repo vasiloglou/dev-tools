@@ -1,0 +1,9 @@
+tests/test_plugins.py::test_a_rule_change_in_a_plugin_project_needs_a_decision
+tests/test_plugins.py::test_a_synced_copy_still_reads_the_settings_beside_it
+tests/test_plugins.py::test_no_text_points_into_a_synced_copy[dvtm]
+tests/test_plugins.py::test_no_text_points_into_a_synced_copy[dvtp]
+tests/test_plugins.py::test_paired_catalog[dvtm]
+tests/test_plugins.py::test_paired_catalog[dvtp]
+tests/test_plugins.py::test_paired_invocation[dvtm]
+tests/test_plugins.py::test_paired_invocation[dvtp]
+tests/test_plugins.py::test_phase_tool_in_a_plugin_reads_the_projects_settings

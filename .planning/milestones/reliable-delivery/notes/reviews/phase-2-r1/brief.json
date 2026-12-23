@@ -1,0 +1,72 @@
+{
+  "base": "3fd35ac4418e4ba21c9b198e1cd42aca75e973b0",
+  "base_commit": "3fd35ac4418e4ba21c9b198e1cd42aca75e973b0",
+  "claims": [
+    "No helper behavior changed.",
+    "Both packaged copies carry the same wording as the source."
+  ],
+  "created": "2026-12-23T14:14:48.576142+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "eb643e03033082abe0061d3fbf5b18eb017b6d63ff7b798bbeff46ed8f3f25bb"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "c6ee022981b4c9a8b323721093394472f5eee8c6c6006aaa4addf85d8c706830"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/references/review-tool.md",
+      "sha256": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/review-tool.md",
+      "sha256": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116"
+    },
+    {
+      "path": "plugins/dvtm/skills/review-pr/SKILL.md",
+      "sha256": "1b82a995ef1ab034653d5d4555a684a7cc4b13819266d0fd7fe532afebe9e066"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/references/review-tool.md",
+      "sha256": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/review-tool.md",
+      "sha256": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116"
+    },
+    {
+      "path": "plugins/dvtp/skills/review-pr/SKILL.md",
+      "sha256": "da60452e05e53faf1e7a82caf9cf6713b416e7133ab9c81e3154d6f6284ade06"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "d883a09dfffe26a7b6c4c210c8113ef883bd63a535d335e49f3b1320ca178b85"
+    },
+    {
+      "path": "skills/milestone/review-pr/SKILL.md",
+      "sha256": "d341f6be33e02b1f83d636de238a332b82cb4d3c9d124638190d13502ff0650a"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "33a7325e39e02d228504769f0982b0c910bf27ce7013d22cc81ea06b4b06132b"
+    },
+    {
+      "path": "tests/test_review_tool.py",
+      "sha256": "fa1686bc995aa90df75f1dc8c92f3a621115051ca30beac8c2a23bd3d5fa7e37"
+    },
+    {
+      "path": ".planning/milestones/reliable-delivery/notes/phase-2-spec.md",
+      "sha256": "71e854e461536f056280b9d3361f33e7d995df1fbf861d12ee0318a1bbf03dbc"
+    }
+  ],
+  "head": "d0b0c9bf7f7bb2731e094a79f056739f16282ced",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "The diff should do five things: say how to choose between reusing an approval, asking the same reviewer again and getting a second opinion; say that the driver fills the ledger and the reviewer supplies findings; end a review for the recorded head, base, target branch and tip; name the comparison that missing evidence prevents; keep posting approval separate. Can a driver who follows the changed skill, reference and guide launch the wrong kind of round, exceed the review budget, post without approval or reuse an approval that no longer applies? Do the three texts contradict each other or the unchanged text around them? Would the new test fail if the wording or the session behavior were wrong? Report wrong behavior first, then missing coverage.",
+  "subject": "phase",
+  "version": 1
+}
