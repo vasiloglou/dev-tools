@@ -137,6 +137,22 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
     Even if earlier runs ended successfully, the current prompt’s submit may
     be missing. In both cases check the loaded <code>UserPromptSubmit</code>
     command, the event’s worktree and the journal path before retrying.</p>
+  <h3 id="probe-capture">Find out where a submit went</h3>
+  <p>A submit that named another checkout and a submit that never fired leave the
+    same journal. To tell them apart, run <code>usage_capture.py probe --journal FILE --repo DIR</code>
+    for the armed worktree. Send the line it prints, alone, as your next prompt
+    within ten minutes. Then run the command again with <code>--result</code>.
+    It prints one of these lines.</p>
+  <pre class="code">match: the submit event named this checkout.
+different checkout: the submit event named another directory. Open the driver in this worktree.
+no observation: no matching submit arrived. Check that UserPromptSubmit is loaded and uses this journal.</pre>
+  <p>Only a match exits 0. It exits 1 if the transcript is outside the hook’s
+    <code>--trace-root</code>, and asks you to authorize the narrowest directory that
+    holds it. Each line works once. A probe opens no run and leaves the journal
+    unchanged, so follow it with an ordinary prompt and the entry check. If that
+    check finds no run, compare <code>--session</code> or
+    <code>CLAUDE_CODE_SESSION_ID</code> with the hook’s <code>session_id</code>.
+    These results come from synthetic events. They do not qualify a live client.</p>
   <p>A configured source can be reused when a fresh driver prompt after arming yields a successful entry check. If the source is absent, stale or still unusable after checking the event’s Git worktree and the shared journal path, the phase driver asks you to approve the exact local setup. The proposal names the client and version, settings file, event commands, authorized trace directory and trust action. It explains what usage evidence goes in the private journal and how the fresh turn will be verified. You can skip setup and leave phase completion pending while independent preparation continues. This choice is yours even in auto mode.</p>
   <p>Disabled hooks can conceal a missed upgrade. The optional
     <a href="adopt.html#readiness-setup">SessionStart check</a> reports setup drift.

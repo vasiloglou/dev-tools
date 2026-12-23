@@ -1,12 +1,13 @@
 """Opt-in capture through actual hook and review command entry points."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
 import runpy
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -868,6 +869,7 @@ MISMATCH = "This driver has an open run in another worktree. Reopen the requeste
 NO_MATCH = "No matching open run in this worktree. Check the driver's submit location, hook and journal."
 CLAUDE_NO_MATCH = ("No matching open run in this worktree. No run recorded here for this session and phase "
                    "since arming. Check UserPromptSubmit, the event cwd and the journal. "
+                   "Compare --session or CLAUDE_CODE_SESSION_ID with the hook's session_id. "
                    "For Claude Desktop worktrees, check .claude/settings.local.json in the main checkout.")
 MULTIPLE = "Multiple open runs match this driver. Inspect --runs before resuming."
 ARM_FIRST = "arm the implementation worktree for this milestone and phase before its next prompt"
@@ -2213,3 +2215,252 @@ def test_delegated_launch_refuses_unsupported_argv(launch_cli):
                  ("claude", "--json"), ("codex", "exec", "resume", "--json", "--ephemeral")]:
         cli.launch_command("launch", "--attempt", "unsupported", "--", *argv, status=1)
         assert not (cli.bin / "dispatches").exists() and fixture_snapshot(cli.launch_scope.parent) == before
+
+
+# A probe tells a submit for another checkout apart from no submit at all (#292).
+PROBE_MATCH = "match: the submit event named this checkout.\n"
+PROBE_EXCLUDED = (PROBE_MATCH[:-1] + " Its transcript is outside --trace-root. "
+                  "Authorize the narrowest directory that holds this driver's transcripts.\n")
+PROBE_DIFFERENT = ("different checkout: the submit event named another directory. "
+                   "Open the driver in this worktree.\n")
+PROBE_NONE = ("no observation: no matching submit arrived. "
+              "Check that UserPromptSubmit is loaded and uses this journal.\n")
+PROBE_REFUSED = "usage capture: no probe for this worktree. Issue one before reading its result.\n"
+MILESTONE = ROOT / ".planning/milestones/reliable-delivery/notes"
+
+
+class ProbeCase:
+    """Main launches the shared hook. Only the linked checkout B is armed."""
+
+    def __init__(self, base, script=CAPTURE):
+        self.base, self.script = base.resolve(), script
+        self.main, self.linked = self.base / "main", self.base / "B with spaces"
+        self.main.mkdir()
+        git(self.main, "init", "-q")
+        git(self.main, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "--allow-empty", "-qm", "fixture")
+        git(self.main, "worktree", "add", "-q", "--detach", str(self.linked))
+        self.journal = self.base / "private" / "capture.json"
+        self.probe_file = self.journal.with_name("capture.json.probe")
+        self.traces = {name: self.base / "traces" / name for name in ("main", "B")}
+        for folder in self.traces.values():
+            folder.mkdir(parents=True)
+        self.root = self.base / "traces"
+        self.arm(self.linked)
+
+    def run(self, *args, data=None, cwd=None):
+        return subprocess.run([sys.executable, "-B", str(self.script), *map(str, args)], cwd=cwd or self.main,
+                              input=None if data is None else json.dumps(data), text=True, capture_output=True)
+
+    def arm(self, repo):
+        armed = self.run("arm", "--journal", self.journal, "--repo", repo, "--milestone", "fixture",
+                         "--phase", "phase-1")
+        assert armed.returncode == 0, armed.stderr
+
+    def issue(self, repo=None):
+        issued = self.run("probe", "--journal", self.journal, "--repo", repo or self.linked)
+        assert issued.returncode == 0, issued.stderr
+        return issued.stdout.removesuffix("\n")
+
+    def result(self, repo=None):
+        before = fixture_snapshot(self.base)
+        read = self.run("probe", "--result", "--journal", self.journal, "--repo", repo or self.linked)
+        assert fixture_snapshot(self.base) == before
+        return read.returncode, read.stdout, read.stderr
+
+    def send(self, prompt, *, at="B", event="UserPromptSubmit", session="synthetic-b", turn="synthetic-turn",
+             harness="claude", root=None, trace="B"):
+        payload = {"hook_event_name": event, "cwd": str(self.linked if at == "B" else self.main),
+                   "session_id": session, "transcript_path": str(self.traces[trace] / "session.jsonl"),
+                   "prompt": prompt, ("prompt_id" if harness == "claude" else "turn_id"): turn}
+        sent = self.run("hook", "--harness", harness, "--journal", self.journal, "--trace-root", root or self.root,
+                        data=payload)
+        assert (sent.returncode, sent.stdout, sent.stderr) == (0, "", "")
+
+    def runs(self):
+        return json.loads(self.journal.read_bytes())["runs"]
+
+    def edit(self, **fields):
+        self.probe_file.write_text(json.dumps({**json.loads(self.probe_file.read_bytes()), **fields}))
+
+
+@pytest.fixture
+def probe(tmp_path):
+    return ProbeCase(tmp_path)
+
+
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+def test_claude_delivery_diagnostic(tmp_path, plugin):
+    installed = tmp_path / plugin
+    shutil.copytree(ROOT / "plugins" / plugin / "skills/coders", installed)
+    case = ProbeCase(tmp_path, installed / "scripts/usage_capture.py")
+    fixture = json.loads((MILESTONE / "fixtures/claude-delivery/events.json").read_bytes())
+    expected = {"no observation": (1, PROBE_NONE, ""), "different checkout": (1, PROBE_DIFFERENT, ""),
+                "match": (0, PROBE_MATCH, "")}
+    assert (fixture["launcher"], fixture["armed"]) == ("main", "B")
+    assert {row["expected"] for row in fixture["probes"]} == set(expected)
+    before = case.journal.read_bytes()
+    for row in fixture["probes"]:
+        challenge = case.issue()
+        if row["event_cwd"] is not None:
+            where = case.linked if row["event_cwd"] == "B" else case.main
+            values = {"{worktree}": str(where), "{transcript_b}": str(case.traces["B"] / "session.jsonl"),
+                      fixture["submit"]["prompt"]: challenge}
+            submit = {key: values.get(value, value) for key, value in fixture["submit"].items()}
+            for event in (submit, {**submit, "hook_event_name": "Stop"}):
+                sent = case.run("hook", "--harness", "claude", "--journal", case.journal,
+                                "--trace-root", case.root, data=event)
+                assert (sent.returncode, sent.stdout, sent.stderr) == (0, "", "")
+        shown = case.result()
+        assert shown == expected[row["expected"]]
+        for private in (str(case.base), challenge, challenge.partition(":")[2], "synthetic-b", "synthetic-turn"):
+            assert private not in shown[1]
+        assert case.journal.read_bytes() == before
+    assert case.runs() == []
+
+
+@pytest.mark.parametrize("fault", ["stale", "future", "wrong", "embedded", "uppercase"])
+def test_probe_refuses(probe, fault):
+    challenge = probe.issue()
+    if fault in {"stale", "future"}:
+        shift = timedelta(seconds=-601 if fault == "stale" else 60)
+        probe.edit(issued=(datetime.now(timezone.utc) + shift).isoformat())
+    prompt = {"wrong": challenge[:-1] + ("0" if challenge[-1] != "0" else "1"),
+              "embedded": f"Please send {challenge} for me", "uppercase": challenge.upper()}.get(fault, challenge)
+    probe.send(prompt)
+    assert probe.result() == (1, PROBE_NONE, "")
+
+
+def test_probe_is_used_once(probe):
+    challenge = probe.issue()
+    probe.send(challenge, at="main")
+    probe.send(challenge, at="B", turn="second")
+    assert probe.result() == (1, PROBE_DIFFERENT, "")
+    # A new challenge replaces the old outcome, and the old text stays unusable.
+    renewed = probe.issue()
+    assert renewed != challenge
+    probe.send(challenge)
+    assert probe.result() == (1, PROBE_NONE, "")
+    probe.send(renewed + "\n")
+    assert probe.result() == (0, PROBE_MATCH, "")
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_probe_never_enters(probe, harness):
+    probe.send("ordinary", harness=harness, turn="working")
+    before = probe.journal.read_bytes()
+    challenge = probe.issue()
+    for _ in range(2):  # The second event is a repeat with nothing left to observe.
+        probe.send(challenge, harness=harness)
+        assert probe.journal.read_bytes() == before
+    probe.send("", event="Stop", harness=harness)
+    assert probe.journal.read_bytes() == before
+    assert probe.result() == (0, PROBE_MATCH, "")
+    run, = probe.runs()
+    assert run["status"] == "open"
+    # Another turn's stop still reaches ordinary capture.
+    probe.send("", event="Stop", harness=harness, turn="working")
+    assert probe.runs()[0]["status"] == "completed"
+
+
+def test_probe_without_a_request_leaves_no_state(tmp_path):
+    case = ProbeCase(tmp_path)
+    shutil.rmtree(case.journal.parent)
+    case.send("dvt-capture-probe:" + "0" * 32)
+    case.send("dvt-capture-probe:" + "0" * 32, event="Stop")
+    assert not case.journal.parent.exists()
+
+
+@pytest.mark.parametrize("fault", ["missing", "foreign", "malformed", "outcome", "list", "public"])
+def test_probe_state_private(probe, fault):
+    refused = probe.run("probe", "--journal", probe.journal, "--repo", probe.main)
+    assert (refused.returncode, refused.stdout) == (1, "") and "arm" in refused.stderr
+    assert not probe.probe_file.exists()
+    challenge = probe.issue()
+    assert probe.probe_file.stat().st_mode & 0o777 == 0o600
+    probe.send(challenge)
+    text = probe.probe_file.read_text()
+    for private in (str(probe.base), challenge.partition(":")[2], "synthetic-b", "synthetic-turn"):
+        assert private not in text
+    repo = probe.linked
+    if fault == "missing":
+        probe.probe_file.unlink()
+    elif fault == "foreign":
+        repo = probe.main
+    elif fault == "malformed":
+        probe.probe_file.write_text("{")
+    elif fault == "outcome":
+        probe.edit(outcome="/private/path")
+    elif fault == "list":
+        probe.probe_file.write_text("[]")
+    else:
+        probe.probe_file.chmod(0o644)
+    assert probe.result(repo) == (1, "", PROBE_REFUSED)
+
+
+def test_probe_trace_root(probe):
+    probe.arm(probe.main)
+    for repo, trace, root, expected in (
+            (probe.main, "main", probe.traces["main"], (0, PROBE_MATCH, "")),
+            (probe.linked, "B", probe.traces["main"], (1, PROBE_EXCLUDED, "")),
+            (probe.linked, "B", probe.root, (0, PROBE_MATCH, ""))):
+        challenge = probe.issue(repo)
+        probe.send(challenge, at="B" if repo == probe.linked else "main", trace=trace, root=root)
+        assert probe.result(repo) == expected
+    assert probe.runs() == []
+
+
+def test_probe_then_ordinary_pair(probe):
+    probe.send(probe.issue(), turn="probe-turn")
+    fixture = json.loads((MILESTONE / "fixtures/claude-delivery/events.json").read_bytes())["ordinary"]
+    trace = probe.traces["B"] / "session.jsonl"
+    probe.send("ordinary work")
+    trace.write_text(json.dumps({
+        "timestamp": event_time(), "type": "assistant", "cwd": str(probe.linked), "version": "2.1.353",
+        "sessionId": "synthetic-b", "requestId": "request", "message": {
+            "id": "message", "model": "claude-opus-5-5",
+            "usage": {"input_tokens": fixture["input_tokens"], "output_tokens": 3}}}) + "\n")
+    probe.send("", event="Stop")
+    run, = probe.runs()
+    assert (run["status"], len(run["observations"])) == ("completed", fixture["expected_observations"])
+    assert run["observations"][0]["tokens"]["fresh_input"] == 40
+    before = probe.journal.read_bytes()
+    probe.send("ordinary work", at="main")
+    assert probe.journal.read_bytes() == before
+
+
+def test_foreign_and_absent_sessions_match(probe):
+    def entry(session):
+        found = probe.run("check", "--journal", probe.journal, "--milestone", "fixture", "--phase", "phase-1",
+                          "--harness", "claude", "--session", session, cwd=probe.linked)
+        return found.returncode, found.stdout, found.stderr
+    absent = entry("synthetic-a")
+    probe.send("ordinary work")
+    assert entry("synthetic-a") == absent == (1, "", f"usage capture: {CLAUDE_NO_MATCH}\n")
+    assert "CLAUDE_CODE_SESSION_ID" in absent[2]
+
+
+def test_probe_decision_controls(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(CAPTURE.parent))
+    import usage_capture
+    model = json.loads((MILESTONE / "phase-1-model/model.orm.yaml").read_bytes())
+    operation, = model["operations"]
+    assert operation["id"] == "capture_probe_matches"
+    required = {group["id"]: {atom["bind"]["signal"]: atom["bind"]["reading"] for atom in group["require"]}
+                for group in operation["preconditions"]}
+    shipped = usage_capture.PROBE_RULE
+    assert shipped == required
+    for name, changed, expected in (
+            ("original", required, (0, PROBE_MATCH, "")),
+            ("match", {**required, "match": {"checkout": "different"}}, (1, PROBE_DIFFERENT, "")),
+            ("admit", {**required, "admit": {**required["admit"], "use": "used"}}, (1, PROBE_NONE, "")),
+            ("restored", required, (0, PROBE_MATCH, ""))):
+        folder = tmp_path / name
+        shutil.copytree(CAPTURE.parent, folder / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        script = folder / "scripts/usage_capture.py"
+        source = script.read_text()
+        assert source.count(f"PROBE_RULE = {shipped!r}\n") == 1
+        script.write_text(source.replace(f"PROBE_RULE = {shipped!r}\n", f"PROBE_RULE = {changed!r}\n"))
+        case = ProbeCase(folder, script)
+        case.send(case.issue())
+        assert case.result() == expected, name

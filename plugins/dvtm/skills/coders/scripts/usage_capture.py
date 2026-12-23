@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import selectors
 import signal
 import subprocess
@@ -25,6 +26,11 @@ PHASE = re.compile(r"phase-[0-9]+[a-z]?")
 ROLES = ("implementation", "planning", "verification", "repair", "orchestration", "review", "trial", "subagent")
 END_EVENTS = {"Stop": "completed", "Interrupt": "interrupted", "StopFailure": "failed",
               "SessionEnd": "interrupted", "SubagentStop": "completed"}
+PROBE = re.compile(r"dvt-capture-probe:[0-9a-f]{32}")
+PROBE_SECONDS = 600
+PROBE_FIELDS = {"version", "challenge", "worktree", "issued", "outcome", "trace", "turn"}
+# Generated from the capture_probe_matches preconditions of the reliable-delivery phase 1 model.
+PROBE_RULE = {'admit': {'freshness': 'current', 'correlation': 'equal', 'use': 'unused'}, 'match': {'checkout': 'equal'}}
 
 
 class JournalSetupError(ValueError):
@@ -45,9 +51,8 @@ def private_path(path, worktree=None):
 
 
 @contextmanager
-def transaction(location, worktree, *, delegated=False, launches=False):
-    delegated = delegated or launches
-    path = private_path(location, worktree)
+def private_lock(path, *, delegated=False):
+    """Hold the exclusive lock beside a private file."""
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if path.parent.stat().st_mode & 0o077:
         raise ValueError("usage journal directory must be private")
@@ -63,6 +68,14 @@ def transaction(location, worktree, *, delegated=False, launches=False):
         if os.fstat(lock.fileno()).st_mode & 0o077:
             raise ValueError("usage journal lock must be private")
         fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+@contextmanager
+def transaction(location, worktree, *, delegated=False, launches=False):
+    delegated = delegated or launches
+    path = private_path(location, worktree)
+    with private_lock(path, delegated=delegated):
         if launches:
             state = history.read_launches(path, create=True)
         else:
@@ -274,6 +287,7 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
                       if candidates else "No run recorded here for this session and phase since arming.")
             raise ValueError(f"No matching open run in this worktree. {detail} "
                              "Check UserPromptSubmit, the event cwd and the journal. "
+                             "Compare --session or CLAUDE_CODE_SESSION_ID with the hook's session_id. "
                              "For Claude Desktop worktrees, check .claude/settings.local.json in the main checkout.")
         raise ValueError("No matching open run in this worktree. Check the driver's submit location, hook and journal.")
     for run in candidates:
@@ -362,6 +376,90 @@ def measure_trace(harness, raw_path, root, worktree, run, ended, event, child=Fa
         issues["no_matching_native_rows"] += 1
     return matched, dict(issues)
 
+
+def probe_path(location, worktree=None):
+    path = private_path(location, worktree)
+    return path.with_name(path.name + ".probe")
+
+
+def read_probe(path):
+    """Read one issued probe. Every unusable file is the same refusal."""
+    try:
+        state = history.private_object(path)
+        if (set(state) != PROBE_FIELDS or state["version"] != 1 or state["outcome"] not in (None, "match", "different")
+                or state["trace"] not in (None, "authorized", "excluded")
+                or datetime.fromisoformat(state["issued"]).tzinfo is None):
+            raise ValueError("unsupported probe")
+        return state
+    except (OSError, ValueError, TypeError, AttributeError):
+        raise ValueError("no probe for this worktree. Issue one before reading its result.") from None
+
+
+def issue_probe(location, repo):
+    """Replace any earlier probe and return the one-use prompt that observes the next submit."""
+    worktree = history.git_owner(repo.resolve())
+    key = worktree and history.digest(str(worktree))
+    path = probe_path(location, worktree)
+    if key is None or key not in history.read_capture_state(location)["worktrees"]:
+        raise ValueError("arm this worktree before probing it")
+    challenge = "dvt-capture-probe:" + secrets.token_hex(16)
+    with private_lock(path):
+        atomic_json(path, dict(version=1, challenge=history.digest(challenge), worktree=key, issued=now(),
+                               outcome=None, trace=None, turn=None), delegated=False)
+    return challenge
+
+
+def probe_result(location, repo):
+    """Describe what was observed. Name no path, identity or other checkout."""
+    worktree = history.git_owner(repo.resolve())
+    state = read_probe(probe_path(location, worktree))
+    if worktree is None or state["worktree"] != history.digest(str(worktree)):
+        raise ValueError("no probe for this worktree. Issue one before reading its result.")
+    if state["outcome"] is None:
+        return 1, ("no observation: no matching submit arrived. "
+                   "Check that UserPromptSubmit is loaded and uses this journal.")
+    if state["outcome"] == "different":
+        return 1, ("different checkout: the submit event named another directory. "
+                   "Open the driver in this worktree.")
+    found = "match: the submit event named this checkout."
+    if state["trace"] == "excluded":
+        return 1, found + (" Its transcript is outside --trace-root. "
+                           "Authorize the narrowest directory that holds this driver's transcripts.")
+    return 0, found
+
+
+def observe_probe(location, harness, event, key, turn, trace_root):
+    """Keep a probe and its own stop out of the journal. Return whether the event was one."""
+    submit = event["hook_event_name"] == "UserPromptSubmit"
+    prompt = event.get("prompt")
+    challenge = prompt.strip() if submit and isinstance(prompt, str) else ""
+    if submit and not PROBE.fullmatch(challenge):
+        return False
+    path = probe_path(location)
+    if not path.is_file():
+        return submit
+    with private_lock(path):
+        try:
+            state = read_probe(path)
+        except ValueError:
+            return submit
+        if not submit:
+            return turn is not None and state["turn"] == turn
+        age = (datetime.fromisoformat(now()) - datetime.fromisoformat(state["issued"])).total_seconds()
+        if PROBE_RULE["admit"] != dict(
+                freshness="current" if 0 <= age <= PROBE_SECONDS else "stale",
+                correlation="equal" if state["challenge"] == history.digest(challenge) else "different",
+                use="unused" if state["outcome"] is None else "used"):
+            return True
+        same = PROBE_RULE["match"] == dict(checkout="equal" if state["worktree"] == key else "different")
+        trace = None
+        if harness == "claude":
+            trace = "authorized" if trace_path(event.get("transcript_path"), trace_root) else "excluded"
+        atomic_json(path, {**state, "outcome": "match" if same else "different", "trace": trace, "turn": turn},
+                    delegated=False)
+        return True
+
+
 def hook(location, harness, event, trace_root):
     raw_cwd = event.get("cwd")
     name = event.get("hook_event_name")
@@ -373,9 +471,11 @@ def hook(location, harness, event, trace_root):
     session = identifier(harness, event.get("session_id"))
     # Claude Code hooks carry the prompt's ID as prompt_id rather than turn_id.
     turn = identifier(harness, event.get("turn_id") or (event.get("prompt_id") if harness == "claude" else None))
+    key, at = worktree and history.digest(str(worktree)), now()
+    if observe_probe(location, harness, event, key, session and turn and history.digest(session + turn), trace_root):
+        return
     if worktree is None or session is None:
         return
-    key, at = history.digest(str(worktree)), now()
     if key not in history.read_capture_state(location)["worktrees"]:
         return
     with transaction(location, worktree) as state:
@@ -1415,6 +1515,10 @@ def main(argv=None):
     mode = checker.add_mutually_exclusive_group()
     mode.add_argument("--completed", metavar="RUN_ID")
     mode.add_argument("--runs", action="store_true", help="list scoped runs for recovery")
+    prober = sub.add_parser("probe", help="tell a submit for this checkout from another checkout or none")
+    prober.add_argument("--journal", type=Path, default=default_journal)
+    prober.add_argument("--repo", type=Path, default=Path.cwd())
+    prober.add_argument("--result", action="store_true", help="report what the issued probe observed")
     delegated = sub.add_parser("delegate")
     for name in ("repo", "journal", "scope", "trace-root"):
         delegated.add_argument("--" + name, type=Path, required=True)
@@ -1465,6 +1569,12 @@ def main(argv=None):
                     OverflowError, subprocess.CalledProcessError):
                 print("usage capture: delegated event refused or private journal unavailable", file=sys.stderr)
                 return 1
+        elif args.command == "probe":
+            if args.result:
+                code, found = probe_result(args.journal, args.repo)
+                print(found)
+                return code
+            print(issue_probe(args.journal, args.repo))
         elif args.command == "check":
             print(check_phase(args.journal, args.repo, args.milestone, args.phase, args.harness,
                               args.session, args.completed, args.runs))
