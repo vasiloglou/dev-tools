@@ -67,6 +67,10 @@ def phase_child(skill, ticket, host):
   of independent inputs. Use the existing component search or fixture lookup.
   Return promptly. Never reserve, edit or launch on this notification. A
   later concrete revision still requires the normal MVP and capacity checks.
+  At a concrete pin, use the numbered phase skill's isolated
+  `activate --prepare-from` when an authorized successor needs preparation.
+  A clean `prepared_revision` is a locator only. Validate the committed plan
+  and lock independently before binding any writes. Preserve the dependency.
   Prepare only authorized prerequisites. Return `"pending"` while setup runs.
   Repeated calls for that pin must poll the same setup. False declines.
   Return True only when an unused
