@@ -130,7 +130,13 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
   <p>Choose a private journal outside the Git worktrees. Run <code>usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N</code> for each worktree that should collect evidence. Re-arm between prompts to switch phases inside the same chat. Omit <code>--phase</code> to collect work at milestone scope.</p>
   <p>A Claude Code transcript can span multiple checkouts. For driver capture, each assistant row’s <code>cwd</code> must belong to the armed worktree. The driver’s <code>SubagentStop</code> hook applies the same rule to the child transcript. Earlier rows from another checkout contribute no tokens and do not hide later matching usage. The separate <code>delegate</code> command also checks the child’s identity and can reject the entire trace when the first working directory belongs to another checkout.</p>
   <p>If entry finds one matching open run in this checkout, it prints that run’s ID. If it finds none here and exactly one in another registered worktree for the same driver and current binding there, reopen the requested checkout for the driver. An open row can outlive the client. Verify a fresh submit and matching completion in the requested checkout.</p>
-  <p>When the journal gives no reliable location, check where the driver submitted, which hook ran and which journal it used. If several local runs match, inspect <code>--runs</code> privately before resuming.</p>
+  <p>Repeat the check with <code>--runs</code> to inspect matching runs privately.
+    An empty list means the selected journal has no run for this driver in the
+    current worktree and phase activation. A missing submit and a hook that
+    received an unarmed <code>cwd</code> can both leave the journal unchanged.
+    Even if earlier runs ended successfully, the current prompt’s submit may
+    be missing. In both cases check the loaded <code>UserPromptSubmit</code>
+    command, the event’s worktree and the journal path before retrying.</p>
   <p>A configured source can be reused when a fresh driver prompt after arming yields a successful entry check. If the source is absent, stale or still unusable after checking the event’s Git worktree and the shared journal path, the phase driver asks you to approve the exact local setup. The proposal names the client and version, settings file, event commands, authorized trace directory and trust action. It explains what usage evidence goes in the private journal and how the fresh turn will be verified. You can skip setup and leave phase completion pending while independent preparation continues. This choice is yours even in auto mode.</p>
   <p>Disabled hooks can conceal a missed upgrade. The optional
     <a href="adopt.html#readiness-setup">SessionStart check</a> reports setup drift.
@@ -170,8 +176,9 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
       A sibling's local pair affects only that sibling. Before editing main,
       check for conflicts in every inheriting checkout. A signed repair of the
       inherited pair requires the main checkout in the grant's <code>worktrees</code>.
-      For Claude Code inspect the active
-      worktree's <code>.claude/settings.json</code> and <code>.claude/settings.local.json</code>.
+      For Claude Code inspect <code>.claude/settings.json</code> and every
+      <code>.claude/settings.local.json</code> that can supply
+      <a href="#direct-hooks">the client’s project hooks</a>.
       Check user, managed, plugin, parent and other sources and any stream
       controller. If visibility is incomplete or producers overlap, resolve that
       in the client before making changes. Never add a local copy to cover a broken pair.</li>
@@ -213,13 +220,13 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
     active copy stops capture. Review any launcher replacement separately.
     To opt out, remove only the pair you approved. Other projects may share
     the same private launcher.</p>
-  <h3>Direct local command hooks</h3>
+  <h3 id="direct-hooks">Direct local command hooks</h3>
   <p>Use this alternative for synced delivery, Claude Code or other unsupported
     installations. Never add it alongside a stable pair.</p>
   <p>For a new pair on POSIX, insert <code>-E -s -S -B</code> after the Python
     path in both commands. Use Python's <code>shlex.join</code> on the argument
     list before JSON encoding. This keeps paths literal and suppresses bytecode writes.</p>
-  <p>In the worktree’s local settings, merge these synchronous handlers into <code>hooks</code>. Replace each angle-bracket placeholder with its actual value and use <code>codex</code> or <code>claude</code> for <code>&lt;HARNESS&gt;</code>. Use verified absolute paths for the Python 3.11+ executable and installed <code>skills/coders/scripts/usage_capture.py</code>. Write the exact command for the active client’s operating system and shell, quoting paths as that shell requires, then escape the command for JSON. Check the resolved paths again after a plugin upgrade.</p>
+  <p>Choose the settings file for your client below and merge these synchronous handlers into <code>hooks</code>. Replace each angle-bracket placeholder with its actual value and use <code>codex</code> or <code>claude</code> for <code>&lt;HARNESS&gt;</code>. Use verified absolute paths for the Python 3.11+ executable and installed <code>skills/coders/scripts/usage_capture.py</code>. Write the exact command for the active client’s operating system and shell, quoting paths as that shell requires, then escape the command for JSON. Check the resolved paths again after a plugin upgrade.</p>
   <pre class="code">{
   "hooks": {
     "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "&lt;PYTHON_EXECUTABLE&gt; &lt;USAGE_CAPTURE_SCRIPT&gt; hook --harness &lt;HARNESS&gt; --journal &lt;PRIVATE_JOURNAL&gt; --trace-root &lt;AUTHORIZED_TRACE_ROOT&gt;"}]}],
@@ -228,8 +235,33 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
 }</pre>
   <ul>
     <li>For local Codex, use <code>.codex/hooks.json</code> in the trusted worktree. Check for hooks inherited from the main checkout. Review and trust each new or changed definition with CLI <code>/hooks</code> or desktop <strong>Review hooks</strong> or <strong>Settings &gt; Hooks</strong>. Reopen the intended worktree if the hooks are missing. <a href="https://learn.chatgpt.com/docs/hooks">Codex hooks</a></li>
-    <li>For interactive Claude Code, use <code>.claude/settings.local.json</code> in the worktree. Accept workspace trust if prompted and inspect the definitions in the read-only <code>/hooks</code> browser. Reopen the intended worktree if the settings did not reload. <a href="https://code.claude.com/docs/en/hooks">Claude Code hooks</a></li>
+    <li>For Claude Code CLI, inspect the starting directory’s
+      <code>.claude/settings.json</code> and look for
+      <code>.claude/settings.local.json</code> in <strong>both the main checkout
+      and the starting directory</strong>. Since v2.1.211 the CLI normally
+      uses the main checkout’s local file for worktrees on macOS and Linux.
+      It can also read a legacy copy in the starting directory. On Windows
+      and under the <a href="https://code.claude.com/docs/en/settings#where-claude-code-keeps-the-local-file-in-a-git-repository">repository-root exceptions</a>,
+      the local file stays beside the project settings.</li>
+    <li>For a local <a href="https://code.claude.com/docs/en/worktrees#what-worktrees-share-with-the-main-checkout">worktree session started in Claude Desktop’s Code tab</a>,
+      put the hooks in the <strong>main checkout’s</strong>
+      <code>.claude/settings.local.json</code>. Desktop runs the
+      commands there. Keep <code>arm</code> and <code>check</code> in the
+      <strong>linked worktree</strong>. The hook identifies it from the event’s
+      <code>cwd</code>.</li>
   </ul>
+  <p>Check every affected checkout with the owner before changing a shared
+    file. Reuse working handlers. If moving capture to the main checkout, get
+    approval to remove superseded worktree handlers so each session has one
+    capture producer. Preserve unrelated hooks and settings.</p>
+  <p>For both Claude clients, use the same command for <code>StopFailure</code>
+    and <code>SubagentStop</code> as for <code>UserPromptSubmit</code> and
+    <code>Stop</code>. Accept workspace trust if prompted. Check the loaded
+    handlers in <code>/hooks</code> where available. If changes do not appear,
+    <a href="https://code.claude.com/docs/en/hooks-guide">restart the session</a>
+    and confirm the worktree before arming. If Desktop cannot supply a measured
+    turn, switch to a verified CLI session or an authorized stream controller.
+    Historical imports can recover counts but cannot satisfy the phase checks.</p>
   <p>Keep the settings local. The client supplies lifecycle JSON to the hook on stdin. Authorize only the local trace directory needed for the driver’s transcript and keep raw events, traces and the journal private. Use one event producer per session, including any inherited hook or an existing supported controller. After arming, verify a fresh test prompt with a successful entry check and then a matching completed check with observed usage. Repeat after upgrades or changed definitions. An unsupported client without a supported controller stays blocked.</p>
   <h3>Stream controllers</h3>
   <p>The driver asks for your explicit approval before launching a controller, including in auto mode. A controller already authorized for this scope can launch later turns under the same approval.</p>
