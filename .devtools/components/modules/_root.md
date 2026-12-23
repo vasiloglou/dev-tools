@@ -8,59 +8,63 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `version() -> str` | function | 79 | (no docstring) |
-| `note(plugin) -> str` | function | 152 | What a skill installed from the plugin reads first: where the project's own files are. |
-| `workflow_guard(mode) -> str` | function | 164 | Check the installed entry's workflow before its native protocol starts. |
-| `rewrite(text, plugin, origin, hits) -> str` | function | 194 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
-| `shipped(folder)` | function | 209 | (no docstring) |
-| `manifest(name, spec, release) -> dict` | function | 227 | (no docstring) |
-| `build_plugin(name, spec, hits, toolchain_files, origins, release) -> dict[str, bytes]` | function | 232 | (no docstring) |
-| `claude_file_scope(delegated) -> bool` | function | 310 | Does a Claude trace require file-level child corroboration? |
-| `claude_import_diagnostics(matched) -> bool` | function | 316 | Can this Claude file contribute malformed rows to a project import? |
-| `claude_scope_tables(evaluator) -> dict[str, dict[bool, bool]]` | function | 325 | Compile both GND guards for the standalone reader, which runs without GND. |
-| `claude_scope_output(reader, evaluator) -> bytes` | function | 340 | Bind the compiled block to both rules and the evaluator with its GND pin. |
-| `toolchain_outputs() -> dict[Path, bytes]` | function | 370 | (no docstring) |
-| `unique_fields(pairs) -> dict` | function | 406 | (no docstring) |
-| `json_object(data) -> dict` | function | 413 | (no docstring) |
-| `fingerprint(fields) -> str` | function | 420 | (no docstring) |
-| `literal_path(path) -> bool` | function | 424 | (no docstring) |
-| `Inventory` | class(NamedTuple) | 429 | (no docstring) |
-| `Inventory.paths(self, side) -> set[str]` | method | 434 | (no docstring) |
-| `Inventory.mode(self, path) -> int` | method | 437 | (no docstring) |
-| `Inventory.split(self) -> bool` | method | 441 | (no docstring) |
-| `read_inventory(path) -> Inventory` | function | 445 | (no docstring) |
-| `parse_inventory(data) -> Inventory` | function | 453 | (no docstring) |
-| `Export` | class(NamedTuple) | 485 | (no docstring) |
-| `Export.git_mode(self) -> int` | method | 490 | (no docstring) |
-| `source_errors(origins, inv) -> list[str]` | function | 499 | Check declared ownership against the files actually consumed by this render. |
-| `check_description(entry, spec, rendered) -> None` | function | 537 | A later release can change descriptive text, but cannot introduce new fields. |
-| `metadata_errors(packages, marketplace, release, *, rendered) -> list[str]` | function | 549 | (no docstring) |
-| `header_scalar(value) -> str` | function | 590 | One nonempty scalar. Only a space outside quotes starts a trailing comment. |
-| `skill_fields(lines) -> dict` | function | 604 | Read the documented skill header subset without interpreting nested mappings. |
-| `skill_parts(data, side, path) -> tuple[dict, bytes, bytes]` | function | 647 | Read the skill header and remove exactly the injected installation note. |
-| `implicit_invocation(data) -> bool` | function | 660 | Read the closed YAML subset used by agents/openai.yaml. Reject extra fields. |
-| `forecast_link(body) -> bool` | function | 672 | Require an inline Markdown link in ordinary skill prose. |
-| `union_controls(side, files) -> list[str]` | function | 684 | Only the canonical roadmap entry may retain its original tool allowlist. |
-| `peer_payload(data) -> bytes` | function | 751 | Only the five qualified helper references may change namespace in the union. |
-| `package_errors(packages, inv) -> list[str]` | function | 757 | (no docstring) |
-| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 795 | (no docstring) |
-| `build(*, release) -> dict[Path, bytes]` | function | 815 | (no docstring) |
-| `check_reviewer_paths() -> None` | function | 822 | (no docstring) |
-| `render(release) -> dict[Path, bytes]` | function | 834 | (no docstring) |
-| `wrong_mode(path) -> bool` | function | 867 | (no docstring) |
-| `stale(wanted) -> list[str]` | function | 876 | (no docstring) |
-| `git_bytes(root, *args, data) -> bytes` | function | 883 | (no docstring) |
-| `reject_tracked_caches(root) -> None` | function | 890 | Only untracked cache files may be omitted from the installed tree. |
-| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 898 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
-| `bootstrap_inventory(packages) -> Inventory` | function | 933 | (no docstring) |
-| `verify_bootstrap(inv) -> None` | function | 942 | (no docstring) |
-| `disk_packages(candidate) -> Packages` | function | 948 | (no docstring) |
-| `minimum_errors(before, after) -> list[str]` | function | 967 | (no docstring) |
-| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 979 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
-| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 1001 | Use the first complete union reachable from HEAD and descended from the trusted split. |
-| `parity_base_errors(*, base, candidate) -> list[str]` | function | 1026 | Compare the candidate as data only. Never render it or import its builder. |
-| `main(argv) -> int` | function | 1068 | (no docstring) |
-| `write(wanted) -> None` | function | 1093 | Write exactly the render checked by preflight. |
+| `version() -> str` | function | 84 | (no docstring) |
+| `note(plugin) -> str` | function | 158 | What a skill installed from the plugin reads first: where the project's own files are. |
+| `workflow_guard(mode) -> str` | function | 170 | Check the installed entry's workflow before its native protocol starts. |
+| `rewrite(text, plugin, origin, hits) -> str` | function | 200 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
+| `shipped(folder)` | function | 215 | (no docstring) |
+| `manifest(name, spec, release) -> dict` | function | 234 | (no docstring) |
+| `build_plugin(name, spec, hits, toolchain_files, origins, release) -> dict[str, bytes]` | function | 239 | (no docstring) |
+| `claude_file_scope(delegated) -> bool` | function | 317 | Does a Claude trace require file-level child corroboration? |
+| `claude_import_diagnostics(matched) -> bool` | function | 323 | Can this Claude file contribute malformed rows to a project import? |
+| `verify_gnd(command, revision) -> None` | function | 339 | Refuse to compile a table unless the GND that will answer is the pinned one. |
+| `claude_scope_tables(evaluator, revision) -> dict[str, dict[bool, bool]]` | function | 348 | Compile both GND guards for the standalone reader, which runs without GND. |
+| `decision_models() -> dict[str, str] \| None` | function | 363 | The digest of each decision's model, or None in a source-only export, which carries none. |
+| `manifest_problem(raw, *, models, evaluator, revision) -> str` | function | 376 | Why these manifest bytes cannot be rendered, or an empty string when they can. |
+| `decision_manifest(evaluator, revision) -> dict` | function | 408 | Read a valid manifest without GND. Otherwise compile a new one with the pinned GND. |
+| `claude_scope_output(reader, record) -> bytes` | function | 433 | Render the reader's table block from the manifest, stamped with the manifest's digest. |
+| `toolchain_outputs() -> dict[Path, bytes]` | function | 447 | (no docstring) |
+| `unique_fields(pairs) -> dict` | function | 485 | (no docstring) |
+| `json_object(data) -> dict` | function | 492 | (no docstring) |
+| `fingerprint(fields) -> str` | function | 499 | (no docstring) |
+| `literal_path(path) -> bool` | function | 503 | (no docstring) |
+| `Inventory` | class(NamedTuple) | 508 | (no docstring) |
+| `Inventory.paths(self, side) -> set[str]` | method | 513 | (no docstring) |
+| `Inventory.mode(self, path) -> int` | method | 516 | (no docstring) |
+| `Inventory.split(self) -> bool` | method | 520 | (no docstring) |
+| `read_inventory(path) -> Inventory` | function | 524 | (no docstring) |
+| `parse_inventory(data) -> Inventory` | function | 532 | (no docstring) |
+| `Export` | class(NamedTuple) | 564 | (no docstring) |
+| `Export.git_mode(self) -> int` | method | 569 | (no docstring) |
+| `source_errors(origins, inv) -> list[str]` | function | 578 | Check declared ownership against the files actually consumed by this render. |
+| `check_description(entry, spec, rendered) -> None` | function | 616 | A later release can change descriptive text, but cannot introduce new fields. |
+| `metadata_errors(packages, marketplace, release, *, rendered) -> list[str]` | function | 628 | (no docstring) |
+| `header_scalar(value) -> str` | function | 669 | One nonempty scalar. Only a space outside quotes starts a trailing comment. |
+| `skill_fields(lines) -> dict` | function | 683 | Read the documented skill header subset without interpreting nested mappings. |
+| `skill_parts(data, side, path) -> tuple[dict, bytes, bytes]` | function | 726 | Read the skill header and remove exactly the injected installation note. |
+| `implicit_invocation(data) -> bool` | function | 739 | Read the closed YAML subset used by agents/openai.yaml. Reject extra fields. |
+| `forecast_link(body) -> bool` | function | 751 | Require an inline Markdown link in ordinary skill prose. |
+| `union_controls(side, files) -> list[str]` | function | 763 | Only the canonical roadmap entry may retain its original tool allowlist. |
+| `peer_payload(data) -> bytes` | function | 830 | Only the five qualified helper references may change namespace in the union. |
+| `package_errors(packages, inv) -> list[str]` | function | 836 | (no docstring) |
+| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 874 | (no docstring) |
+| `build(*, release) -> dict[Path, bytes]` | function | 894 | (no docstring) |
+| `check_reviewer_paths() -> None` | function | 901 | (no docstring) |
+| `render(release) -> dict[Path, bytes]` | function | 913 | (no docstring) |
+| `wrong_mode(path) -> bool` | function | 946 | (no docstring) |
+| `stale(wanted) -> list[str]` | function | 955 | (no docstring) |
+| `git_bytes(root, *args, data) -> bytes` | function | 962 | (no docstring) |
+| `reject_tracked_caches(root) -> None` | function | 969 | Only untracked cache files may be omitted from the installed tree. |
+| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 977 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
+| `bootstrap_inventory(packages) -> Inventory` | function | 1012 | (no docstring) |
+| `verify_bootstrap(inv) -> None` | function | 1021 | (no docstring) |
+| `disk_packages(candidate) -> Packages` | function | 1027 | (no docstring) |
+| `minimum_errors(before, after) -> list[str]` | function | 1046 | (no docstring) |
+| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 1058 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
+| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 1080 | Use the first complete union reachable from HEAD and descended from the trusted split. |
+| `parity_base_errors(*, base, candidate) -> list[str]` | function | 1105 | Compare the candidate as data only. Never render it or import its builder. |
+| `main(argv) -> int` | function | 1147 | (no docstring) |
+| `write(wanted) -> None` | function | 1172 | Write exactly the render checked by preflight. |
 
 ## devtools.ci_matrix — `devtools/ci_matrix.py`
 Components: ci.matrix

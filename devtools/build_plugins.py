@@ -18,7 +18,9 @@ run from a plugin (they look for ``.claude-plugin/plugin.json`` above themselves
 ``{{devtools:<key>}}`` takes the default in VALUES. Every rewrite must change some file, so
 one that stops matching fails the build instead of leaving a stale path.
 
-Scripts are copied byte for byte. plugins/ is generated: change the skills, then rebuild.
+Scripts are copied byte for byte. The standalone usage reader's GND decisions come from
+skills/coders/references/gnd-decisions.json. A build needs GND, at the pinned revision, only
+when that file no longer matches its models, evaluator or pin. plugins/ is generated: change the skills, then rebuild.
 """
 from __future__ import annotations
 
@@ -34,7 +36,10 @@ from contextlib import chdir
 import hashlib
 import io
 import json
+import os
 import re
+import runpy
+import shlex
 import subprocess
 from pathlib import Path
 from types import ModuleType
@@ -105,6 +110,7 @@ SKILLS = {
 }
 REVIEW_SOURCE = Path("skills/milestone/process-phase/scripts/review_tool.py")
 REVIEW_COPY = Path("skills/phase/process-phase/scripts/review_tool.py")
+DECISIONS = Path("skills/coders/references/gnd-decisions.json")
 PLUGINS = {
     name: {
         "description": f"Dev-tools for roadmap phases and milestones. Defaults to {default} in unbound projects. "
@@ -209,8 +215,9 @@ def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
 def shipped(folder: Path):
     for path in sorted(folder.rglob("*")):
         relative = path.relative_to(folder)
-        # Directory sync needs this copy. Both plugin paths use the milestone source.
-        if path == ROOT / REVIEW_COPY:
+        # Directory sync needs the reviewer copy. Both plugin paths use the milestone source.
+        # The decision manifest is a build input. An installed plugin never builds.
+        if path in (ROOT / REVIEW_COPY, ROOT / DECISIONS):
             continue
         invocation_metadata = (
             relative.as_posix() == "agents/openai.yaml"
@@ -320,9 +327,25 @@ def claude_import_diagnostics(matched: bool) -> bool:
 
 
 RULES_CHECK = ROOT / "skills/components/scripts/rules_check.py"
+# Each compiled decision: the reader's table, the Boolean fact and the consumer that asks GND.
+COMPILED = {
+    "claude_file_scope": ("CLAUDE_FILE_SCOPE", "delegated", claude_file_scope),
+    "claude_import_diagnostics": ("CLAUDE_IMPORT_DIAGNOSTICS", "matched", claude_import_diagnostics),
+}
+# Generated from the decision_manifest_valid preconditions of the reliable-delivery phase 3 model.
+MANIFEST_RULE = {'intact': {'format': 'supported', 'results': 'complete', 'digest': 'equal'}, 'current': {'model': 'equal', 'evaluator': 'equal', 'revision': 'equal'}}
 
 
-def claude_scope_tables(evaluator: bytes | None = None) -> dict[str, dict[bool, bool]]:
+def verify_gnd(command: list[str], revision: str) -> None:
+    """Refuse to compile a table unless the GND that will answer is the pinned one."""
+    check = runpy.run_path(str(ROOT / "skills/commit-checks/scripts/check.py"))
+    found = check["gnd_revision"](ROOT, command, dict(os.environ), False)
+    if found["observed"] != revision:
+        raise ValueError(f"the decision tables need GND revision {revision}, but the installed GND revision is "
+                         f"{found['observed'] or 'unknown'} ({found['source']}). Nothing was written.")
+
+
+def claude_scope_tables(evaluator: bytes | None = None, revision: str | None = None) -> dict[str, dict[bool, bool]]:
     """Compile both GND guards for the standalone reader, which runs without GND."""
     # Use the exact source about to ship, even on a pin change or a second
     # build in the same process with a different rules_check already loaded.
@@ -331,40 +354,94 @@ def claude_scope_tables(evaluator: bytes | None = None) -> dict[str, dict[bool, 
     source = RULES_CHECK.read_bytes() if evaluator is None else evaluator
     with chdir(ROOT), patch.dict(sys.modules, rules_check=module):
         exec(compile(source, module.__file__, "exec"), module.__dict__)
-        return {
-            "CLAUDE_FILE_SCOPE": {flag: claude_file_scope(flag) for flag in (False, True)},
-            "CLAUDE_IMPORT_DIAGNOSTICS": {flag: claude_import_diagnostics(flag) for flag in (False, True)},
-        }
+        if revision is not None:
+            verify_gnd(shlex.split(module.SETTINGS["gnd_command"]), revision)
+        return {table: {flag: consumer(flag) for flag in (False, True)}
+                for table, _, consumer in COMPILED.values()}
 
 
-def claude_scope_output(reader: Path, evaluator: bytes) -> bytes:
-    """Bind the compiled block to both rules and the evaluator with its GND pin."""
-    raw = reader.read_bytes()
-    folder = ROOT / ".devtools/gnd-decisions"
-    # Source-only exports and the reachability replay omit repository policy.
+def decision_models() -> dict[str, str] | None:
+    """The digest of each decision's model, or None in a source-only export, which carries none."""
     if not (ROOT / ".devtools").exists():
-        return raw
+        return None
     models = {}
-    for name in ("claude_file_scope", "claude_import_diagnostics"):
-        path = folder / (name + ".json")
+    for name in COMPILED:
+        path = ROOT / ".devtools/gnd-decisions" / (name + ".json")
         if path.resolve() != path:
             raise ValueError(f"expected regular Claude scope rule: {path}")
-        models[name] = json_object(path.read_bytes())
+        models[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return models
+
+
+def manifest_problem(raw: bytes, *, models: dict[str, str] | None, evaluator: str, revision: str) -> str:
+    """Why these manifest bytes cannot be rendered, or an empty string when they can."""
+    try:
+        record = json_object(raw)
+    except ValueError:
+        return "damaged (not a JSON object)"
+    rows = record.get("decisions")
+    rows = rows if isinstance(rows, dict) else {}
+    complete = rows.keys() == COMPILED.keys() and all(
+        isinstance(row, dict) and row.keys() == {"model", "fact", "table", "results"}
+        and (row["table"], row["fact"]) == COMPILED[name][:2] and isinstance(row["results"], dict)
+        and row["results"].keys() == {"false", "true"} and all(type(v) is bool for v in row["results"].values())
+        for name, row in rows.items())
+    supported = (record.keys() == {"version", "revision", "evaluator", "decisions", "sha256"}
+                 and type(record["version"]) is int and record["version"] == 1)
+    signed = fingerprint({key: value for key, value in record.items() if key != "sha256"})
+    same = models is None or {name: isinstance(row, dict) and row.get("model") for name, row in rows.items()} == models
+    facts = {
+        "intact": {"format": "supported" if supported else "unsupported",
+                   "results": "complete" if complete else "incomplete",
+                   "digest": "equal" if record.get("sha256") == signed else "different"},
+        "current": {"model": "equal" if same else "different",
+                    "evaluator": "equal" if record.get("evaluator") == evaluator else "different",
+                    "revision": "equal" if record.get("revision") == revision else "different"},
+    }
+    for group, state in (("intact", "damaged"), ("current", "stale")):
+        unmet = [name for name, wanted in MANIFEST_RULE[group].items() if facts[group][name] != wanted]
+        if unmet:
+            return f"{state} ({', '.join(unmet)})"
+    return ""
+
+
+def decision_manifest(evaluator: bytes, revision: str) -> dict:
+    """Read a valid manifest without GND. Otherwise compile a new one with the pinned GND."""
+    path = ROOT / DECISIONS
+    if path.resolve() != path or not path.is_file():
+        raise ValueError(f"{DECISIONS}: missing or not a regular file. Restore it from Git. Nothing was written.")
+    raw = path.read_bytes()
+    models = decision_models()
+    checksum = hashlib.sha256(evaluator).hexdigest()
+    problem = manifest_problem(raw, models=models, evaluator=checksum, revision=revision)
+    if not problem:
+        return json_object(raw)
+    if models is None:
+        raise ValueError(f"{DECISIONS} is {problem}. A source-only export cannot compile it. "
+                         "Restore the file or build from a full checkout. Nothing was written.")
+    try:
+        tables = claude_scope_tables(evaluator, revision)
+    except ValueError as exc:
+        raise ValueError(f"{DECISIONS} is {problem}: {exc}") from exc
+    record = {"version": 1, "revision": revision, "evaluator": checksum, "decisions": {
+        name: {"model": models[name], "fact": fact, "table": table,
+               "results": {str(flag).lower(): tables[table][flag] for flag in (False, True)}}
+        for name, (table, fact, _) in COMPILED.items()}}
+    return {**record, "sha256": fingerprint(record)}
+
+
+def claude_scope_output(reader: Path, record: dict) -> bytes:
+    """Render the reader's table block from the manifest, stamped with the manifest's digest."""
     start = "# Generated Claude scope tables (delegated, matched)\n"
     end = "# End Claude scope tables\n"
-    text = raw.decode("utf-8")
+    text = reader.read_bytes().decode("utf-8")
     if text.count(start) != 1 or text.count(end) != 1 or text.index(start) >= text.index(end):
         raise ValueError(f"{reader}: expected one Claude scope block")
     before, _, tail = text.partition(start)
-    block, _, after = tail.partition(end)
-    stamp, _, body = block.partition("\n")
-    inputs = dict(models=models, evaluator=hashlib.sha256(evaluator).hexdigest())
-    if stamp == "# " + fingerprint(dict(inputs=inputs, tables=body)):
-        return raw
-    tables = claude_scope_tables(evaluator)
-    body = "".join(f"{key} = {value!r}\n" for key, value in tables.items())
-    stamp = "# " + fingerprint(dict(inputs=inputs, tables=body))
-    return (before + start + stamp + "\n" + body + end + after).encode("utf-8")
+    after = tail.partition(end)[2]
+    body = "".join(f"{table} = {({flag: record['decisions'][name]['results'][str(flag).lower()] for flag in (False, True)})!r}\n"
+                   for name, (table, _, _) in COMPILED.items())
+    return (before + start + "# " + record["sha256"] + "\n" + body + end + after).encode("utf-8")
 
 
 def toolchain_outputs() -> dict[Path, bytes]:
@@ -399,7 +476,9 @@ def toolchain_outputs() -> dict[Path, bytes]:
             raise SystemExit(f"{name}: no materialized GND revision")
         out[path] = rendered.encode("utf-8")
     reader = ROOT / "skills/coders/scripts/usage_accounting.py"
-    out[reader] = claude_scope_output(reader, out[RULES_CHECK])
+    record = decision_manifest(out[RULES_CHECK], revision)
+    out[ROOT / DECISIONS] = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    out[reader] = claude_scope_output(reader, record)
     return out
 
 
