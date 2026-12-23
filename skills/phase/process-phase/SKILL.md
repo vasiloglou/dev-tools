@@ -139,6 +139,18 @@ Use an isolated test-first exception only with explicit owner authority.
 These are dependency
 candidates only. Leave supervised launches to the roadmap dispatcher.
 
+Use the project interpreter for verification and put its environment's
+bin directory first on PATH so GND and the probes see the same dependencies.
+For a direct driver with an authorized worker, call the installed roadmap
+dispatcher’s `direct_verification` immediately after starting the check,
+before waiting. Supply the check process, producer root, phase and exact
+revision, selected plugin, auto grant and approved successor mapping
+(`ID: (preparation checkout, approved revision)`). Its `launch` callback
+must reserve once, verify the MVP, scope and grant, and start the coder
+in a separate private draft. Keep the worker handle. On a hold or missing
+host, report the reason and continue verification. A status hint or a
+worker launch alone does not demonstrate a product edit.
+
 With a successful MVP on the pinned commit, an explicit successor grant,
 approved scope and satisfied project gates, start the first independent
 implementation edit now in a private worktree at that commit. Use the

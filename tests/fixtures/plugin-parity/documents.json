@@ -172,8 +172,8 @@
   "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
   "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
   "skills/process-roadmap-phase/SKILL.md": {
-    "dvtp": "4c42577d08de4f90f33daf4bde8a4cea18a3fc35267f7f98b01fab74b6ba9e20",
-    "dvtm": "c36f0c577e5ae3b9b55230a6bf7f8ab13a4e4bb11de91c0c8fff1b31107d2223"
+    "dvtp": "fe044e30506baf4803eb052f33fb0a5be4ecc7b45e3101d9d97da285019723fc",
+    "dvtm": "db268521959f0b08bffe486473d1f53c7f253d1e6a3e0818f2a45c3a427c0a54"
   },
   "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap-phase/references/artifact-formats.md": "aa19e02f847f5634f9baa91b1612829446e5b26dd81af495e6e1e2237d22e49a",
