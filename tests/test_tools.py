@@ -7294,6 +7294,7 @@ def test_selected_close_and_resume(tmp_path, side):
     for current, expected in [("01", "03"), ("03", "02"), ("02", "04"), ("04", "04")]:
         state.write_text(state.read_text().replace("phase_status: not_started", "phase_status: verified"))
         if current == "01":
+            assert p.run("status", "--brief")["downstream"] == ["03", "02"]
             p.run("complete", "--phase", current, "--phases", "1,3", error="BAD_SELECTION")
         closed = p.run("complete", "--phase", current)
         assert closed["current_phase"] == expected

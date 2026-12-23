@@ -3185,7 +3185,7 @@ def test_downstream_draft(numbered, dispatch_api, provider, monkeypatch):
     tip = git(root, "rev-parse", "HEAD")
     active, retained, sent = {ticket["attempt"]: launch}, [], set()
     host.poll_workers = lambda handles, timeout: None
-    host.progress = lambda handle: dict(stage="regression", revision=tip, idle_seconds=0,
+    host.progress = lambda handle: dict(stage="local-close", revision=tip, idle_seconds=0,
                                         mvp=dict(case="read note", expected="measured", observed="measured"),
                                         implementation_seconds=60, elapsed_seconds=130)
     host.intervene = lambda *args: None
@@ -3193,23 +3193,29 @@ def test_downstream_draft(numbered, dispatch_api, provider, monkeypatch):
     host.release = lambda slot: True
     lookup = host.binding
     assigned = False
+    pins = []
     host.binding = lambda key: lookup(key) if assigned or key != child else None
 
     def prepare(source, slug, key, pin):
         nonlocal assigned
+        pins.append(pin)
+        if len(pins) == 1:
+            return "pending"
         assigned = key == child and pin == tip and s.host["gates"][child] == "clear"
         return assigned
 
     host.saved_draft = lambda *a: None
     host.prepare_draft = prepare
-    for gate, free in (("blocked", 4), ("clear", 0), ("clear", 4), ("clear", 4)):
+    for gate, free, count in (("blocked", 4, 1), ("clear", 0, 1), ("clear", 4, 1),
+                              ("clear", 4, 2), ("clear", 4, 2)):
         s.host["gates"][child] = gate
         s.host["live"]["free"] = free
         queue = []
         dispatch_api.wait_event(ctx, active, sent, queue)
         for source, revision in queue:
             dispatch_api.start_downstream(ctx, source, revision, active, sent)
-        assert len(active) == (2 if gate == "clear" and free else 1)
+        assert len(active) == count
+    assert pins == [tip, tip]
     draft = list(active.values())[-1]
     t = draft.ticket
     scratch = Path(t["checkout"])
