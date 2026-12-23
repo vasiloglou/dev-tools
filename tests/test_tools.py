@@ -291,9 +291,9 @@ def test_approved_planning_archive(tmp_path, monkeypatch, provider):
         path.write_bytes(original + b"\n")
         inspect_fixture(root, 2, "ambiguous_scope", queries, reader=script)
         path.write_bytes(original)
-    sibling = archive.parent / "extra.py"
+    sibling = archive.with_name(archive.name + "-extra.py")
     sibling.touch()
-    assert "extra.py" in inspect_fixture(root, 2, "ambiguous_scope", queries, reader=script)["recovery"]
+    assert sibling.name in inspect_fixture(root, 2, "ambiguous_scope", queries, reader=script)["recovery"]
     sibling.unlink()
     key = "devtools.componentScopeApproval"
     approval = git_in(root, "config", "--get", key)
