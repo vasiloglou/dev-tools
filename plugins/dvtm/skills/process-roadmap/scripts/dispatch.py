@@ -2099,6 +2099,43 @@ def launch_reserved(ctx, t, ev=None, source=None):
         raise Held("dispatch acknowledgement") from None
 
 
+def direct_verification(root, phase, check, *, plugin, auto, revision, prepared, launch):
+    """Offer one authorized draft before waiting on a direct driver's live check.
+
+    The trusted host supplies approved (checkout, revision) pairs, reserves a
+    unique slot and starts the isolated coder in launch(). Never run project
+    commands from a status response or turn a pending preparation into authority.
+    """
+    if auto is not True or not prepared or check.poll() is not None:
+        return None
+    home = HERE.parents[2]
+    tool = home / "skills/process-phase/scripts/phase_tool.py"
+
+    def status(folder, unit):
+        result = subprocess.run([home / "bin/dvt-python", "-I", "-B", tool, "--format", "json",
+                                 "--expect-plugin", plugin, "status", "--brief", "--phase", unit],
+                                cwd=folder, capture_output=True, timeout=30)
+        reply = json.loads(result.stdout)
+        need(result.returncode == 0 and reply.get("ok") is True and reply.get("plugin") == plugin,
+             "check the selected phase driver")
+        return reply["data"]
+
+    source = road.Snapshot(root)
+    for unit in status(root, phase).get("downstream", []):
+        if unit not in prepared:
+            continue
+        folder, pin = prepared[unit]
+        ready = status(folder, unit)
+        if not pin or ready.get("prepared_revision") != pin or ready.get("preparation_base") != revision:
+            continue
+        need(source.resolve("HEAD", fresh=True) == revision and source.git("status", "--porcelain") == b"",
+             "producer changed during verification")
+        if check.poll() is None:
+            return launch(unit, folder, pin)
+        break
+    return None
+
+
 def prepare_successors(ctx, ev, source, notices):
     """Queue input-independent preparation, never a second coding turn."""
     prepare = getattr(ctx.host, "prepare_draft", None)

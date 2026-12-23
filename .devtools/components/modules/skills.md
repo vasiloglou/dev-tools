@@ -999,18 +999,18 @@ Generate and search the component catalog using source ASTs, never package impor
 | `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3499 | Bind one-hop links to real indexed directories without walking through links. |
 | `planning_snapshot(root, tracked, candidates)` | function | 3556 | Bind a pre-proof checkout to one locally selected commit, never to a moving ref. |
 | `workflow_scope(root, routing, *, stale)` | function | 3607 | (no docstring) |
-| `index_inventory(root, scope)` | function | 3699 | (no docstring) |
-| `index_digest(value)` | function | 3716 | (no docstring) |
-| `version_one(value, *fields)` | function | 3720 | (no docstring) |
-| `read_proof(raw)` | function | 3725 | (no docstring) |
-| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3752 | (no docstring) |
-| `workflow_index(root, *, workflow, target, probes, routing, lookup)` | function | 3799 | Return the same decision for entry, lookup and explicit proof publication. |
-| `WorkflowArgumentError` | class(ValueError) | 3906 | (no docstring) |
-| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3910 | (no docstring) |
-| `IndexArgumentParser.error(self, message)` | method | 3911 | (no docstring) |
-| `workflow_selectors(workflow, target)` | function | 3918 | (no docstring) |
-| `workflow_entry(args, root, unknown)` | function | 3926 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
-| `main(argv) -> int` | function | 3968 | (no docstring) |
+| `index_inventory(root, scope)` | function | 3708 | (no docstring) |
+| `index_digest(value)` | function | 3725 | (no docstring) |
+| `version_one(value, *fields)` | function | 3729 | (no docstring) |
+| `read_proof(raw)` | function | 3734 | (no docstring) |
+| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3761 | (no docstring) |
+| `workflow_index(root, *, workflow, target, probes, routing, lookup)` | function | 3808 | Return the same decision for entry, lookup and explicit proof publication. |
+| `WorkflowArgumentError` | class(ValueError) | 3915 | (no docstring) |
+| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3919 | (no docstring) |
+| `IndexArgumentParser.error(self, message)` | method | 3920 | (no docstring) |
+| `workflow_selectors(workflow, target)` | function | 3927 | (no docstring) |
+| `workflow_entry(args, root, unknown)` | function | 3935 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
+| `main(argv) -> int` | function | 3977 | (no docstring) |
 
 ## skills.components.scripts.ontology_admission — `skills/components/scripts/ontology_admission.py`
 Components: components.ontology
@@ -1862,21 +1862,22 @@ Coordinate milestone workers through the invoking application's trusted supervis
 | `reserve_decision(ctx, book, t)` | function | 1977 | Choose under the same lock as worker ownership, including held workers. |
 | `durable_storage(ctx, binding)` | function | 1989 | A supervised run must survive cleanup of the system scratch volume. |
 | `launch_reserved(ctx, t, ev, source)` | function | 1999 | Reserve paths once under lock, then claim the account slot outside it. |
-| `prepare_successors(ctx, ev, source, notices)` | function | 2102 | Queue input-independent preparation, never a second coding turn. |
-| `start_downstream(ctx, source, revision, active, notices)` | function | 2126 | A host opts in by supporting preparation and private retention. |
-| `archive(ctx, t)` | function | 2178 | (no docstring) |
-| `checked_paths(ctx, d, result)` | function | 2189 | (no docstring) |
-| `offer_draft(ctx, t)` | function | 2199 | Only a normally admitted worker may consult a privately saved patch. |
-| `finish_draft(ctx, t, slot, *, released, settled)` | function | 2229 | (no docstring) |
-| `draft_digest(t, paths, root)` | function | 2249 | (no docstring) |
-| `intervention(progress, current)` | function | 2255 | Decide from host measurements, never from log volume or polling frequency. |
-| `preparation_activity(launch, progress)` | function | 2273 | Give an active child a fresh idle interval, without extending the launch budget. |
-| `wait_event(ctx, active, notices, waiting)` | function | 2296 | (no docstring) |
-| `coordinate(ctx, *, operations)` | function | 2345 | (no docstring) |
-| `execute_phases(root, phases, *, harness, operation, workers, auto, run_id, supervisor, takeover)` | function | 2536 | The host owns private grants and receipts. Status never opens the owner book. |
-| `run(root, name, *, harness, selected, workers, supervisor)` | function | 2599 | (no docstring) |
-| `resume(root, name, *, harness, supervisor)` | function | 2603 | (no docstring) |
-| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 2607 | Return (exit code, public report). Never print host exceptions or private credentials. |
+| `direct_verification(root, phase, check, *, plugin, auto, revision, prepared, launch)` | function | 2102 | Offer one authorized draft before waiting on a direct driver's live check. |
+| `prepare_successors(ctx, ev, source, notices)` | function | 2139 | Queue input-independent preparation, never a second coding turn. |
+| `start_downstream(ctx, source, revision, active, notices)` | function | 2163 | A host opts in by supporting preparation and private retention. |
+| `archive(ctx, t)` | function | 2215 | (no docstring) |
+| `checked_paths(ctx, d, result)` | function | 2226 | (no docstring) |
+| `offer_draft(ctx, t)` | function | 2236 | Only a normally admitted worker may consult a privately saved patch. |
+| `finish_draft(ctx, t, slot, *, released, settled)` | function | 2266 | (no docstring) |
+| `draft_digest(t, paths, root)` | function | 2286 | (no docstring) |
+| `intervention(progress, current)` | function | 2292 | Decide from host measurements, never from log volume or polling frequency. |
+| `preparation_activity(launch, progress)` | function | 2310 | Give an active child a fresh idle interval, without extending the launch budget. |
+| `wait_event(ctx, active, notices, waiting)` | function | 2333 | (no docstring) |
+| `coordinate(ctx, *, operations)` | function | 2382 | (no docstring) |
+| `execute_phases(root, phases, *, harness, operation, workers, auto, run_id, supervisor, takeover)` | function | 2573 | The host owns private grants and receipts. Status never opens the owner book. |
+| `run(root, name, *, harness, selected, workers, supervisor)` | function | 2636 | (no docstring) |
+| `resume(root, name, *, harness, supervisor)` | function | 2640 | (no docstring) |
+| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 2644 | Return (exit code, public report). Never print host exceptions or private credentials. |
 
 ## skills.milestone.process-roadmap.scripts.roadmap — `skills/milestone/process-roadmap/scripts/roadmap.py`
 Components: milestone.preview

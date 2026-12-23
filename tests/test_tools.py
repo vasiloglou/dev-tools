@@ -14397,7 +14397,7 @@ def test_compact_wave_acceptance(tmp_path, side):
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
-def test_isolated_successor_preparation(tmp_path, side):
+def test_isolated_successor_preparation(tmp_path, side, monkeypatch):
     p = ProgressProject(tmp_path, side, "phase")
     p.run("setup", "--base-branch", "main")
     (p.planning / "ROADMAP.md").write_text(ROADMAP)
@@ -14408,8 +14408,10 @@ def test_isolated_successor_preparation(tmp_path, side):
     state = p.planning / "STATE.md"
     state.write_text(state.read_text().replace("phase_status: not_started", "phase_status: plan_approved"))
     commit(p.root)
-    base = git_in(p.root, "rev-parse", "HEAD")
     assert p.run("status", "--brief")["prepare"] == ["02"]
+    state.write_text(state.read_text().replace("phase_status: plan_approved", "phase_status: verified"))
+    commit(p.root)
+    base = git_in(p.root, "rev-parse", "HEAD")
     activate = ("activate", "--phase", "2", "--dec", "DEC-001", "--prepare-from", base)
     p.run(*activate, error="PREPARATION_ONLY")
     git_in(p.root, "worktree", "add", "-qb", "codex/dvt-prepare-02", str(tmp_path / "prep"), base)
@@ -14444,6 +14446,25 @@ def test_isolated_successor_preparation(tmp_path, side):
     ready = p.run("status", "--brief")
     assert ready["prepared_revision"] == git_in(p.root, "rev-parse", "HEAD")
     assert ready["next_step"] == "wait"
+    import runpy
+    from types import SimpleNamespace
+    dispatch = runpy.run_path(str(p.plugin / "skills/process-roadmap/scripts/dispatch.py"))
+    monkeypatch.setenv("DVT_PYTHON", sys.executable)
+    plugin = side + "@" + json.loads((p.plugin / ".claude-plugin/plugin.json").read_text())["version"]
+    pin = ready["prepared_revision"]
+    calls = []
+    def offer(auto=True, expected=pin, done=None):
+        return dispatch["direct_verification"](
+            state.parents[1], "01", SimpleNamespace(poll=lambda: done), plugin=plugin,
+            auto=auto, revision=base, prepared={"02": (p.root, expected)},
+            launch=lambda *args: calls.append(args) or "started")
+    assert offer(auto=False) is None and offer(done=0) is None
+    assert offer(expected=base) is None and not calls
+    assert offer() == "started" and calls == [("02", p.root, pin)]
+    original = test.read_bytes()
+    test.write_bytes(original + b"\n")
+    assert offer() is None and len(calls) == 1
+    test.write_bytes(original)
     p.run("advance", "--to", "implemented", error="PREPARATION_ONLY")
     p.run("wave-start", "02", "1", error="PREPARATION_ONLY")
     p.run("complete", "--phase", "2", error="PREPARATION_ONLY")
