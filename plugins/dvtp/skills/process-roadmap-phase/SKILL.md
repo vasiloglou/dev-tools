@@ -118,6 +118,23 @@ For other opted-in phase starts, inspect the direct request with
 `ontology_admission.py --root . status --kind phase --target NN`.
 
 
+## While checks run
+
+Start long verification and close commands in the background. On entry and
+resume use `status --brief --phase NN --format json`. In a direct automatic
+run, consume `downstream` in order before waiting. These are dependency
+candidates only. Leave supervised launches to the roadmap dispatcher.
+
+With a successful MVP on the pinned commit, an explicit successor grant,
+approved scope and satisfied project gates, start the first independent
+implementation edit now in a private worktree at that commit. Use the
+existing wave plan, coder pool limits and required capture route. When
+direct coding is authorized, the driver can do the edit itself while the
+check runs. Never start a second copy. Otherwise prepare missing inputs
+within authority and recheck on progress. Keep drafts private, revalidate
+inputs and reuse the edit through ordinary admission after close. Never
+advance a successor, bypass a test lock or merge from this overlap.
+
 ## Phase approval
 
 An explicit `auto=true` delegates routine Discuss, Specify (initial test lock),

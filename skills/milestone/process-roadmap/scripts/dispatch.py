@@ -2151,7 +2151,10 @@ def start_downstream(ctx, source, revision, active, notices):
             if phase and (ev.rows[unit]["holds"] != ["dependency"] or not ev.report["live"]["free"]):
                 continue
             notices.add(key)
-            if ctx.host.prepare_draft(deepcopy(source), slug, unit, revision) is not True:
+            ready = ctx.host.prepare_draft(deepcopy(source), slug, unit, revision)
+            if ready == "pending":
+                notices.discard(key)  # Poll existing preparation, without reserving a worker.
+            if ready is not True:
                 continue
             ev = ctx.current(source) if phase else ctx.observe()
             if (slug, unit) not in draft_targets(ctx, ev, source):
@@ -2314,7 +2317,7 @@ def wait_event(ctx, active, notices, waiting):
             if getattr(launch, "missing_since", None) is None:
                 launch.missing_since = now
             progress = dict(stage="unknown", idle_seconds=now - launch.missing_since)
-        paused = progress["stage"] in ("verification", "regression", "review", "dependency", "decision")
+        paused = progress["stage"] in ("verification", "regression", "local-close", "close", "review", "dependency", "decision")
         current = ctx.db.resolve(ticket["ref"], fresh=True) if paused and progress.get("revision") else None
         reason = intervention(progress, current)
         if (not event and not ticket.get("draft") and current and progress.get("revision") == current

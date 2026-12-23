@@ -1300,10 +1300,17 @@ def cmd_status(pl: Planning, args) -> dict:
         "active_step": None if active in (None, "", "null") else active,
         "next_step": NEXT_STEP.get(status, "orient"),
     }
+    scope = requested_phases(pl, state)
+    if scope and selected and nn in scope and not blockers and status in ("implemented", "verified"):
+        # Report dependency edges only. A saved selection never grants edit authority.
+        phases = {p["id"]: p for p in pl.phases()}
+        data["downstream"] = [key for key in scope if key != nn and key not in completed
+                              and phases[key]["status"] != "complete"
+                              and set(phases[key]["depends_on"]).difference(completed) == {nn}]
     if args.brief:
         return data
     if "requested_phases" in state:
-        data["requested_phases"] = requested_phases(pl, state)
+        data["requested_phases"] = scope
     pdir = pl.phase_dir(nn)
     branch = git(pl.root, "rev-parse", "--abbrev-ref", "HEAD")
     porcelain = git(pl.root, "status", "--porcelain")

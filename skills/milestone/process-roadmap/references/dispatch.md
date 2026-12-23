@@ -52,7 +52,7 @@ def phase_child(skill, ticket, host):
   including progress by child tools. For local process handles expose `pid`
   so the dispatcher can observe preparation CPU time. Report
   implementation_seconds and the committed `revision` while waiting in
-  verification, regression, review, dependency or decision. Omit the revision
+  verification, regression, local-close, close, review, dependency or decision. Omit the revision
   when the input is unsuitable for downstream use. Include the existing MVP
   observation as `mvp` with `case`, `expected` and `observed` for that revision.
   Use the locked `mvp_case` or `dvt-mvp` real example. For a count target,
@@ -67,7 +67,9 @@ def phase_child(skill, ticket, host):
   of independent inputs. Use the existing component search or fixture lookup.
   Return promptly. Never reserve, edit or launch on this notification. A
   later concrete revision still requires the normal MVP and capacity checks.
-  Prepare only authorized prerequisites. Return True only when an unused
+  Prepare only authorized prerequisites. Return `"pending"` while setup runs.
+  Repeated calls for that pin must poll the same setup. False declines.
+  Return True only when an unused
   successor checkout, private storage, automatic assignment and budget are
   available. Existing worktrees stay untouched. Use the normal setup and
   launch callbacks with the draft ref and restricted paths. Create the two
