@@ -2,6 +2,9 @@
 without it, and after a file changed in a way that only its content shows."""
 import os
 import shutil
+from unittest.mock import Mock
+
+import pytest
 
 from test_tools import INDEX, catalog, commit, entry, standalone_index as project, tool  # noqa: F401
 
@@ -9,18 +12,17 @@ COMMANDS = (["--check"], ["review"], ["changed", "--base", "main"], ["show", "co
             ["search", "walk", "folder"], ["stats"])
 
 
-def test_workflow_index_uncached(tmp_path, monkeypatch):
-    import importlib.util
-    from test_tools import WORKFLOW_READER, index_fixture, inspect_fixture
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_workflow_index_uncached(tmp_path, monkeypatch, provider):
+    from test_tools import ROOT, alias_reader, index_fixture, inspect_fixture
 
     root, docs, queries = index_fixture(tmp_path)
-    inspect_fixture(root, 0, "verified", queries)
+    script = ROOT / f"plugins/{provider}/skills/components/scripts/components_index.py"
+    inspect_fixture(root, 0, "verified", queries, reader=script)
     proof = docs / "verification.json"
     before = (proof.stat().st_ino, proof.stat().st_mtime_ns, proof.read_bytes())
-    monkeypatch.chdir(root)
-    spec = importlib.util.spec_from_file_location("workflow_reader", WORKFLOW_READER)
-    reader = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(reader)
+    reader = alias_reader(root, monkeypatch, script)
+    monkeypatch.setattr(reader.re, "findall", Mock(wraps=reader.re.findall))
     calls = []
     search = reader.search
 
@@ -30,9 +32,26 @@ def test_workflow_index_uncached(tmp_path, monkeypatch):
         return search(root, query, limit, **options)
 
     monkeypatch.setattr(reader, "search", observe)
-    assert reader.main(["workflow-check", "--workflow", "milestone", "--target", "demo"]) == 0
+    check = ["workflow-check", "--workflow", "milestone", "--target", "demo"]
+    assert reader.main(check) == 0
     assert calls == [("welcome visitor", None, False), ("rotate bitmap", None, False)]
+    # Both probes score the same entry. Split its text only once.
+    splits = [call.args[1] for call in reader.re.findall.call_args_list]
+    assert sum(text.startswith("host.greeting ") for text in splits) == 1
     assert (proof.stat().st_ino, proof.stat().st_mtime_ns, proof.read_bytes()) == before
+
+    source = root / "host/greet.py"
+    stat, original = source.stat(), source.read_bytes()
+    source.write_bytes(original.replace(b"Hello", b"Howdy"))
+    os.utime(source, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    assert (source.stat().st_size, source.stat().st_mtime_ns) == (stat.st_size, stat.st_mtime_ns)
+    assert reader.main(check) == 3
+    source.write_bytes(original)
+    assert reader.main(check) == 0
+    proof.write_bytes(before[2] + b" ")
+    assert reader.main(check) == 3
+    proof.write_bytes(before[2])
+    assert reader.main(check) == 0
 
 
 def kept(project):
