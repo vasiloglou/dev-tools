@@ -12358,6 +12358,41 @@ def test_mvp_roadmap_snapshot_links_and_legacy_layout(roadmap_scan):
         observe(p.root, "HEAD", *args, prototype_base=git_in(p.root, "rev-parse", "HEAD"))
 
 
+def test_wave_accept_registered_phase_switch(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    state = p.planning / "STATE.md"
+    state.write_text(state.read_text().replace("phase/01-scan", "phase/00-previous"))
+    commit(p.root)
+    p.run("branch", "--set", "phase/01-scan")
+    attempt = p.candidate()
+    integration = git_in(p.root, "branch", "--format=%(refname:short)", "--points-at", attempt[-1])
+    p.run("branch", "--register", integration, "--phase", "01")
+    registered = state.read_text()
+    # Refuse before even asking for the locked observation.
+    state.write_text(registered.replace('"phase/01-scan"', '"phase/01-other"'))
+    p.blocked("only phase branch registration", *attempt)
+    state.write_text(registered + "unrelated change\n")
+    p.blocked("only phase branch registration", *attempt)
+    state.write_text(registered)
+    result = p.run(*attempt, "--run-pytest")
+    assert result["candidate"] == git_in(p.root, "rev-parse", "HEAD") == attempt[-1]
+    assert state.read_text() == registered and p.run(*attempt) == result
+    (p.folder / "01-01-SUMMARY.md").write_text("Listing checked.\n")
+    state.write_text(registered + "unrelated change\n")
+    commit(p.root)
+    p.blocked("phase branch moved", *START_FILTER)
+    state.write_text(registered)
+    commit(p.root)
+    assert p.run(*attempt) == result
+    p.run(*p.candidate("2"))
+    (p.folder / "01-02-SUMMARY.md").write_text("Filtering checked.\n")
+    commit(p.root)
+    p.index_scanner("phase")
+    p.run("advance", "--to", "implemented")
+
+
 def test_mvp_roadmap_listing(roadmap_scan):
     p = roadmap_scan
     p.prepare_scan()
