@@ -14,17 +14,16 @@ review, read the supplied PR diff after opening this skill. Use available local
 source to verify findings and cite the affected paths and lines in chat. State
 which PR revision or metadata the supplied evidence cannot establish. This
 route keeps GitHub, independent calls and review records outside the review.
+Separate blockers from proposed follow-up issues in chat.
 
 ## Independent GitHub PR review
 
 An independent review of one pull request, by a reviewer in the other harness,
-kept as a review round: brief, the reviewer's words, findings ledger. Every rule
-for the round lives in process-phase's
-[review helper reference](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md); read it
-before the first command. This skill is the order of the steps and cites the
-rules; it does not restate them. If `.devtools/project.md`
-exists, read it too: a project that names its own review instrument for pull
-requests uses that one instead.
+kept as a review round with the brief, the reviewer's words and the findings ledger.
+Read the [review helper reference](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md)
+before the first command. If `.devtools/project.md`
+exists, read it too. Use the project's chosen PR review instrument if it
+names one.
 
 The helper is `${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/review_tool.py`, run from the root of
 the repository the PR belongs to (it asks `gh` there). Below, `<tool>` is that
@@ -32,6 +31,20 @@ script and `<dir>` is the round's folder, placed where the reference's "One
 round is one folder" says.
 
 ## 1. Write the brief
+
+Check the last completed round first. If it approved the same head and base
+with no outstanding blocker, report that result and skip a new round unless
+there is a reproduced regression or the owner explicitly requests a fresh
+review. For a request to post that review, go directly to section 4.
+
+After resolving merge conflicts on an approved PR, run a
+**focused integration review**. Pin the current head and base in a fresh PR
+brief. Identify the previous head and the conflicts in the question. Compare
+the new head with the previously approved head and the incoming base.
+Ask whether the resolution lost changes from either side, whether
+regenerated files match their sources and whether affected behavior regressed.
+Keep the full PR diff available. Review any new product changes on their own
+merits. Leave unchanged, approved work settled.
 
 ```bash
 ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --question "<the question>"
@@ -93,14 +106,31 @@ findings ledger" has the columns).
   `completeness`, by the table in
   `${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-convergence.md`, "Relevance is not
   severity".
-- **The PR's code is not yours to change** unless the owner asks. A finding the
-  PR's author still has to repair stays `open`. A repaired head is new bytes: it
-  is unreviewed until a second round (a second folder) reads it, and `status`
-  says so.
+- Change the PR's code only when the owner asks.
 - A review with no findings gets the reference's `No findings.` line.
 
-Then report to the owner: the verdict line, each finding with its class and
-whether it reproduced, and what the reviewer said it could not check.
+### When to stop
+
+- **Blocking.** A reproduced blocker requires a revision, even if the reviewer
+  returned `APPROVE`. Keep it `open` until repaired. Record the repair commit
+  and regression test. The new head remains unreviewed until a fresh authorized
+  round checks the repair and its effects. Respect the project's review budget.
+  If the budget runs out, report the unresolved blocker to the owner.
+- **Hardening and completeness.** Track confirmed findings in follow-up issues.
+  Group related findings and reuse existing issues. Include the finding IDs,
+  reproduction and expected result. File a new issue only with owner approval.
+  Link the issue in `Notes` and mark the finding `deferred`.
+  Until there is a target, keep it `open` and show the proposed issue to the
+  owner. These findings alone require no PR revision or further review round.
+- **Approval.** With `APPROVE` and no outstanding blocker, end the review.
+  Reopen settled work only for a reproduced regression. Record what worked
+  before, what fails now and the input that demonstrates the difference.
+  Preserve a `CHANGES_REQUESTED` verdict even if triage finds only follow-ups.
+  Report the disagreement to the owner without launching another round.
+
+Report the exact verdict, each finding's class, reproduction result and
+disposition, any follow-up issues and what the reviewer could not check.
+Keep required checks, panel rules and owner approvals in force.
 
 ## 4. Show the comment; post only on approval
 
