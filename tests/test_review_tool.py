@@ -1710,41 +1710,58 @@ def test_packet_pr_brief_remains_bound_after_reported_head_is_fetched(project, m
     assert "hunter2" not in tool.bound_packet(project, round_dir, brief)
 
 
+def panel_adapter(panel, pin):
+    """Install one offline seat."""
+    module, settings, seen, unavailable, corrupt = panel
+
+    def project(payload, recipient):
+        return module["PanelProjection"](payload, pin.endpoint, pin.backend, pin.model,
+                                        recipient.native_effort, pin.policy_digest)
+
+    def send(projection, timeout):
+        seen.append((pin.seat, projection))
+        result = module["PanelResponse"]("completed", pin.model, pin.backend, projection.effort,
+                                         pin.policy_digest, module["panel_digest"](projection.payload),
+                                         "Fixture review\nVERDICT: READY")
+        return result._replace(**corrupt.get(pin.seat, {}))
+
+    settings["pins"][pin.seat] = pin
+    settings["transports"][pin.seat] = module["PanelTransport"](pin.digest(), lambda: pin.seat not in unavailable,
+                                                                project, send)
+
+
+def cli_panel(panel):
+    """Pin a coding assistant for each seat whose default route is a chat API."""
+    module, settings, *_ = panel
+    for seat, driver, model in (("glm", "codex", "gpt-6.2-sol"), ("qwen", "claude", "claude-sonnet-5-5"),
+                                ("deepseek", "kimi", "k3.1-fixture")):
+        panel_adapter(panel, settings["pins"][seat]._replace(
+            transport="cli", cli_driver=driver, endpoint=module["PANEL_ENDPOINTS"][driver], backend=None, model=model))
+
+
 @pytest.fixture
 def panel(tmp_path):
+    return open_panel(tmp_path, ROOT / "skills/milestone/process-phase/scripts/review_tool.py")
+
+
+def open_panel(tmp_path, script):
     import runpy
 
-    module = runpy.run_path(str(ROOT / "skills/milestone/process-phase/scripts/review_tool.py"))
+    module = runpy.run_path(str(script))
     database = tmp_path / "coordinator"
     witness = tmp_path / "witness"
     database.mkdir()
     witness.mkdir()
     coordinator = module["PanelCoordinator"](database / "state.db", witness / "head", "fixture")
     coordinator.initialize(owner_ruling="fixture owner initialization")
-    pins, adapters, seen, unavailable, corrupt = {}, {}, [], set(), {}
+    panel = module, {"coordinator": coordinator, "pins": {}, "transports": {}}, [], set(), {}
     for name in module["PANEL_SEATS"]:
         transport = "api" if name in module["API_ROUTES"] else "cli"
         backend = "provider" if name in ("qwen", "deepseek") else None
         model = module["MODELS"].get(name, name + "-fixture")
-        pin = module["RoutePin"](name, transport, module["PANEL_ENDPOINTS"][name], backend,
-                                model, "fixture", "1.0", "a" * 64, "b" * 64, "c" * 64, 20_000)
-        pins[name] = pin
-
-        def project(payload, recipient, pin=pin):
-            return module["PanelProjection"](payload, pin.endpoint, pin.backend, pin.model,
-                                            recipient.native_effort, pin.policy_digest)
-
-        def send(projection, timeout, pin=pin):
-            seen.append((pin.seat, projection))
-            result = module["PanelResponse"]("completed", pin.model, pin.backend, projection.effort,
-                                             pin.policy_digest, module["panel_digest"](projection.payload),
-                                             "Fixture review\nVERDICT: READY")
-            return result._replace(**corrupt.get(pin.seat, {}))
-
-        adapters[name] = module["PanelTransport"](pin.digest(), lambda name=name: name not in unavailable,
-                                                 project, send)
-
-    return module, {"coordinator": coordinator, "pins": pins, "transports": adapters}, seen, unavailable, corrupt
+        panel_adapter(panel, module["RoutePin"](name, transport, module["PANEL_ENDPOINTS"][name], backend,
+                                                model, "fixture", "1.0", "a" * 64, "b" * 64, "c" * 64, 20_000))
+    return panel
 
 
 def test_agy_panel(panel, tmp_path):
@@ -2112,8 +2129,10 @@ def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel", **
     return packet, grant, document
 
 
-def activate_panel_fixture(panel, enlarged=False):
+def activate_panel_fixture(panel, enlarged=False, api=False):
     m, settings, *_ = panel
+    if not api:
+        cli_panel(panel)
     accept_panel(panel)
     verification = {}
     for profile in m["PANEL_PROFILES"]:
@@ -2128,6 +2147,122 @@ def activate_panel_fixture(panel, enlarged=False):
             for seat in state["seats"].values():
                 for record in seat["pins"][seat["selected"]].values():
                     record["capacity"] = 10_000
+
+
+PANEL_INSTALLED = [ROOT / "plugins" / plugin / "skills/process-phase/scripts/review_tool.py"
+                   for plugin in ("dvtp", "dvtm")]
+PANEL_CHAT_SEATS = {"glm", "qwen", "deepseek"}
+
+
+@pytest.mark.parametrize("script", PANEL_INSTALLED, ids=["dvtp", "dvtm"])
+@pytest.mark.parametrize(("case", "change", "reason"), [
+    ("matrix", {}, None),
+    ("model", {"model": "gpt-other"}, "identity_unverified"),
+    ("packet", {"packet_sha256": "0" * 64}, "evidence_missing"),
+    ("authorization", {"status": "authentication_failed"}, "authentication_failed"),
+    ("tool", {"tool_requested": True}, "boundary_violation"),
+])
+def test_panel_harness_routes(tmp_path, script, case, change, reason):
+    panel = m, settings, seen, _, corrupt = open_panel(tmp_path, script)
+    if case == "matrix":
+        for profile in m["PANEL_PROFILES"]:
+            for seat, pin in settings["pins"].items():
+                scratch = tmp_path / (profile + seat)
+                scratch.mkdir(mode=0o700)
+                route = m["panel_route"](pin, profile)
+                if seat in PANEL_CHAT_SEATS:
+                    assert route == {"seat": seat, "model": m["MODELS"][seat], "refusal": "raw_chat_route"}
+                    with pytest.raises(m["PanelRefusal"], match="raw_chat_route"):
+                        m["panel_cli_recipe"](pin, profile, scratch)
+                else:
+                    effort = "medium" if profile == "light" and seat in ("codex", "claude") else "high"
+                    assert route == {"seat": seat, "model": pin.model, "effort": effort, "harness": seat,
+                                     "harness_version": "1.0", "billing": "fixture"}
+                    assert m["panel_cli_recipe"](pin, profile, scratch)[0]
+
+        # Accepted API pins stop a project panel before any launch.
+        activate_panel_fixture(panel, enlarged=True, api=True)
+        seen.clear()
+        packet, grant, _ = project_panel_fixture(panel, tmp_path, "chat")
+        ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+        assert not ready.admissions and not seen
+        assert {out.reviewer: out.reason for out in ready.outcomes} == {
+            seat: "raw_chat_route" if seat in PANEL_CHAT_SEATS else "round_preflight_failed"
+            for seat in m["PANEL_SEATS"]}
+        report = m["current_panel_report"](settings["coordinator"], "chat")
+        summary = m["panel_synthesis"](report, [])
+        assert not summary["quorum_met"] and summary["completed"] == summary["transport_successes"] == 0
+        assert set(summary["outcomes"].values()) == {"refused"} and summary["roster"] == 7
+        assert set(summary["actions"]) == PANEL_CHAT_SEATS and "coding assistant" in summary["actions"]["glm"]
+        cli_panel(panel)
+        for seat in PANEL_CHAT_SEATS:
+            assert "refusal" not in m["panel_route"](settings["pins"][seat], "full")
+        return
+
+    activate_panel_fixture(panel, enlarged=True)
+    seen.clear()
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, case)
+    ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    with settings["coordinator"].transaction(read_only=True) as state:
+        routes = state["rounds"][case]["routes"]
+    assert routes["glm"] == {"seat": "glm", "model": "gpt-6.2-sol", "effort": "high", "harness": "codex",
+                             "harness_version": "1.0", "billing": "fixture"}
+    corrupt["glm"] = change
+    admission, = (row for row in ready.admissions if row.recipient.seat == "glm")
+    outcome = m["review_frozen_packet"](packet, admission=admission, timeout_seconds=1)
+    assert outcome.status != "completed" and outcome.reason == reason and len(seen) == 1
+    summary = m["panel_synthesis"](m["finalize_panel_round"](settings["coordinator"], case, recover=True), [])
+    assert summary["routes"] == routes and summary["completed"] == 0 and not summary["quorum_met"]
+
+
+def test_panel_harness_controls(panel, tmp_path, monkeypatch):
+    m, settings, seen, *_ = panel
+    pin = settings["pins"]["codex"]
+    rule, eligible = m["PANEL_HARNESS_RULE"], m["panel_harness_eligible"]
+    model = json.loads((ROOT / ".planning/milestones/reliable-delivery/notes/phase-4-model/model.orm.yaml").read_text())
+    operation, = model["operations"]
+    assert operation["id"] == "panel_harness_eligible"
+    assert rule == {group["id"]: {fact["bind"]["signal"]: fact["bind"]["reading"] for fact in group["require"]}
+                    for group in operation["preconditions"]}
+
+    glm = settings["pins"]["glm"]
+    cases = [("assistant", glm._replace(cli_driver="codex", model="gpt-6.2-sol"), "raw_chat_route")]
+    cases += [("model", pin._replace(model=name), "model_incompatible")
+              for name in ("glm-5.4", "gemini-4-neon-high", "claude-sonnet-5-5", "gpt", "my-gpt-6", "GPT-6", " gpt-6")]
+    cases += [("model", settings["pins"]["claude"]._replace(model="gpt-6.2-sol"), "model_incompatible"),
+              ("model", settings["pins"]["kimi"]._replace(model="qwen/k3"), "model_incompatible")]
+    cases += [("evidence", pin._replace(client_version=value), "route_evidence_missing")
+              for value in ("", "unknown", "latest")]
+    cases += [("evidence", pin._replace(**{field: value}), "route_evidence_missing")
+              for field in ("adapter_digest", "launcher_digest", "policy_digest") for value in ("", "A" * 64)]
+    for group, changed, reason in cases:
+        assert eligible(changed, "full") == reason, changed
+        with pytest.raises(m["PanelRefusal"], match=reason):
+            m["panel_cli_recipe"](changed, "full", tmp_path)
+        with monkeypatch.context() as bypass:
+            bypass.setitem(rule, group, {})
+            assert eligible(changed, "full") == ""
+    assert eligible(pin, "full") == eligible(pin, "light") == ""
+    with monkeypatch.context() as uncapped:
+        uncapped.setattr(m["RoutePin"], "effort", lambda self, profile: "max")
+        assert eligible(pin, "full") == "route_evidence_missing"
+    with monkeypatch.context() as stricter:
+        stricter.setitem(rule, "evidence", {**rule["evidence"], "effort": "none"})
+        assert eligible(pin, "full") == "route_evidence_missing"
+
+    # The consumer follows the same table, for a panel and for a single-reviewer exception.
+    activate_panel_fixture(panel, enlarged=True)
+    seen.clear()
+    for number, purpose in enumerate(("project_panel", "single_reviewer_exception")):
+        for bypassed in (False, True):
+            packet, grant, _ = project_panel_fixture(panel, tmp_path, f"consumer-{number}-{bypassed}", purpose)
+            with monkeypatch.context() as change:
+                change.setitem(rule, "assistant", {} if bypassed else {"harness": "none"})
+                ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+            assert bool(ready.admissions) == bypassed
+            if not bypassed:
+                assert {out.reason for out in ready.outcomes} == {"raw_chat_route"}
+    assert not seen
 
 
 @pytest.mark.parametrize("case", ["replace", "cost", "attempts", "auth", "gate", "verdict", "enough"])

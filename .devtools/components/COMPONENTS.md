@@ -1107,7 +1107,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, milestone.grants, milestone.intake, phase.state, plugins.parity
 - tests: tests/test_review_tool.py, tests/test_milestone_actions.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
-- reread: 2026-12-18. Keep the plan checks in status for a moved marker-selected draft (issue 228).
+- reread: 2026-12-23. A project panel seat needs a coding assistant with a recorded version, read-only isolation and capped effort. panel_harness_eligible refuses direct chat APIs, unserved models and missing evidence before launch. panel_route records the seat, model, effort, harness, version and billing. Single reviews keep their API routes (issue 277).
 
 ## The phase workflow
 
