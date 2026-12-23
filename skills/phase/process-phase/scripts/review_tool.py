@@ -1750,7 +1750,9 @@ PANEL_ENDPOINTS = {
     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
 }
 # Model families each coding assistant's own provider serves. An unknown family is refused.
-PANEL_FAMILIES = {"codex": r"(?:gpt|codex)-", "claude": r"claude-", "kimi": r"(?:kimi-|k[0-9])", "agy": r"gemini-"}
+PANEL_FAMILIES = {name: prefix + r"[0-9a-z][0-9a-z.-]*" for name, prefix in {
+    "codex": "(?:gpt|codex)-", "claude": "claude-", "kimi": "(?:kimi-|k(?=[1-9]))", "agy": "gemini-"}.items()}
+PANEL_ENFORCED = ("project_panel", "single_reviewer_exception")
 # Generated from the panel_harness_eligible model. Groups are checked in this order.
 PANEL_HARNESS_RULE = {
     "assistant": {"harness": "coding_assistant"},
@@ -1984,13 +1986,16 @@ class RoutePin(NamedTuple):
 
 def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
     """Name why a seat has no verified coding assistant, or return nothing when it has one."""
+    def matches(pattern: str, value: str) -> bool:
+        return isinstance(value, str) and re.fullmatch(pattern, value) is not None
+
     driver = pin.driver()
     digests = (pin.adapter_digest, pin.launcher_digest, pin.policy_digest)
     facts = {
         "harness": "coding_assistant" if pin.transport == "cli" and driver in PANEL_CLI_DRIVERS else "chat_api",
-        "model": "served" if re.match(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
-        "version": "recorded" if re.search(r"[0-9]+\.[0-9]+", pin.client_version) else "missing",
-        "isolation": "read_only" if all(re.fullmatch(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
+        "model": "served" if matches(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
+        "version": "recorded" if matches(r"[0-9]+(?:\.[0-9]+)+(?:[-+][0-9A-Za-z.-]+)?", pin.client_version) else "missing",
+        "isolation": "read_only" if all(matches(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
         "effort": "capped" if pin.effort(profile) in ("medium", "high") else "uncapped",
     }
     for group, required in PANEL_HARNESS_RULE.items():
@@ -1999,13 +2004,13 @@ def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
     return ""
 
 
-def panel_route(pin: RoutePin, profile: str) -> dict:
+def panel_route(pin: RoutePin, profile: str, purpose: str = "project_panel") -> dict:
     """Record who answers for a seat, separately from the seat's name."""
-    refusal = panel_harness_eligible(pin, profile)
+    refusal = panel_harness_eligible(pin, profile) if purpose in PANEL_ENFORCED else ""
     if refusal:
         return {"seat": pin.seat, "model": pin.model, "refusal": refusal}
-    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile), "harness": pin.driver(),
-            "harness_version": pin.client_version, "billing": pin.credential_mode}
+    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile),
+            "harness": pin.driver() if pin.transport == "cli" else "chat_api", "harness_version": pin.client_version, "billing": pin.credential_mode}
 
 
 class PanelRecipient(NamedTuple):
@@ -2309,8 +2314,7 @@ def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipi
 def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
                 qualification: QualificationAuthorization | None = None) -> None:
     grant, recipient, pin = admission.grant, admission.recipient, admission.pin
-    refusal = (panel_harness_eligible(pin, grant.profile)
-               if grant.purpose in ("project_panel", "single_reviewer_exception") else "")
+    refusal = panel_harness_eligible(pin, grant.profile) if grant.purpose in PANEL_ENFORCED else ""
     if refusal:
         raise PanelRefusal(refusal, recipient.seat)
     seat = state["seats"][recipient.seat]
@@ -2378,7 +2382,7 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
                   "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
                   "inventory": json.loads(packet.inventory),
                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
-                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile)
+                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile, grant.purpose)
                              for seat in seats if settings["pins"].get(seat)},
                   "eligibility": "pending", "qualification": {}}
         if budget:

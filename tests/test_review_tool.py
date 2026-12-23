@@ -2106,7 +2106,7 @@ def test_panel_cli_recipes_cap_effort_and_disable_tool_configuration(panel, tmp_
             assert full_config["thinking"]["effort"] == "high"
 
 
-def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel", **approval):
+def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel", profile="full", **approval):
     m, settings, *_ = panel
     root = (tmp_path / "project" / round_id).resolve()
     root.mkdir(parents=True)
@@ -2116,15 +2116,15 @@ def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel", **
     document.write_text("Frozen project document")
     brief = {"subject": "spec", "question": "Review the frozen document.", "claims": [], "pr": None,
              "base": None, "head": "", "dirty": False, "files": [{"path": "spec.md", "sha256": m["sha256"](document)}],
-             "notes": [], "deleted": [], "left_out": [], "panel_profile": "full",
+             "notes": [], "deleted": [], "left_out": [], "panel_profile": profile,
              "answer_contract": {"form": "text_final_verdict", "allowed_verdicts": ["READY", "REVISE"]}}
     (round_dir / "BRIEF.md").write_text(m["brief_text"](root, round_dir, brief))
     packet = m["freeze_panel_packet"](root, round_dir, brief)
     seats = m["PANEL_SEATS"] if purpose == "project_panel" else ("codex",)
     with settings["coordinator"].transaction() as state:
-        recipients = tuple(m["panel_recipient"](settings["pins"][seat], state["seats"][seat]["generation"], "full")
+        recipients = tuple(m["panel_recipient"](settings["pins"][seat], state["seats"][seat]["generation"], profile)
                            for seat in seats)
-    grant = m["PanelAuthorization"](round_id, purpose, packet.sha256, "full", recipients, "codex")
+    grant = m["PanelAuthorization"](round_id, purpose, packet.sha256, profile, recipients, "codex")
     settings["coordinator"].authorize(grant, owner_ruling="fixture project authorization", **approval)
     return packet, grant, document
 
@@ -2155,14 +2155,15 @@ PANEL_CHAT_SEATS = {"glm", "qwen", "deepseek"}
 
 
 @pytest.mark.parametrize("script", PANEL_INSTALLED, ids=["dvtp", "dvtm"])
-@pytest.mark.parametrize(("case", "change", "reason"), [
-    ("matrix", {}, None),
+@pytest.mark.parametrize(("case", "change", "reason", "profile"), [("matrix", {}, None, "full")] + [
+    (*row, profile) for profile in ("light", "full") for row in (
     ("model", {"model": "gpt-other"}, "identity_unverified"),
     ("packet", {"packet_sha256": "0" * 64}, "evidence_missing"),
     ("authorization", {"status": "authentication_failed"}, "authentication_failed"),
     ("tool", {"tool_requested": True}, "boundary_violation"),
+    )
 ])
-def test_panel_harness_routes(tmp_path, script, case, change, reason):
+def test_panel_harness_routes(tmp_path, script, case, change, reason, profile):
     panel = m, settings, seen, _, corrupt = open_panel(tmp_path, script)
     if case == "matrix":
         for profile in m["PANEL_PROFILES"]:
@@ -2182,18 +2183,29 @@ def test_panel_harness_routes(tmp_path, script, case, change, reason):
 
         # Accepted API pins stop a project panel before any launch.
         activate_panel_fixture(panel, enlarged=True, api=True)
+        # Qualification and verification do launch these pins, and record the API that answered.
+        for prefix in ("qual-", "verify-"):
+            for profile in m["PANEL_PROFILES"]:
+                with settings["coordinator"].transaction(read_only=True) as state:
+                    round_ = state["rounds"][prefix + profile]
+                assert round_["attempts"]["glm"]["status"] == "completed"
+                assert round_["routes"]["glm"] == {
+                    "seat": "glm", "model": m["MODELS"]["glm"], "effort": "high", "harness": "chat_api",
+                    "harness_version": "1.0", "billing": "fixture"}
         seen.clear()
-        packet, grant, _ = project_panel_fixture(panel, tmp_path, "chat")
-        ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
-        assert not ready.admissions and not seen
-        assert {out.reviewer: out.reason for out in ready.outcomes} == {
-            seat: "raw_chat_route" if seat in PANEL_CHAT_SEATS else "round_preflight_failed"
-            for seat in m["PANEL_SEATS"]}
-        report = m["current_panel_report"](settings["coordinator"], "chat")
-        summary = m["panel_synthesis"](report, [])
-        assert not summary["quorum_met"] and summary["completed"] == summary["transport_successes"] == 0
-        assert set(summary["outcomes"].values()) == {"refused"} and summary["roster"] == 7
-        assert set(summary["actions"]) == PANEL_CHAT_SEATS and "coding assistant" in summary["actions"]["glm"]
+        for profile in m["PANEL_PROFILES"]:
+            packet, grant, _ = project_panel_fixture(panel, tmp_path, "chat-" + profile, profile=profile)
+            ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+            assert not ready.admissions and not seen
+            assert {out.reviewer: out.reason for out in ready.outcomes} == {
+                seat: "raw_chat_route" if seat in PANEL_CHAT_SEATS else "round_preflight_failed"
+                for seat in m["PANEL_SEATS"]}
+            report = m["current_panel_report"](settings["coordinator"], "chat-" + profile)
+            summary = m["panel_synthesis"](report, [])
+            assert summary["routes"]["glm"]["refusal"] == "raw_chat_route"
+            assert not summary["quorum_met"] and summary["completed"] == summary["transport_successes"] == 0
+            assert set(summary["outcomes"].values()) == {"refused"} and summary["roster"] == 7
+            assert set(summary["actions"]) == PANEL_CHAT_SEATS and "coding assistant" in summary["actions"]["glm"]
         cli_panel(panel)
         for seat in PANEL_CHAT_SEATS:
             assert "refusal" not in m["panel_route"](settings["pins"][seat], "full")
@@ -2201,11 +2213,12 @@ def test_panel_harness_routes(tmp_path, script, case, change, reason):
 
     activate_panel_fixture(panel, enlarged=True)
     seen.clear()
-    packet, grant, _ = project_panel_fixture(panel, tmp_path, case)
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, case, profile=profile)
     ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
     with settings["coordinator"].transaction(read_only=True) as state:
         routes = state["rounds"][case]["routes"]
-    assert routes["glm"] == {"seat": "glm", "model": "gpt-6.2-sol", "effort": "high", "harness": "codex",
+    assert routes["glm"] == {"seat": "glm", "model": "gpt-6.2-sol",
+                             "effort": "medium" if profile == "light" else "high", "harness": "codex",
                              "harness_version": "1.0", "billing": "fixture"}
     corrupt["glm"] = change
     admission, = (row for row in ready.admissions if row.recipient.seat == "glm")
@@ -2228,24 +2241,34 @@ def test_panel_harness_controls(panel, tmp_path, monkeypatch):
     glm = settings["pins"]["glm"]
     cases = [("assistant", glm._replace(cli_driver="codex", model="gpt-6.2-sol"), "raw_chat_route")]
     cases += [("model", pin._replace(model=name), "model_incompatible")
-              for name in ("glm-5.4", "gemini-4-neon-high", "claude-sonnet-5-5", "gpt", "my-gpt-6", "GPT-6", " gpt-6")]
+              for name in ("glm-5.4", "gemini-4-neon-high", "claude-sonnet-5-5", "gpt", "my-gpt-6", "GPT-6", " gpt-6",
+                           "gpt-", "gpt-5/glm-5", "gpt-5\nglm-5", "gpt-5 ", "gpt-5\n", None)]
+    cases += [("model", settings["pins"][seat]._replace(model=name), "model_incompatible")
+              for seat, name in (("claude", "claude-"), ("agy", "gemini-"), ("agy", "claude-sonnet-5-5"),
+                                 ("kimi", "kimi-"), ("kimi", "k0"), ("kimi", "k3/qwen"))]
+    cases += [("assistant", pin._replace(cli_driver="gemini"), "raw_chat_route")]
     cases += [("model", settings["pins"]["claude"]._replace(model="gpt-6.2-sol"), "model_incompatible"),
               ("model", settings["pins"]["kimi"]._replace(model="qwen/k3"), "model_incompatible")]
     cases += [("evidence", pin._replace(client_version=value), "route_evidence_missing")
-              for value in ("", "unknown", "latest")]
+              for value in ("", "unknown", "latest", "unknown (0.0)", "latest 1.0\ninjected", "1.0\n", "1", None)]
     cases += [("evidence", pin._replace(**{field: value}), "route_evidence_missing")
-              for field in ("adapter_digest", "launcher_digest", "policy_digest") for value in ("", "A" * 64)]
+              for field in ("adapter_digest", "launcher_digest", "policy_digest") for value in ("", "A" * 64, None)]
     for group, changed, reason in cases:
         assert eligible(changed, "full") == reason, changed
         with pytest.raises(m["PanelRefusal"], match=reason):
             m["panel_cli_recipe"](changed, "full", tmp_path)
         with monkeypatch.context() as bypass:
             bypass.setitem(rule, group, {})
-            assert eligible(changed, "full") == ""
+            # A driver outside the list serves no known model either.
+            assert eligible(changed, "full") == ("model_incompatible" if changed.cli_driver == "gemini" else "")
     assert eligible(pin, "full") == eligible(pin, "light") == ""
     with monkeypatch.context() as uncapped:
         uncapped.setattr(m["RoutePin"], "effort", lambda self, profile: "max")
         assert eligible(pin, "full") == "route_evidence_missing"
+        uncapped.setitem(rule, "evidence", {})
+        assert eligible(pin, "full") == ""
+    for version in ("2.1.355", "0.140.0-alpha.3", "1.0"):
+        assert eligible(pin._replace(client_version=version), "full") == ""
     with monkeypatch.context() as stricter:
         stricter.setitem(rule, "evidence", {**rule["evidence"], "effort": "none"})
         assert eligible(pin, "full") == "route_evidence_missing"

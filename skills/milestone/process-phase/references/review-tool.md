@@ -51,10 +51,12 @@ pin = old._replace(transport="cli", cli_driver="codex", backend=None,
                    client_version=installed_version)
 ```
 
-Set the adapter, launcher and policy digests for the new CLI too. The round's
+Set the credential mode and the adapter, launcher and policy digests for the new
+CLI too. Give the plain version number, such as `2.1.355`. The round's
 `routes` and the synthesis then show the seat, the harness and the model
 that answered. Single reviews with `run --reviewer glm`, `qwen` or `deepseek`
-keep their API route.
+keep their API route. Qualification and verification rounds can still use one,
+and their routes show `chat_api` as the harness.
 
 Set `panel_minimum` to require 3 to 7 distinct valid reviewers (default 3).
 For a higher minimum or reserve seats, the trusted runner supplies the budget
