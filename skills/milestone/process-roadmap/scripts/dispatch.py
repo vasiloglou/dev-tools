@@ -2139,7 +2139,7 @@ def start_downstream(ctx, source, revision, active, notices):
         verified_refs(ctx, source, ev)
     for slug, unit in list(draft_targets(ctx, ev, source)):
         key = (slug, unit)
-        if key in notices or len(active) >= ctx.grant["workers"]:
+        if key in notices or (*key, revision) in notices or len(active) >= ctx.grant["workers"]:
             continue
         try:
             with ctx.locked() as book:
@@ -2152,8 +2152,10 @@ def start_downstream(ctx, source, revision, active, notices):
                 continue
             notices.add(key)
             ready = ctx.host.prepare_draft(deepcopy(source), slug, unit, revision)
-            if ready == "pending":
-                notices.discard(key)  # Poll existing preparation, without reserving a worker.
+            if ready == "pending" or ready is False:
+                notices.discard(key)
+                if ready is False:
+                    notices.add((*key, revision))  # Declined this pin. A new MVP may supply missing inputs.
             if ready is not True:
                 continue
             ev = ctx.current(source) if phase else ctx.observe()

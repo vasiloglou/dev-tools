@@ -1273,6 +1273,18 @@ def _usage_status(pl, nn):
                 verification="unverified", action=actions[policy])
 
 
+def successor_hints(pl, nn, status, scope, completed):
+    """Selected dependency edges only. Never grant edit authority."""
+    if not scope or nn not in scope or status not in ("plan_approved", "implemented", "verified"):
+        return {}
+    phases = {p["id"]: p for p in pl.phases()}
+    field = "prepare" if status == "plan_approved" else "downstream"
+    return {field: [key for key in scope if key != nn and key not in completed
+                    and phases[key]["status"] != "complete"
+                    and (field != "prepare" or phases[key]["status"] == "not_started")
+                    and set(phases[key]["depends_on"]).difference(completed) == {nn}]}
+
+
 def cmd_status(pl: Planning, args) -> dict:
     if getattr(args, "planning", False):
         return planning_status(pl, args)
@@ -1309,14 +1321,8 @@ def cmd_status(pl: Planning, args) -> dict:
             data["next_step"] = "wait"
             if git(pl.root, "status", "--porcelain") == "" and not check_testlock(pl, nn):
                 data["prepared_revision"] = dedup_revision(pl.root)
-    elif scope and selected and nn in scope and not blockers and status in ("plan_approved", "implemented", "verified"):
-        # Report dependency edges only. A saved selection never grants edit authority.
-        phases = {p["id"]: p for p in pl.phases()}
-        field = "prepare" if status == "plan_approved" else "downstream"
-        data[field] = [key for key in scope if key != nn and key not in completed
-                       and phases[key]["status"] != "complete"
-                       and (field != "prepare" or phases[key]["status"] == "not_started")
-                       and set(phases[key]["depends_on"]).difference(completed) == {nn}]
+    elif selected and not blockers:
+        data.update(successor_hints(pl, nn, status, scope, completed))
     if args.brief:
         return data
     if "requested_phases" in state:
@@ -8149,6 +8155,8 @@ def advance_locked(pl: Planning, args) -> dict:
         warnings.append("ROADMAP.md has no Status line for phase %s" % nn)
     result = {"phase": nn, "from": current, "to": target, "active_step": NEXT_STEP[target],
               "warnings": warnings, "override": override, "readiness": readiness, "hook_exception": exception}
+    if scope and not waiting and not state.get("preparation_base") and state.get("blocked_on") in (None, "", "null"):
+        result.update(successor_hints(pl, nn, target, scope["requested_phases"].split(","), completed))
     if moved_override:  # only a waived branch movement adds the key; other outputs keep their shape
         result["moved_override"] = moved_override
     return result
@@ -8532,6 +8540,10 @@ def roadmap_verification(pl, nn, state, args, *, replay=False):
     selection = pl.root / path
     history = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", ":(literal)" + path)
     if not selection.exists() and not selection.is_symlink() and not history:
+        folder = pl.phase_dir(nn)
+        context = folder and folder / f"{nn}-CONTEXT.md"
+        if context and context.is_file() and _declaration_lines(context.read_bytes(), "dvt-handoff"):
+            raise ToolError("VERIFICATION_REQUIRED", "bind the driver handoff check to the approved phase selection")
         if getattr(args, "usage_stdin", False):
             raise ToolError("VERIFICATION_REQUIRED", "private input needs an approved verification contract")
         return None

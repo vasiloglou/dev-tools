@@ -137,6 +137,42 @@ unverified and arrange capture. Use a fresh launcher-supplied turn value at each
 covers that driver turn. Desktop hook delivery and whole-phase totals need
 independent evidence.
 
+## Driver handoff
+
+Apply this check when a change affects how the driving agent starts, observes
+or resumes a public pipeline. Skip unrelated changes. At planning time bind
+the existing focused requirement in the phase context or milestone spec.
+If adding a requirement, use the reserved name `driver-handoff`.
+Use the approved command that exercises the public entry, with the project's
+normal deadline. For example,
+
+```text
+dvt-handoff {"requirement":"driver","entry":"job run","mode":"default","timeout_ms":3000,"recovery":true}
+```
+
+Use `default` only when the feature runs with ordinary options. For `opt-in`
+include the enabling option in the entry and report `"default_unchanged":true`
+only after checking the ordinary invocation separately.
+For `offline-only` limit the claim to the fixture path. Set recovery false
+only if there is no resumable work. Use the ordinary verification selection
+and its existing gate output. No separate report or repeated run is needed.
+
+Exercise the actual command with external services replaced by offline fakes.
+Check that the feature ran, the envelope succeeded and the inner run completed.
+Withhold the decision after a completed unit. Enforce the timeout outside the
+command. Inspect the saved work, recovery reference, dependent calls, retry
+counts, spending and deployment calls. Fail on timeout, missing observations
+or conflicting statuses. Include other affected failures in the same check.
+Normalize the observed public fields in one line of the gate output, for example
+
+```text
+handoff-result {"entry":"job run","mode":"default","offline":true,"control":{"ok":true,"status":"complete","exercised":true},"unanswered":{"ok":false,"status":"blocked","elapsed_ms":42,"reason":"approval missing","next":"resume with a decision","recovery":"run-7","preserved":true,"dependent_started":false,"retried":false,"spent":false,"redeployed":false}}
+```
+
+Keep the original command and current output. A passing test process may
+observe an expected refusal. A successful outer envelope alone never proves
+that the requested work finished.
+
 ## Installed selection
 
 An explicit owner decision can require stronger completion evidence.

@@ -102,6 +102,13 @@ before starting.
 
 ### Verified completion in an installed plugin
 
+For changes to public pipeline behavior, require the driver handoff check in
+the approved phase spec and verification requirements. Follow
+`${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/verify.md` under Driver handoff.
+Check changes to defaults, decision waits, recovery, dependent work and
+external effects. Block completion on missing or failed coverage even if
+reachability succeeds. Reuse existing focused results.
+
 The earlier checkpoint proved approval and progress but could reach a record
 without checking the final review or observed driver turn. New native starts
 require version 2. Keep version 1 checkpoints and records on their original
