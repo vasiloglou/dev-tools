@@ -508,47 +508,48 @@ Resolve project choices against one explicitly selected release. Only apply writ
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Refusal` | class(ValueError) | 46 | Only fixed diagnostics may reach the terminal. |
-| `require(ok, message)` | function | 50 | (no docstring) |
-| `fingerprint(data)` | function | 55 | (no docstring) |
-| `encoded(value)` | function | 59 | (no docstring) |
-| `read_json(data, error)` | function | 63 | (no docstring) |
-| `reject_constant(_)` | function | 72 | (no docstring) |
-| `version(text)` | function | 76 | (no docstring) |
-| `canonical_day(value)` | function | 81 | (no docstring) |
-| `positive(value)` | function | 87 | (no docstring) |
-| `scoped(item)` | function | 91 | (no docstring) |
-| `validate(data, *, proposal_for)` | function | 96 | Validate the whole file before selecting a scope, even for a disabled client. |
-| `path_at(root, name, *, directory, optional)` | function | 131 | (no docstring) |
-| `absolute(path, *, directory)` | function | 138 | (no docstring) |
-| `public(name, *, skills)` | function | 146 | (no docstring) |
-| `load_inventory(release)` | function | 156 | (no docstring) |
-| `release_identity(release)` | function | 177 | (no docstring) |
-| `dependencies(inventory, workflow)` | function | 190 | (no docstring) |
-| `planning_folder(root)` | function | 198 | Permit one relative planning alias to a real public directory in this checkout. |
-| `route(root, workflow, client, delivery, provider, setup_route)` | function | 222 | Read only project routing evidence. Client settings cannot establish a binding here. |
-| `installed_unit(release, name)` | function | 245 | (no docstring) |
-| `client_for(dest)` | function | 255 | (no docstring) |
-| `desired(origins, entries, client)` | function | 264 | Project sync's directory, split-file and template rules onto just these origins. |
-| `unit_files(release, name)` | function | 295 | (no docstring) |
-| `rendered(release, origin, values, whole_tree)` | function | 307 | (no docstring) |
-| `sync_unit(root, release, client, name, entries, receipt)` | function | 324 | (no docstring) |
-| `inspect_units(root, release, workflow, client, delivery, inventory)` | function | 349 | (no docstring) |
-| `tracked_policies(root, revision)` | function | 361 | Read the two exact policy names from one tree, retaining each regular blob's identity. |
-| `verify_policy(policy, today)` | function | 376 | Use the actual mode validator without importing project settings or starting admission. |
-| `ownership_authority(root, head, snapshots, today)` | function | 399 | A working copy must match HEAD exactly. Only commits can supply a mode. |
-| `hook_exception(root, folder, phase, decision)` | function | 428 | Only the native decision reader can recognize a visible phase-scoped exception. |
-| `authorities(root, head, target, workflow, folder, phase, exception, today)` | function | 452 | Project decisions cannot cancel a requirement effective on the integration base. |
-| `decision_row(name, spec, workflow, choice, authority, today)` | function | 492 | (no docstring) |
-| `merge(doc, updates, acknowledgement)` | function | 519 | A proposal replaces only named choices. Empty proposals reconcile a release. |
-| `preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception, folder)` | function | 531 | Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state. |
-| `evaluate(project, workflow, client, target, release, *, proposal, phase, exception, setup_route)` | function | 547 | (no docstring) |
-| `resolve(project, workflow, client, target, release, **options)` | function | 617 | Return the same read-only observations as preview. No local setup or live claims. |
-| `publish(root, prior, result)` | function | 622 | (no docstring) |
-| `inspect_upgrade(project, workflow, target, releases)` | function | 652 | Inspect each explicitly named delivery independently without minting an acknowledgement. |
-| `Parser` | class(argparse.ArgumentParser) | 659 | (no docstring) |
-| `Parser.error(self, message)` | method | 660 | (no docstring) |
-| `main()` | function | 664 | (no docstring) |
+| `Refusal` | class(ValueError) | 47 | Only fixed diagnostics may reach the terminal. |
+| `require(ok, message)` | function | 51 | (no docstring) |
+| `fingerprint(data)` | function | 56 | (no docstring) |
+| `encoded(value)` | function | 60 | (no docstring) |
+| `read_json(data, error)` | function | 64 | (no docstring) |
+| `reject_constant(_)` | function | 73 | (no docstring) |
+| `version(text)` | function | 77 | (no docstring) |
+| `canonical_day(value)` | function | 82 | (no docstring) |
+| `positive(value)` | function | 88 | (no docstring) |
+| `scoped(item)` | function | 92 | (no docstring) |
+| `validate(data, *, proposal_for)` | function | 97 | Validate the whole file before selecting a scope, even for a disabled client. |
+| `path_at(root, name, *, directory, optional)` | function | 132 | (no docstring) |
+| `absolute(path, *, directory)` | function | 139 | (no docstring) |
+| `public(name, *, skills)` | function | 147 | (no docstring) |
+| `load_inventory(release)` | function | 157 | (no docstring) |
+| `release_identity(release)` | function | 178 | (no docstring) |
+| `dependencies(inventory, workflow)` | function | 191 | (no docstring) |
+| `planning_folder(root)` | function | 199 | Permit one relative planning alias to a real public directory in this checkout. |
+| `route(root, workflow, client, delivery, provider, setup_route)` | function | 223 | Read only project routing evidence. Client settings cannot establish a binding here. |
+| `installed_unit(release, name)` | function | 246 | (no docstring) |
+| `client_for(dest)` | function | 256 | (no docstring) |
+| `link_root(target, own, configured, delivered)` | function | 265 | How sync.link_skills leads from a synced page to another skill, as a function of its path. |
+| `desired(origins, entries, client)` | function | 274 | Project sync's directory, split-file and template rules onto just these origins. |
+| `unit_files(release, name)` | function | 307 | (no docstring) |
+| `rendered(release, origin, values, whole_tree, link)` | function | 319 | (no docstring) |
+| `sync_unit(root, release, client, name, entries, receipt)` | function | 340 | (no docstring) |
+| `inspect_units(root, release, workflow, client, delivery, inventory)` | function | 365 | (no docstring) |
+| `tracked_policies(root, revision)` | function | 377 | Read the two exact policy names from one tree, retaining each regular blob's identity. |
+| `verify_policy(policy, today)` | function | 392 | Use the actual mode validator without importing project settings or starting admission. |
+| `ownership_authority(root, head, snapshots, today)` | function | 415 | A working copy must match HEAD exactly. Only commits can supply a mode. |
+| `hook_exception(root, folder, phase, decision)` | function | 444 | Only the native decision reader can recognize a visible phase-scoped exception. |
+| `authorities(root, head, target, workflow, folder, phase, exception, today)` | function | 468 | Project decisions cannot cancel a requirement effective on the integration base. |
+| `decision_row(name, spec, workflow, choice, authority, today)` | function | 508 | (no docstring) |
+| `merge(doc, updates, acknowledgement)` | function | 535 | A proposal replaces only named choices. Empty proposals reconcile a release. |
+| `preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception, folder)` | function | 547 | Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state. |
+| `evaluate(project, workflow, client, target, release, *, proposal, phase, exception, setup_route)` | function | 563 | (no docstring) |
+| `resolve(project, workflow, client, target, release, **options)` | function | 633 | Return the same read-only observations as preview. No local setup or live claims. |
+| `publish(root, prior, result)` | function | 638 | (no docstring) |
+| `inspect_upgrade(project, workflow, target, releases)` | function | 668 | Inspect each explicitly named delivery independently without minting an acknowledgement. |
+| `Parser` | class(argparse.ArgumentParser) | 675 | (no docstring) |
+| `Parser.error(self, message)` | method | 676 | (no docstring) |
+| `main()` | function | 680 | (no docstring) |
 
 ## skills.commit-checks.scripts.governed — `skills/commit-checks/scripts/governed.py`
 Components: commits.check

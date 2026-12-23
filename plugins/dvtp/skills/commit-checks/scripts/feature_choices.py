@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from urllib.parse import quote
 
 
 HERE = Path(__file__).resolve().parent
@@ -261,6 +262,15 @@ def client_for(dest):
     return None
 
 
+def link_root(target, own, configured, delivered):
+    """How sync.link_skills leads from a synced page to another skill, as a function of its path."""
+    def relative(path):
+        beside = Path(own, path)
+        here = any(beside.is_relative_to(folder) for folder in delivered)
+        return quote(Path(os.path.relpath(beside if here else Path(configured, path), target.parent)).as_posix())
+    return relative if target.suffix == ".md" else None
+
+
 def desired(origins, entries, client):
     """Project sync's directory, split-file and template rules onto just these origins.
 
@@ -268,6 +278,7 @@ def desired(origins, entries, client):
     from the checkout. A split component script can live outside discovery.
     """
     files = {}
+    delivered = [Path(entry["dest"]) for entry in entries]
     for entry in entries:
         source = Path(entry["source"])
         dest = Path(entry["dest"])
@@ -288,7 +299,8 @@ def desired(origins, entries, client):
                 parent = parent.parent
             root = str(parent) if client_for(parent) else ".claude/skills"
             whole_tree = source == Path("skills") and "skill_root" not in entry.get("values", {})
-            files[target] = origin, {"skill_root": root, **entry.get("values", {})}, whole_tree
+            values = {"skill_root": root, **entry.get("values", {})}
+            files[target] = origin, values, whole_tree, link_root(target, root, values["skill_root"], delivered)
     return files
 
 
@@ -304,7 +316,7 @@ def unit_files(release, name):
                 yield relative
 
 
-def rendered(release, origin, values, whole_tree):
+def rendered(release, origin, values, whole_tree, link=None):
     data = (release / origin).read_bytes()
     try:
         text = data.decode()
@@ -318,6 +330,10 @@ def rendered(release, origin, values, whole_tree):
         text = re.sub(r"(\{\{devtools:skill_root\}\}/)([\w-]+)",
                       lambda m: m[1] + workflow + "/" + m[2] if m[2] in siblings
                       else m[0], text)
+    if link:
+        # Match sync.SKILL_LINK: a Markdown link is relative to its page, a command to the project.
+        text = re.sub(r"(\]\(\s*<?|^ {0,3}\[[^\]\n]+\]:\s*<?)\{\{devtools:skill_root\}\}/([^\s)>#]+)",
+                      lambda m: m[1] + link(m[2]), text, flags=re.M)
     return re.sub(r"\{\{devtools:([a-z_]+)\}\}", lambda m: str(values[m[1]]), text).encode()
 
 
@@ -327,17 +343,17 @@ def sync_unit(root, release, client, name, entries, receipt):
                 if client_for(dest) in (None, client) and Path(row["origin"]).is_relative_to(name)}
     if not files:
         return "omitted"
-    origins = {origin for origin, _, _ in files.values()}
+    origins = {row[0] for row in files.values()}
     if any(Path(name) / key not in origins for key in ("SKILL.md", *UNITS[name])):
         return "missing"
-    for dest, (origin, values, whole_tree) in files.items():
+    for dest, (origin, values, whole_tree, link) in files.items():
         row = recorded.get(dest)
         if not row and any(r["origin"] == str(origin) for r in recorded.values()):
             return "moved"
         actual = path_at(root, dest)
         if not actual:
             return "missing"
-        expected = rendered(release, origin, values, whole_tree)
+        expected = rendered(release, origin, values, whole_tree, link)
         mode = stat.S_IMODE((release / origin).stat().st_mode)
         if (not row or row.get("origin") != str(origin) or row.get("mode") != oct(mode)
                 or row.get("sha256") != fingerprint(expected)
