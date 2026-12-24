@@ -1515,24 +1515,24 @@ Private, installed-only milestone grants and owner-signed capture path repair.
 | `capture_pair(found, controllers)` | function | 1334 | (no docstring) |
 | `file_identity(path, info)` | function | 1349 | (no docstring) |
 | `inspect_sources(host, router, client, projects, view)` | function | 1353 | (no docstring) |
-| `capture_binding(host, terms, args)` | function | 1396 | (no docstring) |
-| `replacement_command(host, terms, args)` | function | 1417 | (no docstring) |
-| `replace_commands(raw, settings, handlers, command)` | function | 1430 | Patch just the two string tokens, preserving even unrelated numeric spellings and escapes. |
-| `capture_plan(tx, request, issued)` | function | 1460 | Derive the complete private proposal and proposed file from live inputs only. |
-| `capture_preview(request) -> dict` | function | 1495 | Private owner output. No grant update, challenge or project write. |
-| `refresh_capture(tx, *, published)` | function | 1505 | Reopen the complete authenticated state without dropping or recursively taking its lock. |
-| `publish_capture(tx, plan, data)` | function | 1521 | Serialize cooperating writers. The owner must also exclude clients and other writers. |
-| `capture_apply(request, approval) -> dict` | function | 1546 | Consume a signed preimage by replacing its inode. Never update or extend a grant. |
-| `invocation(tx, request, session)` | function | 1569 | (no docstring) |
-| `driver_observation(tx, request, terms, router, entering)` | function | 1610 | Inspect the single producer and use the installed live journal checks, never a receipt alone. |
-| `action_context(tx, request, session, *, entering, reserved)` | function | 1644 | Require one exact alternative and a current, independent delegation and driver. |
-| `verified_action(tx, request, session)` | function | 1663 | (no docstring) |
-| `local_adapter()` | function | 1669 | Load the offline adapter only after verifying the installation and current grant. |
-| `dispatch_review(tx, request, terms, session, response)` | function | 1678 | (no docstring) |
-| `commit_hooks(host, repo, git, inputs)` | function | 1698 | The private request pins the effective hooks and local Git configuration, never a bypass. |
-| `commit_scope(host, request, *, after)` | function | 1729 | (no docstring) |
-| `dispatch_commit(tx, request, terms, session)` | function | 1762 | Use ordinary Git commit, including the configured checks. Never try to roll back a moved ref. |
-| `main(argv) -> int` | function | 1793 | (no docstring) |
+| `capture_binding(host, terms, args)` | function | 1397 | (no docstring) |
+| `replacement_command(host, terms, args)` | function | 1418 | (no docstring) |
+| `replace_commands(raw, settings, handlers, command)` | function | 1431 | Patch just the two string tokens, preserving even unrelated numeric spellings and escapes. |
+| `capture_plan(tx, request, issued)` | function | 1461 | Derive the complete private proposal and proposed file from live inputs only. |
+| `capture_preview(request) -> dict` | function | 1496 | Private owner output. No grant update, challenge or project write. |
+| `refresh_capture(tx, *, published)` | function | 1506 | Reopen the complete authenticated state without dropping or recursively taking its lock. |
+| `publish_capture(tx, plan, data)` | function | 1522 | Serialize cooperating writers. The owner must also exclude clients and other writers. |
+| `capture_apply(request, approval) -> dict` | function | 1547 | Consume a signed preimage by replacing its inode. Never update or extend a grant. |
+| `invocation(tx, request, session)` | function | 1570 | (no docstring) |
+| `driver_observation(tx, request, terms, router, entering)` | function | 1611 | Inspect the single producer and use the installed live journal checks, never a receipt alone. |
+| `action_context(tx, request, session, *, entering, reserved)` | function | 1645 | Require one exact alternative and a current, independent delegation and driver. |
+| `verified_action(tx, request, session)` | function | 1664 | (no docstring) |
+| `local_adapter()` | function | 1670 | Load the offline adapter only after verifying the installation and current grant. |
+| `dispatch_review(tx, request, terms, session, response)` | function | 1679 | (no docstring) |
+| `commit_hooks(host, repo, git, inputs)` | function | 1699 | The private request pins the effective hooks and local Git configuration, never a bypass. |
+| `commit_scope(host, request, *, after)` | function | 1730 | (no docstring) |
+| `dispatch_commit(tx, request, terms, session)` | function | 1763 | Use ordinary Git commit, including the configured checks. Never try to roll back a moved ref. |
+| `main(argv) -> int` | function | 1794 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.milestone_intake — `skills/milestone/process-phase/scripts/milestone_intake.py`
 Components: milestone.intake

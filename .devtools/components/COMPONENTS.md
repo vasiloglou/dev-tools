@@ -494,6 +494,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - receipt: sync.copies
 - receipt only: sync.copies
 - recognize archived roadmap: routing.setup
+- recognize installed routing and observer hooks: milestone.grants
 - reconcile evidence: components.ontology
 - reconcile prompt hook settings: routing.setup
 - reconcile release: commits.choices
@@ -1044,7 +1045,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### milestone.grants
 - does: Manage signed milestone permissions, authenticate installed actions, inspect a single producer and verify the live driver entry and completion. Reserve launches once against both limits and check exact local commits with hooks and coder attribution. Preserve private denials, ledger, witness, readiness, emergency hold and separately signed capture path repair.
-- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable, distinguish inherited and local capture hooks, check signed worktree coverage for inherited Codex edits, parse literal shell arguments, verify unrelated hook groups, diagnose journal directory permissions, observe entry, verify runtime, reserve launch, dispatch review, dispatch commit, check commit scope, check commit hooks, verify driver observation, verify invocation, enforce spending limits, refuse replay, authenticate private intake, inspect checkout restrictions, publish scope marker
+- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable, distinguish inherited and local capture hooks, check signed worktree coverage for inherited Codex edits, parse literal shell arguments, verify unrelated hook groups, recognize installed routing and observer hooks, diagnose journal directory permissions, observe entry, verify runtime, reserve launch, dispatch review, dispatch commit, check commit scope, check commit hooks, verify driver observation, verify invocation, enforce spending limits, refuse replay, authenticate private intake, inspect checkout restrictions, publish scope marker
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/milestone_grants.py, skills/milestone/process-phase/scripts/local_review.py
 - uses: (none)
@@ -1055,7 +1056,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: routing.setup, coders.attribution, coders.capture, phase.state, review.rounds
 - tests: tests/test_milestone_grants.py, tests/test_capture_upgrade.py, tests/test_plugin_parity.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py
 - notes: Load helpers only from a verified installation. The private launcher supplies independently bound active scope evidence. A signed comparison alone cannot authorize dispatch.
-- reread: 2026-12-14. Carry the launcher turn privately at entry and require the latest completed observation at dispatch.
+- reread: 2026-12-24. The capture inspection also accepts the exact observer hooks that routing setup builds. Altered or other hooks are still refused.
 
 ### milestone.intake
 - does: Compare a delegated milestone request with signed permissions, group differences and preserve private choices and public history.
