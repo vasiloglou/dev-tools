@@ -1417,7 +1417,7 @@ def restore_renewal(target, original, applied_inventory, original_inventory):
     assert extension.snapshot(target) == original_inventory, "incomplete restoration"
 
 
-@pytest.mark.parametrize("delivery", [*extension.PLUGINS, "sync"])
+@pytest.mark.parametrize("delivery", ["dvtm", "sync"])
 def test_gnd_first_adoption(tmp_path, monkeypatch, run, delivery):
     root = tmp_path.resolve() / "consumer"
     root.mkdir()

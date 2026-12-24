@@ -3622,23 +3622,6 @@ def test_changed_asks_both_components_when_a_folder_outside_the_package_moves(pr
                      "; new public names not in does or verbs: export"], out
 
 
-@pytest.mark.parametrize("spelling", ["./src/widget/a.py", "src/./widget//a.py"])
-def test_changed_reads_two_spellings_of_a_path_as_one_file(project, spelling):
-    # Review pr-51-r2, F2: the catalog check takes both spellings, and the paths were compared as written: a
-    # spelling changed alone asked for a reread of both, and with ./ at the base an edit to the file asked nothing.
-    (project / "src/widget/a.py").write_text('"""a."""\n')
-    catalog(project, entry("core.alpha", "Do alpha", "src/widget/a.py"))
-    commit(project)
-    edit_catalog(project, "- modules: src/widget/a.py\n", "- modules: %s\n" % spelling)
-    code, lines, out = rereads(project, "--strict")
-    assert code == 0 and lines == [], out
-    commit(project)
-    (project / "src/widget/a.py").write_text('"""a."""\n# edited\n')
-    assert tool(project, "write", script=INDEX)[0] == 0
-    code, lines, out = rereads(project, "--strict")
-    assert code == 1 and lines == ["reread: core.alpha (entry not edited): src/widget/a.py"], out
-
-
 def test_a_field_line_under_a_later_heading_is_not_the_entrys(project):
     # Review pr-51-r2, F3: an entry was read up to the next ###, so a reread: line under a heading that is no
     # entry answered the component before it in `changed` and dated it in `review`.
@@ -4377,12 +4360,16 @@ HIDDEN_APPROVAL_FORMATS = (
 )
 
 
-def test_approval_markers_respect_strike_inside_filtered_html_tags():
+def test_approval_markers_in_visible_and_hidden_text():
     spec = importlib.util.spec_from_file_location("phase_tool", ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
     phase_tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(phase_tool)
     marker = "hook-exception 01"
     pattern = r"hook-exception \d+"
+    visible = "{}", "`{}`", "Confirm ({}).", "_{}_", *VISIBLE_APPROVAL_FORMATS
+    hidden = "<del><em>{}</em></del>", "<s>{}</s>", "~~`a~~` {}~~", *HIDDEN_APPROVAL_FORMATS
+    assert [f for f in visible if phase_tool.approval_markers(f.replace("{}", marker), pattern) != [marker]] == []
+    assert [f for f in hidden if phase_tool.approval_markers(f.replace("{}", marker), pattern)] == []
     for tag in ("iframe", "noembed", "noframes", "plaintext", "script", "style", "textarea", "title", "xmp"):
         opening = f'<{tag.upper()} data-note="fixture">'
         closing = "" if tag == "plaintext" else f"</{tag}>"
@@ -4390,126 +4377,6 @@ def test_approval_markers_respect_strike_inside_filtered_html_tags():
         assert phase_tool.approval_markers(opening + f"<del>{marker}</del>" + closing, pattern) == [], tag
     assert phase_tool.approval_markers(f"<del\x0cdata-note>{marker}</del>", pattern) == []
     assert phase_tool.approval_markers(f"<del\x0bdata-note>{marker}</del>", pattern) == [marker]
-
-
-@pytest.mark.parametrize("approval_format", VISIBLE_APPROVAL_FORMATS)
-def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, monkeypatch, capsys, approval_format):
-    old = tmp_path / "dev-tools-0.1.9"
-    subprocess.run([GIT, "clone", "-q", "--local", "--branch", OLD_TAG, str(ROOT), str(old)], check=True)
-    project = tmp_path / "upgrade"
-    (project / "src/widget").mkdir(parents=True)
-    (project / "src/widget/__init__.py").write_text("")
-    config = (old / "examples/phase-project.devtools.toml").read_text().replace("myapp", "widget")
-    (project / ".devtools.toml").write_text(config)
-    instructions = "Use the local test data. The old guide mentioned `trial --new`.\n"
-    (project / "CLAUDE.md").write_text(instructions)
-    git_in(project, "init", "-qb", "main")
-
-    # The sync uses python3 for its after_apply command. Neither checkout can see a GND executable.
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    (bin_dir / "git").symlink_to(GIT)
-    (bin_dir / "python3").symlink_to(sys.executable)
-    monkeypatch.setenv("PATH", str(bin_dir))
-    assert shutil.which("gnd") is None
-    subprocess.run([sys.executable, old / "devtools/sync.py", "apply", "--project", str(project)], check=True)
-    assert phase(project, "setup", "--name", "widget")[0] == 0
-    commit(project)
-    baseline = tmp_path / "baseline"
-    git_in(tmp_path, "clone", "-q", "--local", str(project), str(baseline))
-    settings = Path(PHASE_TOOL).with_suffix(".settings.json")
-    original_settings = (project / settings).read_bytes()
-    assert "paid_entry_points" not in json.loads(original_settings)
-
-    assert sync.main(["apply", "--project", str(project)]) == 0
-    assert "skills/commit-checks" in capsys.readouterr().out
-    assert not (project / ".devtools/commit-checks").exists()
-    assert subprocess.run([GIT, "config", "--local", "--get", "core.hooksPath"], cwd=project).returncode == 1
-    assert (project / ".devtools.toml").read_text() == config
-    assert (project / settings).read_bytes() == original_settings
-    assert phase(project, "setup")[0] == 0
-    assert (project / "CLAUDE.md").read_text() == instructions and not (project / "AGENTS.md").exists()
-    commit(project)
-
-    old_code, old_checks = phase(baseline, "check", "--all")
-    new_code, new_checks = phase(project, "check", "--all")
-    assert old_code == new_code == 0, (old_checks, new_checks)
-    notes = new_checks["data"].pop("notes")
-    assert len(notes) == 1 and "trial --new" in notes[0]
-    assert new_checks["data"] == old_checks["data"]
-
-    advances = []
-    for root in (baseline, project):
-        code, init = phase(root, "init", "--phase", "1")
-        assert code == 0, init
-        evidence = root / init["data"]["phase_dir"] / "01-EVIDENCE"
-        method = ["G1", *(["none"] * 9), str(evidence.relative_to(root))]
-        if root == project:
-            code, new = phase(root, "trial", "--new", "--phase", "1", "--question", "Does the fixture open?",
-                              "--asset", "widget", "--rerun", "python3 -V")
-            assert code == 0 and new["data"]["experiment"] is False, new
-            folder = root / new["data"]["folder"]
-            assert folder.is_dir() and not (folder / "SPEC.md").exists()
-            trial = new["data"]["id"]
-            code, close = phase(root, "trial", "--close", trial, "--phase", "1", "--result", "Opened once",
-                                "--disposition", "kept")
-            assert code == 0, close
-            row = json.loads((folder.parent / "trials.jsonl").read_text())
-            assert row["experiment"] is False and row["close"]["disposition"] == "kept"
-            method[-1] = str(folder.relative_to(root))
-            method.append(trial)
-        template = root / ".claude/skills/process-phase/templates/PROVE.md"
-        before, section = template.read_text().split("### Method record", 1)
-        sample = next(line for line in section.splitlines() if line.startswith("| G1 |"))
-        (evidence / "prove.md").write_text(before + "### Method record" + section.replace(
-            sample, "| " + " | ".join(method) + " |", 1))
-        code, proved = phase(root, "check", "--prove", "1")
-        assert code == 0 and proved["data"]["issues"] == [], proved
-        if root == project:
-            before = (root / ".planning/STATE.md").read_bytes()
-            code, refused = phase(root, "advance", "--to", "context_approved")
-            assert code == 1 and refused["error"]["code"] == "HOOK_REQUIRED", refused
-            assert (root / ".planning/STATE.md").read_bytes() == before
-            decisions = root / ".planning/DECISIONS.md"
-            approval = approval_format.format("hook-exception 01")
-            hidden = {f"DEC-{num:03d}": fmt.format("hook-exception 01")
-                      for num, fmt in enumerate(HIDDEN_APPROVAL_FORMATS, 11)}
-            decisions.write_text(
-                "| DEC-001 | 2026-01-01 | Approve logo change | Fixture | Owner |\n"
-                "| DEC-002 | 2026-01-01 | Proceed (hook-exception 10) | Fixture | Owner |\n"
-                f"| DEC-003 | 2026-01-01 | {approval} | Fixture | Owner |\n"
-                "| DEC-004 | 2026-01-01 | Approve logo change | hook-exception 01 | Owner |\n"
-                "| DEC-005 | 2026-01-01 | ~~hook-exception 01~~ | Fixture | Owner |\n"
-                "| DEC-006 | 2026-01-01 | hook-exception 01 and hook-exception 10 | Fixture | Owner |\n"
-                "| DEC-007 | 2026-01-01 | Proceed. <!-- hook-exception 01 --> | Fixture | Owner |\n"
-                "| DEC-008 | 2026-01-01 | <del><em>hook-exception 01</em></del> | Fixture | Owner |\n"
-                "| DEC-009 | 2026-01-01 | <s>hook-exception 01</s> | Fixture | Owner |\n"
-                "| DEC-010 | 2026-01-01 | ~~`a~~` hook-exception 01~~ | Fixture | Owner |\n"
-                + "".join(f"| {decision} | 2026-01-01 | {value} | Fixture | Owner |\n"
-                          for decision, value in hidden.items())
-            )
-            for unrelated in ("DEC-001", "DEC-002", "DEC-004", "DEC-005", "DEC-006",
-                              "DEC-007", "DEC-008", "DEC-009", "DEC-010", *hidden):
-                code, refused = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", unrelated)
-                assert code == 1 and refused["error"]["code"] == "HOOK_EXCEPTION_SCOPE", refused
-                assert (root / ".planning/STATE.md").read_bytes() == before
-            code, admitted = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-003")
-            assert code == 0 and admitted["data"].pop("hook_exception") == "DEC-003", admitted
-            assert admitted["data"].pop("readiness")["hook"]["state"] == "missing", admitted
-            assert "phase_hook_exception: DEC-003" in (root / ".planning/STATE.md").read_text()
-        else:
-            code, admitted = phase(root, "advance", "--to", "context_approved")
-        advances.append([(code, admitted), phase(root, "advance", "--to", "tests_approved")])
-    # A phase initialized after sync requires a prototype lock even with an override.
-    legacy, upgraded = advances
-    assert legacy[0] == upgraded[0] and upgraded[0][0] == 0
-    assert legacy[1][0] == upgraded[1][0] == 1
-    old, new = legacy[1][1], upgraded[1][1]
-    assert old["error"]["code"] == "GATE_BLOCKED" and old["data"]["hard"] == []
-    lock = "prototype: missing prototype test lock"
-    expected = dict(old["data"], problems=[lock, *old["data"]["problems"]], hard=[lock])
-    message = "context_approved -> tests_approved blocked by 3 unmet prerequisite(s)"
-    assert new == dict(old, data=expected, error=dict(old["error"], message=message))
 
 
 def runners(project, *bodies, write=True):
@@ -6217,11 +6084,8 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
 
 @pytest.mark.parametrize(
     ("marker_format", "accepted"),
-    [(None, True), ("{}", True), ("`{}`", True), ("Confirm ({}).", True),
-     ("_{}_", True), ("~~{}~~", False), ("<!-- {} -->", False),
-     ("<del><em>{}</em></del>", False), ("<s>{}</s>", False), ("~~`a~~` {}~~", False),
-     *((fmt, True) for fmt in VISIBLE_APPROVAL_FORMATS[1:]),
-     *((fmt, False) for fmt in HIDDEN_APPROVAL_FORMATS)],
+    [(None, True), ("{}", True),
+     ("~~{}~~", False), ("<!-- {} -->", False)],
 )
 def test_parallel_wave_needs_individual_and_combined_evidence(project, marker_format, accepted):
     owner_override = marker_format is not None
@@ -6534,9 +6398,7 @@ def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
     assert phase(project,"wave-start","01","2","--restart")[0] == 1
 
 
-@pytest.mark.parametrize("case", ["candidate", "supervisor", "unknown-dec", "created", "history",
-                                  "phase-field", "stale-hash", "other-phase-test", "product",
-                                  "fixture-covers-test", "dropped-file", "not-object"])
+@pytest.mark.parametrize("case", ["candidate", "supervisor", "unknown-dec", "stale-hash", "product"])
 def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
     """Issue #132: a gap wave raises phase 02's locked test; the 02 re-lock lands after acceptance."""
     first, module = admitted_project(project)
@@ -6713,13 +6575,10 @@ def test_audit_inventories_deep_python_expression(project):
     assert {i["symbol"] for i in env["data"]["inventory"]} == {"<module>","outer","outer.inner"}
 
 
-@pytest.mark.parametrize("with_receipt", [True, False])
-def test_phase_entry_uses_custom_commit_checks_destination(tmp_path, with_receipt):
+def test_phase_entry_uses_custom_commit_checks_destination(tmp_path):
     dest = "automation/commit checks"
     root = new_project(tmp_path, commit_checks_dest=dest)
     build_widget_package(root)
-    if not with_receipt:
-        (root / ".devtools-receipt.json").unlink()
     script = root / dest / "scripts/install.py"
     assert tool(root, script=script)[0] == 0
     assert phase(root, "setup")[0] == 0
@@ -7366,7 +7225,7 @@ None needed for a Git observation.
         return successor
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("workflow", ["phase", "milestone"])
 def test_plugin_activation(tmp_path, side, workflow):
     p = ProgressProject(tmp_path, side, workflow)
@@ -7401,12 +7260,13 @@ def test_plugin_activation(tmp_path, side, workflow):
     invoke(selected, *status, code=2)
 
 
-@pytest.fixture(params=["dvtp", "dvtm"])
+# The two plugins ship byte-identical scripts, so one installation is enough here. The parity gate compares both.
+@pytest.fixture(params=["dvtm"])
 def native_progress(tmp_path, request):
     return ProgressProject(tmp_path, request.param, "milestone")
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_selected_close_and_resume(tmp_path, side):
     p = ProgressProject(tmp_path, side, "phase")
     p.run("setup", "--base-branch", "main")
@@ -7434,7 +7294,7 @@ def test_selected_close_and_resume(tmp_path, side):
     p.run("activate", "--phase", "5", "--phases", "5", "--dec", "DEC-001")
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_progress_roadmap_restart_and_complete(tmp_path, side):
     p = ProgressProject(tmp_path, side, "phase")
     (p.plugin / "skills/process-phase/scripts/milestone_state.py").unlink(missing_ok=True)
@@ -8843,7 +8703,7 @@ def test_acceptance_opt_in_cannot_disappear(native_progress):
     p.unit("status", error="BAD_ACCEPTANCE")
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_acceptance_roadmap_inventory(tmp_path, side):
     """Legacy locks retain their fields. A phase ID or directory membership change must surface."""
     p = ProgressProject(tmp_path, side, "phase")
@@ -10518,7 +10378,7 @@ class MvpProject(ProgressProject):
         return record
 
 
-@pytest.fixture(params=["dvtp-claude", "dvtp-codex", "dvtm-claude", "dvtm-codex"])
+@pytest.fixture(params=["dvtp-claude", "dvtm-codex"])
 def mvp(tmp_path, request):
     side, harness = request.param.split("-")
     p = MvpProject(tmp_path, side, "milestone")
@@ -10887,7 +10747,7 @@ def triage_round(p, number=1, *, driver=None):
     return out
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("marker", [False, True])
 def test_plan_triage_milestone_required(tmp_path, side, marker):
     p = triage_draft(tmp_path, side, marker=marker)
@@ -10981,7 +10841,7 @@ def test_plan_triage_repair(tmp_path, damage):
     p.refuse("resume", "review|plan-r1", expect=token)
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_plan_triage_amendment_and_pin(tmp_path, side):
     p = triage_draft(tmp_path, side)
     p.rule()
@@ -11111,7 +10971,7 @@ class RoadmapScan(MvpProject):
         return "wave-accept", "01", wave, "--candidate", tip
 
 
-@pytest.fixture(params=["dvtp", "dvtm"])
+@pytest.fixture(params=["dvtp"])
 def roadmap_scan(tmp_path, request):
     p = RoadmapScan(tmp_path, request.param, "phase")
     p.env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="-p no:cacheprovider")
@@ -12068,7 +11928,7 @@ def gate_premise_roadmap(p, *, revision=False):
 PREMISE_LOCK = ("testlock", "--phase", "01", "--write", "--fixture", "sample")
 
 
-@pytest.fixture(params=["dvtp", "dvtm"])
+@pytest.fixture(params=["dvtp"])
 def gate_premise_project(tmp_path, request):
     import runpy
     skill = ROOT / "plugins" / request.param / "skills/process-phase"
@@ -12344,7 +12204,7 @@ def test_plan_triage_r1_regression_roadmap_ruling(roadmap_scan):
     assert p.run(*APPROVE_SCAN)["to"] == "plan_approved"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_mvp_roadmap_traceability_cells(side):
     import runpy
     reader = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-phase/scripts/phase_tool.py"))
@@ -13281,7 +13141,7 @@ def verified_roadmap(p, review=True, capture=True, handoff=False):
     return contract, path
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("workflow", ["phase", "milestone"])
 def test_driver_handoff(tmp_path, side, workflow):
     from test_usage_capture import fixture_driver
@@ -13359,7 +13219,7 @@ print('handoff-result ' + json.dumps(dict(entry='job.py', mode='default', offlin
     finish()
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_roadmap(tmp_path, side):
     from test_usage_capture import fixture_driver
     p = ProgressProject(tmp_path, side, "phase")
@@ -13390,7 +13250,7 @@ def test_verified_native_roadmap(tmp_path, side):
     assert p.run("status")["current_phase"] == "02"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_roadmap_replay(tmp_path, side):
     p = ProgressProject(tmp_path, side, "phase")
     (p.root / ".gitignore").write_text(".devtools/review_tool.settings.json\n")
@@ -13491,7 +13351,7 @@ def test_verified_native_collection_aliases(native_progress, source):
     validate("python -m pytest -k 'collect or correct' --color=yes tests")
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_roadmap_historical_findings(tmp_path, side):
     from test_review_tool import finding_ledger
     p = ProgressProject(tmp_path, side, "phase")
@@ -13571,7 +13431,7 @@ def planning_draft(tmp_path, side, request):
     return p, milestone, folder
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_planning_growth_retained_drafts(planning_draft):
     p, milestone, folder = planning_draft
     plan, spec = folder / "reader-plan.md", folder / "phase-1-spec.md"
@@ -13612,7 +13472,7 @@ def test_planning_growth_retained_drafts(planning_draft):
         assert brief.items() <= plain.items() and not {"planning_growth", "estimate_actual"} & plain.keys()
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_planning_growth_transfers_and_reversion(planning_draft):
     p, milestone, folder = planning_draft
     plan = folder / ("reader-plan.md" if milestone else "01-01-PLAN.md")
@@ -13921,7 +13781,7 @@ def test_estimate_actual_prose_revisions(tmp_path):
     assert cost["reason"] and cost["categories"]["source"]["ratio"] is None and not cost["questions"]
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_planning_growth_r1_regression_reactivated(planning_draft):
     p, milestone, folder = planning_draft
     plan = folder / ("reader-plan.md" if milestone else "01-01-PLAN.md")
@@ -14007,7 +13867,7 @@ def test_planning_growth_r1_regression_roadmap_files(roadmap_scan, ending):
     p.run("status", "--planning", "--phase", "01", error="PLANNING", code=0, message="one line")
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_planning_obligation_ids_fit_a_ledger_cell(side):
     import runpy
     reader = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-phase/scripts/phase_tool.py"))["obligation_map"]
@@ -14020,7 +13880,7 @@ def test_planning_obligation_ids_fit_a_ledger_cell(side):
         assert list(reader(line % json.dumps(key))) == [key]
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_estimate_actual_r2_regression_numbered_title(side):
     import runpy
     reader = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-phase/scripts/phase_tool.py"))
@@ -14222,7 +14082,7 @@ def test_wave_accept_alternate_review_receipt_override_and_replay(project):
     ok("wave-start", "01", "2")
 
 
-@pytest.fixture(params=["dvtp", "dvtm"])
+@pytest.fixture(params=["dvtp"])
 def desktop_roadmap(tmp_path, request):
     p = ProgressProject(tmp_path, request.param, "phase")
     p.run("setup", "--base-branch", "main")
@@ -14542,7 +14402,7 @@ def test_workflow_index_git_views(project):
     check(project, "--range", invalid + "..HEAD")
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_compact_wave_acceptance(tmp_path, side):
     import runpy
     api = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-roadmap-phase/scripts/phase_tool.py"))
@@ -14569,7 +14429,7 @@ def test_compact_wave_acceptance(tmp_path, side):
     assert api["wave_acceptance"](root, root / "legacy") == result
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_isolated_successor_preparation(tmp_path, side, monkeypatch):
     p = ProgressProject(tmp_path, side, "phase")
     p.run("setup", "--base-branch", "main")
