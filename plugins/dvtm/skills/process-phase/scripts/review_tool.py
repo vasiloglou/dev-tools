@@ -110,6 +110,9 @@ SETTINGS_FILE = (checkout_root() / ".devtools" / "review_tool.settings.json" if 
                  else Path(__file__).resolve().with_suffix(".settings.json"))
 AGY_MODEL = "gemini-4-neon-high"
 AGY_AGENT = "dvt-review"
+# What Antigravity itself writes in ~/.gemini/config/config.json. Any other value is refused.
+AGY_BOARD = {"resolvedPermissions": {}, "schemaVersion": 1}  # beside a project ID; the CLI runs no sidecars
+AGY_USER = {"permissionGrantsV2Migrated": True, "sandboxEnabledAtV2Migration": True, "useAiCredits": False}
 AGY_MIGRATION = f"gemini is retired: select agy and set agy_model to {AGY_MODEL}"
 AGY_SETTINGS = json.dumps({"permissions": {"deny": [
     "read_file(*)", "write_file(*)", "command(*)", "read_url(*)",
@@ -1311,15 +1314,26 @@ def agy_home(home: Path) -> None:
             raise ValueError("non-stock settings")
         return value
 
+    def same(value, expected):
+        # Compared as JSON text, because Python takes true for 1.
+        return json.dumps(value, sort_keys=True) == json.dumps(expected, sort_keys=True)
+
     try:
         for root in (config, cli):
             mcp = settings(root / "mcp_config.json", {"mcpServers"}, empty_file=True)
             if mcp.get("mcpServers", {}) != {}:
                 raise ValueError("nonempty MCP servers")
-        source = settings(config / "config.json", {"plugins", "userSettings"})
+        source = settings(config / "config.json", {"plugins", "sidecars", "userSettings"})
         plugins = stock(source.get("plugins", {}), {"swarm"})
         swarm = stock(plugins.get("swarm", {}), {"enabled"})
-        user = stock(source.get("userSettings", {}), {"remoteControlHostname"})
+        boards = stock(source.get("sidecars", {}), {"swarm/swarm_board"})
+        for board in boards.values():
+            fixed = dict(stock(board, {"projectId", *AGY_BOARD}))
+            if not isinstance(fixed.pop("projectId", None), str) or not same(fixed, AGY_BOARD):
+                raise ValueError("non-stock sidecar")
+        user = stock(source.get("userSettings", {}), {"remoteControlHostname", *AGY_USER})
+        if not all(same(user[key], value) for key, value in AGY_USER.items() if key in user):
+            raise ValueError("non-stock user settings")
         trust = settings(cli / "settings.json", {"trustedWorkspaces"}).get("trustedWorkspaces", [])
         if (swarm.get("enabled", True) is not True
                 or not isinstance(user.get("remoteControlHostname", ""), str)

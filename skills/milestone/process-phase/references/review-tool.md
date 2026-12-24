@@ -255,6 +255,10 @@ print the launch recipe without contacting a provider.
 For Antigravity, use the existing CLI OAuth login with stock settings. The
 helper supplies only `HOME`, `PATH` and a private `TMPDIR`. It refuses ambient
 instructions, hooks, agents, plugins and configured MCP servers before launch.
+In `~/.gemini/config/config.json` it accepts only the entries Antigravity writes
+itself: the built-in `swarm` plugin and its board sidecar without permissions,
+the two V2 migration marks, and `useAiCredits` set to `false`. The CLI does not
+run sidecars. Any other entry or value is refused.
 The sandboxed packet agent allows `finish` and denies file, command, URL and MCP
 actions. The helper rejects any observed action and accepts one successful review
 from the expected conversation with `dvt-review` identified in the init event.

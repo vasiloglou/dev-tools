@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend agy_home, the existing check. The second file is the same script delivered through the phase directory.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "8977e36879cc429599ea476327d0ab5d"
+  ],
+  "version": 1,
+  "id": "939f1e73f4f74739b7433b96622af2f5"
+}
