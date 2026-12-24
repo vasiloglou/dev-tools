@@ -240,7 +240,7 @@ When process-roadmap selects this milestone, its worker runs the same ordered wa
 a separate checkout process. Check its own plan, grants and remaining effect limits.
 Reconcile each phase receipt before exchanging paths and check close admission before
 any close effect. Keep ownership until the host verifies the receipt and confirms stop.
-See the [dispatch contract](../process-roadmap/references/dispatch.md).
+See the dispatch contract, `references/dispatch.md` in the `process-roadmap` skill.
 
 For an authorized unattended milestone, the ongoing trusted supervisor calls the installed
 coders `advance(route, selection, supervisor)` once for the walk. Its callbacks carry

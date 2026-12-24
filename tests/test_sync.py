@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import re
+import runpy
 import sys
 from pathlib import Path
 
@@ -2239,3 +2240,106 @@ def test_parity_upgrade_sync_regex(project, tmp_path, capsys):
     assert apply(sync.SOURCE_ROOT, project, "--as-is") == 0
     assert str(reader.relative_to(project)) in json.loads((project / ".devtools-receipt.json").read_bytes())["files"]
     exercise_regex_delivery(tmp_path, unit)
+
+
+# --- links between synced skills --------------------------------------------------------------
+
+MILESTONE_UNITS = ("components", "handle-issue", "milestone/process-milestone", "milestone/process-phase",
+                   "milestone/review-pr", "milestone/start-milestone")
+
+
+def broken_links(folder):
+    """Markdown links under ``folder`` that lead to no file; project.md is the project's own."""
+    broken = []
+    for page in sorted(folder.rglob("*.md")):
+        for target in re.findall(r"\]\(<?([^)>\s]+)", page.read_text()):
+            path = target.partition("#")[0]
+            if path and "://" not in path and Path(path).name != "project.md" and not (page.parent / path).exists():
+                broken.append((page.relative_to(folder).as_posix(), target))
+    return broken
+
+
+def assert_choices_render_like_sync(project, release=sync.SOURCE_ROOT):
+    """feature_choices judges a synced file by its own rendering, so the two must agree on every page."""
+    choices = runpy.run_path(str(sync.SOURCE_ROOT / "skills/commit-checks/scripts/feature_choices.py"))
+    entries = sync.read_config(project)["sync"]
+    receipt = json.loads((project / ".devtools-receipt.json").read_text())["files"]
+    origins = {Path(row["origin"]) for row in receipt.values() if row["origin"].startswith("skills/")}
+    compared = 0
+    for client in ("claude", "codex"):
+        for dest, row in choices["desired"](sorted(origins), entries, client).items():
+            assert choices["rendered"](release, *row) == (project / dest).read_bytes(), dest
+            compared += 1
+    assert compared
+
+
+def link_source(source):
+    (source / "skills/components").mkdir(parents=True)
+    (source / "skills/components/rules.md").write_text("rules\n")
+    for name in ("milestone/run", "milestone/plan"):
+        (source / "skills" / name / "references").mkdir(parents=True)
+        (source / "skills" / name / "SKILL.md").write_text(
+            "See [rules]({{devtools:skill_root}}/components/rules.md#one) and [again](<{{devtools:skill_root}}/components/rules.md>).\n"
+            "[ref]: {{devtools:skill_root}}/components/rules.md\n"
+            "Run `{{devtools:skill_root}}/components/rules.md`.\n")
+        (source / "skills" / name / "references/deep.md").write_text(
+            "[rules]({{devtools:skill_root}}/components/rules.md) [plan]({{devtools:skill_root}}/plan/SKILL.md)\n")
+
+
+@pytest.mark.parametrize("override", [False, True])
+def test_shipped_milestone_skills_have_no_broken_links_in_either_root(project, override):
+    blocks = []
+    for folder in (".claude/skills", ".codex/skills"):
+        for unit in MILESTONE_UNITS:
+            text = "".join(p.read_text() for p in (sync.SOURCE_ROOT / "skills" / unit).rglob("*.md"))
+            values = {"planning_dir": ".plans"} if "{{devtools:planning_dir}}" in text else {}
+            if override and "{{devtools:skill_root}}" in text:
+                values["skill_root"] = ".claude/skills"
+            table = ", ".join(f'{key} = "{value}"' for key, value in values.items())
+            blocks.append(f'[[sync]]\nsource = "skills/{unit}"\ndest = "{folder}/{Path(unit).name}"\nvalues = {{ {table} }}\n')
+    (project / ".devtools.toml").write_text("\n".join(blocks))
+    assert apply(sync.SOURCE_ROOT, project) == 0
+    assert broken_links(project / ".claude/skills") == []
+    assert broken_links(project / ".codex/skills") == []
+    assert_choices_render_like_sync(project)
+    if override:
+        # One skill_root for both copies keeps them byte-identical.
+        copies = [{p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+                  for root in (project / ".claude/skills", project / ".codex/skills")]
+        assert copies[0] == copies[1]
+
+
+def test_a_skill_root_link_is_relative_and_a_command_path_is_not(source, project):
+    link_source(source)
+    (project / ".devtools.toml").write_text(
+        '[[sync]]\nsource = "skills/components"\ndest = ".codex/skills/components"\n'
+        '[[sync]]\nsource = "skills/milestone/run"\ndest = ".codex/skills/run"\n'
+        '[[sync]]\nsource = "skills/milestone/plan"\ndest = ".codex/skills/plan"\n')
+    assert apply(source, project) == 0
+    skill = project / ".codex/skills/run"
+    assert (skill / "SKILL.md").read_text() == (
+        "See [rules](../components/rules.md#one) and [again](<../components/rules.md>).\n"
+        "[ref]: ../components/rules.md\n"
+        "Run `.codex/skills/components/rules.md`.\n")
+    assert (skill / "references/deep.md").read_text() == (
+        "[rules](../../components/rules.md) [plan](../../plan/SKILL.md)\n")
+
+
+def test_a_link_from_a_whole_tree_copy_reaches_the_shared_skill(source, project):
+    link_source(source)
+    (project / ".devtools.toml").write_text('[[sync]]\nsource = "skills"\ndest = ".claude/skills"\n')
+    assert apply(source, project) == 0
+    assert broken_links(project / ".claude/skills") == []
+    assert_choices_render_like_sync(project, source)
+
+
+def test_a_link_uses_the_configured_root_when_the_skill_is_not_delivered_beside_it(source, project):
+    link_source(source)
+    (project / ".devtools.toml").write_text(
+        '[[sync]]\nsource = "skills/components"\ndest = "team skills/components"\n'
+        '[[sync]]\nsource = "skills/milestone/plan"\ndest = ".codex/skills/plan"\nvalues = { skill_root = "team skills" }\n')
+    assert apply(source, project) == 0
+    text = (project / ".codex/skills/plan/SKILL.md").read_text()
+    assert "[rules](../../../team%20skills/components/rules.md#one)" in text
+    assert "Run `team skills/components/rules.md`." in text
+    assert_choices_render_like_sync(project, source)

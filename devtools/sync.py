@@ -65,6 +65,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import urllib.parse
 from pathlib import Path, PurePosixPath
 
 try:
@@ -81,6 +82,8 @@ LAUNCHER_DEST = ".devtools/bin/dvt-python"
 LAUNCHER_REFERENCE = re.compile(rb'(?<![\w./-])(?:\./)?' + re.escape(LAUNCHER_DEST.encode()) + rb'(?![\w./-])')
 SKIP_DIRS = {"__pycache__"}
 TOKEN = re.compile(r"\{\{devtools:([a-z_]+)\}\}")
+# A Markdown link target that starts at the skill root: inline, in angle brackets, or a definition.
+SKILL_LINK = re.compile(r"(\]\(\s*<?|^ {0,3}\[[^\]\n]+\]:\s*<?)\{\{devtools:skill_root\}\}/([^\s)>#]+)", re.M)
 TODO = "TODO"  # a value the starter config could not know; apply and compare refuse it
 # Read from this checkout, never copied into a project.
 NOT_FOR_PROJECTS = {"skills/adopt-devtools", "skills/move-from-gsd"}
@@ -107,7 +110,25 @@ def inside(root: Path, relative: str) -> Path:
     return root / relative
 
 
-def fill_tokens(data: bytes, values: dict, origin: str, used: set, defaults: dict | None = None) -> bytes:
+def link_skills(text: str, dest: str, own: str, configured: str, delivered: set) -> str:
+    """Make links that start at the skill root relative to ``dest``, the file that holds them.
+
+    Markdown resolves a link from its own file, while a command runs from the project root, so
+    only links change. A skill delivered in the same skills folder is linked there, which keeps
+    copies in two folders identical; any other is linked under the configured ``skill_root``.
+    """
+    def relative(match: re.Match) -> str:
+        beside = PurePosixPath(own, match[2])
+        here = any(beside.is_relative_to(folder) for folder in delivered)
+        target = beside if here else PurePosixPath(configured, match[2])
+        path = os.path.relpath(target, PurePosixPath(dest).parent).replace(os.sep, "/")
+        return match[1] + urllib.parse.quote(path)
+
+    return SKILL_LINK.sub(relative, text)
+
+
+def fill_tokens(data: bytes, values: dict, origin: str, used: set, defaults: dict | None = None,
+                dest: str = "", delivered: set | None = None) -> bytes:
     """Replace ``{{devtools:<key>}}`` in text files with the project's value; a missing value is an error."""
     try:
         text = data.decode("utf-8")
@@ -119,6 +140,9 @@ def fill_tokens(data: bytes, values: dict, origin: str, used: set, defaults: dic
     if missing:
         raise SyncError(f"{origin} needs values for: {', '.join(missing)}")
     used |= keys
+    if "skill_root" in keys and dest.endswith(".md"):
+        text = link_skills(text, dest, (defaults or resolved)["skill_root"], str(resolved["skill_root"]),
+                           delivered or set())
     return TOKEN.sub(lambda match: str(resolved[match.group(1)]), text).encode("utf-8") if keys else data
 
 
@@ -162,6 +186,7 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
             raise SyncError(f"{dest} is produced twice ({files[dest]['origin']} and {origin})")
         files[dest] = {"data": data, "mode": mode, "origin": origin}
 
+    delivered = {entry["dest"].rstrip("/") for entry in config.get("sync", []) if entry.get("dest")}
     for entry in config.get("sync", []):
         unknown = sorted(set(entry) - {"source", "dest", "settings", "exclude", "values", "replaces"})
         if unknown or "source" not in entry or "dest" not in entry:
@@ -192,7 +217,7 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
         if source.is_file():
             if exclude:
                 raise SyncError(f"exclude applies to a directory source, not {entry['source']}")
-            add(dest, fill_tokens(source.read_bytes(), values, entry["source"], used, defaults),
+            add(dest, fill_tokens(source.read_bytes(), values, entry["source"], used, defaults, dest, delivered),
                 stat.S_IMODE(source.stat().st_mode), entry["source"])
             settings_base = Path(dest).parent
         elif source.is_dir():
@@ -213,7 +238,8 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
                                       lambda m: token + os.fsencode(workflow) + b"/" + m[1]
                                       if m[1] in siblings else m[0], data)
                 origin = f"{entry['source']}/{relative}"
-                add(f"{dest}/{relative}", fill_tokens(data, values, origin, used, defaults),
+                add(f"{dest}/{relative}",
+                    fill_tokens(data, values, origin, used, defaults, f"{dest}/{relative}", delivered),
                     stat.S_IMODE(path.stat().st_mode), origin)
             settings_base = Path(dest)
             if exclude:
