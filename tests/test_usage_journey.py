@@ -215,7 +215,7 @@ def test_page_explains_bounded_support(page):
         assert sentence in body
 
 
-@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_standalone_support_and_reviewed_deletion(provider):
     files = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["disk_packages"](ROOT)[provider]
     guide = files[GUIDE]

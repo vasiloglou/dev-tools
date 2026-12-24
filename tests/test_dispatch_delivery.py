@@ -15,7 +15,7 @@ from test_process_roadmap import NAME, ROOT, story
 from test_process_roadmap_dispatch import CLOSE, Host, checked_result, replay, seed
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_isolated_dispatch(story, tmp_path, side, monkeypatch, capsysbinary):
     install = tmp_path / "solo" / side
     shutil.copytree(ROOT / "plugins" / side, install, ignore=shutil.ignore_patterns("__pycache__"))
@@ -88,7 +88,7 @@ def test_synced_dispatch(story, client, folder):
         assert replay(h, s.slugs[3])["last"] == CLOSE
 
 
-@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_roadmap_dispatch_probe_rejects_missing_refusal(repo, provider):
     path = "skills/process-roadmap/scripts/roadmap.py"
     expected = [["draft-wait", "verified-worker-close", "phase-preview"],

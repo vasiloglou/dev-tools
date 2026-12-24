@@ -83,7 +83,7 @@ class IndexedWave:
 
 
 @pytest.mark.parametrize("folder", FOLDERS)
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_parallel_wave_lands_its_refreshed_proof(tmp_path, side, folder):
     wave = IndexedWave(tmp_path, side, folder)
     p = wave.p

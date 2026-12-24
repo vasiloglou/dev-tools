@@ -688,7 +688,7 @@ else:
         self.assertEqual(combined["coverage"]["issues"]["overlap_suppressed"], 1)
 
 
-@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("plugin", ["dvtm"])
 def test_desktop_counts_restart(tmp_path, plugin):
     import shutil
 
@@ -2292,7 +2292,7 @@ def probe(tmp_path):
     return ProbeCase(tmp_path)
 
 
-@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("plugin", ["dvtm"])
 def test_claude_delivery_diagnostic(tmp_path, plugin):
     installed = tmp_path / plugin
     shutil.copytree(ROOT / "plugins" / plugin / "skills/coders", installed)

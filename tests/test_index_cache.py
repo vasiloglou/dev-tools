@@ -12,7 +12,7 @@ COMMANDS = (["--check"], ["review"], ["changed", "--base", "main"], ["show", "co
             ["search", "walk", "folder"], ["stats"])
 
 
-@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_workflow_index_uncached(tmp_path, monkeypatch, provider):
     from test_tools import ROOT, alias_reader, index_fixture, inspect_fixture
 

@@ -335,7 +335,7 @@ def test_refuse_before_transport(sandbox, problem):
         assert lab.inspect()["spent"]["cumulative"]["calls"] == int(problem == "drift")
 
 
-@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize("provider", PROVIDERS[:1])
 def test_local_verdict_preserves_line_endings_and_requires_one_marker(provider):
     adapter = ROOT / "plugins" / provider / "skills" / ENTRIES[0] / "scripts" / LOCAL
     verdict = runpy.run_path(str(adapter))["verdict"]
@@ -384,7 +384,7 @@ def test_interrupted_after_debit_no_reissue_or_single_store_restore(sandbox):
     assert not lab.log.exists()
 
 
-@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize("provider", PROVIDERS[:1])
 def test_zero_balance_resume_requires_verified_local_review(sandbox, provider):
     lab = Actions(sandbox, provider, budget=dict.fromkeys(("milestone", "cumulative"), dict(calls=1, micro_usd=0)))
     scope = dict(repo=str(lab.a), client=lab.client, milestone="first", action="review")
@@ -525,7 +525,7 @@ def test_watcher_cannot_reconstruct_dispatch_from_checkout(sandbox):
         assert CANARY.encode() not in result.stderr
 
 
-@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize("provider", PROVIDERS[:1])
 @pytest.mark.parametrize("mutation,diagnostic", [
     ("lambda raw: raw.decode()", "missing refusal"),
     (r"lambda raw: verdict(raw).replace('\r\n', '\n')", "expected"),

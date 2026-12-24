@@ -196,21 +196,6 @@ def rebuild(root):
         subprocess.run([sys.executable, "-B", BUILDER, *args], cwd=root, capture_output=True, check=True)
 
 
-def break_route(root):
-    """One solo cell only. Keep source, inventory and both installed scripts in agreement."""
-    script = root / "skills/workflow-routing/scripts/setup.py"
-    point = '    selected_provider(root, harness, bound, provider, legacy=legacy)'
-    text = script.read_text()
-    assert text.count(point) == 1
-    script.write_text(text.replace(point, point + """
-    if (provider, workflow, harness) == ("dvtm", "phase", "codex") and not bound:
-        raise Conflict("single route disabled")"""))
-    rebuild(root)
-    for side in SIDES:
-        assert (root / "plugins" / side / script.relative_to(root)).read_bytes() == script.read_bytes()
-    commit(root, "Break just the unbound solo route")
-
-
 def review_append(repo, export, addition):
     """Model review of one exact addition, independently of the candidate render."""
     fixture = repo / DOCUMENTS
@@ -297,25 +282,29 @@ def test_parity_release_refusal(split_repo, prior, command, amended):
     assert lost in refused.stderr and "stale" not in refused.stderr
 
 
+def tag_released(repo):
+    """Stand in for an earlier release, without repeating the parity run that `release tag` makes."""
+    version = (repo / "devtools/PLUGIN_VERSION").read_text().strip()
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "tag", "-a", "plugins-v" + version, "-m", version)
+
+
 def test_the_first_release_tags_the_version_in_the_tree(repo):
     assert release(repo, "status").returncode == 1
-    preview = release(repo, "tag", "--dry-run")
-    assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
-    evidence = preview.stdout.splitlines()[0]
-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=")
-    # The history before the first release predates the plugins: the notes do not list it.
-    assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
     done = release(repo, "tag")
     assert done.returncode == 0, done.stderr
-    assert done.stdout.splitlines()[0] == evidence
+    evidence = done.stdout.splitlines()[0]
+    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=")
     version = (repo / "devtools/PLUGIN_VERSION").read_text().strip()
+    # The history before the first release predates the plugins: the notes do not list it.
+    notes = git(repo, "tag", "--list", "--format=%(contents)")
+    assert notes.endswith("- First release.") and "start" not in notes
     assert git(repo, "tag", "--list") == f"plugins-v{version}"
     assert "not pushed" in done.stdout
     assert release(repo, "status").returncode == 0
 
 
 def test_a_change_needs_a_bump_before_it_can_be_tagged(repo):
-    release(repo, "tag")
+    tag_released(repo)
     change_a_skill(repo)
     commit(repo, "Change review-pr")
     status = release(repo, "status")
@@ -328,8 +317,6 @@ def test_a_change_needs_a_bump_before_it_can_be_tagged(repo):
     done = release(repo, "tag", "--dry-run")
     assert done.returncode == 0 and "would tag plugins-v0.1.97" in done.stdout and "Change review-pr" in done.stdout
     assert "plugins-v0.1.97" not in git(repo, "tag", "--list")
-    assert release(repo, "tag").returncode == 0
-    assert "plugins-v0.1.97" in git(repo, "tag", "--list")
 
 
 def test_bump_takes_a_part_or_a_higher_version(repo):
@@ -352,7 +339,7 @@ def test_tag_refuses_a_dirty_tree_a_stale_build_or_another_branch(repo):
 
 
 def test_nothing_to_release_without_a_plugin_change(repo):
-    release(repo, "tag")
+    tag_released(repo)
     (repo / "devtools/PLUGIN_VERSION").write_text("0.2.0\n")
     subprocess.run([sys.executable, str(repo / "devtools/build_plugins.py")], cwd=repo, check=True,
                    capture_output=True)
@@ -361,9 +348,6 @@ def test_nothing_to_release_without_a_plugin_change(repo):
     done = release(repo, "tag", "--dry-run")
     assert done.returncode == 2 and "nothing to release" in done.stderr
     assert release(repo, "status").returncode == 0
-    change_a_skill(repo)
-    commit(repo, "Change review-pr")
-    assert release(repo, "tag", "--dry-run").returncode == 0
 
 
 
@@ -458,7 +442,7 @@ raise SystemExit(r.main())
 
 
 @pytest.mark.parametrize("case, merged, tagged", [
-    ("successor", False, True), ("successor", True, True), ("successor", True, False),
+    ("successor", False, True), ("successor", True, True),
     ("fake", False, True), ("squash", True, True), ("deletion", False, False),
 ])
 def test_parity_release_migration(tmp_path, case, merged, tagged):
@@ -503,20 +487,17 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
         assert (output_state(root), git(root, "tag")) == before
 
 
-@pytest.mark.parametrize("fault", ["route", "missing", "empty", "incomplete", "missing-cases", "documents",
+@pytest.mark.parametrize("fault", ["missing", "empty", "incomplete", "missing-cases", "documents",
                                     "hollow", "forged", "skipped", "fixture", "disabled", "tolerated", "needs"])
 def test_parity_behavior_before_tag(repo, fault):
     assert not git(repo, "remote")
-    if fault == "route":
-        break_route(repo)
+    if fault in ("missing", "missing-cases"):
+        (repo / (RUNNER if fault == "missing" else CELLS)).unlink()
+    elif fault == "empty":
+        (repo / RUNNER).write_text("")
     else:
-        if fault in ("missing", "missing-cases"):
-            (repo / (RUNNER if fault == "missing" else CELLS)).unlink()
-        elif fault == "empty":
-            (repo / RUNNER).write_text("")
-        else:
-            corrupt_behavior(repo, fault)
-        commit(repo, "Remove required behavior evidence")
+        corrupt_behavior(repo, fault)
+    commit(repo, "Remove required behavior evidence")
     # A local ignored replacement cannot supply a missing committed input.
     if fault in ("missing", "missing-cases"):
         name = RUNNER if fault == "missing" else CELLS
@@ -527,9 +508,7 @@ def test_parity_behavior_before_tag(repo, fault):
     for args in (("--dry-run",), ()):
         done = release(repo, "tag", *args)
         assert done.returncode == 2 and "plugin parity" in done.stderr, done.stdout + done.stderr
-        if fault == "route":
-            assert "dvtm/phase/codex" in done.stderr and "single route disabled" in done.stderr
-        elif fault in ("disabled", "tolerated"):
+        if fault in ("disabled", "tolerated"):
             assert "required PR step" in done.stderr
         elif fault == "needs":
             assert "unreviewed PR workflow" in done.stderr

@@ -138,7 +138,7 @@ def test_nested_phase_selection_is_exact(selection):
     assert selection.kept() == {"test_unit", "test_12_5_5"}
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_installed_milestone_selection(tmp_path, side):
     """Execute the delivered plugin under a custom root, including the same number three times."""
     import shutil

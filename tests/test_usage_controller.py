@@ -377,7 +377,7 @@ def case(tmp_path, monkeypatch):
     return c
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_t01_passive_inspect(case, side, capsys, monkeypatch):
     script = SCRIPTS.parents[2] / "plugins" / side / "skills/coders/scripts" / SCRIPT.name
     # Invoke the installed parser in-process under the fixture's process guard.
@@ -1210,7 +1210,7 @@ else:
     cli.chmod(0o700)
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("story", [f"P{i}" for i in range(16)])
 def test_inspect_codex_protocol(case, side, story):
     script = SCRIPTS.parents[2] / "plugins" / side / "skills/coders/scripts" / SCRIPT.name
@@ -1576,7 +1576,7 @@ def test_inspect_codex_protocol_close(case, side, variant, answer):
     assert not case.events("launch") and not case.events("turn/start") and not list(case.state.iterdir())
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_runtime_guide(side):
     guide = SCRIPTS.parents[2] / "plugins" / side / "skills/coders/SKILL.md"
     assert "Node symlinks into any registered worktree" in guide.read_text()

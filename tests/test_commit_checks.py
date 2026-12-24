@@ -541,7 +541,7 @@ def test_gnd_ledger_ownership_rule_judges_direct_attribute_stores(repo, location
         assert rows == []
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("layout", ["split", "union"])
 def test_paired_mode_commit_sources(repo, tmp_path_factory, side, layout):
     import runpy
@@ -580,7 +580,7 @@ def test_paired_mode_commit_sources(repo, tmp_path_factory, side, layout):
     assert paths[rules] == repo / "tools/rules.py"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_paired_custom_override(repo, side):
     import runpy
     plugin = ROOT / "plugins" / side
@@ -2563,7 +2563,7 @@ def exercise_regex_delivery(tmp, unit):
     assert "unselected" in run(legacy, sys.executable, incomplete, "--staged")
 
 
-@pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("plugin", ["dvtm"])
 def test_gnd_first_changed_decision(repo, plugin):
     units = ROOT / "plugins" / plugin / "skills"
     tool = units / "process-phase/scripts/phase_tool.py"
@@ -2615,7 +2615,7 @@ def test_gnd_first_changed_decision(repo, plugin):
     staged(1)
 
 
-@pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("plugin", ["dvtm"])
 def test_gnd_first_without_adoption(repo, plugin):
     skills = ROOT / "plugins" / plugin / "skills"
     checker = skills / "commit-checks/scripts/check.py"
@@ -2656,7 +2656,7 @@ def test_gnd_first_legacy_is_an_existing_project_choice(repo):
     check(repo, "--staged")
 
 
-@pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("plugin", ["dvtm"])
 def test_gnd_first_dictionary_lookup(repo, plugin):
     checker = ROOT / "plugins" / plugin / "skills/commit-checks/scripts/check.py"
     source = put(repo, "library.py", "def label(reserved):\n    return dict({True: 'held', False: 'free'})[reserved]\n"

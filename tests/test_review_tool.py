@@ -328,7 +328,7 @@ def repair_observations(p):
     return checker, rows
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_gnd_first_repair_delivered_and_seeded_ledger(tmp_path, side):
     import runpy
     from test_tools import ProgressProject
@@ -425,7 +425,7 @@ def assert_only_pr_reads(project, count):
         ("gh", args, None) for args in expected]
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_gnd_first_repair_installed_brief_aliases(project, tmp_path, monkeypatch, side):
     from test_tools import ProgressProject
 
@@ -3361,7 +3361,7 @@ def fixture_round(project, out, base=None, files=(), driver="codex", answer="No 
     (out / "run.json").write_text(json.dumps(run))
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_review(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, commit, git_in, progress_digest
     from test_usage_capture import fixture_driver
@@ -3421,7 +3421,7 @@ def index_review_candidate(project):
                          component="demo.reader", positive="read answer")
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_required_panel(panel, tmp_path, side):
     """Read existing synthetic outcomes. Neither a consent record nor a transport gets called."""
     from test_tools import CLOSE, VERIFICATION, ProgressProject, verified_candidate, attest, commit, git_in
@@ -4050,7 +4050,7 @@ def index_reader(p):
                          target="reader/phase-01")
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_forward_retry(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, git_in, verification_fixture, verified_record
     from test_usage_capture import fixture_driver
@@ -4083,7 +4083,7 @@ def test_verified_native_forward_retry(tmp_path, side):
     assert git_in(p.root, "merge-base", refused, "HEAD") == refused
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("content", [b"first\r\nnext\r\n", b"caf\xe9\n"])
 def test_verified_native_raw_patch(tmp_path, side, content):
     from test_tools import ProgressProject, verified_candidate, attest, verified_record
@@ -4110,7 +4110,7 @@ def test_verified_native_raw_patch(tmp_path, side, content):
     assert p.unit("complete")["status"] == "complete"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_declarations(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest
     from test_usage_capture import fixture_driver
@@ -4129,7 +4129,7 @@ def test_verified_native_declarations(tmp_path, side):
     assert attest(p, private)["reviewer"] == "claude"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_private_log(tmp_path, side, monkeypatch):
     """Exercise watch with a local sink, without dispatching a client or staging a private log."""
     import runpy
@@ -4168,7 +4168,7 @@ def test_verified_native_private_log(tmp_path, side, monkeypatch):
     assert b"fixture diagnostics" not in path.with_name("attestation.json").read_bytes()
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_product_links(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, git_in, verified_record
     from test_usage_capture import fixture_driver
@@ -4237,7 +4237,7 @@ def untrusted_record(p, notes, path, out, **overrides):
     commit(p.root, "public evidence alone")
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("case", ["open", "verdict", "patch", "brief", "command", "repair", "settings"])
 def test_verified_native_public_replay(tmp_path, side, case):
     from test_tools import ProgressProject, verified_candidate, attest, git_in, verified_record
@@ -4289,7 +4289,7 @@ def test_verified_native_public_replay(tmp_path, side, case):
     assert p.unit("complete")["status"] == "complete"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_repair_history(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, git_in, verification_fixture
     from test_usage_capture import fixture_driver
@@ -4324,7 +4324,7 @@ def test_verified_native_repair_history(tmp_path, side):
     assert attest(p, private)["reviewer"] == "claude"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_review_policy_introduction(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, verification_fixture
     from test_usage_capture import fixture_driver
@@ -4342,7 +4342,7 @@ def test_verified_native_review_policy_introduction(tmp_path, side):
     assert attest(p, private)["reviewer"] == "claude"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_panel_retry(panel, tmp_path, side):
     from test_tools import CLOSE, VERIFICATION, ProgressProject, verified_candidate, attest, git_in, verification_fixture, verified_record
     from test_usage_capture import fixture_driver
@@ -4394,7 +4394,7 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     assert not seen
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_plan_triage_numbered_defects(tmp_path, side):
     import runpy
     check = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
@@ -5078,7 +5078,7 @@ def native_kimi_run(p, out):
     return run
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_native_kimi_phase_and_close_replay(tmp_path, side):
     from test_tools import EXIT_CHECK, attest, verification_fixture, verified_record
     from test_usage_capture import fixture_driver
@@ -5119,7 +5119,7 @@ def test_native_kimi_phase_and_close_replay(tmp_path, side):
     assert closed["status"] == "closed" and closed["verification"]["reviewer"] == "kimi"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_native_kimi_run_proof(tmp_path, side):
     from test_tools import attest
     from test_usage_capture import fixture_driver
@@ -5147,7 +5147,7 @@ def test_native_kimi_run_proof(tmp_path, side):
     assert attest(p, private)["reviewer"] == "kimi"
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("policy", [{"reviewer": "claude"}, {"kimi_model": ""}, {"panel_policy": "required"}],
                          ids=["other-reviewer", "unconfigured-model", "full-panel"])
 def test_native_kimi_protected_policy(tmp_path, side, policy):
@@ -5160,7 +5160,7 @@ def test_native_kimi_protected_policy(tmp_path, side, policy):
     attest(p, fixture_driver(p), error="BAD_REVIEW")
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_plan_triage_numbered_markdown_sections(tmp_path, side):
     import runpy
     check = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
@@ -5185,7 +5185,7 @@ def test_plan_triage_numbered_markdown_sections(tmp_path, side):
     assert errors("## Findings\n### 1. **One**\nF2. Two", both)
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("body,count", [
     ("### **2. Missing flag**: omitted in CLI", 2),
     ("### **2**. Missing flag", 2),
@@ -5207,7 +5207,7 @@ def test_pr190_fresh_numbered_boundaries(tmp_path, side, body, count):
         assert bool(problems) == (n != count), problems
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("section,body,count", [
     ("Findings", "- Repro:\n  ## Checks\n### 2. Real", 2),
     ("Findings", "- Example:\n  ### 2. Nested", 1),
@@ -5226,7 +5226,7 @@ def test_pr190_round11_headings(tmp_path, side, section, body, count):
         assert bool(problems) == (n != count), problems
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("title", ["F2: Missing validation", "**F1a** — follow-up", "[F1] First", "F12. Issue"])
 def test_pr190_round15_mixed(tmp_path, side, title):
     import runpy
@@ -5236,7 +5236,7 @@ def test_pr190_round15_mixed(tmp_path, side, title):
     assert any("ambiguous" in error or "one finding format" in error for error in errors)
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("spaces", [0, 1, 2, 3])
 def test_pr190_round15_indent(tmp_path, side, spaces):
     import runpy

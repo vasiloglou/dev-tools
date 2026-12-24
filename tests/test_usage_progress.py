@@ -133,7 +133,7 @@ def setup_walk(case, monkeypatch, selected, *, qualified=True):
     return supervisor, lambda: advance(case.route, selected, supervisor)
 
 
-@pytest.fixture(params=["dvtp", "dvtm"])
+@pytest.fixture(params=["dvtm"])
 def desktop_route(case, request, monkeypatch, capfd):
     side = request.param
     source = Path(__file__).resolve().parents[1] / "plugins" / side

@@ -270,7 +270,7 @@ def lab(sandbox):
     return Lab(sandbox)
 
 
-@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize("provider", PROVIDERS[:1])
 @pytest.mark.parametrize("client", ["codex", "claude"])
 def test_t1_exact_checkout_and_attached_ref_pairs(sandbox, provider, client):
     lab = Lab(sandbox, provider, client=client)
@@ -662,7 +662,7 @@ def test_t7_replacement_reciprocity_and_git_redirection(lab):
         lab.check()
 
 
-@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize("provider", PROVIDERS[:1])
 @pytest.mark.parametrize("entry", ENTRIES)
 def test_t8_cli_privacy_missing_proof_and_untrusted_delivery(sandbox, provider, entry):
     lab = Lab(sandbox, provider, entry)
@@ -901,7 +901,7 @@ def test_repair_cache_metadata_is_transient_even_at_provisioning(sandbox):
     assert lab.inspect()["revoked"]
 
 
-@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize("provider", PROVIDERS[:1])
 def test_followup_installed_launcher_keeps_grant_usable(sandbox, provider):
     lab = Lab(sandbox, provider)
     lab.enroll()

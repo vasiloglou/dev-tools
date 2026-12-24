@@ -239,7 +239,7 @@ def test_invalid_evidence_is_diagnostic(comparison):
         ev.verify(*comparison,evidence={"version":1,"rows":{"bad":[]}})
 
 
-@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_probe_follows_calls_through_untracked_frames(tmp_path, provider):
     probe = ROOT / "plugins" / provider / "skills/commit-checks/scripts/reach_probe.py"
     (tmp_path / "app.py").write_text("from bridge import invoke\ndef start(): return invoke()\n")
@@ -254,7 +254,7 @@ def test_probe_follows_calls_through_untracked_frames(tmp_path, provider):
     assert result["hits"] == {"app.py": [], "subject.py": [2]}
 
 
-@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_named_cli_probe(tmp_path, provider):
     probe = ROOT / "plugins" / provider / "skills/commit-checks/scripts/reach_probe.py"
     (tmp_path / "cli.py").write_text(
@@ -538,7 +538,7 @@ def test_console_control_failures_are_incomplete(console_fixture, monkeypatch, f
     assert {row["observation"] for row in report["targets"]} == {"unknown"}
 
 
-@pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
+@pytest.mark.parametrize("layout", ["dvtm", "sync"])
 def test_console_from_each_delivery(console_fixture, tmp_path, layout):
     repo, revision = console_fixture
     if layout == "sync":

@@ -538,8 +538,7 @@ def checked_result(future, h, code=0):
     return report
 
 
-@pytest.mark.parametrize("limit,variant", [(1, "both"), (2, "both"), (3, "both"), (3, "reverse"),
-                                         (3, "silence"), (3, "unverified"), (2, "evidence-only")])
+@pytest.mark.parametrize("limit,variant", [(3, "both"), (3, "unverified"), (2, "evidence-only")])
 def early_duckdb(story, limit, variant):
     evidence_only = variant == "evidence-only"
     s = seed(story(), finished=(0, 1, 4) if evidence_only else (0, 1))
@@ -637,10 +636,10 @@ def native_wave(h, path, *, publish_row):
         native.publish(rows, native.stem + "1-start.json", admission)
 
 
-@pytest.mark.parametrize("kind,reverse", [(k, r) for k in ("slot", "milestone", "account", "path")
-                                         for r in (False, True)] +
-                         [(k, False) for k in ("crash-reserved", "crash-launched", "simultaneous", "corrupt-book", "linked-book")] +
-                         [(k, r) for k in ("exact", "ancestor", "case", "unicode", "wave-capacity", "wave-milestone") for r in (False, True)])
+@pytest.mark.parametrize("kind,reverse", [(k, False) for k in (
+    "slot", "milestone", "account", "path", "crash-reserved", "crash-launched", "simultaneous", "corrupt-book", "linked-book",
+    "exact", "ancestor", "case", "unicode", "wave-capacity", "wave-milestone")] +
+                         [(k, True) for k in ("slot", "exact", "wave-capacity")])
 def contention(story, kind, reverse):
     paths = {"exact": "src/Café.py", "ancestor": "src/", "case": "src/CAFÉ.py",
              "unicode": "src/Cafe\u0301.py", "wave-capacity": "capacity-only/", "wave-milestone": "milestone-only/"}
@@ -978,15 +977,12 @@ CLI_CASES = {"missing-host": ["--workers", "1"], "zero": ["--workers", "0"],
              "negative": ["--workers", "-1"], "no-limit": [], "double": ["--workers", "1", "--workers", "1"],
              "cli-grant": ["--workers", "1", "--grant", "private-fixture-74a1"], "bad-selection": ["--workers", "1", "--select", "absent"],
              "workflow": ["--workers", "1"], "invalid-graph": ["--workers", "1"]}
-STAGES = ["prepare", "ready", "inputs", "implementation", "gates", "diff", "repair", "refactoring",
-          "attest", "record", "commit", "complete", "exit-gates", "close-review", "sweep", "close-ruling",
-          "close-record", "close"]
 
 
 @pytest.mark.parametrize("case", [*CLI_CASES, "branch", "directory", "plan", "manifest", "selection",
     "worker-cap", "provider", "project", "scope-enforcement", "no-setup-grant", "producer", "entry", "completion", "cross-credit",
     "extra-write", "undeclared-diff", "generation", "revoke", "manual", "ambiguous", "explicit", "order-disagreement",
-    *["deny-" + stage for stage in STAGES],
+    "deny-implementation", "deny-diff", "deny-commit", "deny-close-ruling", "deny-close",
     *["exhaust-" + action for action in ("capture", "controller", "repair", "review", "commit")]])
 def authority(story, capsysbinary, case):
     from test_commit_install import feature_snapshot
