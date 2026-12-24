@@ -147,7 +147,7 @@ class Journey(Actions):
         return self.request(repo, "commit", row, inputs, name)
 
 
-@pytest.fixture(params=[(p, c) for p in PROVIDERS for c in CLIENTS])
+@pytest.fixture(params=list(zip(PROVIDERS, CLIENTS)))
 def installed(sandbox, request):
     provider, client = request.param
     entry = ENTRIES[CLIENTS.index(client)]

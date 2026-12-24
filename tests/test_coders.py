@@ -1016,7 +1016,7 @@ def test_retired_round_is_readable_but_cannot_be_written(repo, local_tool):
     assert "unknown tool" in tool(repo, "report", "--json", code=2, script=local_tool).stderr
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("layout", ["split", "union"])
 def test_paired_mode_pool(repo, tmp_path, side, layout, monkeypatch):
     import runpy

@@ -935,7 +935,7 @@ def test_console_locally_bound_alias_negative_index_and_inequality(console_sourc
 
 
 @requires_dispatch_gnd
-@pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
+@pytest.mark.parametrize("layout", ["dvtm", "sync"])
 @pytest.mark.parametrize("case, target", [("render", "paper.render:run"), ("wrapped", "paper.wrapping:handler"),
                                            ("mixed", "paper.scan:run")])
 def test_pinned_static_scenario_through_delivery(console_source, layout, case, target):

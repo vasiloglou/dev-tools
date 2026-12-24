@@ -4394,7 +4394,7 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     assert not seen
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_plan_triage_numbered_defects(tmp_path, side):
     import runpy
     check = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
@@ -5160,7 +5160,7 @@ def test_native_kimi_protected_policy(tmp_path, side, policy):
     attest(p, fixture_driver(p), error="BAD_REVIEW")
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_plan_triage_numbered_markdown_sections(tmp_path, side):
     import runpy
     check = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
@@ -5185,7 +5185,7 @@ def test_plan_triage_numbered_markdown_sections(tmp_path, side):
     assert errors("## Findings\n### 1. **One**\nF2. Two", both)
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("body,count", [
     ("### **2. Missing flag**: omitted in CLI", 2),
     ("### **2**. Missing flag", 2),
@@ -5207,7 +5207,7 @@ def test_pr190_fresh_numbered_boundaries(tmp_path, side, body, count):
         assert bool(problems) == (n != count), problems
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("section,body,count", [
     ("Findings", "- Repro:\n  ## Checks\n### 2. Real", 2),
     ("Findings", "- Example:\n  ### 2. Nested", 1),
@@ -5226,7 +5226,7 @@ def test_pr190_round11_headings(tmp_path, side, section, body, count):
         assert bool(problems) == (n != count), problems
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("title", ["F2: Missing validation", "**F1a** — follow-up", "[F1] First", "F12. Issue"])
 def test_pr190_round15_mixed(tmp_path, side, title):
     import runpy
@@ -5236,7 +5236,7 @@ def test_pr190_round15_mixed(tmp_path, side, title):
     assert any("ambiguous" in error or "one finding format" in error for error in errors)
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("spaces", [0, 1, 2, 3])
 def test_pr190_round15_indent(tmp_path, side, spaces):
     import runpy

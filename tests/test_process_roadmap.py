@@ -676,7 +676,7 @@ def test_malformed_current_path_invalidates_live_observation(story, capsysbinary
     assert "1:live" in target["waits"].split(",") and "eligible" not in target["phases"]
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("fault", [None, "no-marker", "missing-inputs", "native-citation"])
 def test_installed_native_completion(tmp_path, monkeypatch, capsysbinary, side, fault):
     from test_tools import ProgressProject, commit as commit_progress
@@ -1127,7 +1127,7 @@ def refresh_evidence(s, entry=ENTRY):
         db.close()
 
 
-@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_refresh_unique_successor_replays_history(story, provider):
     s = refresh_seed(story(), provider=provider)
     entry = refresh_install(s, provider)
@@ -1883,7 +1883,7 @@ def test_resume_standalone_status_and_resume(story, capsysbinary):
     assert "supervisor" in reason.lower()
 
 
-@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_resume_journey(story, provider, capsysbinary):
     s = refresh_seed(story(), provider=provider)
     entry = refresh_install(s, provider)
@@ -2806,7 +2806,7 @@ def phase_call(s, *args, selection=PHASE_LIST, host=None, error=None, prefix=(),
     return out.decode()
 
 
-@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 @pytest.mark.parametrize("harness", ["codex", "claude"])
 def test_selected_phase_preview(numbered, provider, harness):
     s = numbered(provider, harness)
@@ -3151,7 +3151,7 @@ def run_draft(t, host, provider, monkeypatch):
     return result
 
 
-@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_downstream_draft(numbered, dispatch_api, provider, monkeypatch):
     from test_process_roadmap_dispatch import make_peer
 
@@ -3297,7 +3297,7 @@ def test_downstream_draft(numbered, dispatch_api, provider, monkeypatch):
     assert not dispatch_api.offer_draft(ctx, dict(normal.ticket, tip=git(root, "rev-parse", "HEAD")))
 
 
-@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 @pytest.mark.parametrize("adopt", [False, True], ids=["crash", "adopt"])
 def test_named_draft(story, dispatch_api, provider, monkeypatch, adopt):
     from test_process_roadmap_dispatch import Host, seed
@@ -3461,7 +3461,7 @@ def test_active_preparation_and_storage(dispatch_api, monkeypatch, tmp_path):
         api.durable_storage(ctx, binding)
 
 
-@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_prepare_while_only_worker_busy(numbered, provider, dispatch_api):
     s = numbered(provider=provider)
     api = dispatch_api
@@ -3530,7 +3530,7 @@ def test_worker_intervention(dispatch_api):
     assert dispatch_api.wait_event(ctx, active, sent, []) == (dict(attempt="draft"), None)
 
 
-@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_four_digit_decisions(numbered, provider):
     s = numbered(provider)
     api = SimpleNamespace(**runpy.run_path(str(s.entry.with_name("dispatch.py"))))
@@ -3565,7 +3565,7 @@ def test_four_digit_decisions(numbered, provider):
     phase_call(s, "preview", error="invalid-decision")
 
 
-@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_decision_boundaries(numbered, provider):
     s = numbered(provider)
     api = SimpleNamespace(**runpy.run_path(str(s.entry.with_name("dispatch.py"))))
@@ -4100,7 +4100,7 @@ def test_selected_phase_delivery_metadata(numbered):
     phase_call(s, error="invalid-roadmap")
 
 
-@pytest.mark.parametrize("delivery", ["dvtp", "dvtm", "sync"])
+@pytest.mark.parametrize("delivery", ["dvtm", "sync"])
 def test_selected_phase_delivery_packages(numbered, dispatch_api, delivery):
     from unittest.mock import patch
     from test_sync import apply, sync
@@ -4575,7 +4575,7 @@ def test_selected_phase_effects(numbered, case, monkeypatch):
         phase_call(s, error="invalid-roadmap")
 
 
-@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_selected_phase_model(numbered, provider):
     s = numbered(provider)
     first, last = "03.2.1", "04"

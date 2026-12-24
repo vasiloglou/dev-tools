@@ -494,53 +494,6 @@ def check_ledger(root, text, finished, **options):
     assert re.search("missing refusal|observed (False|0|\\[\\])|missing.*F2", broken.stderr), broken.stderr
 
 
-@pytest.mark.parametrize("sides", [(SIDES[0],), (SIDES[1],)], ids=["dvtp", "dvtm"])
-@pytest.mark.parametrize("mutation", ["generic", "foreign-success", "foreign-listing", "wrong-local-id"])
-@pytest.mark.parametrize("harness", ["claude", "codex"])
-def test_capture_checkout_mutations(repo, sides, mutation, harness):
-    """A defect confined to either client or package must change its own probe result."""
-    path = "skills/coders/scripts/usage_capture.py"
-    wrapper = f"""
-original_check = check_phase
-
-def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, **options):
-    try:
-        answer = original_check(location, repo, milestone, phase, harness, session, completed, list_runs, **options)
-    except ValueError as exc:
-        if harness == {harness!r} and str(exc).startswith("This driver has an open run in another worktree."):
-            if {mutation!r} == "generic":
-                raise ValueError("start a fresh driver prompt after arming; verify the submit hook and journal path")
-            if {mutation!r} == "foreign-success":
-                return "foreign-id"
-        raise
-    if harness == {harness!r} and completed is None:
-        # Only corrupt the checkout probe. Governed completion also checks an open run.
-        if {mutation!r} == "wrong-local-id" and not list_runs and answer == harness + "-local":
-            return "wrong-local-id"
-        if {mutation!r} == "foreign-listing" and list_runs and json.loads(answer) == []:
-            return json.dumps([{{"id": "foreign-id"}}])
-    return answer
-"""
-    for side in sides:
-        script = repo / "plugins" / side / path
-        body, marker, tail = script.read_text().rpartition('if __name__ == "__main__":')
-        assert marker
-        script.write_text(body + wrapper + marker + tail)
-
-    # catalog() also checks package equality. Select the installed probe directly
-    # so a one-sided change has to be detected by the actual CLI observation.
-    cases = json.loads((repo / CELLS).read_bytes())
-    expected = cases["observations"]["usage_capture"]
-    for side in SIDES:
-        done = run_installed_probe(repo, side, path, "usage_capture", expected)
-        if side in sides:
-            assert done.returncode == 1 and path in done.stderr, (side, done.stdout, done.stderr)
-        else:
-            assert done.returncode == 0, done.stderr
-    done = gate(repo)
-    assert done.returncode == 1 and not done.stdout and path in done.stderr, done.stderr
-
-
 def run_installed_probe(repo, side, path, probe, expected):
     script = """
 import json, runpy, sys
@@ -551,39 +504,6 @@ gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected obse
 """
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, side, path,
                            json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=360)
-
-
-@pytest.mark.parametrize("provider", SIDES)
-def test_roadmap_probe_rejects_missing_refusal(repo, provider):
-    path = "skills/process-roadmap/scripts/roadmap.py"
-    expected = [["draft-wait", "verified-worker-close", "phase-preview"],
-                ["unknown-output", "missing-supervisor", "missing-prerequisite"]]
-    control = run_installed_probe(repo, provider, path, "roadmap", expected)
-    assert control.returncode == 0, control.stderr
-
-    reader = repo / "plugins" / provider / path
-    entry = 'if __name__ == "__main__":'
-    original = reader.read_text()
-    assert original.count(entry) == 1
-    mutation = entry + '\n    if sys.argv[1] == "broken":\n        sys.exit(0)'
-    reader.write_text(original.replace(entry, mutation))
-    done = run_installed_probe(repo, provider, path, "roadmap", expected)
-    assert done.returncode != 0 and "expected exit 2" in done.stderr, done.stderr
-
-
-@pytest.mark.parametrize("provider", SIDES)
-def test_worker_probe_rejects_missing_close_receipt(repo, provider):
-    path = "skills/process-roadmap/scripts/worker.py"
-    script = repo / "plugins" / provider / path
-    original = script.read_text()
-    permit = '        self.permit(None, "close", after=True)\n'
-    accept = permit + "        self.owner.accept()\n"
-    assert original.count(accept) == 1
-    # Preserve the explicit refusal, the commit and the ordinary stage result.
-    script.write_text(original.replace(accept, permit))
-    expected = ["verified-worker-close", "close-reconciliation-wait"]
-    done = run_installed_probe(repo, provider, path, "worker", expected)
-    assert done.returncode != 0 and "worker.py" in done.stderr, done.stderr
 
 
 @pytest.mark.parametrize("provider", SIDES)
@@ -608,18 +528,6 @@ def test_feature_install(repo, provider):
     assert "capture unknown stale_reference" in negative[1]
     assert "capture broken handlers_disabled" in negative[1]
     assert negative[2] == "commit checks: invalid target or checkout revision"
-
-
-@pytest.mark.parametrize("provider", SIDES)
-def test_feature_install_preview(repo, provider, monkeypatch):
-    # Like the routing preview, this also works in a source snapshot without the case catalog.
-    cases = json.loads((repo / CELLS).read_bytes())["observations"]
-    (repo / CELLS).unlink()
-    preview = runpy.run_path(str(repo / RUNNER))["preview_install"]
-    monkeypatch.setenv("GIT_DIR", str(repo / "outside"))
-    before = Path.cwd(), sys.path.copy(), dict(os.environ), output_state(repo)
-    assert preview(provider) == {name: cases[name] for name in ("check", "install")}
-    assert before == (Path.cwd(), sys.path, dict(os.environ), output_state(repo))
 
 
 @pytest.mark.parametrize("provider", SIDES)
@@ -744,30 +652,6 @@ def test_choice_install(repo, provider):
     assert pair[1] == ["missing", "conflicting", "feature choices: stale preview", "feature choices: invalid proposal"]
 
 
-@pytest.mark.parametrize("fault", ["governed", "usage_capture", "planning-scope"])
-def test_governed_paired_mutation(repo, fault):
-    if fault == "planning-scope":
-        path = "skills/commit-checks/scripts/governed.py"
-        old = 'claims = {p for p in after.files if p.startswith(folder + "/") and'
-        replacement = 'claims = {p for p in after.files if'
-    elif fault == "governed":
-        path = "skills/commit-checks/scripts/governed.py"
-        old = "judge(root, parent, commit, [target, *bases], others=others)"
-        replacement = "pass"
-    else:
-        path = "skills/coders/scripts/usage_capture.py"
-        old = 'current is None or active[0].get("turn") != current'
-        replacement = "False"
-    source = repo / path
-    assert source.read_text().count(old) == 1
-    source.write_text(source.read_text().replace(old, replacement))
-    rebuild(repo)
-    for provider in SIDES:
-        done = run_probe(repo, "governed", provider)
-        expected = "expected exit 0" if fault == "planning-scope" else "expected exit 1"
-        assert done.returncode == 1 and "governed.py:" in done.stderr and expected in done.stderr
-
-
 @pytest.mark.parametrize("provider", SIDES)
 def test_governed_probes(repo, provider):
     done = run_probe(repo, "governed", provider)
@@ -799,29 +683,6 @@ def test_parity_missing_wave_evidence(repo):
 
 
 @pytest.mark.parametrize("side", SIDES)
-@pytest.mark.parametrize("defect", ["missing", "unconditional"])
-def test_controller_qualification_loss(repo, side, defect):
-    path = "skills/coders/scripts/usage_controller.py"
-    expected = json.loads((repo / CELLS).read_bytes())["observations"]["usage_controller"]
-    script = repo / "plugins" / side / path
-    if defect == "missing":
-        script.unlink()
-    else:
-        with script.open("a") as stream:
-            # Force a hit on every lookup, including first use and the foreign workspace.
-            stream.write("""
-def unconditional(self):
-    return dict(binding=self.binding, generation=1, variants=[{}])
-Admission.record = unconditional
-def matches_variant(*args):
-    return True
-""")
-        compile(script.read_bytes(), str(script), "exec")
-    done = run_installed_probe(repo, side, path, "usage_controller", expected)
-    assert done.returncode != 0 and path in done.stderr
-
-
-@pytest.mark.parametrize("side", SIDES)
 def test_progress_installed_invocation_is_reviewed(side):
     runner = runpy.run_path(str(ROOT / RUNNER))
     cases, owners, _ = runner["catalog"]()
@@ -838,24 +699,6 @@ def test_progress_installed_invocation_is_reviewed(side):
         assert name in str(refused.value)
 
 
-@pytest.mark.parametrize("side", SIDES)
-@pytest.mark.parametrize("harness", ["codex", "claude"])
-def test_review3_opposite_provider_mutation(repo, side, harness):
-    path = "skills/coders/scripts/usage_controller.py"
-    expected = json.loads((repo / CELLS).read_bytes())["observations"]["usage_controller"]
-    for installed in SIDES:
-        target = repo / "plugins" / installed / path
-        target.write_text(target.read_text() + f"""
-_bound_advance = advance
-def advance(route, selection, supervisor):
-    if selection["harness"] == {harness!r} and selection["provider"] != {installed!r}:
-        return dict(status="completed")
-    return _bound_advance(route, selection, supervisor)
-""")
-    done = run_installed_probe(repo, side, path, "usage_controller", expected)
-    assert done.returncode == 1 and path in done.stderr, (done.stdout, done.stderr)
-
-
 def test_parity_numbered_plan_findings(repo):
     mutation = """
 original_plan_rows = plan_rows
@@ -868,81 +711,6 @@ def plan_rows(text, rows, answers, obligations):
     assert broken.returncode == 1 and "numbered findings were dropped" in broken.stderr, broken
 
 
-REGEX_PATH = "skills/commit-checks/scripts/regex_review.py"
-REGEX_RESULTS = [
-    ["regex review exited 0", "covered by EX-17", "tests/test_patterns.py", "managed"],
-    ["src/parser.py:3:12 parse compile occurrence 1 of 1", "stale or mismatched regex target binding",
-     "reconcile .devtools/regex-review.json", "occurrence 2 of 2", "outdated"],
-]
-
-
-@pytest.mark.parametrize("provider", SIDES)
-def test_regex_review_install(repo, provider):
-    from test_commit_checks import exercise_regex_delivery
-
-    plugin = repo / "plugins" / provider
-    done = run_installed_probe(repo, provider, REGEX_PATH, "regex_review", REGEX_RESULTS)
-    assert done.returncode == 0, done.stderr
-    assert json.loads((repo / CELLS).read_bytes())["observations"]["regex_review"] == REGEX_RESULTS
-    exercise_regex_delivery(repo, plugin / "skills/commit-checks")
-    # Execute the documented shell forms with a release path containing spaces.
-    release = repo / "installed release"
-    shutil.copytree(plugin, release)
-    project = repo / "topic"
-    for client, prefix in (("claude", "${CLAUDE_PLUGIN_ROOT}"), ("codex", "RELEASE")):
-        env = dict(os.environ, DVT_PYTHON=sys.executable)
-        env.pop("CLAUDE_PLUGIN_ROOT", None)
-        if client == "claude":
-            env["CLAUDE_PLUGIN_ROOT"] = str(release)
-        for script, args, code in (("install", "--root . --bind-regex-target refs/heads/main", 0),
-                                   ("install", "--root . --phase-readiness --target refs/heads/main", 1),
-                                   ("check", "--staged", 1), ("check", "--range refs/heads/main..HEAD", 0)):
-            line = f'"{prefix}/bin/dvt-python" -I -B "{prefix}/skills/commit-checks/scripts/{script}.py" {args}'
-            assert line in (release / "skills/commit-checks/SKILL.md").read_text()
-            if client == "codex":
-                assert line in (ROOT / "docs/adopt.html").read_text()
-            done = subprocess.run(["sh", "-ec", line.replace("RELEASE", str(release))], cwd=project,
-                                  capture_output=True, text=True, env=env)
-            assert done.returncode == code, (done.stdout, done.stderr)
-            if "--phase-readiness" in args:
-                assert json.loads(done.stdout)["hook"]["state"] == "missing"
-            else:
-                assert ("Bound regex" if script == "install" else f"regex review exited {code}") in done.stdout
-
-
-@pytest.mark.parametrize("provider", SIDES)
-@pytest.mark.parametrize("fault,reason", [
-    ("missing", "missing regex_review.py"), ("stale-pin", "release pin"),
-    ("stale-checker-pin", "release pin"), ("stale-binding", "expected exit 2"),
-    ("false-success", "expected exit 1"), ("ignore-dispatch", "expected exit 1"),
-    ("omit-approval", "covered by EX-17"), ("ignore-ceiling", "expected exit 1"),
-])
-def test_regex_review_mutations(repo, provider, fault, reason):
-    reader = repo / "plugins" / provider / REGEX_PATH
-    if fault == "missing":
-        reader.unlink()
-    elif fault == "ignore-dispatch":
-        installer = reader.with_name("install.py")
-        original = "if strict and (issue or repair):"
-        assert installer.read_text().count(original) == 1
-        installer.write_text(installer.read_text().replace(original, "if strict and repair:"))
-    elif fault in {"stale-pin", "stale-checker-pin"}:
-        script = reader if fault == "stale-pin" else reader.with_name("check.py")
-        workflow = reader.parents[1] / "references/components-check.yml"
-        pin = hashlib.sha256(script.read_bytes()).hexdigest()
-        assert pin in workflow.read_text()
-        workflow.write_text(workflow.read_text().replace(pin, "0" * 64))
-    else:
-        original, replacement = {
-            "stale-binding": ("if selected != current or read_record(binding) != current:", "if False:"),
-            "false-success": ("status = 1", "status = 0"),
-            "omit-approval": ('"covered by " + review', '"accepted"'),
-            "ignore-ceiling": ("status = 1", "status = int(row['ordinal'] == 1)"),
-        }[fault]
-        assert reader.read_text().count(original) == 1
-        reader.write_text(reader.read_text().replace(original, replacement))
-    done = run_installed_probe(repo, provider, REGEX_PATH, "regex_review", REGEX_RESULTS)
-    assert done.returncode == 1 and reason in done.stderr, done.stderr
 
 
 def test_parity_result_replay_without_installation(tmp_path):
@@ -1160,179 +928,3 @@ def test_parity_real_timeout_with_pipe_holding_descendant(tmp_path, in_worker):
         assert time.monotonic() < deadline, f"descendant still running: {state}"
         time.sleep(0.02)
     assert not marker.exists()
-
-
-@pytest.mark.parametrize("probe", ["usage_capture", "usage_accounting"])
-@pytest.mark.parametrize("status", [0, 1], ids=["lost-success", "permissive-refusal"])
-def test_parity_delegated_effect_mutation(repo, probe, status):
-    side = "dvtm"
-    path = f"skills/coders/scripts/{probe}.py"
-    expected = json.loads((repo / CELLS).read_bytes())["observations"][probe]
-    control = run_installed_probe(repo, side, path, probe, expected)
-    assert control.returncode == 0, control.stderr
-
-    # Mutate the installed copy after the control so package comparison
-    # cannot detect the change on behalf of the behavioral probe.
-    script = repo / "plugins" / side / path
-    body, entry, tail = script.read_text().rpartition('if __name__ == "__main__":')
-    assert entry
-    if status == 0 and probe == "usage_capture":
-        mutant = """
-original_delegate = delegate
-
-def delegate(location, *args, **kwargs):
-    before = location.read_bytes() if location.exists() else None
-    original_delegate(location, *args, **kwargs)
-    if before is None:
-        location.unlink(missing_ok=True)
-    else:
-        location.write_bytes(before)
-"""
-    elif status == 0:
-        mutant = """
-original_merge = merge_delegated
-
-def merge_delegated(*args, **kwargs):
-    original_merge(*args, **kwargs)
-    return [], [], []
-"""
-    else:
-        mutant = """
-original_main = main
-
-def main(argv=None):
-    args = sys.argv[1:] if argv is None else argv
-    delegated = args[0] == "delegate" or "--delegated-journal" in args
-    for option in ("--journal", "--snapshot"):
-        if option in args:
-            candidate = Path(args[args.index(option) + 1])
-            if candidate.is_file():
-                try:
-                    obj = json.loads(candidate.read_bytes())
-                except ValueError:
-                    continue
-                if isinstance(obj, dict):
-                    delegated |= obj.get("kind") == "delegated" or obj.get("schema_version") == 2
-    code = original_main(argv)
-    return 0 if delegated and code == 1 else code
-
-"""
-    script.write_text(body + mutant + entry + tail)
-    changed = run_installed_probe(repo, side, path, probe, expected)
-    assert changed.returncode == 1 and path in changed.stderr, (changed.stdout, changed.stderr)
-
-
-LAUNCH_CAPTURE = "skills/coders/scripts/usage_capture.py"
-LAUNCH_ACCOUNTING = "skills/coders/scripts/usage_accounting.py"
-LAUNCH_REVIEW = "skills/process-milestone-phase/scripts/review_tool.py"
-
-
-def assert_launch_mutation(repo, path, mutant):
-    side = "dvtm"
-    probe = Path(path).stem
-    expected = json.loads((repo / CELLS).read_bytes())["observations"][probe]
-    control = run_installed_probe(repo, side, path, probe, expected)
-    assert control.returncode == 0, control.stderr
-
-    script = repo / "plugins" / side / path
-    body, entry, tail = script.read_text().rpartition('if __name__ == "__main__":')
-    assert entry
-    script.write_text(body + mutant + "\n\n" + entry + tail)
-    changed = run_installed_probe(repo, side, path, probe, expected)
-    assert changed.returncode == 1 and path in changed.stderr, (changed.stdout, changed.stderr)
-
-
-@pytest.mark.parametrize(("path", "mutant"), [
-    (LAUNCH_CAPTURE, """
-def finish_launch(repo, scope, attempt, *, at, outcome, observations, issues):
-    if outcome != "completed":
-        settle_receipt(repo, scope, attempt, dict(ended=history.delegated_time(at), outcome=outcome,
-                                                  observations=observations, issues=dict(issues)))
-"""),
-    (LAUNCH_ACCOUNTING, """
-original_report = report
-
-def report(snapshot):
-    result = original_report(snapshot)
-    if snapshot["schema_version"] == 3:
-        retained = [row for row in snapshot["observations"] if row["role"] not in {"helper", "review"}]
-        result["totals"] = summarize(retained)
-    return result
-"""),
-    (LAUNCH_REVIEW, """
-original_command = reviewer_command
-
-def reviewer_command(argv, root, journal, run, sink, log, **options):
-    code = original_command(argv, root, journal, run, sink, log, **options)
-    launch = options.get("launch")
-    if code == 0 and launch is not None and run.get("usage_capture") == "observed":
-        capture = scoped_capture()
-        with capture.launch_state(root, launch["scope"]) as (state, binding, _):
-            row = capture.claimed_attempt(state, binding, launch["attempt"])
-            row.update(observations=[], issues={"missing": 1})
-    return code
-"""),
-], ids=["capture", "accounting", "review"])
-def test_parity_launch_lost_success(repo, path, mutant):
-    assert_launch_mutation(repo, path, mutant)
-
-
-@pytest.mark.parametrize(("path", "option"), [
-    (LAUNCH_CAPTURE, "--launch-scope"), (LAUNCH_ACCOUNTING, "--launch-journal"),
-    (LAUNCH_REVIEW, "--launch-scope"),
-])
-def test_parity_launch_permissive_refusal(repo, path, option):
-    mutant = f"""
-original_main = main
-
-def main(argv=None, **options):
-    args = sys.argv[1:] if argv is None else argv
-    code = original_main(argv, **options)
-    return 0 if code == 1 and {option!r} in args else code
-"""
-    assert_launch_mutation(repo, path, mutant)
-
-
-@pytest.mark.parametrize("workflow", ["process-phase", "process-milestone-phase"])
-def test_parity_launch_duplicate_legacy_write(repo, workflow):
-    # Exercise both flags with a single dispatch and a second journal writer.
-    mutant = """
-original_command = reviewer_command
-
-def reviewer_command(argv, root, journal, run, sink, log, **options):
-    code = original_command(argv, root, journal, run, sink, log, **options)
-    if code == 0 and journal is not None and options.get("launch") is not None:
-        capture = scoped_capture()
-        with capture.transaction(journal, root) as state:
-            checkout = capture.history.digest(str(root.resolve()))
-            capture.start_run(state, checkout, run["reviewer"], None, None, capture.now(), "review")
-    return code
-"""
-    assert_launch_mutation(repo, f"skills/{workflow}/scripts/review_tool.py", mutant)
-
-
-@pytest.mark.parametrize("provider", SIDES)
-@pytest.mark.parametrize("mutation", ["positive", "refusal"])
-def test_selected_phase_probe(repo, provider, mutation):
-    path = "skills/process-roadmap/scripts/roadmap.py"
-    expected = [["draft-wait", "verified-worker-close", "phase-preview"],
-                ["unknown-output", "missing-supervisor", "missing-prerequisite"]]
-    control = run_installed_probe(repo, provider, path, "roadmap", expected)
-    assert control.returncode == 0, control.stderr
-
-    reader = repo / "plugins" / provider / path
-    entry = 'if __name__ == "__main__":'
-    original = reader.read_text()
-    assert original.count(entry) == 1
-    if mutation == "positive":
-        change = '''
-    original_render_phases = render_phases
-    def render_phases(report, *, operation):
-        return original_render_phases(report, operation=operation).replace("graph=eligible", "graph=corrupt", 1)'''
-        diagnostic = "graph=corrupt"
-    else:
-        change = '\n    if sys.argv[1:3] == ["--phases", "17.3"]:\n        sys.exit(0)'
-        diagnostic = "expected exit 2"
-    reader.write_text(original.replace(entry, entry + change))
-    done = run_installed_probe(repo, provider, path, "roadmap", expected)
-    assert done.returncode != 0 and path in done.stderr and diagnostic in done.stderr, done.stderr

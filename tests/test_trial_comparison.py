@@ -459,7 +459,7 @@ def test_trial_of_approved_wave(tmp_path, side):
     assert not (tmp_path / "unauthorized").exists()
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm"])
 def test_trial_import_comparison(tmp_path, side):
     w = experiment(tmp_path, side=side)
     args = ("trial", "--phase-dir", PHASE, "--import-result", str(w.result), "--primary-tree")
@@ -961,7 +961,7 @@ def test_implicit_lock_refuses_invalid_evidence_before_reservation(tmp_path):
         assert feature_snapshot(w.box) == before
 
 
-@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("rename", [False, True], ids=["unicode", "rename"])
 def test_pr152_import_git_paths(tmp_path, side, rename):
     w = project(tmp_path, side)

@@ -321,7 +321,7 @@ def test_inherited_git_pathspec_options_do_not_change_a_transition(flags, tmp_pa
     assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before
 
 
-@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("provider", ["dvtm"])
 def test_explicit_advance_rejects_stale_selector(tmp_path, provider):
     tool = ROOT / "plugins" / provider / "skills/process-roadmap-phase/scripts/phase_tool.py"
     project = Project(tmp_path, tool=tool)

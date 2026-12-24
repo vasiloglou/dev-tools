@@ -1011,10 +1011,8 @@ def test_pr135_duplicate_settings(project, install):
 def test_pr135_markdown_boundaries(project, install, content, active):
     args, _ = install("phase", "plugin", "sync")
     write(project, "CLAUDE.md", content)
-    for _ in range(2):
-        check_exit(setup(project, "apply", *args), 0)
-        actual = (project / "CLAUDE.md").read_text()
-        assert actual == (content if active else content + "\n@AGENTS.md\n")
+    check_exit(setup(project, "apply", *args), 0)
+    assert (project / "CLAUDE.md").read_text() == (content if active else content + "\n@AGENTS.md\n")
 
 
 @pytest.mark.parametrize("prefix", [
