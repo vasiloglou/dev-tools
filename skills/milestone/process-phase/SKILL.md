@@ -335,6 +335,10 @@ isolated supervisor loop and the coders skill gives the capture boundaries.
    single combined commit on the same base in another isolated copy. Include
    exactly the primary changes. To propose a trial replacement, substitute
    that track for its primary and add `--adopt TRIAL_ID` below.
+   If the tracks changed indexed source, refresh the component index in that
+   combined commit: its generated pages and its proof, `verification.json`.
+   No track needs to declare them. A change to `COMPONENTS.md` still needs a
+   track that does. A combined commit whose index is not current is refused.
 3. Run `wave-audit --candidate COMBINED_SHA --track ID=SHA`, repeating
    `--track` even for discarded trials. Save its `data.packet` object as
    `packet.json` under `data.folder`. Use the same installed review helper

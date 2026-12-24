@@ -9745,16 +9745,17 @@ def test_execution_real_index_and_search(native_progress):
     (directory / "COMPONENTS.md").write_text("# Components\n" + entry("demo.reader", "Read answer", "src/reader.py"))
     index = p.plugin / "skills/components/scripts/components_index.py"
 
-    def invoke(*args, stdin=None):
+    def invoke(*args, stdin=None, cwd=p.root):
         result = subprocess.run([p.plugin / "bin/dvt-python", index, "--no-cache", *args], input=stdin,
-                                cwd=p.root, env=p.env, text=True, capture_output=True)
+                                cwd=cwd, env=p.env, text=True, capture_output=True)
         assert result.returncode == 0, result.stdout + result.stderr
         if args[0] != "write":
             return result.stdout.split()[-1]
 
     invoke("write")
     probes = dict(version=1, cases=[dict(component="demo.reader", positive="read answer", negative="rotate bitmap")])
-    invoke("workflow-check", "--workflow", "milestone", "--target", "reader", "--verify-stdin", stdin=json.dumps(probes))
+    verify = ("workflow-check", "--workflow", "milestone", "--target", "reader", "--verify-stdin")
+    invoke(*verify, stdin=json.dumps(probes))
     commit(p.root)
     rid = invoke("search", "--record", "read", "answer")
     catalog = folder + "/COMPONENTS.md"
@@ -9767,6 +9768,14 @@ def test_execution_real_index_and_search(native_progress):
     wave_command(p, "start", 1)
     commit(p.root)
     args = offline_wave(p, 1, texts={"reader": "answer = 42\n"})
+    # The supervisor refreshes the proof in the combined commit.
+    combined = p.root.parent / "workers 1/combined"
+    invoke("write", cwd=combined)
+    invoke(*verify, stdin=json.dumps(probes), cwd=combined)
+    git_in(combined, "add", "-A")
+    git_in(combined, "commit", "-q", "--amend", "--no-edit")
+    git_in(p.root, "fetch", "-q", "--no-tags", str(combined), "+HEAD:refs/fixture/combined-1")
+    args[1] = git_in(combined, "rev-parse", "HEAD")
     packet = wave_command(p, "audit", 1, *args)["packet"]
     assert all(row["checks"] == ["components"] for row in packet["results"].values())
     assert source.read_text() == "answer = 0\n"
@@ -9844,11 +9853,12 @@ def test_execution_r1_audit_rows(native_progress, harness, reviewer):
 def test_execution_r1_non_python_coverage(native_progress):
     p = native_progress
     contract = execution_tracks(p, ["reader"])
-    contract["waves"][0][0]["paths"] = ["src/read.js"]
+    # The mandatory index refuses other program source here, so use a file it does not count.
+    contract["waves"][0][0]["paths"] = ["src/read.sql"]
     execution_ready(p, contract)
     wave_command(p, "start", 1)
     commit(p.root)
-    packet = wave_packet(p, 1, offline_wave(p, 1, texts={"reader": "function read() {}\n"}))
+    packet = wave_packet(p, 1, offline_wave(p, 1, texts={"reader": "CREATE VIEW read AS SELECT 1;\n"}))
     assert [i["symbol"] for i in packet["inventory"]] == ["<file>", "<file>"]
     review = p.root / packet["folder"] / "review"
     for problem in ("missing", "duplicate", "line", None):

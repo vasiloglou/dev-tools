@@ -1126,6 +1126,11 @@ PY</pre>
       fresh admission permits dispatch. Preserve private clones while work
       is pending. Restore a missing branch for a pending reservation and
       inspect existing work before resuming. Never repeat a completed track.</li>
+    <li>If the tracks changed indexed source, refresh the component index in
+      the combined commit: its generated pages and its proof,
+      <code>verification.json</code>. No track needs to declare them. A change
+      to <code>COMPONENTS.md</code> still needs a track that does. A combined
+      commit whose index is not current is refused.</li>
     <li>Check the isolated and combined commits with <code>wave-audit</code>.
       Obtain the independent review. Use <code>wave-review</code> for the
       exact adoption marker, including any proposed trial substitution.
