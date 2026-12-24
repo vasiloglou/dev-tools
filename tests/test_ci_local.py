@@ -64,10 +64,13 @@ def test_only_minimal_macos_checks_run_automatically():
     assert 'runner="skills/commit-checks/scripts/check.py"' in phase
     assert 'runner="$RUNNER_TEMP/reach-base/$runner"' in phase
     assert 'python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"' in phase
-    assert (
-        "run: python3 plugins/dvtm/skills/components/scripts/ontology_admission.py "
+    # The step first records the owner's scope approval, then runs the admission check on its own line.
+    admission = phase.split("- name: Verify the proposed revision admits a milestone\n", 1)[1].split("\n\n", 1)[0]
+    assert "DEVTOOLS_COMPONENT_SCOPE_APPROVAL: ${{ vars.DEVTOOLS_COMPONENT_SCOPE_APPROVAL }}" in admission
+    assert admission.splitlines()[-1].strip() == (
+        "python3 plugins/dvtm/skills/components/scripts/ontology_admission.py "
         "start --kind milestone --target ci-ownership-check"
-    ) in phase
+    )
     assert "matrix:" in close and "pytest tests" in close
     assert "    timeout-minutes: 180\n" in close
     setup, tests = close.split("      - name: All tests in this group", 1)

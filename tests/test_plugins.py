@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from test_ontology_admission import install_empty_policy
+from test_ontology_admission import install_empty_policy, sync_fixture, verify_entry_fixture
 from test_release_plugins import (
     BUILDER, COPIED, EXTRA, GUARDED, INVENTORY, MANIFEST, MIGRATION, NOTES, ORIGINAL, PHASE, READER, RELEASE, SIDES,
     commit, comparator, drop_export, frozen_exports, frozen_inventory, git, guarded_file, install_checker,
@@ -772,6 +772,7 @@ def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed, tmp_path)
     plugin, project = installed("dvtp")
     (project / ".devtools/phase_tool.settings.json").write_text('{"planning_dir": "plan"}')
     install_empty_policy(project)
+    verify_entry_fixture(project, plugin / "skills/components/scripts", target="phase-roadmap")
     done = run(project, plugin / "skills/process-phase/scripts/phase_tool.py", "setup", "--name", "demo")
     assert done.returncode == 0, done.stdout + done.stderr
     assert (project / "plan/STATE.md").is_file() and not (project / ".planning").exists()
@@ -797,13 +798,17 @@ def test_phase_plugin_resolves_pr_review_without_the_milestone_plugin(installed)
 
 def test_a_synced_copy_still_reads_the_settings_beside_it(tmp_path):
     copy = tmp_path / "project/.claude/skills/process-phase"
-    shutil.copytree(ROOT / "skills/phase/process-phase", copy)
+    sync_fixture(tmp_path / "project", ("skills/phase/process-phase", ".claude/skills/process-phase"),
+                 ("skills/components/scripts", "scripts"),
+                 ("skills/workflow-routing", ".claude/skills/workflow-routing"))
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path / "project", check=True)
     (copy / "scripts/phase_tool.settings.json").write_text('{"planning_dir": "beside"}')
     # A project that is itself a plugin still has a synced copy, not a plugin install.
     (tmp_path / "project/.claude-plugin").mkdir()
     (tmp_path / "project/.claude-plugin/plugin.json").write_text('{"name": "theirs"}')
     (tmp_path / "project/.devtools").mkdir()
     (tmp_path / "project/.devtools/phase_tool.settings.json").write_text('{"planning_dir": "devtools"}')
+    verify_entry_fixture(tmp_path / "project", tmp_path / "project/scripts", target="phase-roadmap")
     done = run(tmp_path / "project", copy / "scripts/phase_tool.py", "setup")
     assert done.returncode == 0, done.stdout + done.stderr
     assert (tmp_path / "project/beside/STATE.md").is_file() and not (tmp_path / "project/devtools").exists()
@@ -860,6 +865,7 @@ def test_a_rule_change_in_a_plugin_project_needs_a_decision(installed, tmp_path)
     who = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
     subprocess.run(["git", "checkout", "-q", "-b", "main"], cwd=project, check=True)
     install_empty_policy(project)
+    verify_entry_fixture(project, plugin / "skills/components/scripts", target="phase-roadmap")
     assert run(project, tool, "setup").returncode == 0
     subprocess.run(["git", "add", "-A"], cwd=project, check=True)
     subprocess.run(["git", *who, "commit", "-q", "-m", "setup"], cwd=project, check=True)
@@ -1778,11 +1784,13 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_intake.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_permissions.py"] = "100644"
     paths["skills/coders/scripts/usage_controller.py"] = "100644"
+    paths["skills/coders/scripts/codex_hooks.py"] = "100644"
+    paths["skills/process-roadmap/phase-preview/model.orm.json"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 205 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 207 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1825,6 +1833,11 @@ def test_paired_invocation(installed, side):
         data = (plugin / path).read_bytes()
         original = guarded_file(f"plugins/{origin}/{PHASE}")
         _, original_header, _ = build_plugins.skill_parts(original, origin, PHASE)
+        if origin == "dvtp":
+            # Commit 2e4f69e8 moved the regression run to integration.
+            old = b"Verify with one final full regression run"
+            assert original_header.count(old) == 1
+            original_header = original_header.replace(old, b"Verify with one regression at integration")
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
         assert b"dvt-premises" in body and b"dvt-observations" in body
@@ -1894,7 +1907,7 @@ def test_paired_invocation(installed, side):
             assert b"with `--workflow phase --target NN` for every capability" in suffix
             assert b"and record\nthe result in each plan's `## Reuse` section" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "3d5f3d3a65792f2c489cf2ef9d2bc2e5d7496b51885290613735c44758ea8ef4"
+                "037f0276faa74b56cb4f6882878ce1fb26aa4f64566e255909b31f21a233bc3b"
             )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
