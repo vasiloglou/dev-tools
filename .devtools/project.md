@@ -48,15 +48,18 @@ a route and wait. Commit and GitHub permissions stay separate.
 
 - **Fast lane.** A fix, a wording change, a page of the site, a contributor's pull
   request: branch, test, pull request, as `CONTRIBUTING.md` says. No milestone and no
-  record. Before coding, declare the changed decisions or explain why the edit
-  is procedural. For a Boolean decision use the released phase tool's
+  record. This includes a bug fix in a gate, if a test fails without it. When the fix
+  makes a gate accept more, the pull request says what it now accepts. Before coding,
+  declare the changed decisions or explain why the edit is procedural. For a Boolean
+  decision use the released phase tool's
   `adoption --fast-lane ID --permit first|extend|new --rule ID FILE.py:FUNCTION FACT=true|false` with one action and
   follow the returned skill. Inspect the final diff for omissions and repeat
   the command with `--verify` on beast-3 for each binding before completing.
   `review-pr` runs when the owner asks for a review.
 - **Evidence lane, as a milestone.** A new skill, script or subcommand; a change to a
   format that a project's files depend on (`.devtools.toml`, the receipt, the planning
-  files, the record format, a hand-off note); a change to what a gate refuses.
+  files, the record format, a hand-off note); a new gate; a change to what a gate
+  refuses that is not a bug fix.
 
 A milestone is named for what it delivers (`component-index`), not for a plugin version.
 A plugin version (`0.1.3`, tagged `plugins-v0.1.3`) is a release, and one milestone can
