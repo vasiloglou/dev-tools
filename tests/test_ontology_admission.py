@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import hashlib
 import json
 import os
+import re
 import runpy
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -40,15 +41,35 @@ def break_entry_status(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(shim) + os.pathsep + os.environ["PATH"])
 
 
-def verify_entry_fixture(root, scripts, *, workflow="phase", target="01", component=None, positive=None):
+def verify_entry_fixture(root, scripts, *, workflow="phase", target="01", component=None, positive=None,
+                         cases=None):
     reader = [sys.executable, "-B", str(scripts / "components_index.py"), "--root", str(root)]
     subprocess.run([*reader, "write"], cwd=root, check=True, capture_output=True)
-    cases = [{"component": component, "positive": positive, "negative": "rotate bitmap"}]
+    cases = [{"component": name, "positive": query, "negative": "rotate bitmap"}
+             for name, query in cases or [(component, positive)]]
     proof = subprocess.run([*reader, "workflow-check", "--workflow", workflow, "--target", target,
                             "--verify-stdin"], cwd=root, input=encoded({"version": 1, "cases": cases}),
                            capture_output=True)
     assert proof.returncode == 0, proof.stdout + proof.stderr
     assert json.loads(proof.stdout)["cause"] == "verified"
+
+
+def verify_index_fixture(root, scripts, *, workflow="phase", target="01"):
+    """Refresh the pages and proof of a catalog with several components, as components Update does.
+
+    Each entry that owns a module is probed with its own sentence. A probe of the last proof is kept.
+    """
+    folder = root / "docs/components"
+    proof = folder / "verification.json"
+    known = {case["component"]: case["positive"] for case in json.loads(proof.read_bytes())["cases"]} \
+        if proof.exists() else {}
+    cases = []
+    for name, body in re.findall(r"^### (\S+)\n(.*?)(?=^#|\Z)", (folder / "COMPONENTS.md").read_text(), re.M | re.S):
+        fields = dict(re.findall(r"^- (\w+): (.*)$", body, re.M))
+        owned = [root / path.strip() for path in fields.get("modules", "").split(",") if path.strip()]
+        if any(path.is_file() or any(path.rglob("*.py")) for path in owned):
+            cases.append((name, known.get(name, fields["does"])))
+    verify_entry_fixture(root, scripts, workflow=workflow, target=target, cases=cases or [(None, None)])
 
 
 def sync_fixture(root, *entries):

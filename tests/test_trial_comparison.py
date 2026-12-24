@@ -15,7 +15,8 @@ from types import SimpleNamespace
 import pytest
 
 from test_tools import (
-    LockedUnit, ProgressProject, commit, execution_search, execution_tracks, git_in, offline_wave, wave_command,
+    LockedUnit, ProgressProject, commit, execution_search, execution_tracks, git_in, offline_wave, prove_combined,
+    wave_command,
 )
 from test_commit_install import ROOT, feature_snapshot
 from test_consumer_audit import git, isolated
@@ -377,7 +378,8 @@ def test_trial_of_approved_wave(tmp_path, side):
     unit.initial()
     wave_command(p, "start", 1)
     commit(p.root)
-    tracks = offline_wave(p, 1, texts={"reader": "answer = 42\n", "trial": "n = 40\nanswer = n + 2\n"})
+    tracks = offline_wave(p, 1, texts={"reader": "answer = 42\n", "trial": "n = 40\nanswer = n + 2\n"},
+                          combine=prove_combined(p))
     if mode_only:
         # Use the real admission and assignment for both direct children.
         tree = tmp_path / "workers 1/trial"
@@ -862,9 +864,9 @@ def test_trial_primary_tool_authority(tmp_path, tool, allowed):
 
 
 @pytest.mark.parametrize("path,refusal", [
-    ("./checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
-    ("src/../checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
-    ("checks/milestones/reader/phase-1/test_reader.py", "BAD_EXECUTION"),
+    ("./tests/checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
+    ("src/../tests/checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
+    ("tests/checks/milestones/reader/phase-1/test_reader.py", "BAD_EXECUTION"),
     ("data/reader/original", "BAD_EXECUTION"),
 ])
 def test_locked_wave_scope_at_admission(tmp_path, path, refusal):

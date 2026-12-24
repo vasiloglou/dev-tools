@@ -18,6 +18,22 @@ def command(repo, args, expected=0):
     return done
 
 
+def index_settings(repo, folder):
+    """Count the modules of one folder beside src."""
+    settings = repo / ".devtools/components_index.settings.json"
+    settings.write_text(json.dumps({"extra_source_dirs": [folder], "count_extra_dirs": True}))
+
+
+def exclude_checks(p):
+    """Rule the copied hook out of the index, by its file list: a candidate may then rewrite its bytes."""
+    from test_commit_checks import SCOPE_KEY, ruled, scope_approval, scope_sha, scope_wire
+    scope = scope_wire({"version": 1, "exclusions": [
+        ruled(p.root, ".devtools/commit-checks", "hook", "Installed hook copy", "paths")]})
+    (p.root / "docs/components/scope.json").write_bytes(scope)
+    git(p.root, "config", "--local", SCOPE_KEY, scope_approval(scope_sha(scope)))
+    save(p.root)
+
+
 def safety(repo, mode, *args, code=0, target="base"):
     return json.loads(command(repo, [
         SCRIPT, mode, "--repo", repo, "--target", target, "--python", sys.executable,
@@ -92,9 +108,22 @@ def test_expired_protected_waiver_does_not_hide_regression(project):
 
 
 def test_installed_range_and_phase_tool_use_the_same_protected_case(project):
+    from test_ontology_admission import verify_index_fixture
+    from test_tools import entry
     repo, _ = project
     installer=ROOT/"plugins/dvtp/skills/commit-checks/scripts/install.py"
     command(repo,[installer,"--root",repo])
+    index_settings(repo, "app")
+    catalog=repo/"docs/components/COMPONENTS.md"
+    catalog.parent.mkdir(parents=True)
+
+    def prove(note):
+        # The installed hook asks for a reread answer with each change of the module.
+        catalog.write_text("# Components\n" + entry("demo.app", "Hold the safe value.", "app/helper.py")
+                           + f"- reread: {note}\n")
+        verify_index_fixture(repo, ROOT/"plugins/dvtp/skills/components/scripts")
+
+    prove("2026-01-01, first version")
     state=repo/".planning/STATE.md"
     phase=repo/".planning/phases/01-reader"
     phase.mkdir(parents=True)
@@ -105,6 +134,7 @@ def test_installed_range_and_phase_tool_use_the_same_protected_case(project):
     anchor=phase/"01-SAFETY-START.json"
     safety(repo,"begin","--state",anchor)
     (repo/"app/helper.py").write_text("VALUE = 4\n")
+    prove("2026-01-02, holds another value")
     save(repo)
     check=repo/".devtools/commit-checks/scripts/check.py"
     failed=command(repo,[check,"--range","base..HEAD"],1)
@@ -114,6 +144,7 @@ def test_installed_range_and_phase_tool_use_the_same_protected_case(project):
     assert "PYTHON_SAFETY" in failed.stdout + failed.stderr
     assert "verified" in state.read_text()
     (repo/"app/helper.py").write_text("VALUE = 3  # valid change\n")
+    prove("2026-01-03, holds the safe value")
     save(repo)
     command(repo,[check,"--range","base..HEAD"])
     command(repo,[tool,"--root",repo,"complete","--phase","01"])
@@ -132,6 +163,9 @@ def test_verified_native_protected_runner(project):
         shutil.copyfile(repo / POLICY, p.root / POLICY)
         checks = p.root / ".devtools/commit-checks"
         shutil.copytree(p.plugin / "skills/commit-checks", checks)
+        index_settings(p.root, "app")
+        exclude_checks(p)
+        p.prove_index(app=("Hold the safe value.", "app/helper.py"))
         commit(p.root)
         git_in(p.root, "branch", "-f", "main", "HEAD")
         notes, _, _ = verified_candidate(p)
@@ -140,6 +174,7 @@ def test_verified_native_protected_runner(project):
         good = git_in(p.root, "rev-parse", "HEAD")
         git_in(p.root, "reset", "--hard", "HEAD~")
         (p.root / "app/helper.py").write_text("VALUE = 4\n")
+        p.prove_index()
         (checks / "scripts/python_contracts.py").write_text("raise SystemExit(0)\n")
         commit(p.root)
         base = git_in(p.root, "rev-parse", "HEAD~3")
@@ -160,6 +195,9 @@ def test_verified_native_roadmap_policy(project):
             shutil.copytree(repo / folder, p.root / folder)
         shutil.copyfile(repo / POLICY, p.root / POLICY)
         shutil.copytree(p.plugin / "skills/commit-checks", p.root / ".devtools/commit-checks")
+        index_settings(p.root, "app")
+        exclude_checks(p)
+        p.prove_index(app=("Hold the safe value.", "app/helper.py"))
         commit(p.root)
         git_in(p.root, "branch", "-f", "main", "HEAD")
         contract, path = verified_roadmap(p, review=False, capture=False)
@@ -189,10 +227,14 @@ def test_verified_native_protected_reach(tmp_path):
         for path in (p.plugin / "skills/components/scripts").glob("python_reach.*"):
             shutil.copyfile(path, worker / path.name)
         policy_path = p.root / ".devtools/reachability.json"
-        policy_path.write_text(json.dumps(dict(version=1, roots={"cli": dict(path="app.py", name="public")},
+        policy_path.write_text(json.dumps(dict(version=1, roots={"cli": dict(path="app/cli.py", name="public")},
                                                source_dirs=["."], include=["."], exclude=[".devtools", "src"],
                                                threshold=1, runtime=True)))
-        (p.root / "app.py").write_text("def public(x):\n    return x\n")
+        (p.root / "app").mkdir()
+        (p.root / "app/cli.py").write_text("def public(x):\n    return x\n")
+        index_settings(p.root, "app")
+        exclude_checks(p)
+        p.prove_index(app=("Return the public value.", "app/cli.py"))
         commit(p.root)
         git_in(p.root, "branch", "-f", "main", "HEAD")
         notes, path, out = verified_candidate(p)
@@ -200,7 +242,8 @@ def test_verified_native_protected_reach(tmp_path):
         good = git_in(p.root, "rev-parse", "HEAD")
         private = fixture_driver(p)
         git_in(p.root, "reset", "--hard", "HEAD~")
-        (p.root / "app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
+        (p.root / "app/cli.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
+        p.prove_index()
         (checks / "scripts/reach_gate.py").write_text("raise SystemExit(0)\n")
         policy_path.write_text(json.dumps(dict(json.loads(policy_path.read_bytes()), threshold=1000)))
         commit(p.root)
@@ -223,6 +266,9 @@ def test_verified_native_public_anchor(project):
             shutil.copytree(repo / folder, p.root / folder)
         shutil.copyfile(repo / POLICY, p.root / POLICY)
         shutil.copytree(p.plugin / "skills/commit-checks", p.root / ".devtools/commit-checks")
+        index_settings(p.root, "app")
+        exclude_checks(p)
+        p.prove_index(app=("Hold the safe value.", "app/helper.py"))
         policy_base = commit(p.root, "protect safety")
         git_in(p.root, "branch", "-f", "main", policy_base)
         notes, path, out = verified_candidate(p)

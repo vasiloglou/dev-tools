@@ -10,7 +10,7 @@ import sys
 import pytest
 
 from test_tools import (LockedUnit, ProgressProject, commit, execution_search, execution_tracks,
-                        git_in, offline_wave, wave_command)
+                        git_in, offline_wave, prove_combined, wave_command)
 from test_trial_comparison import digest, encoded
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -343,7 +343,8 @@ def test_real_wave_and_consent(tmp_path):
     unit.initial()
     wave_command(p, "start", 1)
     commit(p.root)
-    tracks = offline_wave(p, 1, texts={"reader": "answer = 42\n", "trial": "n = 40\nanswer = n + 2\n"})
+    tracks = offline_wave(p, 1, texts={"reader": "answer = 42\n", "trial": "n = 40\nanswer = n + 2\n"},
+                          combine=prove_combined(p))
     audit = wave_command(p, "audit", 1, *tracks)
     packet = audit["packet"]
     path = p.root / audit["folder"] / "packet.json"

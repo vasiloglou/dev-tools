@@ -1095,6 +1095,13 @@ def index_widget(project):
     verify_entry_fixture(project, project / "scripts", component="widget.package", positive="import namespace")
 
 
+def prove_index(project):
+    """Refresh the proof of every component. A strict comparison and a workflow search require it."""
+    from test_ontology_admission import verify_index_fixture
+
+    verify_index_fixture(project, project / "scripts")
+
+
 def setup_widget_roadmap(project):
     # Some callers already verified their own component and purpose probes.
     if not (project / "docs/components/verification.json").exists():
@@ -2778,6 +2785,8 @@ def test_review_lists_places_to_look(project):
     area = tool(project, "review", "core.siz", script=INDEX)[1]
     assert "core.export <-> core.sizes" in area and "## Modules with no docstring (the search cannot describe them) (0)" in area
     assert area.rstrip().splitlines()[-1].startswith("review for core.siz: ")
+    catalog(project, HOLDS_PACKAGE)
+    prove_index(project)
     assert "component core.sizes [2/2: byte, size]:" in tool(project, "search", "--explain", "byte", "sizes", script=INDEX)[1]
 
     code, out = tool(project, "show", "core.sizes", script=INDEX)
@@ -3343,15 +3352,19 @@ FLOW = ("\n### subsystem.report\n- does: Print sizes\n- verbs: report\n- status:
         "- components: core.sizes, core.rows\n- flow: core.rows -> core.sizes\n- notes: One pass.\n")
 
 
-def code_moved(project, sizes=""):
+HOLDS_PACKAGE = entry("core.package", "Hold the package", "src/widget/__init__.py")
+
+
+def code_moved(project, sizes="", package=""):
     """A committed catalog of two components and a subsystem of both, then a change to the module of
-    core.sizes with the index regenerated. `sizes` is added to the core.sizes entry before the commit."""
+    core.sizes with the index regenerated. `sizes` is added to the core.sizes entry before the commit.
+    With HOLDS_PACKAGE as `package` every module has a component, so the index can be verified."""
     (project / "src/widget/sizes.py").write_text('"""Sizes."""\n')
     (project / "src/widget/rows.py").write_text('"""Rows."""\n')
     (project / "tests").mkdir()
     (project / "tests/test_sizes.py").write_text("")
     catalog(project, entry("core.sizes", "Format a byte count", "src/widget/sizes.py") + sizes,
-            entry("core.rows", "Build report rows", "src/widget/rows.py"), FLOW)
+            entry("core.rows", "Build report rows", "src/widget/rows.py"), FLOW, package)
     commit(project)
     # The new name is one the entry's sentence already speaks of, so the line carries no lead about names
     # (test_changed_names_the_public_names_the_entry_does_not_speak_of).
@@ -3369,6 +3382,8 @@ def edit_catalog(project, old, new):
 
 
 def rereads(project, *args):
+    if "--strict" in args and HOLDS_PACKAGE in (project / "docs/components/COMPONENTS.md").read_text():
+        prove_index(project)  # the strict form also requires a current proof
     code, out = tool(project, "changed", "--base", "main", *args, script=INDEX)
     return code, [line for line in out.splitlines() if line.startswith("reread: ")], out
 
@@ -3477,21 +3492,21 @@ SYSTEM_LINE = "reread: subsystem.report (entry not edited): its members changed:
 STILL_PARSE = "; removed public names still in does or verbs: parse"  # core.sizes says it parses, in two_modules
 
 
-def two_modules(project, flow=FLOW):
+def two_modules(project, flow=FLOW, package=""):
     """A committed catalog where core.sizes holds sizes.py and parse.py, core.rows holds rows.py, and a
     subsystem has both components."""
     (project / "src/widget/sizes.py").write_text('"""Sizes."""\n')
     (project / "src/widget/parse.py").write_text('"""Parse sizes."""\n\n\ndef parse(text):\n    """Read a size."""\n')
     (project / "src/widget/rows.py").write_text('"""Rows."""\n')
     catalog(project, entry("core.sizes", "Format and parse a byte count", "src/widget/sizes.py, src/widget/parse.py"),
-            entry("core.rows", "Build report rows", "src/widget/rows.py"), flow)
+            entry("core.rows", "Build report rows", "src/widget/rows.py"), flow, package)
     commit(project)
 
 
 def test_changed_asks_the_component_that_gave_up_a_deleted_module(project):
     # Review pr-51-r1, F2: the paths were matched against the catalog as it is now, so a module deleted and
     # dropped from `modules:` was nobody's, and the component that lost what it did was not asked.
-    two_modules(project)
+    two_modules(project, package=HOLDS_PACKAGE)
     (project / "src/widget/parse.py").unlink()
     edit_catalog(project, BOTH_MODULES, SIZES_MODULES)
     code, lines, out = rereads(project, "--strict")
@@ -3517,7 +3532,7 @@ def test_changed_asks_both_components_when_a_module_moves_from_one_to_the_other(
     # The component that gave the module up no longer does what the module did, and the one that took it does
     # more than its sentence says, whether or not the file itself was edited: the owner's ruling of 2026-11-26
     # on Q6 of review pr-51-r1's record. Each line says which names to look for.
-    two_modules(project)
+    two_modules(project, package=HOLDS_PACKAGE)
     if rewritten:
         (project / "src/widget/parse.py").write_text('"""Parse sizes."""\n\n\ndef parse(text, base=1024):\n    """Read."""\n')
     edit_catalog(project, BOTH_MODULES, SIZES_MODULES)
@@ -3536,7 +3551,7 @@ def test_changed_asks_both_components_when_a_module_moves_from_one_to_the_other(
 
 
 def test_changed_asks_nothing_when_modules_names_the_same_files_another_way(project):
-    two_modules(project)
+    two_modules(project, package=HOLDS_PACKAGE)
     edit_catalog(project, BOTH_MODULES, "- modules: src/widget/parse.py, src/widget/sizes.py\n")
     code, lines, out = rereads(project, "--strict")
     assert code == 0 and lines == [], out
@@ -3649,10 +3664,11 @@ def test_changed_compares_a_python_link_replaced_by_a_regular_file(project):
     source.write_text("def deliver(): pass\n")
     copy = source.with_name("copy.py")
     copy.symlink_to("./shared.py")
-    catalog(project, entry("core.shared", "Share helpers", "src/widget/shared.py, src/widget/copy.py"))
+    catalog(project, entry("core.shared", "Share helpers", "src/widget/shared.py, src/widget/copy.py"), HOLDS_PACKAGE)
     commit(project)
     copy.unlink()
     copy.write_bytes(source.read_bytes())
+    git_in(project, "add", "src/widget/copy.py")  # a proof refuses a file that git still tracks as a link
     code, lines, out = rereads(project, "--strict")
     assert code == 1 and any(line.startswith("reread: core.shared ") for line in lines), out
     edit_catalog(project, "Share helpers", "Share helpers and deliver an independent copy")
@@ -3986,7 +4002,7 @@ def test_changed_prints_a_file_whose_name_is_not_utf8(project):
 def test_changed_and_review_agree_on_a_reread_line_after_a_no_break_space(project):
     # Review pr-51-r2, F6: `changed` took the line as an answer and `review` did not date the entry from it.
     (project / "src/widget/sizes.py").write_text('"""Sizes."""\n')
-    catalog(project, entry("core.sizes", "Format a byte count", "src/widget/sizes.py"))
+    catalog(project, entry("core.sizes", "Format a byte count", "src/widget/sizes.py"), HOLDS_PACKAGE)
     commit(project)
     (project / "src/widget/sizes.py").write_text('"""Sizes, rewritten."""\n')
     assert tool(project, "write", script=INDEX)[0] == 0
@@ -4008,7 +4024,7 @@ def test_review_dates_an_entry_in_a_sha256_repository(tmp_path):
     # --object-format=sha256 (64 digits) no entry had a date and `review` listed no description as old.
     project = new_project(tmp_path, "--object-format=sha256")
     (project / "src/widget/sizes.py").write_text('"""Sizes."""\n')
-    catalog(project, entry("core.sizes", "Format a byte count", "src/widget/sizes.py"))
+    catalog(project, entry("core.sizes", "Format a byte count", "src/widget/sizes.py"), HOLDS_PACKAGE)
     commit(project)
     assert len(subprocess.run(["git", "rev-parse", "HEAD"], cwd=project, capture_output=True, text=True,
                               check=True).stdout.strip()) == 64
@@ -4087,7 +4103,7 @@ def test_changed_shows_eight_names_and_counts_the_rest(project):
 
 
 def test_changed_tells_a_subsystem_of_a_member_removed_with_its_code(project):
-    two_modules(project, flow=FLOW.replace("- flow: core.rows -> core.sizes\n", ""))
+    two_modules(project, flow=FLOW.replace("- flow: core.rows -> core.sizes\n", ""), package=HOLDS_PACKAGE)
     for name in ("sizes.py", "parse.py"):
         (project / "src/widget" / name).unlink()
     path = project / "docs/components/COMPONENTS.md"
@@ -4110,9 +4126,10 @@ def test_changed_tells_a_subsystem_of_a_member_removed_with_its_code(project):
     ("- notes: One pass.\n", "- notes: One pass.\n- reread: 2026-11-26, read beside core.sizes, still accurate\n", None),
 ])
 def test_changed_reads_a_subsystem_whose_member_moved_by_the_same_fields(project, old, new, said):
-    code_moved(project)
+    code_moved(project, package=HOLDS_PACKAGE)
     edit_catalog(project, "- does: Format a byte count\n", "- does: Format and parse a byte count\n")
     edit_catalog(project, old, new)
+    prove_index(project)
     code, lines, out = rereads(project)
     assert code == 0, out
     expected = ["reread: subsystem.report (%s): its members changed: core.sizes" % said] if said else []
@@ -4126,7 +4143,7 @@ def test_strict_changed_fails_while_a_components_reread_line_is_unanswered(proje
     component = "reread: core.sizes (entry not edited): src/widget/sizes.py"
     system = "reread: subsystem.report (entry not edited): its members changed: core.sizes"
     asked = "note: --strict fails while a component's reread: line is unanswered"
-    code_moved(project)
+    code_moved(project, package=HOLDS_PACKAGE)
     code, lines, out = rereads(project)
     assert code == 0 and lines == [component, system], out
     assert "0 to fix, 0 warning(s), 2 to reread, 1 of them subsystem(s)\n" in out, out
@@ -4146,7 +4163,7 @@ def test_strict_changed_fails_while_a_components_reread_line_is_unanswered(proje
 
 def test_strict_changed_prints_a_subsystems_reread_line_and_does_not_fail_on_it(project):
     # A component many subsystems share would ask each of them for an answer on every change: the line is advice.
-    code_moved(project)
+    code_moved(project, package=HOLDS_PACKAGE)
     edit_catalog(project, SIZES_MODULES, SIZES_MODULES + "- reread: 2026-11-26, read beside parse, still accurate\n")
     code, lines, out = rereads(project, "--strict")
     assert code == 0, out
@@ -4155,7 +4172,7 @@ def test_strict_changed_prints_a_subsystems_reread_line_and_does_not_fail_on_it(
 
 
 def test_strict_changed_accepts_a_change_that_touches_no_component(project):
-    code_moved(project)
+    code_moved(project, package=HOLDS_PACKAGE)
     commit(project)
     (project / "README.md").write_text("widget\n")
     code, lines, out = rereads(project, "--strict")
@@ -4562,6 +4579,8 @@ def test_a_module_loaded_by_path_is_an_edge_in_the_catalog_the_facts_the_graph_a
     first = review_group(project, "Components nothing in the package imports or runs")  # T8
     assert "core.a" in first and "core.b" not in first
     assert review_group(project, "Flow steps that no earlier step imports or runs") == []  # T9
+    catalog(project, HOLDS_PACKAGE)
+    prove_index(project)
     for _ in range(2):  # T19: a search over a cold cache, then over the kept rows of seven elements
         code, out = tool(project, "search", "loaded", script=INDEX)
         assert code == 0 and "core.b" in out, out
@@ -5362,6 +5381,7 @@ def test_legacy_unicode_phase_retains_transition_and_explicit_check_behavior(pro
 def test_pinned_excerpt_and_required_search_receipt(project):
     plan = planned(project)
     (project / "src/widget/job.py").write_bytes(b"# coding: latin-1\n# caf\xe9\x0c\ndef submit():\n    pass\n")
+    index_widget(project)
     commit(project)
     state(project, phase_status="tests_approved")
     assert phase(project, "dedup-init", "01")[0] == 0
@@ -5583,6 +5603,7 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     first.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py"))
     decisions = project / ".planning/DECISIONS.md"
     decisions.write_text("| DEC-001 | Fixture waiver |\n")
+    index_widget(project)
     commit(project)
     state(project, phase_status="tests_approved")
     assert phase(project, "dedup-init", "01")[0] == 0
@@ -5627,10 +5648,12 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     assert phase(project, *implement)[0] == 1
     original_source = module.read_text()
     module.write_text("def run(): return 2\n")
+    prove_index(project)
     commit(project)
     code, env = phase(project, "wave-start", "01", "2")
     assert code == 1 and "phase branch moved after reviewed integration" in env["error"]["message"], env
     module.write_text(original_source)
+    prove_index(project)
     commit(project)
     accept_wave("2", "01-02")
     code, env = phase(project, *implement)
@@ -5665,7 +5688,7 @@ def test_plan_approved_before_fenced_reuse_parsing_still_replays(project):
     """PR #133 r2 F7: a plan approved when fenced searched: lines still counted keeps its evidence."""
     first = planned(project)
     catalog = project / "docs/components"
-    index_settings(project, docs_dir="docs/components", require_search=True)
+    sync_index_fixture_settings(project, "docs/components", require_search=True)
     script = project / ".claude/skills/process-phase/scripts/phase_tool.py"
     legacy = project.parent / "legacy_phase_tool.py"
     legacy.write_text(LEGACY_REUSE.format(script=str(script)))
@@ -5682,6 +5705,7 @@ def test_plan_approved_before_fenced_reuse_parsing_still_replays(project):
     decisions = project / ".planning/DECISIONS.md"
     decisions.write_text("| DEC-001 | Fixture waiver |\n")
     (project / "src/widget/jobs.py").write_text("def run(): return 1\n")
+    index_widget(project)
     report = first.with_name("01-VERIFICATION.md")
     commit(project)
     active, example = search("jobs"), search("example only")
@@ -6289,6 +6313,7 @@ def test_midimplementation_legacy_admission_and_edited_plan(project):
     commit(project)
     rev = subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
     (project/"src/widget/scan.py").write_text("def scan(): pass\n")  # prior wave was integrated
+    index_widget(project)
     commit(project)
     code,env=phase(project,"dedup-init","01","--approved-rev",rev)
     assert code == 0,env
@@ -6350,6 +6375,7 @@ def test_deferred_consumer_requires_an_integrated_definition(project):
     second.write_text(PLAN.replace("01-01","01-02").replace("wave: 1","wave: 2").replace("depends_on: []","depends_on: [01-01]")
         .replace("external:",'capability: {"task":"01-02-T1","target":"src/widget/scan.py","candidate":'
                  '{"plan":"01-01","task":"01-01-T1","target":"src/widget/jobs.py","symbol":"submit"},"verdict":"reuses"}\nexternal:'))
+    index_widget(project)
     commit(project);state(project,phase_status="tests_approved")
     (project/".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
     assert phase(project,"dedup-init","01")[0] == 0
@@ -6691,6 +6717,7 @@ def test_audit_inventories_deep_python_expression(project):
 def test_phase_entry_uses_custom_commit_checks_destination(tmp_path, with_receipt):
     dest = "automation/commit checks"
     root = new_project(tmp_path, commit_checks_dest=dest)
+    build_widget_package(root)
     if not with_receipt:
         (root / ".devtools-receipt.json").unlink()
     script = root / dest / "scripts/install.py"
@@ -7113,6 +7140,9 @@ class ProgressProject:
         self.env = dict(PATH=git_path(tmp_path), HOME=str(tmp_path), DVT_PYTHON=sys.executable,
                         PYTHONDONTWRITEBYTECODE="1", GIT_CONFIG_NOSYSTEM="1")
         git_in(self.root, "init", "-q", "-b", "main")
+        # Background maintenance after a commit removes object folders while progress_files reads them.
+        git_in(self.root, "config", "maintenance.auto", "false")
+        git_in(self.root, "config", "gc.auto", "0")
         config = self.root / ".devtools"
         config.mkdir()
         (config / "gnd-adoption.json").write_text('{"version":1,"mode":"legacy"}')
@@ -7154,6 +7184,19 @@ class ProgressProject:
             assert result.returncode == 0 and reply["ok"], reply
         assert reply["tool"] == "phase_tool." + args[0]
         return reply["data"]
+
+    def prove_index(self, name="reader", **modules):
+        """Give each named component its module, if it has none yet, and refresh the pages and proof."""
+        from test_ontology_admission import verify_index_fixture
+
+        catalog = self.root / "docs/components/COMPONENTS.md"
+        for key, (does, module) in modules.items():
+            if f"### demo.{key}\n" not in catalog.read_text():
+                with catalog.open("a") as stream:
+                    stream.write(entry(f"demo.{key}", does, module))
+        workflow = json.loads(self.routing.read_text())["workflow"]
+        verify_index_fixture(self.root, self.plugin / "skills/components/scripts", workflow=workflow,
+                             target="01" if workflow == "phase" else f"{name}/phase-01")
 
     def unit(self, action, name="reader", phase="phase-1", harness="codex", expect=None, **options):
         return self.run("milestone", action, "--name", name, "--phase", phase, "--harness", harness,
@@ -8476,7 +8519,7 @@ class LockedUnit:
                  *, indexed=False):
         self.p, self.name = project, name
         root = project.root
-        acceptance_dir = "tests/acceptance" if indexed else "checks"
+        acceptance_dir = "tests/acceptance" if indexed else "tests/checks"  # an index counts no module under tests
         project.settings.write_text(json.dumps(dict(planning_dir="my plans", acceptance_dir=acceptance_dir,
                                                     golden_dir="expected")))
         self.test = root / acceptance_dir / f"milestones/{name}/phase-1/test_{name}.py"
@@ -8493,13 +8536,8 @@ class LockedUnit:
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_text("42\n")
         self.source.write_text("answer = 0\n")
-        if indexed:
-            # The wave must start from the verified source in the approval commit.
-            from test_ontology_admission import verify_entry_fixture
-            with (root / "docs/components/COMPONENTS.md").open("a") as catalog:
-                catalog.write(entry(f"demo.{name}", "Provide the fixture answer.", f"src/{name}.py"))
-            verify_entry_fixture(root, project.plugin / "skills/components/scripts", workflow="milestone",
-                                 target=f"{name}/phase-01", component=f"demo.{name}", positive="fixture answer")
+        # Starting, and a wave, need the verified source in the approval commit.
+        self.p.prove_index(name, **{name: (f"Provide the {name} fixture answer.", f"src/{name}.py")})
         self.code = f"""from pathlib import Path
 
 def test_answer():
@@ -8585,6 +8623,7 @@ def test_guard():
 
     def implement(self, answer=42):
         self.source.write_text(f"answer = {answer}\n")
+        self.p.prove_index(self.name)
         commit(self.p.root)
         self.act("green", run=True)
         result = json.loads(self.green.read_bytes())
@@ -8630,6 +8669,7 @@ def test_acceptance_contract_and_authority(native_progress):
     a.act("lock", error="LOCK_EXISTS")
     a.act("green", run=True, error="TEST_OUTCOME")
     a.source.write_text("import pytest\npytest.skip('missing implementation')\n")
+    p.prove_index()
     commit(p.root)
     a.act("green", run=True, error="TEST_OUTCOME")
     a.act("verify", error="MISSING_GREEN")
@@ -8681,6 +8721,7 @@ def test_acceptance_two_units_and_human_relock(native_progress):
     assert progress_files(b.notes) == frozen
     b.act("verify")
     a.source.write_text("answer = 45\n")
+    p.prove_index()
     commit(p.root)
     assert p.unit("status")["status"] == "complete"
     a.golden.write_text("change after landing without a current declaration\n")
@@ -8767,6 +8808,7 @@ def test_acceptance_bad_history(native_progress, problem):
     a.implement()
     if problem == "stale":
         a.source.write_text("answer = 0\n")
+        p.prove_index()
         commit(p.root)
         a.act("verify", error="STALE_PROOF")
     elif problem == "foreign":
@@ -8894,14 +8936,16 @@ def test_acceptance_committed_execution(native_progress, dependency):
     p.env["PYTHONPATH"] = str(p.root)
     a.act("green", run=True, error="TEST_OUTCOME", message="pytest exited 1")
     assert not a.green.exists()
-    git_in(p.root, "add", "-f", "src/extra.py")
+    p.prove_index(extra=("Hold the imported answer.", "src/extra.py"))
+    git_in(p.root, "add", "-f", "src/extra.py", "docs/components")
     git_in(p.root, "commit", "-qm", "include the dependency")
     p.env["PYTEST_ADDOPTS"] = "--collect-only"
     a.act("green", run=True)
     commit(p.root)
     a.act("verify")
     extra.write_text("answer = 0\n")
-    a.act("verify", error="UNCOMMITTED")
+    p.prove_index()
+    a.act("verify", error="UNCOMMITTED", message="src/extra.py")
     commit(p.root)
     a.act("verify", error="STALE_PROOF")
 
@@ -9052,7 +9096,7 @@ def test_acceptance_project_config(native_progress):
     (p.root / "pytest.ini").unlink()
     config = p.root / "pyproject.toml"
     config.write_text('[project]\nversion = "1.0"\n[tool.pytest.ini_options]\n'
-                      'phase_acceptance_dir = "checks"\nphase_planning_dir = "my plans"\n')
+                      'phase_acceptance_dir = "tests/checks"\nphase_planning_dir = "my plans"\n')
     commit(p.root)
     a.initial()
     a.implement()
@@ -9253,6 +9297,36 @@ def execution_search(p, contract):
             (directory / "decisions" / f"{key}.json").write_text(json.dumps(decision))
 
 
+INDEX_PROOF = "docs/components/verification.json"
+
+
+def index_tracks(p, contract, later=()):
+    """Commit an indexed first version of every source, which each track edits.
+
+    A track that is alone in its wave, or shares its source with a trial, also lands the new proof.
+    `later` names the sources of waves that a later amendment adds.
+    """
+    planned = [[dict(paths=[f"src/{name}.py"])] for name in later]
+    for wave in contract["waves"] + planned:
+        sources = {track["paths"][0] for track in wave}
+        for track in wave:
+            path = p.root / track["paths"][0]
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(f"def {path.stem}():\n    return 41\n")
+            p.prove_index(**{path.stem: (f"Provide the {path.stem} fixture answer.", track["paths"][0])})
+            if len(sources) == 1:
+                track["paths"].append(INDEX_PROOF)
+    return contract
+
+
+def prove_combined(p):
+    """Refresh the index in a combined tree, as the supervisor does."""
+    from test_ontology_admission import verify_index_fixture
+
+    return lambda tree: verify_index_fixture(tree, p.plugin / "skills/components/scripts", workflow="milestone",
+                                             target="reader/phase-01")
+
+
 def execution_ready(p, contract, name="reader"):
     execution_search(p, contract)
     p.notes = p.prepare(name, execution=contract)
@@ -9268,11 +9342,14 @@ def wave_command(p, action, number, *args, name="reader", token=None, harness="c
                  "--harness", harness, "--wave", str(number), *args, **options)
 
 
-def offline_wave(p, number, *, texts=None, extra=None, adopt=None, harness="codex", refresh=None):
+def offline_wave(p, number, *, texts=None, extra=None, adopt=None, harness="codex", refresh=None,
+                 combine=None):
     """Interlock real writes in separate local clones. A second invocation would repeat the counted IDs.
 
-    A track that declares more paths than its source supplies `refresh`, which writes them in its clone.
+    A track that declares the index proof refreshes it in its clone. Any other path needs `refresh`.
+    With several sources no track can hold the proof, so `combine` edits the combined tree before its commit.
     """
+    from test_ontology_admission import verify_index_fixture
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier, Lock
     from types import SimpleNamespace
@@ -9298,11 +9375,14 @@ def offline_wave(p, number, *, texts=None, extra=None, adopt=None, harness="code
         with guard:
             p.active += 1
         barrier.wait()
-        path.write_text((texts or {}).get(name, f"def {name}():\n    return 42\n"))
+        path.write_text((texts or {}).get(name, f"def {path.stem}():\n    return 42\n"))
         if extra:
             (tree / extra).write_text("out of scope\n")
         if refresh:
             refresh(SimpleNamespace(root=tree, plugin=p.plugin))
+        elif INDEX_PROOF in assignment["track"]["paths"]:
+            verify_index_fixture(tree, p.plugin / "skills/components/scripts", workflow="milestone",
+                                 target="reader/phase-01")
         with guard:
             p.writes.append((number, name))
             p.peaks.append(p.active)
@@ -9327,6 +9407,8 @@ def offline_wave(p, number, *, texts=None, extra=None, adopt=None, harness="code
         for path in assignments[key]["track"]["paths"]:
             (tree / path).parent.mkdir(exist_ok=True)
             shutil.copyfile(root / key / path, tree / path)
+    if combine:
+        combine(tree)
     commit(tree)
     candidate = git_in(tree, "rev-parse", "HEAD")
     git_in(p.root, "fetch", "-q", "--no-tags", str(tree), f"HEAD:refs/fixture/combined-{number}")
@@ -9411,7 +9493,7 @@ def cite_waves(p, record):
 
 def test_execution_serial_parallel_recovery(native_progress):
     p = native_progress
-    contract = execution_tracks(p, ["reader"], ["first", "second"])
+    contract = index_tracks(p, execution_tracks(p, ["reader"], ["first", "second"]))
     execution_ready(p, contract)
     wave_command(p, "start", 2, error="WAVE_ORDER")
     p.unit("wave-start", expect=p.unit("status")["token"], error="USAGE")
@@ -9435,7 +9517,7 @@ def test_execution_serial_parallel_recovery(native_progress):
     assert before == p.writes
     assert wave_command(p, "start", 2)["dispatch"]
     commit(p.root)
-    two = wave_finish(p, 2, offline_wave(p, 2))
+    two = wave_finish(p, 2, offline_wave(p, 2, combine=prove_combined(p)))
     assert max(p.peaks) == 2
     assert sorted(p.writes) == [(1, "reader"), (2, "first"), (2, "second")]
     assert p.unit("status")["accepted"] == [one["candidate"], two["candidate"]]
@@ -9443,6 +9525,7 @@ def test_execution_serial_parallel_recovery(native_progress):
     cite_waves(p, p.finish(p.notes))
     assert p.unit("complete")["accepted"] == [one["candidate"], two["candidate"]]
     (p.root / "src/reader.py").write_text("later = 1\n")
+    p.prove_index()
     commit(p.root)
     assert p.unit("complete")["status"] == "complete"
     (p.root / two["folder"] / "review/review.md").write_text("changed\n")
@@ -9520,32 +9603,37 @@ def test_execution_duplicate_and_account_recovery(native_progress):
     assert not p.writes and not (p.root.parent / "unauthorized").exists()
 
 
-@pytest.mark.parametrize("fault,code", [
-    ("scope", "SCOPE"), ("lines", "SCOPE"), ("wrong-track", "BAD_CANDIDATE"),
-    ("combined", "BAD_CANDIDATE"), ("project", "PROJECT_CHECK"),
+@pytest.mark.parametrize("fault,code,message", [
+    ("scope", "SCOPE", None), ("lines", "SCOPE", None), ("wrong-track", "BAD_CANDIDATE", None),
+    ("combined", "BAD_CANDIDATE", "exactly the chosen reviewed changes"), ("project", "PROJECT_CHECK", None),
 ])
-def test_execution_actual_candidate(native_progress, fault, code):
+def test_execution_actual_candidate(native_progress, fault, code, message):
     p = native_progress
     contract = execution_tracks(p, ["reader", "second"])
-    if fault == "project":
-        (p.root / "docs/components").mkdir(parents=True)
-        (p.root / "docs/components/COMPONENTS.md").write_text("# Empty\n")
+    if fault != "project":  # a candidate with modules that no component holds fails the project check
+        index_tracks(p, contract)
+    before = {path: path.read_bytes() for path in p.root.glob("src/*")}
     execution_ready(p, contract)
     wave_command(p, "start", 1)
     commit(p.root)
-    args = offline_wave(p, 1, extra="outside" if fault == "scope" else None,
+
+    def combine(tree):
+        if fault == "combined":  # leave out one chosen track, behind a proof that is current
+            git_in(tree, "restore", "src/second.py")
+        prove_combined(p)(tree)
+
+    args = offline_wave(p, 1, combine=combine if fault in ("wrong-track", "combined") else None,
+                        extra="outside" if fault == "scope" else None,
                         texts={"reader": "a=1\nb=2\nc=3\n"} if fault == "lines" else None)
     if fault == "wrong-track":
         args[3] = "reader=" + args[5].split("=")[1]
-    if fault == "combined":
-        args[1] = args[3].split("=")[1]
-    wave_command(p, "audit", 1, *args, error=code)
-    assert not (p.root / "src").exists()
+    wave_command(p, "audit", 1, *args, error=code, message=message)
+    assert {path: path.read_bytes() for path in p.root.glob("src/*")} == before
 
 
 def test_execution_audit_adoption_and_stale_frontier(native_progress):
     p = native_progress
-    execution_ready(p, execution_tracks(p, ["reader"]))
+    execution_ready(p, index_tracks(p, execution_tracks(p, ["reader"])))
     wave_command(p, "start", 1)
     commit(p.root)
     args = offline_wave(p, 1)
@@ -9580,7 +9668,7 @@ def test_execution_audit_adoption_and_stale_frontier(native_progress):
 
 def test_execution_trial_and_rehearsal(native_progress):
     p = native_progress
-    contract = execution_tracks(p, ["reader", "trial"], trials=True)
+    contract = index_tracks(p, execution_tracks(p, ["reader", "trial"], trials=True))
     contract["waves"][0][1]["rehearsal"] = dict(entry="report", request={"model": "c", "count": 1},
                                                assets=["sample"], modes=["start", "resume"], dec="DEC-010")
     p.settings.write_text(json.dumps(dict(planning_dir="my plans", paid_entry_points={
@@ -9615,11 +9703,11 @@ def test_execution_trial_and_rehearsal(native_progress):
     p.local.write_text('[trials]\ncoders=["qwen/c"]\nmax_runs_per_phase=0\n')
     wave_command(p, "resume", 1, error="TRIAL_DENIED")
     p.local.write_text('[trials]\ncoders=["qwen/c"]\nprimaries=["codex"]\nmax_runs_per_phase=1\n')
-    args = offline_wave(p, 1, adopt="trial")
-    assert not (p.root / "src/reader.py").exists()
+    args = offline_wave(p, 1, adopt="trial", texts={"trial": "def reader():\n    return 6 * 7\n"})
+    assert "return 41" in (p.root / "src/reader.py").read_text()
     wave_command(p, "audit", 1, *args[:-2], error="BAD_CANDIDATE")
     packet = wave_finish(p, 1, args)
-    assert "def trial" in (p.root / "src/reader.py").read_text()
+    assert "return 6 * 7" in (p.root / "src/reader.py").read_text()
     assert packet["adopt"] == "trial" and len(p.writes) == 2
     assert not (p.root.parent / "unauthorized").exists()
 
@@ -9627,6 +9715,7 @@ def test_execution_trial_and_rehearsal(native_progress):
 def test_execution_lock_and_completion(native_progress):
     p = native_progress
     contract = execution_tracks(p, ["reader"])
+    contract["waves"][0][0]["paths"].append(INDEX_PROOF)
     execution_search(p, contract)
     unit = LockedUnit(p, execution=contract)
     p.notes = unit.notes
@@ -9789,11 +9878,11 @@ def approve_execution_gap(p, contract):
     spec = p.notes / "phase-1-spec.md"
     row = json.loads(path.read_bytes())
     row["previous"] = progress_digest(path)
-    gap = dict(contract["waves"][0][0], id="gap", paths=["src/gap.py"], search="gap")
+    gap = dict(contract["waves"][0][0], id="gap", paths=["src/gap.py", *contract["waves"][0][0]["paths"][1:]], search="gap")
     execution_search(p, dict(waves=[[gap]]))
     contract["waves"].append([gap])
     spec.write_text(spec.read_text().split("dvt-execution")[0] + "dvt-execution " + json.dumps(contract) + "\n")
-    row.update(execution=contract, spec_sha256=progress_digest(spec), paths=row["paths"] + gap["paths"])
+    row.update(execution=contract, spec_sha256=progress_digest(spec), paths=sorted({*row["paths"], *gap["paths"]}))
     p.decide(p.notes, row)
     path.write_text(json.dumps(row))
     commit(p.root)
@@ -9802,7 +9891,7 @@ def approve_execution_gap(p, contract):
 
 def test_execution_amended_gap_and_movement(native_progress):
     p = native_progress
-    contract = execution_tracks(p, ["reader"])
+    contract = index_tracks(p, execution_tracks(p, ["reader"]), later=["gap"])
     execution_ready(p, contract)
     wave_command(p, "start", 1)
     commit(p.root)
@@ -9821,13 +9910,13 @@ def test_execution_amended_gap_and_movement(native_progress):
 
 def test_execution_checkpoint_cannot_smuggle_product(native_progress):
     p = native_progress
-    contract = execution_tracks(p, ["reader"])
+    contract = index_tracks(p, execution_tracks(p, ["reader"]))
     execution_search(p, contract)
     p.prepare(execution=contract, verification=VERIFICATION)
     p.unit("start", expect=p.unit("status")["token"])
     path = p.root / "src/reader.py"
-    path.parent.mkdir()
-    path.write_text("bypass = 1\n")
+    path.write_text("def reader():\n    return 0\n")
+    p.prove_index()
     commit(p.root)
     wave_command(p, "start", 1, error="BAD_EXECUTION", message="unadmitted")
     assert not p.writes
@@ -9836,7 +9925,7 @@ def test_execution_checkpoint_cannot_smuggle_product(native_progress):
 @pytest.mark.parametrize("harness,reviewer", [("codex", "claude"), ("claude", "codex")])
 def test_execution_r1_audit_rows(native_progress, harness, reviewer):
     p = native_progress
-    contract = execution_tracks(p, ["reader"])
+    contract = index_tracks(p, execution_tracks(p, ["reader"]))
     if harness == "claude":
         contract["waves"][0][0]["coder"] = "qwen/c"
     execution_ready(p, contract)
@@ -9847,7 +9936,8 @@ def test_execution_r1_audit_rows(native_progress, harness, reviewer):
     commit(p.root)
     assert wave_command(p, "review", 1, harness=harness)["marker"]
     for track in ("reader", "combined"):
-        assert [i["symbol"] for i in packet["inventory"] if i["track"] == track] == ["<module>", "reader"]
+        assert [(i["path"], i["symbol"]) for i in packet["inventory"] if i["track"] == track] == [
+            (INDEX_PROOF, "<file>"), ("src/reader.py", "<module>"), ("src/reader.py", "reader")]
 
 
 def test_execution_r1_non_python_coverage(native_progress):
@@ -9888,7 +9978,7 @@ def test_execution_r1_non_python_coverage(native_progress):
 ])
 def test_execution_r1_historical_brief(native_progress, script, old, new):
     p = native_progress
-    execution_ready(p, execution_tracks(p, ["reader"]))
+    execution_ready(p, index_tracks(p, execution_tracks(p, ["reader"])))
     wave_command(p, "start", 1)
     commit(p.root)
     packet = wave_finish(p, 1, offline_wave(p, 1))
@@ -9909,7 +9999,7 @@ def test_execution_r1_historical_brief(native_progress, script, old, new):
 
 def test_execution_r1_reject_rewritten_audit(native_progress):
     p = native_progress
-    execution_ready(p, execution_tracks(p, ["reader"]))
+    execution_ready(p, index_tracks(p, execution_tracks(p, ["reader"])))
     wave_command(p, "start", 1)
     path = p.notes / "phase-1-wave-1-start.json"
     original = path.read_bytes()
@@ -9950,16 +10040,16 @@ def test_execution_r1_reject_rewritten_audit(native_progress):
 @pytest.mark.parametrize("adopt", [None, "trial"])
 def test_execution_r1_portable_history(native_progress, adopt):
     p = native_progress
-    contract = execution_tracks(p, ["reader", "trial"], trials=True)
+    contract = index_tracks(p, execution_tracks(p, ["reader", "trial"], trials=True))
     execution_ready(p, contract)
     wave_command(p, "start", 1)
     commit(p.root)
-    packet = wave_finish(p, 1, offline_wave(p, 1, adopt=adopt))
+    packet = wave_finish(p, 1, offline_wave(p, 1, adopt=adopt, texts={"trial": "def reader():\n    return 6 * 7\n"}))
     record = p.finish(p.notes)
     cite_waves(p, record)
     assert p.unit("complete")["accepted"] == [packet["candidate"]]
-    assert ("def trial" if adopt else "def reader") in (p.root / "src/reader.py").read_text()
-    assert all(b"return 42" not in f.read_bytes() for f in p.notes.rglob("*") if f.is_file())
+    assert ("return 6 * 7" if adopt else "return 42") in (p.root / "src/reader.py").read_text()
+    assert all(not re.search(rb"return (42|6 \* 7)", f.read_bytes()) for f in p.notes.rglob("*") if f.is_file())
     copy = p.root.parent / "single branch"
     git_in(p.root, "clone", "-q", "--no-local", "--no-tags", "--single-branch", "--", str(p.root), str(copy))
     git_in(copy, "remote", "remove", "origin")
@@ -9983,10 +10073,10 @@ def test_execution_r1_portable_history(native_progress, adopt):
 
 def test_execution_r1_retained_parents(native_progress):
     p = native_progress
-    execution_ready(p, execution_tracks(p, ["reader", "trial"], trials=True))
+    execution_ready(p, index_tracks(p, execution_tracks(p, ["reader", "trial"], trials=True)))
     wave_command(p, "start", 1)
     commit(p.root)
-    packet = wave_packet(p, 1, offline_wave(p, 1, adopt="trial"))
+    packet = wave_packet(p, 1, offline_wave(p, 1, adopt="trial", texts={"trial": "def reader():\n    return 6 * 7\n"}))
     record_clean_fixture_review(p.root, packet)
     commit(p.root)
     wave_decision(p, wave_command(p, "review", 1)["marker"], "DEC-001")
@@ -10045,7 +10135,8 @@ def test_execution_r1_movement_before_amendment(native_progress, movement):
     execution_ready(p, execution_tracks(p, ["reader"]))
     if movement == "merged":
         git_in(p.root, "switch", "-qc", "foreign")
-    change = p.root / "unrelated.py"
+    change = p.root / "tests/unrelated.py"
+    change.parent.mkdir()
     change.write_text("extra = True\n")
     commit(p.root)
     if movement == "revert":
@@ -10066,7 +10157,7 @@ def test_execution_r1_movement_before_amendment(native_progress, movement):
 
 def test_execution_r1_clarification(native_progress):
     p = native_progress
-    execution_ready(p, execution_tracks(p, ["reader"]))
+    execution_ready(p, index_tracks(p, execution_tracks(p, ["reader"])))
     wave_command(p, "start", 1)
     commit(p.root)
     packet = wave_finish(p, 1, offline_wave(p, 1))
@@ -10083,7 +10174,7 @@ def test_execution_r1_clarification(native_progress):
 @pytest.mark.parametrize("expand", [True, False])
 def test_execution_r1_material_amendment(native_progress, expand):
     p = native_progress
-    execution_ready(p, execution_tracks(p, ["reader"]))
+    execution_ready(p, index_tracks(p, execution_tracks(p, ["reader"])))
     wave_command(p, "start", 1)
     commit(p.root)
     wave_finish(p, 1, offline_wave(p, 1))
@@ -10172,6 +10263,7 @@ def test_execution_r1_json_separators(native_progress, kind):
 def test_execution_r1_clarified_lock(native_progress):
     p = native_progress
     contract = execution_tracks(p, ["reader"])
+    contract["waves"][0][0]["paths"].append(INDEX_PROOF)
     execution_search(p, contract)
     unit = LockedUnit(p, execution=contract)
     p.notes = unit.notes
@@ -10196,7 +10288,7 @@ def test_execution_r1_clarified_lock(native_progress):
 
 def test_execution_r1_gap_completion(native_progress):
     p = native_progress
-    contract = execution_tracks(p, ["reader"])
+    contract = index_tracks(p, execution_tracks(p, ["reader"]), later=["gap"])
     execution_ready(p, contract)
     wave_command(p, "start", 1)
     commit(p.root)
@@ -10238,7 +10330,7 @@ def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION, n
     if change:
         change(p)
     # Attestation needs a current index, unless the caller already described the reader.
-    if "demo.reader" not in (p.root / "docs/components/COMPONENTS.md").read_text():
+    if not any("src/reader.py" in catalog.read_text() for catalog in p.root.rglob("COMPONENTS.md")):
         index_reader(p)
     commit(p.root)
     out = notes / "reviews/phase-1-r1"
@@ -10355,7 +10447,7 @@ class MvpProject(ProgressProject):
                    project_sha256=progress_digest(self.planning / "PROJECT.md"), plan_sha256=progress_digest(self.plan),
                    plan_record=self.gate.name, plan_record_sha256=progress_digest(self.gate),
                    spec_sha256=progress_digest(spec), branch="topic/work", base_branch="main", previous=None,
-                   paths=["reader.py" if key == "READ" else str(self.scanner.relative_to(self.root)), "tests/test_scan.py"],
+                   paths=["src/reader.py" if key == "READ" else str(self.scanner.relative_to(self.root)), "tests/test_scan.py"],
                    dependencies={prior.stem[4:]: progress_digest(prior)} if prior else {},
                    decision="delegated (auto=true) approved" if delegated else "owner approved",
                    hook_exception="owner approved", delegation_sha256=None,
@@ -10372,21 +10464,21 @@ class MvpProject(ProgressProject):
         self.tests.write_text(LIST_TEST.replace("scan.py", str(self.scanner.relative_to(self.root))))
 
     def index_scanner(self, workflow):
-        from test_ontology_admission import verify_entry_fixture
-        catalog = self.root / "docs/components/COMPONENTS.md"
-        if "widget.scan" not in catalog.read_text():
-            with catalog.open("a") as stream:
-                stream.write(entry("widget.scan", "List files in a folder.", "src/scan.py"))
-        verify_entry_fixture(self.root, self.plugin / "skills/components/scripts", workflow=workflow,
-                             component="widget.scan", positive="list files")
+        assert json.loads(self.routing.read_text())["workflow"] == workflow
+        modules = dict(scan=("List files in a folder.", "src/scan.py"), reader=("Read folder names.", "src/reader.py"))
+        self.prove_index(**{key: row for key, row in modules.items() if (self.root / row[1]).exists()})
+
+    def scan(self, text):
+        self.scanner.parent.mkdir(exist_ok=True)
+        self.scanner.write_text(text)
 
     def historical_listing(self, count=2, *, broken=False):
         self.declare(count=count)
         self.approve(legacy=True)
         self.historical_start(self.notes)
         self.sample()
-        self.scanner.write_text(SCAN + ("print(names[0])\n" if broken else PRINT_NAMES))
-        self.observe("python scan.py sample", output="a.txt\n" if broken else "a.txt\nb.csv\n")
+        self.scan(SCAN + ("print(names[0])\n" if broken else PRINT_NAMES))
+        self.observe("python src/scan.py sample", output="a.txt\n" if broken else "a.txt\nb.csv\n")
         return self.prove(legacy=True, code=int(broken))
 
     def observe(self, command, code=0, output=None):
@@ -10400,6 +10492,8 @@ class MvpProject(ProgressProject):
         from test_review_tool import fixture_round
         from test_usage_capture import fixture_driver
 
+        if (self.root / "src").exists():
+            self.index_scanner("milestone")
         commit(self.root)
         output = self.observe(command, code)
         files = [self.notes / f"{phase}-{suffix}" for suffix in ("spec.md", "approval.json", "progress.json")]
@@ -10433,7 +10527,7 @@ def mvp(tmp_path, request):
     p.notes = p.planning / "milestones/reader/notes"
     p.plan = p.notes / "reader-plan.md"
     p.tests = p.root / "tests/test_scan.py"
-    p.scanner = p.root / "scan.py"
+    p.scanner = p.root / "src/scan.py"
     return p
 
 
@@ -10546,17 +10640,18 @@ def test_mvp_first_milestone_path(mvp, reader):
         p.approve(key="READ", command=BOTH, legacy=True)
         p.historical_start(p.notes)
         p.sample()
-        (p.root / "reader.py").write_text(READ_FILES)
-        p.tests.write_text("from reader import files\n\ndef test_read():\n    assert files('sample') == ['a.txt', 'b.csv']\n")
+        (p.root / "src").mkdir()
+        (p.root / "src/reader.py").write_text(READ_FILES)
+        p.tests.write_text("import sys\nsys.path.insert(0, 'src')\nfrom reader import files\n\ndef test_read():\n    assert files('sample') == ['a.txt', 'b.csv']\n")
         prior = p.prove(command=BOTH, legacy=True)
     p.approve(core[-1], prior=prior)
     p.transition("start", core[-1])
     if reader:
-        p.tests.write_text(p.tests.read_text() + "\n" + LIST_TEST)
+        p.tests.write_text(p.tests.read_text() + "\n" + LIST_TEST.replace("scan.py", "src/scan.py"))
     else:
         p.sample()
-    p.scanner.write_text((SCAN.replace(READ_FILES, "from reader import files\n") if reader else SCAN) + PRINT_NAMES)
-    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    p.scan((SCAN.replace(READ_FILES, "from reader import files\n") if reader else SCAN) + PRINT_NAMES)
+    p.observe("python src/scan.py sample", output="a.txt\nb.csv\n")
     p.observe(LIST)
 
 
@@ -10569,9 +10664,9 @@ def test_mvp_first_milestone(mvp):
     p.refuse("check", "LIST|core|phase-1", "phase-2")
     # Replay the same candidate with only the scanner repaired.
     git_in(p.root, "reset", "--hard", "HEAD~2")
-    assert p.tests.read_text() == LIST_TEST
-    p.scanner.write_text(SCAN + PRINT_NAMES)
-    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    assert p.tests.read_text() == LIST_TEST.replace("scan.py", "src/scan.py")
+    p.scan(SCAN + PRINT_NAMES)
+    p.observe("python src/scan.py sample", output="a.txt\nb.csv\n")
     p.approve("phase-2", "FILTER", BOTH, p.prove(legacy=True))
     p.transition("start", "phase-2")
 
@@ -10583,20 +10678,20 @@ def test_mvp_first_increment(mvp):
     p.approve(delegated=p.harness == "claude")
     p.transition("start")
     p.sample()
-    p.scanner.write_text(SCAN + PRINT_NAMES)
+    p.scan(SCAN + PRINT_NAMES)
     first = p.prove()
     done = p.unit("complete")
     assert done["record_sha256"] == progress_digest(first)
     p.refuse("attest-close", "terminal phase|complete every approved", expect=done["token"])
     p.approve("phase-2", "FILTER", BOTH, first)
     p.transition("start", "phase-2")
-    assert p.tests.read_text() == LIST_TEST
-    p.tests.write_text(LIST_TEST + FILTER_TEST)
-    p.scanner.write_text(SCAN + FILTER + PRINT_NAMES)
-    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
-    p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
+    assert p.tests.read_text() == LIST_TEST.replace("scan.py", "src/scan.py")
+    p.tests.write_text((LIST_TEST + FILTER_TEST).replace("scan.py", "src/scan.py"))
+    p.scan(SCAN + FILTER + PRINT_NAMES)
+    p.observe("python src/scan.py sample", output="a.txt\nb.csv\n")
+    p.observe("python src/scan.py sample --suffix .txt", output="a.txt\n")
     assert "2 passed" in p.observe(BOTH)
-    p.scanner.write_text(SCAN + "names = [n for n in names if n.endswith('.txt')]\n" + PRINT_NAMES)
+    p.scan(SCAN + "names = [n for n in names if n.endswith('.txt')]\n" + PRINT_NAMES)
     assert "b.csv" in p.observe(LIST, code=1)
     assert p.plan.read_bytes() == original and b"CSV export deferred" in original
     p.refuse("check", "phase-4|not selected", "phase-4")
@@ -10665,8 +10760,8 @@ def test_mvp_first_resume(mvp):
         p.transition(action, "phase-2", token=token)
         if action == "start":
             p.transition("pause", "phase-2")
-    p.tests.write_text(LIST_TEST + FILTER_TEST)
-    p.scanner.write_text(SCAN + FILTER + PRINT_NAMES)
+    p.tests.write_text((LIST_TEST + FILTER_TEST).replace("scan.py", "src/scan.py"))
+    p.scan(SCAN + FILTER + PRINT_NAMES)
     second = p.prove("phase-2", BOTH)
     p.approve("phase-3", "KEEP", BOTH, second)
     p.transition("start", "phase-3")
@@ -10776,6 +10871,7 @@ def triage_draft(tmp_path, side="dvtm", *, marker=True, **grant):
     p.notes = p.planning / "milestones/reader/notes"
     p.notes.mkdir(parents=True)
     p.plan = p.notes / "reader-plan.md"
+    p.scanner = p.root / "src/scan.py"
     selection = plan_selection(p.harness, **grant) if marker else ""
     p.plan.write_text("# Scan\nO1 List all files.\n" + selection
                       + "dvt-mvp " + json.dumps(MVP) + "\ndvt-close " + json.dumps(CLOSE) + "\n")
@@ -11002,7 +11098,8 @@ class RoadmapScan(MvpProject):
         git_in(self.root, "switch", "-q", start["integration_branch"])
         suffix = FILTER if wave == "2" else ""
         self.scanner.write_text(ROADMAP_SCAN + suffix + ("print(names[0])\n" if broken else PRINT_NAMES))
-        git_in(self.root, "commit", "-qm", "Scanner", "--only", "src/scan.py")
+        self.index_scanner("phase")  # The candidate lands its own proof. A later refresh would move the branch.
+        git_in(self.root, "commit", "-qm", "Scanner", "--only", "src/scan.py", "docs/components")
         tip = git_in(self.root, "rev-parse", "HEAD")
         self.observe("python src/scan.py sample", output="a.txt\n" if broken else "a.txt\nb.csv\n")
         if broken:
@@ -11065,6 +11162,7 @@ def prerequisite_scan(p, harness, *, renamed=False):
     original = p.scanner.read_bytes() if p.scanner.exists() else None
     export_csv = "Path('export.csv').write_text(','.join(names))\n"
     trials = {}
+    p.scanner.parent.mkdir(exist_ok=True)
     for name, source in (("full", SCAN + export_csv), ("no-export", SCAN),
                          ("no-reader", "from pathlib import Path\nnames = ['reader unavailable']\n" + export_csv)):
         p.scanner.write_text(source + PRINT_NAMES)
@@ -11848,12 +11946,12 @@ def gate_premise_scan(p, *, revision=False):
     """Measure once. Any later launch by a reader recreates the marker."""
     shutil.copytree(p.root / "sample", p.root / "frozen")
     (p.root / "frozen/.hidden").touch()
-    source = p.root / "baseline.py"
+    source = p.root / "tests/baseline.py"
     source.write_text(ROADMAP_SCAN + PRINT_NAMES + "Path('probe-ran').touch()\n")
     commit(p.root)
     asset = (dict(revision=git_in(p.root, "rev-parse", "HEAD")) if revision else
-             dict(path=source.name, sha256=progress_digest(source)))
-    command, expected = "python baseline.py frozen", "a.txt\nb.csv\n"
+             dict(path=source.relative_to(p.root).as_posix(), sha256=progress_digest(source)))
+    command, expected = "python tests/baseline.py frozen", "a.txt\nb.csv\n"
     output = p.observe(command, output=expected)
     (p.root / "probe-ran").unlink()
     artifact = p.root / "listing.txt"
@@ -11879,13 +11977,13 @@ def gate_premise_misses(claim, observed):
     yield gate_premise_notes(HIDDEN)
     yield gate_premise_notes(claim)
     for change in (dict(claim="csv"), dict(statement="The scanner includes dot files."),
-                   dict(command="python baseline.py sample"), dict(actual="a.txt\n"),
-                   dict(input=dict(path="baseline.py", sha256="0" * 64)), dict(authorized=False),
+                   dict(command="python tests/baseline.py sample"), dict(actual="a.txt\n"),
+                   dict(input=dict(path="tests/baseline.py", sha256="0" * 64)), dict(authorized=False),
                    dict(artifact=dict(observed["artifact"], path="missing.txt"))):
         yield gate_premise_notes(claim, dict(observed, **change))
     yield gate_premise_notes(claim, {k: v for k, v in observed.items() if k != "authorized"})
     # Matching declarations alone cannot make a nonexistent revision or stale input real.
-    for asset in (dict(revision="0" * 40), dict(path="baseline.py", sha256="0" * 64)):
+    for asset in (dict(revision="0" * 40), dict(path="tests/baseline.py", sha256="0" * 64)):
         yield gate_premise_notes(dict(claim, input=asset), dict(observed, input=asset))
 
 
@@ -12521,8 +12619,8 @@ def test_mvp_roadmap_listing(roadmap_scan):
     filtered = p.run(*filtering)
     assert p.run(*filtering) == filtered
     assert p.run(*complete) == result  # A later accepted wave is a valid fast-forward.
-    p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
-    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    p.observe("python src/scan.py sample --suffix .txt", output="a.txt\n")
+    p.observe("python src/scan.py sample", output="a.txt\nb.csv\n")
     assert "4 passed" in p.observe("python -m pytest -q --phase 01")
     p.run("check", "--testlock", "01")
     for plan in ("01-01", "01-02"):
@@ -12670,6 +12768,7 @@ def test_mvp_roadmap_replay_adoption(roadmap_scan):
 def test_mvp_roadmap_compatibility_downgrade(roadmap_scan):
     p = roadmap_scan
     p.prepare_scan()
+    commit(p.root)  # A phase starts from a clean tree.
     original = p.context.read_text()
     marker = "mvp_version: 1\n"
     assert marker in original.split("\n---\n")[0] + "\n"
@@ -12677,9 +12776,11 @@ def test_mvp_roadmap_compatibility_downgrade(roadmap_scan):
     assert p.context.read_text() == original
     for replacement in ("", "mvp_version: 0\n", marker * 2):
         p.context.write_text(original.replace(marker, replacement))
+        commit(p.root)
         p.blocked("mvp|version|downgrade", "init", "--phase", "01")
         p.blocked("mvp|version|downgrade", *APPROVE_SCAN)
     p.context.write_text(original)
+    commit(p.root)
     (p.plugin / "skills/process-phase/templates/CONTEXT.md").unlink()
     other = p.root / p.run("init", "--phase", "02")["phase_dir"]
     second = other / "02-CONTEXT.md"
@@ -12687,6 +12788,7 @@ def test_mvp_roadmap_compatibility_downgrade(roadmap_scan):
     # Neither file has reached Git yet. A line in the notes cannot replace the frontmatter.
     second.write_text(second.read_text().replace(marker, "") + marker)
     (other / "02-EVIDENCE/dedup/mvp.json").unlink()
+    git_in(p.root, "commit", "-qam", "Record phase 02")
     p.blocked("mvp|version", "init", "--phase", "02")
     p.approve_scan()
     p.context.write_text(original.replace(marker, "") + marker)
@@ -12742,7 +12844,7 @@ def test_verified_native_lock(native_progress):
     from test_review_tool import fixture_round
     from test_usage_capture import fixture_driver
     p = native_progress
-    p.settings.write_text(json.dumps(dict(planning_dir="my plans", acceptance_dir="checks", golden_dir="expected")))
+    p.settings.write_text(json.dumps(dict(planning_dir="my plans", acceptance_dir="tests/checks", golden_dir="expected")))
     commit(p.root)
     git_in(p.root, "branch", "-f", "main", "HEAD")
     a = LockedUnit(p, verification=dict(driver="claude", slow={"command": EXIT_CHECK}))
@@ -12773,7 +12875,7 @@ def test_verified_native_execution(native_progress):
     from test_review_tool import fixture_round
     from test_usage_capture import fixture_driver
     p = native_progress
-    contract = execution_tracks(p, ["reader"])
+    contract = index_tracks(p, execution_tracks(p, ["reader"]))
     execution_search(p, contract)
     notes = p.notes = p.prepare(execution=contract, verification=VERIFICATION)
     base = git_in(p.root, "rev-parse", "HEAD")
@@ -12811,10 +12913,11 @@ def test_verified_native_evidence(native_progress):
         commit(p.root)
         attest(p, private, error="BAD_VERIFICATION")
         git_in(p.root, "reset", "--hard", "HEAD~")
-    (p.root / "new.py").write_text("unreviewed = True")
+    (p.root / "tests").mkdir(exist_ok=True)
+    (p.root / "tests/new.py").write_text("unreviewed = True")
     commit(p.root)
     attest(p, private, error="STALE_VERIFICATION")
-    (p.root / "new.py").unlink()
+    (p.root / "tests/new.py").unlink()
     commit(p.root)
     attest(p, private, error="STALE_VERIFICATION")
     git_in(p.root, "reset", "--hard", "HEAD~2")
@@ -12827,10 +12930,11 @@ def test_verified_native_evidence(native_progress):
     original = (p.root / result["attestation"]).read_bytes()
     record = verified_record(p, notes, path, result)
     (p.root / "src/reader.py").write_text("answer = 43\n")
+    p.prove_index()
     commit(p.root)
     p.unit("complete", error="STALE_VERIFICATION")
     git_in(p.root, "reset", "--soft", "HEAD~")
-    git_in(p.root, "restore", "--staged", "--worktree", "src/reader.py")
+    git_in(p.root, "restore", "--staged", "--worktree", "src/reader.py", "docs")
     commit(p.root)
     Path(private["journal"]).unlink()
     assert p.unit("complete")["verification"]["usage"] == "observed"
