@@ -238,7 +238,7 @@ Keep the independent review, capture and close requirements in force.
 
 Roadmap phase numbers repeat across milestones. When the owner selects this
 gate in either installed plugin, use the native unit above and the
-[phase-tests protocol](../phase-tests/SKILL.md). Keep all other gates.
+protocol in the `phase-tests` skill. Keep all other gates.
 Without explicit selection, omit both the spec declaration and the receipt
 field. Older approvals and records continue unchanged.
 
