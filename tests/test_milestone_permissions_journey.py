@@ -916,6 +916,29 @@ def test_dual_active_provider_and_lineage(sandbox, client, binding):
     assert lab.inspect()["remaining"] == before["remaining"]
 
 
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_only_the_installed_observers_are_recognized(tmp_path, client):
+    skills = ROOT / "plugins/dvtm/skills"
+    grants = runpy.run_path(str(skills / "process-milestone-phase/scripts/milestone_grants.py"))
+    hooks = runpy.run_path(str(skills / "workflow-routing/scripts/setup.py"))["routing_hooks"]()
+    companion = tmp_path.resolve() / "prompt.py"
+    companion.write_bytes(b"# companion\n")
+    pin = digest(companion.read_bytes())
+    observers = hooks["observer_groups"](client, pin)
+    assert observers
+
+    def inspect(settings):
+        return list(grants["capture_handlers"](dict(hooks=settings), observers, [], (companion, pin)))
+
+    settings = {event: [group] for event, group in observers.items()}
+    assert inspect(settings) == []
+    for event in observers:
+        altered = deepcopy(settings)
+        altered[event][0]["hooks"][0]["command"] += "; true"
+        with pytest.raises(grants["CaptureIssue"], match="unsupported"):
+            inspect(altered)
+
+
 @pytest.mark.parametrize("provider", PROVIDERS)
 def test_paired_intake_probe_and_permissive_mutation(sandbox, provider):
     runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
