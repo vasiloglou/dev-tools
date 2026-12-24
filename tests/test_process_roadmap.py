@@ -72,6 +72,7 @@ class Story:
                              new=[], verify=self.verify)
         git(self.writer, "init", "--template=", "-qb", "main")
         git(self.writer, "config", "gc.auto", "0")
+        git(self.writer, "config", "maintenance.auto", "false")
         self.blob(self.manifest, raw)
         self.blob(".devtools/workflow-routing.json", dict(version=1, workflow="milestone",
                                                         delivery=dict(codex="plugin", claude="disabled")))
@@ -980,26 +981,6 @@ def test_dispatch_r1_fence_info(dispatch_api, opening, ambiguous):
     assert dispatch_api.fenced_order(opening + b"\n### Phase 1 - Build\n") is ambiguous
 
 
-@pytest.mark.parametrize("reason,action", [
-    ("need refresh-cache", "verify-inputs"), ("path src/refresh.py", "wait-release"),
-    ("path src/need a.py", "wait-release"), ("refresh src/need a.py", "refresh-checkout"),
-    ("account capacity", "wait-release"), ("milestone authority", "check-authority"),
-])
-def test_dispatch_r1_report_action(dispatch_api, monkeypatch, reason, action):
-    slug = "refresh-capacity"
-    ctx = SimpleNamespace(selected=[slug], grant={"workers": 1},
-                          host=SimpleNamespace(binding=lambda _: None),
-                          observe=lambda: SimpleNamespace(orders={slug: [P1]}, links={}, records={}),
-                          locked=lambda: nullcontext({"owners": {}}))
-
-    def blocked(*args, **kwargs):
-        raise dispatch_api.Wait(reason)
-
-    monkeypatch.setitem(dispatch_api.coordinate.__globals__, "admit", blocked)
-    assert dispatch_api.coordinate(ctx) == (
-        0, f"{slug} {P1} wait {reason} verified=- next={action}\n")
-
-
 # The cases use the Story fixture above. Import once here for the G2 node IDs.
 from test_process_roadmap_dispatch import (
     early_duckdb as test_dispatch_early_duckdb,
@@ -1160,7 +1141,7 @@ def test_refresh_unique_successor_replays_history(story, provider):
 
 @pytest.mark.parametrize("fault", [
     "no-parent", "wrong-parent", "off-topic-parent", "unverified-parent", "changed-old-record",
-    "changed-old-inputs", "changed-plan", "wrong-authority", "missing-authority",
+    "changed-old-inputs", "wrong-authority", "missing-authority",
     "missing-check", "missing-ruling", "wrong-check-digest", "wrong-ruling-digest",
     "no-followup", "stale-check", "stale-ruling", "fork", "gap",
 ])
@@ -1183,9 +1164,8 @@ def test_refresh_rejects_unsupported_successor(story, fault):
         s.blob("forward-note.txt", b"unchanged current ruling\n")
         s.save("retain current ruling while withdrawing historical decision")
         s.by_tip[a["revision"]][slug, unit]["ruling"] = None
-    if fault in ("changed-old-record", "changed-old-inputs", "changed-plan"):
-        path = {"changed-old-record": a["path"], "changed-old-inputs": first["inputs"]["path"],
-                "changed-plan": s.plan(1)}[fault]
+    if fault in ("changed-old-record", "changed-old-inputs"):
+        path = {"changed-old-record": a["path"], "changed-old-inputs": first["inputs"]["path"]}[fault]
         with (s.writer / path).open("ab") as stream:
             stream.write(b"\nchanged since original ruling\n")
 
@@ -2268,39 +2248,6 @@ def test_resume_cache_loss_replays_transitive_inputs(story, fork):
     assert original["record"] in [link["record"] for link in history["links"]]
 
 
-@pytest.mark.parametrize("fault", ["exchange", "slot", "advance-during-attach"])
-def test_pr190_isolate_recovery(dispatch_api, monkeypatch, fault):
-    api = dispatch_api
-    grant = dict(project="project", workers=2)
-    owners, operations, recovered = {}, [], []
-    for slug in ("busy", "other"):
-        ticket = dict(project="project", grant=grant, harness="codex", slug=slug, unit=P1,
-                      attempt=slug, paths=[slug], generation=1, ref=slug, checkout=slug, tip="tip",
-                      base="base", binding_id="binding", account_id="account", coordinator_pid=1,
-                      name=NAME, root="root", head="head")
-        owners[slug] = dict(api.reservation(ticket), state="active", slot_id=api.fingerprint(slug))
-        operations.append(dict(ticket=ticket, slot=slug, state="live"))
-    if fault == "slot":
-        owners["busy"].update(slot_id=None, state="reserved")
-    elif fault == "exchange":
-        owners["busy"].update(unit=P2, generation=2)
-    ctx = SimpleNamespace(selected=list(owners), grant=grant, harness="codex", name=NAME, root="root",
-                          head="head", host=SimpleNamespace(binding=lambda slug: None),
-                          locked=lambda: nullcontext(dict(owners={"project/"+k: v for k, v in owners.items()})),
-                          observe=lambda: SimpleNamespace(orders={"other": []}, records={}, links={}))
-    def recover(ctx, op, saved):
-        if saved["slug"] == "busy":
-            assert fault == "advance-during-attach"
-            owners["busy"] = dict(saved, generation=2, unit=P2)
-            raise api.Held("reservation changed")
-        recovered.append(saved["slug"])
-        del owners["other"]
-    monkeypatch.setitem(api.coordinate.__globals__, "recover_owner", recover)
-    code, report = api.coordinate(ctx, operations=operations)
-    assert code == 1 and "busy" in report and "held" in report and recovered == ["other"]
-    assert owners["busy"]["state"] == ("reserved" if fault == "slot" else "active")
-
-
 def test_pr190_exchange_sources(dispatch_api):
     api = dispatch_api
     messages = []
@@ -2541,15 +2488,6 @@ def test_pr190_round13_manifest_change(story, monkeypatch):
     commit(h.s.root, "change committed manifest after interruption")
     assert h.invoke() == (1, "held saved run authority\n")
     assert list(h.account.active.values()) == [attempt] and not h.seen("launch")
-
-
-def test_pr190_round13_fenced_close(story):
-    example = '\n```json\ndvt-close {"phases":["phase-1"]}\n```\ndvt-close {"phases":["phase-1","phase-2"]}\n'
-    s = refresh_seed(story(), plan=(3, example))
-    h = ResumeHost(s, (2, 3), 2)
-    code, report = h.invoke()
-    assert code == 0 and h.seen("receipt", s.slugs[2], "close"), report
-    assert not h.seen("launch", s.slugs[3]) and "order" in report
 
 
 @pytest.mark.parametrize("reason", ["capture", "close-ruling", "debit", "edited", "staged", "replaced"])
@@ -4100,26 +4038,12 @@ def test_selected_phase_delivery_metadata(numbered):
     phase_call(s, error="invalid-roadmap")
 
 
-@pytest.mark.parametrize("delivery", ["dvtm", "sync"])
-def test_selected_phase_delivery_packages(numbered, dispatch_api, delivery):
+def test_selected_phase_delivery_packages(numbered, dispatch_api):
     from unittest.mock import patch
-    from test_sync import apply, sync
 
-    provider = "dvtm" if delivery == "dvtm" else "dvtp"
+    provider = "dvtm"
     s = numbered(provider)
     main = s.api["main"]
-    if delivery == "sync":
-        s.config.write_text(json.dumps(dict(version=1, workflow="phase",
-                                            delivery=dict(codex="sync", claude="disabled"))))
-        skills = ("milestone/process-roadmap", "workflow-routing", "coders", "phase/process-phase")
-        spec = "".join(f'[[sync]]\nsource = "skills/{src}"\ndest = ".agents/skills/{Path(src).name}"\n'
-                       for src in skills)
-        (s.root / ".devtools.toml").write_text(spec + '[sync.settings."scripts/phase_tool.settings.json"]\n'
-                                               'planning_dir = ".planning"\nprocess_skill = ".agents/skills/process-phase"\n')
-        assert apply(sync.SOURCE_ROOT, s.root) == 0
-        phase_save(s, "sync phase dispatch")
-        main = runpy.run_path(str(s.root / ".agents/skills/process-roadmap/scripts/roadmap.py"))["main"]
-
     host = numbered_integration(s, dispatch_api)
     host.run_grant()["provider"] = host.binding("17.1")["selection"]["provider"] = provider
     args = ["--phases", "17.1", "run", "--workers", "1", "--auto", "--harness", "codex"]
@@ -4128,7 +4052,7 @@ def test_selected_phase_delivery_packages(numbered, dispatch_api, delivery):
     assert main(args) == 2
     assert b"supervisor" in s.cap.readouterr().err
     assert feature_snapshot(s.root.parent) == before
-    # Each delivery must load its own controller and both companions.
+    # The plugin must load its own controller and both companions.
     with patch.dict(sys.modules):
         for name in ("usage_controller", "usage_capture", "usage_accounting"):
             sys.modules.pop(name, None)

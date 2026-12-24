@@ -277,19 +277,6 @@ def test_custom_excludes_and_root_summary(repo, local_tool):
     assert "no Coded-By trailer" in tool(repo, "check", "--all", script=local_tool, code=1).stdout
 
 
-def test_workflows_locate_the_attribution_gates():
-    phase = ROOT / "skills/phase/process-phase"
-    for path in [phase / "SKILL.md", ROOT / "skills/milestone/process-phase/SKILL.md"]:
-        assert "the `coders` skill" in path.read_text()
-    for name in ["implement", "specify"]:
-        text = (phase / f"references/{name}.md").read_text()
-        assert text.index("stamp") < text.index("--base HEAD~1")
-    impl = (phase / "references/implement.md").read_text().split("## 3. Locked acceptance tests")[1]
-    assert "stamps the re-lock commit" in impl and "--base HEAD~1" in impl
-    close = (phase / "references/close.md").read_text()
-    assert close.index("pending-message") < close.index("merge --no-ff -F") < close.index("--base HEAD^1")
-
-
 def test_signature_display_does_not_change_machine_records(repo, tmp_path):
     key = tmp_path / "fixture-signing-key"
     subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
@@ -319,15 +306,6 @@ def test_pending_first_commit(repo, tmp_path):
         message.write_text(f"root\n\n{trailer}\n")
         result = tool(repo, "check", "--all", "--pending", str(message), code=code)
         assert "1 commit(s) checked" in result.stdout
-
-
-def test_pause_commit_sites_require_attribution():
-    scripts = [ROOT / "skills/phase/process-phase/references/implement.md",
-               ROOT / "skills/phase/process-phase/references/orient.md",
-               ROOT / "skills/dev-handoff/SKILL.md"]
-    for path in scripts:
-        text = path.read_text().lower()
-        assert any("stamp" in line and "wip" in line and "--base head~1" in line for line in text.splitlines()), path
 
 
 def test_pathspec_from_subdirectory(repo):

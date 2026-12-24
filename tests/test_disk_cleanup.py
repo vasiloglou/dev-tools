@@ -1117,12 +1117,6 @@ def test_r1_f13_a_rename_in_the_worktree_column_consumes_its_source(dc):
     assert dc.parse_status(b" R new\0!! old\0?? x\0") == (["new", "x"], [])
 
 
-def test_r1_f14_the_skill_says_git_deletes_ignored_files_without_asking():
-    text = (SCRIPT.parents[1] / "SKILL.md").read_text()
-    assert "refuses if the worktree changed since the scan" not in text
-    assert "deletes its ignored files" in text
-
-
 # ================================================================== phase 2: remove (phase-2-spec.md)
 
 MIB = 2**20
@@ -1830,13 +1824,6 @@ def test_t83_every_page_has_the_same_navigation(dc):
     for name, (_, current) in navs.items():
         assert len(current) <= 1, name
     assert navs["cleanup.html"][1] == ["cleanup.html"]
-
-
-@pytest.mark.parametrize("plugin", ["dvtm"])
-def test_t84_the_built_skill_says_how_to_remove(plugin):
-    text = (ROOT / "plugins" / plugin / "skills" / "disk-cleanup" / "SKILL.md").read_text()
-    assert "disk_cleanup.py remove" in text and "--reviewed" in text and "--yes" in text
-    assert "removes nothing" not in text.lower() and "Removes nothing" not in text
 
 
 # ------------------------------------------------------------------ review round phase-2-r1

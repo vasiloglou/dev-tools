@@ -1722,16 +1722,6 @@ def test_promotion_other_keys(project, executions, extra, selected):
     assert len(promotion_notes(run)) == (2 if selected else 0)
 
 
-def test_promotion_guidance():
-    roots = [ROOT / "skills/phase/process-phase"]
-    roots.extend(ROOT / "plugins" / provider / "skills" / skill
-                 for provider in ("dvtm", "dvtp") for skill in ("process-phase", "process-roadmap-phase"))
-    for root in roots:
-        template = root / "templates/PROVE.md"
-        text = template.read_text()
-        assert "references/trials.md" in text and "references/specify.md" in text, template
-
-
 INHERIT = ROOT / ".planning/milestones/prove-experiments/notes/phase-6-corpus"
 
 

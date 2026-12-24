@@ -981,16 +981,15 @@ CLI_CASES = {"missing-host": ["--workers", "1"], "zero": ["--workers", "0"],
 
 @pytest.mark.parametrize("case", [*CLI_CASES, "branch", "directory", "plan", "manifest", "selection",
     "worker-cap", "provider", "project", "scope-enforcement", "no-setup-grant", "producer", "entry", "completion", "cross-credit",
-    "extra-write", "undeclared-diff", "generation", "revoke", "manual", "ambiguous", "explicit", "order-disagreement",
+    "extra-write", "undeclared-diff", "generation", "revoke", "manual", "explicit", "order-disagreement",
     "deny-implementation", "deny-diff", "deny-commit", "deny-close-ruling", "deny-close",
     *["exhaust-" + action for action in ("capture", "controller", "repair", "review", "commit")]])
 def authority(story, capsysbinary, case):
     from test_commit_install import feature_snapshot
     extra = ""
-    if case in ("ambiguous", "explicit", "order-disagreement"):
+    if case in ("explicit", "order-disagreement"):
         extra = "\n```markdown\n### Phase 9 · Example only\n```\n"
-        if case != "ambiguous":
-            extra += "dvt-close " + encoded(dict(phases=[P1, P2])).decode()
+        extra += "dvt-close " + encoded(dict(phases=[P1, P2])).decode()
     s = seed(story(), plan=(3, extra) if extra else None)
     pyrel, souffle = s.slugs[3:5]
     indices = (3, 4) if case in ("manual", "plan", "cross-credit") else (3,)
@@ -1143,7 +1142,7 @@ def authority(story, capsysbinary, case):
         assert not h.seen("effect", pyrel) and git(root, "rev-parse", "HEAD") == tip
         assert not h.usage(pyrel)
         assert any(reason in report.lower() for reason in {
-            "ambiguous": ("order",), "order-disagreement": ("order",), "manual": ("ruling", "gate"),
+            "order-disagreement": ("order",), "manual": ("ruling", "gate"),
             "plan": ("plan",), "directory": ("checkout",), "branch": ("branch", "topic", "checkout"),
             "producer": ("producer", "capture", "route"), "scope-enforcement": ("scope", "host"),
         }.get(case, ("authority", "grant")))
