@@ -24,6 +24,40 @@ Required mode checks coordinator evidence and refuses legacy launch, status
 and posting. Activation requires live qualification and verification in both
 profiles.
 
+### Which assistant answers for a seat
+
+A seat takes part in a project panel only through a coding assistant whose
+version, read-only isolation and effort are recorded. A direct chat request
+does not qualify.
+
+| Seat | Default route | Project panel |
+|---|---|---|
+| `codex`, `claude`, `kimi`, `agy` | its own CLI | allowed once qualified |
+| `glm`, `qwen`, `deepseek` | direct chat API | refused, `raw_chat_route` |
+
+These results are the same in Light and Full. They come from offline tests and
+qualify no live seat. One refused seat stops the round before any launch. Every
+seat's outcome is reported and none counts toward the quorum. A model outside
+the assistant's families gives `model_incompatible`. A missing version,
+digest or effort limit gives `route_evidence_missing`.
+
+To keep a refused seat, pin one of the CLIs for it and qualify that pin in
+both profiles. Then have the owner accept it and activate the panel again.
+Each seat needs a different model.
+
+```python
+pin = old._replace(transport="cli", cli_driver="codex", backend=None,
+                   endpoint=PANEL_ENDPOINTS["codex"], model=approved_model,
+                   client_version=installed_version)
+```
+
+Set the credential mode and the adapter, launcher and policy digests for the new
+CLI too. Give the plain version number, such as `2.1.355`. The round's
+`routes` and the synthesis then show the seat, the harness and the model
+that answered. Single reviews with `run --reviewer glm`, `qwen` or `deepseek`
+keep their API route. Qualification and verification rounds can still use one,
+and their routes show `chat_api` as the harness.
+
 Set `panel_minimum` to require 3 to 7 distinct valid reviewers (default 3).
 For a higher minimum or reserve seats, the trusted runner supplies the budget
 when the owner authorizes the exact project grant. This example holds one of
@@ -289,8 +323,8 @@ check and available capacity.
 
 ## The findings ledger
 
-`FINDINGS.md`, written empty with the brief, is filled by whoever dispositions
-the review, never by the reviewer: one row per finding, under the reviewer's id.
+`FINDINGS.md` is written empty with the brief. The driver fills the ledger. The
+reviewer only supplies findings. Add one row per finding, under the reviewer's id.
 
 | Column | Values |
 |---|---|

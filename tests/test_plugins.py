@@ -70,20 +70,13 @@ def test_clean_claude_build_checks_without_gnd(tmp_path, claude_build, monkeypat
     assert reader.read_bytes() == original
 
 
-@pytest.mark.parametrize("change", ["evaluator", "revision"])
-def test_claude_build_tracks_evaluator_and_pin(tmp_path, claude_build, change):
+def test_claude_build_tracks_evaluator(tmp_path, claude_build):
     builder, reader = claude_build
     original = reader.read_bytes()
-    if change == "evaluator":
-        evaluator = tmp_path / "skills/components/scripts/rules_check.py"
-        with evaluator.open("a") as stream:
-            stream.write("\noriginal = decide\ndef decide(name, **inputs):\n"
-                         "    return not original(name, **inputs)\n")
-    else:
-        declaration = tmp_path / "devtools/toolchain.json"
-        settings = json.loads(declaration.read_text())
-        settings["gnd-revision"] = "a" * 40
-        declaration.write_text(json.dumps(settings))
+    evaluator = tmp_path / "skills/components/scripts/rules_check.py"
+    with evaluator.open("a") as stream:
+        stream.write("\noriginal = decide\ndef decide(name, **inputs):\n"
+                     "    return not original(name, **inputs)\n")
     stale = run(tmp_path, builder, "--check")
     assert stale.returncode == 1 and "stale: skills/coders/scripts/usage_accounting.py" in stale.stdout
     assert reader.read_bytes() == original
@@ -95,7 +88,7 @@ def test_claude_build_tracks_evaluator_and_pin(tmp_path, claude_build, change):
         assert copy.read_bytes() == reader.read_bytes()
         tables = runpy.run_path(str(copy))
         for guard in ("CLAUDE_FILE_SCOPE", "CLAUDE_IMPORT_DIAGNOSTICS"):
-            assert tables[guard] == {False: change == "evaluator", True: change != "evaluator"}
+            assert tables[guard] == {False: True, True: False}
 
 
 def test_build_detects_claude_rule_and_table_drift(tmp_path, claude_build):
@@ -125,6 +118,240 @@ def test_build_detects_claude_rule_and_table_drift(tmp_path, claude_build):
     assert run(tmp_path, builder, "--check").returncode == 1
     assert run(tmp_path, builder).returncode == 0
     assert reader.read_bytes() == original
+
+
+DECISIONS = Path("skills/coders/references/gnd-decisions.json")
+
+
+def tree(root):
+    return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts}
+
+
+def without_gnd(monkeypatch, folder):
+    folder.mkdir()
+    (folder / "git").symlink_to(shutil.which("git"))
+    monkeypatch.setenv("PATH", str(folder))
+    assert shutil.which("gnd") is None
+
+
+def reader_answers(script, base):
+    """Run one installed reader on literal transcripts. The answers below are written by hand."""
+    here, other = base / "here", base / "other"
+    for folder in (here, other):
+        folder.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "init", "-q", str(folder)], check=True)
+    when = "2026-12-06T12:00:00Z"
+
+    def row(cwd, tokens, session="parent"):
+        return json.dumps({"timestamp": when, "type": "assistant", "cwd": str(cwd), "version": "2.1.353",
+                           "sessionId": session, "promptId": "shared", "requestId": "request-%d" % tokens,
+                           "message": {"id": "message-%d" % tokens, "model": "claude-opus-5-5",
+                                       "usage": {"input_tokens": tokens, "output_tokens": 3}}})
+
+    module = runpy.run_path(str(script))
+    trace = base / "trace.jsonl"
+
+    def read(*lines, **options):
+        trace.write_text("".join(line + "\n" for line in lines))
+        issues = module["Counter"]()
+        found = module["read_file"]("claude", trace, {here.resolve()}, {}, module["date"](2026, 12, 6),
+                                    module["date"](2026, 12, 7), issues, **options)[1]
+        return [item["tokens"]["fresh_input"] for item in found], issues["malformed_rows"], issues["unconfirmed_child"]
+
+    return {"shared": read(row(other, 900), row(here, 40)),
+            "delegated": read(row(other, 900, "child"), row(here, 40, "child"), native_session="child"),
+            "foreign malformed": read(row(other, 900), "{broken", project_import=True),
+            "project malformed": read(row(here, 40), "{broken", project_import=True)}
+
+
+READER_ANSWERS = {"shared": ([40], 0, 0), "delegated": ([], 0, 1),
+                  "foreign malformed": ([], 0, 0), "project malformed": ([40], 1, 0)}
+
+
+def test_decision_manifest_parity(tmp_path, claude_build, monkeypatch):
+    builder, reader = claude_build
+    manifest = tmp_path / DECISIONS
+    built = tree(tmp_path)
+    record = json.loads(manifest.read_bytes())
+    assert record["revision"] == json.loads((tmp_path / "devtools/toolchain.json").read_bytes())["gnd-revision"]
+    assert {name: row["results"] for name, row in record["decisions"].items()} == {
+        "claude_file_scope": {"false": False, "true": True},
+        "claude_import_diagnostics": {"false": False, "true": True}}
+    for side in PLUGINS:
+        assert not (tmp_path / "plugins" / side / DECISIONS).exists(), "a build input is not packaged"
+        assert record["sha256"] in (tmp_path / "plugins" / side / reader.relative_to(tmp_path)).read_text()
+
+    # A repeated build and a regeneration from an empty file give the same bytes. A missing one is refused.
+    assert run(tmp_path, builder).returncode == 0 and tree(tmp_path) == built
+    manifest.unlink()
+    refused = run(tmp_path, builder)
+    assert refused.returncode == 1 and "Restore it from Git" in refused.stderr
+    assert tree(tmp_path) == {name: data for name, data in built.items() if name != str(DECISIONS)}
+    manifest.write_bytes(b"")
+    assert run(tmp_path, builder).returncode == 0 and tree(tmp_path) == built
+
+    # Installed readers against literal answers, then a reader that ignores its table.
+    for side in PLUGINS:
+        installed_reader = tmp_path / "plugins" / side / reader.relative_to(tmp_path)
+        assert reader_answers(installed_reader, tmp_path / "answers" / side) == READER_ANSWERS
+        broken = tmp_path / "answers" / side / "usage_accounting.py"
+        for table, ignored in (("CLAUDE_FILE_SCOPE[native_session is not None]", {"shared", "foreign malformed"}),
+                               ("CLAUDE_IMPORT_DIAGNOSTICS[project_file]", {"foreign malformed"})):
+            text = installed_reader.read_text()
+            assert text.count(table) == 1
+            broken.write_text(text.replace(table, "True"))
+            wrong = reader_answers(broken, tmp_path / "answers" / side)
+            assert {name for name in wrong if wrong[name] != READER_ANSWERS[name]} == ignored
+    shutil.rmtree(tmp_path / "answers")
+
+    # A pin the installed GND does not match, and a GND whose revision cannot be known.
+    declaration = tmp_path / "devtools/toolchain.json"
+    saved = declaration.read_bytes()
+    declaration.write_text(saved.decode().replace(record["revision"], "a" * 40))
+    before = tree(tmp_path)
+    for args in ((), ("--check",)):
+        refused = run(tmp_path, builder, *args)
+        assert refused.returncode == 1 and "GND revision" in refused.stderr, refused.stderr
+        assert "a" * 40 in refused.stderr and record["revision"] in refused.stderr
+        assert tree(tmp_path) == before
+    declaration.write_bytes(saved)
+    path = os.environ["PATH"]
+    unknown = tmp_path.parent / (tmp_path.name + "-unknown")
+    unknown.mkdir()
+    (unknown / "gnd").write_text("#!/bin/sh\nexec %s \"$@\"\n" % shlex.quote(shutil.which("gnd")))
+    (unknown / "gnd").chmod(0o755)
+    evaluator = tmp_path / "skills/components/scripts/rules_check.py"
+    source = evaluator.read_bytes()
+    evaluator.write_bytes(source + b"# changed\n")
+    before = tree(tmp_path)
+    monkeypatch.setenv("PATH", "%s%s%s" % (unknown, os.pathsep, path))
+    for args in ((), ("--check",)):
+        refused = run(tmp_path, builder, *args)
+        assert refused.returncode == 1 and "GND revision" in refused.stderr and tree(tmp_path) == before
+    evaluator.write_bytes(source)
+
+    # A valid manifest never starts GND, even one that is present and would fail.
+    called = unknown / "called"
+    (unknown / "gnd").write_text("#!/bin/sh\n: > %s\nexit 9\n" % shlex.quote(str(called)))
+    assert run(tmp_path, builder).returncode == 0 and run(tmp_path, builder, "--check").returncode == 0
+    assert tree(tmp_path) == built and not called.exists()
+
+    # Without GND a valid manifest builds, in the checkout and in a source-only export.
+    without_gnd(monkeypatch, tmp_path.parent / (tmp_path.name + "-bin"))
+    assert run(tmp_path, builder).returncode == 0 and tree(tmp_path) == built
+    export = tmp_path.parent / (tmp_path.name + "-export")
+    shutil.copytree(tmp_path, export, ignore=shutil.ignore_patterns(".devtools", "__pycache__"))
+    offline = export / builder.relative_to(tmp_path)
+    clean = tree(export)
+    assert run(export, offline, "--check").returncode == 0
+    copies = [export / reader.relative_to(tmp_path),
+              *(export / "plugins" / side / reader.relative_to(tmp_path) for side in PLUGINS)]
+    for copy in copies:
+        text = copy.read_text()
+        assert text.count("CLAUDE_FILE_SCOPE = {False: False") == 1
+        copy.write_text(text.replace("CLAUDE_FILE_SCOPE = {False: False", "CLAUDE_FILE_SCOPE = {False: True"))
+    edited = run(export, offline, "--check")
+    assert edited.returncode == 1 and "stale: skills/coders/scripts/usage_accounting.py" in edited.stdout
+    assert run(export, offline).returncode == 0 and tree(export) == clean
+    (export / DECISIONS).write_bytes(b"")
+    before = tree(export)
+    for args in ((), ("--check",)):
+        refused = run(export, offline, *args)
+        assert refused.returncode == 1 and "source-only" in refused.stderr and tree(export) == before
+
+
+def test_decision_manifest_controls(tmp_path, claude_build, monkeypatch):
+    builder, _ = claude_build
+    model = json.loads((ROOT / ".planning/milestones/reliable-delivery/notes/phase-3-model/model.orm.yaml").read_bytes())
+    operation, = model["operations"]
+    assert operation["id"] == "decision_manifest_valid"
+    required = {group["id"]: {atom["bind"]["signal"]: atom["bind"]["reading"] for atom in group["require"]}
+                for group in operation["preconditions"]}
+    spec = importlib.util.spec_from_file_location("manifest_builder", builder)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.MANIFEST_RULE == required
+    without_gnd(monkeypatch, tmp_path.parent / (tmp_path.name + "-bin"))
+    manifest = tmp_path / DECISIONS
+    original = manifest.read_bytes()
+
+    def signed(change):
+        record = json.loads(original)
+        change(record)
+        record["sha256"] = module.fingerprint({k: v for k, v in record.items() if k != "sha256"})
+        return json.dumps(record).encode()
+
+    first = "claude_file_scope"
+    damaged = {
+        "format": signed(lambda r: r.update(version=2)),
+        "results": signed(lambda r: r["decisions"][first]["results"].pop("true")),
+        "digest": original.replace(b'"false": false', b'"false": true', 1),
+        "model": signed(lambda r: r["decisions"][first].update(model="0" * 64)),
+        "evaluator": signed(lambda r: r.update(evaluator="0" * 64)),
+        "revision": signed(lambda r: r.update(revision="b" * 40)),
+    }
+    assert set(damaged) == {fact for group in required.values() for fact in group}
+    accepted = module.build()
+    for fact, data in damaged.items():
+        assert data != original
+        manifest.write_bytes(data)
+        with pytest.raises(SystemExit, match=r"\(%s\)" % fact):
+            module.build()
+        # Bypass only this requirement: the same bytes are now admitted.
+        group = next(name for name in required if fact in required[name])
+        relaxed = {**required, group: {k: v for k, v in required[group].items() if k != fact}}
+        with monkeypatch.context() as patch:
+            patch.setattr(module, "MANIFEST_RULE", relaxed)
+            if fact == "results":  # Admitted, although an incomplete table cannot be rendered.
+                checksum = json.loads(original)["evaluator"]
+                assert module.manifest_problem(data, models=module.decision_models(), evaluator=checksum,
+                                               revision=json.loads(original)["revision"]) == ""
+            else:
+                module.build()
+    row = lambda **change: signed(lambda r: r["decisions"][first].update(change))
+    for fact, data in (("format", signed(lambda r: r.update(version=True))),
+                       ("format", signed(lambda r: r.update(extra=1))),
+                       ("results", row(results={"false": 0, "true": 1})),
+                       ("results", row(table="CLAUDE_IMPORT_DIAGNOSTICS")),
+                       *(("results", row(model=value)) for value in (None, "", 123, False, {}, "0" * 63, "A" * 64))):
+        manifest.write_bytes(data)
+        with pytest.raises(SystemExit, match=r"damaged \(%s\)" % fact):
+            module.build()
+    for junk in (b"", b"[]", b"{", b'{"version": 1, "version": 1}', b"\xff"):
+        manifest.write_bytes(junk)
+        with pytest.raises(SystemExit, match="damaged"):
+            module.build()
+    manifest.write_bytes(original)
+    changed = {**required, "current": {**required["current"], "model": "different"}}
+    with monkeypatch.context() as patch:
+        patch.setattr(module, "MANIFEST_RULE", changed)
+        with pytest.raises(SystemExit, match=r"\(model\)"):
+            module.build()
+    assert module.build() == accepted
+
+    # Irregular inputs are refused. None is read as a source-only export.
+    policy, model_file = tmp_path / ".devtools", tmp_path / ".devtools/gnd-decisions" / (first + ".json")
+    away = tmp_path.parent / (tmp_path.name + "-away")
+    for path, kinds in ((manifest, ("link", "folder")), (model_file, ("missing", "link", "folder", "pipe")),
+                        (policy, ("broken link",))):
+        for kind in kinds:
+            path.rename(away)
+            if kind == "link":
+                path.symlink_to(away)
+            elif kind == "broken link":
+                path.symlink_to(tmp_path / "nowhere")
+            elif kind == "folder":
+                path.mkdir()
+            elif kind == "pipe":
+                os.mkfifo(path)
+            refused = subprocess.run([sys.executable, str(builder), "--check"], cwd=tmp_path, capture_output=True,
+                                     text=True, timeout=30)
+            assert refused.returncode == 1 and "plugin build:" in refused.stderr, (path, kind, refused.stderr)
+            assert "Traceback" not in refused.stderr
+            path.rmdir() if kind == "folder" else path.unlink(missing_ok=True)
+            away.rename(path)
+    assert module.build() == accepted
 
 
 def markdown(plugin: str):

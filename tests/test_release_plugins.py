@@ -3,6 +3,7 @@ repository with its own git history, so no tag or push reaches the real one."""
 import csv
 import hashlib
 import json
+import runpy
 import shutil
 import subprocess
 import sys
@@ -377,6 +378,18 @@ def test_toolchain_pin_regenerates_source_and_both_plugin_copies(repo):
     checker.write_text(checker.read_text().replace(f'GND_REVISION = "{previous}"', f"GND_REVISION = '{previous}'"))
     declaration.write_text(json.dumps({**before, "gnd-revision": new}))
     builder = [sys.executable, "devtools/build_plugins.py"]
+    # The decision tables came from the old GND, so the new pin alone is refused.
+    refused = subprocess.run(builder, cwd=repo, capture_output=True, text=True)
+    assert refused.returncode == 1 and "stale (evaluator, revision)" in refused.stderr, refused.stderr
+    assert git(repo, "status", "--porcelain", "--", "plugins") == ""
+    # Stand in for a compile by the newly pinned GND, which no test machine has.
+    manifest = repo / "skills/coders/references/gnd-decisions.json"
+    record = json.loads(manifest.read_text())
+    evaluator = (repo / "skills/components/scripts/rules_check.py").read_text().replace(previous, new)
+    record.update(revision=new, evaluator=hashlib.sha256(evaluator.encode()).hexdigest())
+    del record["sha256"]
+    record["sha256"] = runpy.run_path(str(repo / "devtools/build_plugins.py"))["fingerprint"](record)
+    manifest.write_text(json.dumps(record))
     stale = subprocess.run([*builder, "--check"], cwd=repo, capture_output=True, text=True)
     assert stale.returncode == 1
     assert "stale: examples/components-check.yml" in stale.stdout

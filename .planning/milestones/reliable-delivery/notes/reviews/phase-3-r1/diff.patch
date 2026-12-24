@@ -1,0 +1,1229 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 5bb867a3..d7ab911a 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -158,6 +158,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - cutoff decision: phase.forecast
+ - dead code candidates: components.reach
+ - decide: milestone.intake
++- decision manifest: plugins.build
+ - declare turn route: routing.prompt
+ - declared symbols: phase.state
+ - declined units: sync.copies
+@@ -251,6 +252,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - github release: plugins.release
+ - gnd check: components.rules
+ - gnd readiness: commits.check
++- gnd-decisions.json: plugins.build
+ - golden diff: phase.state
+ - governed completion: commits.check
+ - governed completion judge staged changes and each parent-to-commit change in a pull request using the delivered index: commits.check
+@@ -697,6 +699,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - verify feature doctor rows: plugins.parity
+ - verify gate premises: phase.state
+ - verify hand-off: milestone.intake
++- verify installed gnd before a build: plugins.build
+ - verify installed workflow catalog admission: plugins.parity
+ - verify invocation: milestone.grants
+ - verify isolated plugin: plugins.parity
+@@ -758,7 +761,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: coders.attribution, commits.check, phase.state, plugins.parity
+ - part_of: subsystem.measured_turn
+ - tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
+-- reread: 2026-12-22. Scope driver and hook child rows by worktree. Attribute malformed Claude import lines to files with a verified project row at any date. Only activity in the window contributes tokens and matched files. The generated stamp now includes the evaluator without changing either verdict (issue 285).
++- reread: 2026-12-23. The generated stamp is now the digest of the decision manifest. Both tables and all accounting are unchanged (issue 290).
+ 
+ ### coders.capture
+ - does: Install stable Codex hooks after approval, check private journal placement and refresh the capture pair from the selected dvt Git installation. Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. For Claude Code, bind hooks by the event's prompt_id, record the submit event's transcript under the hook's trace root (trace_path) and read the current prompt for entry from that recorded transcript only, failing closed (claude_current_prompt), when no launcher turn is supplied. Issue a one-use probe and report whether the next submit named this checkout, another one or never arrived, outside the journal and without opening a run (issue_probe, observe_probe, probe_result, probe_state). Preserve historical queries and verify governed admission separately. The delegate command binds native descendant events to a private scope and records closure separately from driver turns. Validate the initial Codex turn and reject mismatched child traces before journal updates. Register opted-in external helpers and reviewers before dispatch, retain incremental usage and settle private launch receipts across restarts.
+@@ -807,17 +810,18 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - tests: tests/test_ci_local.py
+ 
+ ### plugins.build
+-- does: Render dvtp, dvtm and the marketplace from the skills, agents and plugin version. Check the exported paths, modes, source ownership, invocation settings and shared content against devtools/plugin_inventory.json. Detect stale copies with --check and lost exports against a Git revision with --parity-base.
+-- verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files, plugin parity, plugin inventory, compare plugin exports, parity base, paired catalog, canonical phase entries, workflow guard
++- does: Render dvtp, dvtm and the marketplace from the skills, agents and plugin version. Check the exported paths, modes, source ownership, invocation settings and shared content against devtools/plugin_inventory.json. Detect stale copies with --check and lost exports against a Git revision with --parity-base. Render the standalone usage reader's decision tables from a committed manifest, and compile that manifest only with the pinned GND.
++- verbs: decision manifest, gnd-decisions.json, verify installed GND before a build, build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files, plugin parity, plugin inventory, compare plugin exports, parity base, paired catalog, canonical phase entries, workflow guard
+ - status: canonical
+ - modules: devtools/build_plugins.py
+ - uses: (none)
+ - used_by: (none)
++- runs: commits.check
+ - run_by: plugins.parity, plugins.release
+ - part_of: subsystem.release
+ - tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
+-- reread: 2026-12-22. Bind the standalone reader’s Claude scope tables to both rules and the rendered evaluator including its GND revision. Recompile stale tables before packaging both plugins. A clean check needs no GND executable (issue 285).
++- reread: 2026-12-23. Tables come from skills/coders/references/gnd-decisions.json. A valid manifest renders without GND, also in a source-only export. A damaged or stale one is compiled only after the installed GND revision matches the pin. Every refusal comes before a write (issue 290).
+ 
+ ### plugins.parity
+ - does: Check installed first use, a one-turn hit and refusal after workspace change with an offline peer. Check passive inspection, a frozen protocol export and a missing completion identity in each isolated installation. Exercise public repair decisions and challenge evidence in repair_probe and repair_brief_probe. Probe the record grammar and reader_audit with an independent multiline substitution. Probe each installed prerequisite checker with supported and unsupported edges, empty and incomplete inventories and a missing runtime. Verify both isolated plugin installations against independent export and behavior cases. Group each provider’s probes by workflow in separate installations. Share four workers with the routes, check group membership and validate observations in catalog order. Check milestone permissions, intake, grants and action limits. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding. Exercise installed milestone approvals and roadmap locks with a measured premise and an unsupported assumption. Check the refusal leaves each disposable project unchanged. Use planning_probe to compare advisory growth with explicit outside scope and an approved estimate with an unapproved draft. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check feature reports, scoped choices, governed completion, startup and matched trials in both installations. Exercise paired controls, seeded challenges, validation, promotion and scoped inheritance in both installations. Exercise quoted claim controls, a wrong allow and a malformed duplicate fault pin in both installations. Pin the visible method guidance in both layouts. Check exact measured detection counts and covered, changed and damaged inheritance in both modes. Keep ASCII phase guidance aligned across both workflows. Exercise missing and invalid capture choices independently of Git hook state in full roadmap status. Check partial helper usage and unavailable coverage in authorized snapshot replay for each plugin. Verify installed regex review and hook readiness in both providers. Exercise catalog holds on milestone and roadmap entry, publish complete probe evidence and check the first verified search. Check native child capture, import, replay and refusal effects in both installations. Use preview_accounting for one installed replay without the catalog. Exercise installed helper launches, v3 replay, reviewer routing and refusal with synthetic clients. Check the paired roadmap preview, dispatch and close probes.
+@@ -935,7 +939,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - uses: (none)
+ - used_by: (none)
+ - runs: coders.capture, coders.usage, commits.choices, commits.install, components.index, components.rules, phase.state, routing.setup
+-- run_by: commits.choices, commits.install, phase.state, plugins.parity, sync.copies
++- run_by: commits.choices, commits.install, phase.state, plugins.build, plugins.parity, sync.copies
+ - also_runs: components.index, components.rules, phase.state, routing.setup
+ - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py, tests/test_governed_completion.py
+ - reread: 2026-12-23. Observe fresh CLI outcomes and trace only watched frames, including nested calls.
+@@ -1193,7 +1197,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: coders.controller -> coders.usage -> coders.capture
+ - notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
+-- reread: 2026-12-23. Capture can now diagnose submit delivery with a one-use probe that opens no run. A probe turn and its stop stay outside the journal. The measured turn boundary is unchanged (issue 292).
++- reread: 2026-12-23. The usage reader's table stamp now names the decision manifest. The measured turn boundary is unchanged (issue 290).
+ 
+ ### subsystem.release
+ - does: Include the reviewed Codex schema projection when comparing installed behavior. Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging. The installed probes cover both approval and refusal when a decision relies on existing behavior. Check the installed Prove workflow and its case inventory in both release and CI gates. The paired checks include native child usage and refusal cases. Paired probes check single-writer review dispatch and helper recovery boundaries.
+@@ -1203,7 +1207,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-23. The parity catalog gained the submit probe case. The release path is unchanged.
++- reread: 2026-12-23. The builder reads the decision manifest, which stays out of both plugins. The release path is unchanged (issue 290).
+ 
+ ### subsystem.rule_check
+ - does: Reject mismatched explicit phase advances before running gates. For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+diff --git a/.devtools/components/graph.md b/.devtools/components/graph.md
+index 1b191285..0f965824 100644
+--- a/.devtools/components/graph.md
++++ b/.devtools/components/graph.md
+@@ -287,6 +287,9 @@ Generated by `plugins/dvtm/skills/components/scripts/components_index.py`.
+ - uses: (none)
+ - used_by: (none)
+ 
++#### plugins.build => commits.check (runs)
++- `devtools/build_plugins.py => skills/commit-checks/scripts/check.py`
++
+ ### plugins.parity
+ - uses: (none)
+ - used_by: (none)
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 239b901a..3808905e 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -8,59 +8,63 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `version() -> str` | function | 79 | (no docstring) |
+-| `note(plugin) -> str` | function | 152 | What a skill installed from the plugin reads first: where the project's own files are. |
+-| `workflow_guard(mode) -> str` | function | 164 | Check the installed entry's workflow before its native protocol starts. |
+-| `rewrite(text, plugin, origin, hits) -> str` | function | 194 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
+-| `shipped(folder)` | function | 209 | (no docstring) |
+-| `manifest(name, spec, release) -> dict` | function | 227 | (no docstring) |
+-| `build_plugin(name, spec, hits, toolchain_files, origins, release) -> dict[str, bytes]` | function | 232 | (no docstring) |
+-| `claude_file_scope(delegated) -> bool` | function | 310 | Does a Claude trace require file-level child corroboration? |
+-| `claude_import_diagnostics(matched) -> bool` | function | 316 | Can this Claude file contribute malformed rows to a project import? |
+-| `claude_scope_tables(evaluator) -> dict[str, dict[bool, bool]]` | function | 325 | Compile both GND guards for the standalone reader, which runs without GND. |
+-| `claude_scope_output(reader, evaluator) -> bytes` | function | 340 | Bind the compiled block to both rules and the evaluator with its GND pin. |
+-| `toolchain_outputs() -> dict[Path, bytes]` | function | 370 | (no docstring) |
+-| `unique_fields(pairs) -> dict` | function | 406 | (no docstring) |
+-| `json_object(data) -> dict` | function | 413 | (no docstring) |
+-| `fingerprint(fields) -> str` | function | 420 | (no docstring) |
+-| `literal_path(path) -> bool` | function | 424 | (no docstring) |
+-| `Inventory` | class(NamedTuple) | 429 | (no docstring) |
+-| `Inventory.paths(self, side) -> set[str]` | method | 434 | (no docstring) |
+-| `Inventory.mode(self, path) -> int` | method | 437 | (no docstring) |
+-| `Inventory.split(self) -> bool` | method | 441 | (no docstring) |
+-| `read_inventory(path) -> Inventory` | function | 445 | (no docstring) |
+-| `parse_inventory(data) -> Inventory` | function | 453 | (no docstring) |
+-| `Export` | class(NamedTuple) | 485 | (no docstring) |
+-| `Export.git_mode(self) -> int` | method | 490 | (no docstring) |
+-| `source_errors(origins, inv) -> list[str]` | function | 499 | Check declared ownership against the files actually consumed by this render. |
+-| `check_description(entry, spec, rendered) -> None` | function | 537 | A later release can change descriptive text, but cannot introduce new fields. |
+-| `metadata_errors(packages, marketplace, release, *, rendered) -> list[str]` | function | 549 | (no docstring) |
+-| `header_scalar(value) -> str` | function | 590 | One nonempty scalar. Only a space outside quotes starts a trailing comment. |
+-| `skill_fields(lines) -> dict` | function | 604 | Read the documented skill header subset without interpreting nested mappings. |
+-| `skill_parts(data, side, path) -> tuple[dict, bytes, bytes]` | function | 647 | Read the skill header and remove exactly the injected installation note. |
+-| `implicit_invocation(data) -> bool` | function | 660 | Read the closed YAML subset used by agents/openai.yaml. Reject extra fields. |
+-| `forecast_link(body) -> bool` | function | 672 | Require an inline Markdown link in ordinary skill prose. |
+-| `union_controls(side, files) -> list[str]` | function | 684 | Only the canonical roadmap entry may retain its original tool allowlist. |
+-| `peer_payload(data) -> bytes` | function | 751 | Only the five qualified helper references may change namespace in the union. |
+-| `package_errors(packages, inv) -> list[str]` | function | 757 | (no docstring) |
+-| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 795 | (no docstring) |
+-| `build(*, release) -> dict[Path, bytes]` | function | 815 | (no docstring) |
+-| `check_reviewer_paths() -> None` | function | 822 | (no docstring) |
+-| `render(release) -> dict[Path, bytes]` | function | 834 | (no docstring) |
+-| `wrong_mode(path) -> bool` | function | 867 | (no docstring) |
+-| `stale(wanted) -> list[str]` | function | 876 | (no docstring) |
+-| `git_bytes(root, *args, data) -> bytes` | function | 883 | (no docstring) |
+-| `reject_tracked_caches(root) -> None` | function | 890 | Only untracked cache files may be omitted from the installed tree. |
+-| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 898 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
+-| `bootstrap_inventory(packages) -> Inventory` | function | 933 | (no docstring) |
+-| `verify_bootstrap(inv) -> None` | function | 942 | (no docstring) |
+-| `disk_packages(candidate) -> Packages` | function | 948 | (no docstring) |
+-| `minimum_errors(before, after) -> list[str]` | function | 967 | (no docstring) |
+-| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 979 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
+-| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 1001 | Use the first complete union reachable from HEAD and descended from the trusted split. |
+-| `parity_base_errors(*, base, candidate) -> list[str]` | function | 1026 | Compare the candidate as data only. Never render it or import its builder. |
+-| `main(argv) -> int` | function | 1068 | (no docstring) |
+-| `write(wanted) -> None` | function | 1093 | Write exactly the render checked by preflight. |
++| `version() -> str` | function | 84 | (no docstring) |
++| `note(plugin) -> str` | function | 158 | What a skill installed from the plugin reads first: where the project's own files are. |
++| `workflow_guard(mode) -> str` | function | 170 | Check the installed entry's workflow before its native protocol starts. |
++| `rewrite(text, plugin, origin, hits) -> str` | function | 200 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
++| `shipped(folder)` | function | 215 | (no docstring) |
++| `manifest(name, spec, release) -> dict` | function | 234 | (no docstring) |
++| `build_plugin(name, spec, hits, toolchain_files, origins, release) -> dict[str, bytes]` | function | 239 | (no docstring) |
++| `claude_file_scope(delegated) -> bool` | function | 317 | Does a Claude trace require file-level child corroboration? |
++| `claude_import_diagnostics(matched) -> bool` | function | 323 | Can this Claude file contribute malformed rows to a project import? |
++| `verify_gnd(command, revision) -> None` | function | 339 | Refuse to compile a table unless the GND that will answer is the pinned one. |
++| `claude_scope_tables(evaluator, revision) -> dict[str, dict[bool, bool]]` | function | 348 | Compile both GND guards for the standalone reader, which runs without GND. |
++| `decision_models() -> dict[str, str] \| None` | function | 363 | The digest of each decision's model, or None in a source-only export, which carries none. |
++| `manifest_problem(raw, *, models, evaluator, revision) -> str` | function | 376 | Why these manifest bytes cannot be rendered, or an empty string when they can. |
++| `decision_manifest(evaluator, revision) -> dict` | function | 408 | Read a valid manifest without GND. Otherwise compile a new one with the pinned GND. |
++| `claude_scope_output(reader, record) -> bytes` | function | 433 | Render the reader's table block from the manifest, stamped with the manifest's digest. |
++| `toolchain_outputs() -> dict[Path, bytes]` | function | 447 | (no docstring) |
++| `unique_fields(pairs) -> dict` | function | 485 | (no docstring) |
++| `json_object(data) -> dict` | function | 492 | (no docstring) |
++| `fingerprint(fields) -> str` | function | 499 | (no docstring) |
++| `literal_path(path) -> bool` | function | 503 | (no docstring) |
++| `Inventory` | class(NamedTuple) | 508 | (no docstring) |
++| `Inventory.paths(self, side) -> set[str]` | method | 513 | (no docstring) |
++| `Inventory.mode(self, path) -> int` | method | 516 | (no docstring) |
++| `Inventory.split(self) -> bool` | method | 520 | (no docstring) |
++| `read_inventory(path) -> Inventory` | function | 524 | (no docstring) |
++| `parse_inventory(data) -> Inventory` | function | 532 | (no docstring) |
++| `Export` | class(NamedTuple) | 564 | (no docstring) |
++| `Export.git_mode(self) -> int` | method | 569 | (no docstring) |
++| `source_errors(origins, inv) -> list[str]` | function | 578 | Check declared ownership against the files actually consumed by this render. |
++| `check_description(entry, spec, rendered) -> None` | function | 616 | A later release can change descriptive text, but cannot introduce new fields. |
++| `metadata_errors(packages, marketplace, release, *, rendered) -> list[str]` | function | 628 | (no docstring) |
++| `header_scalar(value) -> str` | function | 669 | One nonempty scalar. Only a space outside quotes starts a trailing comment. |
++| `skill_fields(lines) -> dict` | function | 683 | Read the documented skill header subset without interpreting nested mappings. |
++| `skill_parts(data, side, path) -> tuple[dict, bytes, bytes]` | function | 726 | Read the skill header and remove exactly the injected installation note. |
++| `implicit_invocation(data) -> bool` | function | 739 | Read the closed YAML subset used by agents/openai.yaml. Reject extra fields. |
++| `forecast_link(body) -> bool` | function | 751 | Require an inline Markdown link in ordinary skill prose. |
++| `union_controls(side, files) -> list[str]` | function | 763 | Only the canonical roadmap entry may retain its original tool allowlist. |
++| `peer_payload(data) -> bytes` | function | 830 | Only the five qualified helper references may change namespace in the union. |
++| `package_errors(packages, inv) -> list[str]` | function | 836 | (no docstring) |
++| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 874 | (no docstring) |
++| `build(*, release) -> dict[Path, bytes]` | function | 894 | (no docstring) |
++| `check_reviewer_paths() -> None` | function | 901 | (no docstring) |
++| `render(release) -> dict[Path, bytes]` | function | 913 | (no docstring) |
++| `wrong_mode(path) -> bool` | function | 946 | (no docstring) |
++| `stale(wanted) -> list[str]` | function | 955 | (no docstring) |
++| `git_bytes(root, *args, data) -> bytes` | function | 962 | (no docstring) |
++| `reject_tracked_caches(root) -> None` | function | 969 | Only untracked cache files may be omitted from the installed tree. |
++| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 977 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
++| `bootstrap_inventory(packages) -> Inventory` | function | 1012 | (no docstring) |
++| `verify_bootstrap(inv) -> None` | function | 1021 | (no docstring) |
++| `disk_packages(candidate) -> Packages` | function | 1027 | (no docstring) |
++| `minimum_errors(before, after) -> list[str]` | function | 1046 | (no docstring) |
++| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 1058 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
++| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 1080 | Use the first complete union reachable from HEAD and descended from the trusted split. |
++| `parity_base_errors(*, base, candidate) -> list[str]` | function | 1105 | Compare the candidate as data only. Never render it or import its builder. |
++| `main(argv) -> int` | function | 1147 | (no docstring) |
++| `write(wanted) -> None` | function | 1172 | Write exactly the render checked by preflight. |
+ 
+ ## devtools.ci_matrix — `devtools/ci_matrix.py`
+ Components: ci.matrix
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 6feb1060..879b2838 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"4170dc58c0bced29052a0e6070bcd626a3f474e5387709fa6a519d2c786ac1d7"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"b12e64d885ba517826b2303a13bf12e6fc6da963839e5f872f237ed96f7b4d41"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"76825c9dbfede239e6702da3b1d2086724a992260e1e10aa3bd3ee6f551490eb"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"32725ee6db978abfbf61a0af8ba152c804ce3ae748889cd3ae6795276fee071b"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"c08929ccb3dcfc8deef60ccaf55352722fc3ccab2697d89975dbafc1925e8cc2"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"a789b038014d40eda96f0956913004fe4f9ee26da398fd833eee4b39eaf83c53"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"e27cad22aac89fe81bfc8216c4230e3c78dc2cf9806e99505af1c42efe81f6af"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"b10d2add80d29092f03faf612fb2b0b3bbd91a5978eb52834a4ef375112f01a4"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9a98c45cc34f0c3e126889ef8c1afdf7c3af935e8a950af410c06bebee42df90"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"85f5f4ce96ed7838d6dbfc2155907569bd96b5af818747b335748bf1a31c457e"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"938eb23ce96016613520bc1a5b868ceb7bdf8efb6973b1286fa81a0894f6cf67","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"4170dc58c0bced29052a0e6070bcd626a3f474e5387709fa6a519d2c786ac1d7"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"2127966bafad5c3ffe101d5b5f9943e93d9540d3ebbefe49f6da245724a3cb17"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"76825c9dbfede239e6702da3b1d2086724a992260e1e10aa3bd3ee6f551490eb"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"32725ee6db978abfbf61a0af8ba152c804ce3ae748889cd3ae6795276fee071b"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"c08929ccb3dcfc8deef60ccaf55352722fc3ccab2697d89975dbafc1925e8cc2"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"a789b038014d40eda96f0956913004fe4f9ee26da398fd833eee4b39eaf83c53"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"e27cad22aac89fe81bfc8216c4230e3c78dc2cf9806e99505af1c42efe81f6af"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"20216eaedb99969e75a52d3f2053ac43cea78b5552880622b3189f1c8353cf28"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9a98c45cc34f0c3e126889ef8c1afdf7c3af935e8a950af410c06bebee42df90"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"85f5f4ce96ed7838d6dbfc2155907569bd96b5af818747b335748bf1a31c457e"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"f2f20d3185e5bb34db3e55ce6ec092b14edec353cabb1109759c4acfcaafbde5","version":1}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 3a8b578a..dc2a77ea 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -144436,7 +144436,7 @@
+         "stdout": ""
+       }
+     },
+-    "c489814747b7303df15ecafc10d7c216ac71f4ed75ad7a27cda63ea9a2311017": {
++    "da85cabb12c5392b3fe88253e233ee78f7e34966888fa7f8119b74b326ae652d": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144453,7 +144453,7 @@
+         "stdout": ""
+       }
+     },
+-    "de20b0c2baaeacc3f881cce53a7628e0eab8e763bfb0f53084b423897b9cfe1c": {
++    "c7687b77fc3e48134bd9aebd495a435e231dbead0373909a23aa07f0941316f7": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144470,7 +144470,7 @@
+         "stdout": ""
+       }
+     },
+-    "8dbf1a4a89ba08e10c3a4251d6e2e574e371d2349ec5c3ee651a4f4734db01f8": {
++    "cf7c966222da6d55e91acbab9b23cb67d8387c5f22b7c8b59e3481d8d546493d": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144487,7 +144487,7 @@
+         "stdout": ""
+       }
+     },
+-    "4a9da9ccef0b96e54ff82f171f2e3dc9efd80e7f24d868821acf502e93503bd2": {
++    "8193120e30b5a1af92b9439c85c63544b43f93bd59d8c930a3ee15be1c099fe6": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144504,7 +144504,7 @@
+         "stdout": ""
+       }
+     },
+-    "549a7c34529fa34d6fb3b6e8c0c1d129879c1728e6f3a8984c7cb22858e42938": {
++    "78c37218493eb3a43f416ee8a47274277d33ec47826cba72f2b6c906e912b7ff": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144521,7 +144521,7 @@
+         "stdout": ""
+       }
+     },
+-    "6d2ae9d6c252b6fce172cd9e8ce86e224199f7a8eab5d0f9cb0e00ef2cacd06a": {
++    "fcf50e468b6c1bd00c4ebd9e192097cc3c5f8ce833f5ab8bdd3afe7a925ff397": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144538,7 +144538,7 @@
+         "stdout": ""
+       }
+     },
+-    "0f6c99bed0b8363bcd1c9a4acf6574224d60c20a7e11a589044059e7387d64a3": {
++    "8b9afea34ac980f5fe75fe71f217a829616ffb36d4d347aa3c7f44dc7e5b4757": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144555,7 +144555,177 @@
+         "stdout": ""
+       }
+     },
+-    "1c580eaa31db8d9b24bfd8ff1afb3f2cde070dd2163338937afca1f953e1dc4d": {
++    "b35a4b81773d9442ad0126dee14afbc4e4658c7e3ac92edb126a8db0ae85b656": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 shipped at base line 214. The skip is kept and now also leaves the decision manifest out of both packages. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "76e69e7695adb267c0f598818c12ecb143c682620cc1e3218f57651eed177c23": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 shipped at base line 214. The skip is kept and now also leaves the decision manifest out of both packages. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "731279591dc78c081767dd1bae48bd0ee3661174c5f058cd28ba407098bf6813": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 claude_scope_output at base line 346. A source-only export no longer returns an unchecked reader. It renders the table from the manifest or refuses. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "199a16f23d730916dbc08ba4538ff190cab73ae2227e0962243b43dc5ec463ab": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 claude_scope_output at base line 346. A source-only export no longer returns an unchecked reader. It renders the table from the manifest or refuses. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a17aa76b667338c214cfbf81caf581bfbb321cdc6f0c557a5248da4f13305d59": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 claude_scope_output at base lines 349-352. Reading the models moved to decision_models. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "94d41b3c5440b7298590090c6ff83435bf9cdfea14821be4adb6ea6549ec00f5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 claude_scope_output at base lines 349-352. Reading the models moved to decision_models. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "1b2caa99a168660202071c94e8a18203d3c8d21d68c6b8b5894dfc01a61e5b28": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 claude_scope_output at base line 351. The refusal of an irregular model moved to decision_models. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c01da653df4644697eba89164c429d9b9de6406fbe5d35c1e3a0b936461561ba": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 claude_scope_output at base line 351. The refusal of an irregular model moved to decision_models. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "1385f70f03c708b6ab0023f725894ffd4cc84fbb574876f9e55fcace9899526c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 claude_scope_output at base line 363. The early return on a matching stamp moved to manifest_problem. A valid manifest still needs no GND. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "26728554d199cf5a6916d353c9dd839aade7c8be2123a8d51671e4b55769fcfd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "#290 claude_scope_output at base line 363. The early return on a matching stamp moved to manifest_problem. A valid manifest still needs no GND. Replay both package builds.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "d8ab05b2bb6fc12ec57b54e53d6d8d7deabd50c8a9238721581ce3beecf4005f": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144572,7 +144742,7 @@
+         "stdout": ""
+       }
+     },
+-    "1f24064b672a3044802ab37b59dd550b2cff2e7a3c6221f8971aba33c9665803": {
++    "341d4fcaa744bec3be1bf5dd460f3c13932411967868f87ef73efb5b1fb9a1b9": {
+       "base": {
+         "argv": [
+           "--check"
+diff --git a/.planning/milestones/reliable-delivery/notes/phase-3-model/model.orm.yaml b/.planning/milestones/reliable-delivery/notes/phase-3-model/model.orm.yaml
+new file mode 100644
+index 00000000..7becff6e
+--- /dev/null
++++ b/.planning/milestones/reliable-delivery/notes/phase-3-model/model.orm.yaml
+@@ -0,0 +1,152 @@
++{
++  "version": 2,
++  "source": {
++    "kind": "codebase"
++  },
++  "object_types": [
++    {
++      "id": "signal",
++      "name": "Signal",
++      "kind": "value",
++      "primitive": "String"
++    },
++    {
++      "id": "reading",
++      "name": "Reading",
++      "kind": "value",
++      "primitive": "String"
++    },
++    {
++      "id": "decision",
++      "name": "Decision",
++      "kind": "value",
++      "primitive": "String"
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "observed",
++      "reading": "{Signal} has {Reading}",
++      "roles": [
++        {
++          "object_type": "signal",
++          "role_name": "signal"
++        },
++        {
++          "object_type": "reading",
++          "role_name": "reading"
++        }
++      ],
++      "constraints": []
++    },
++    {
++      "id": "allowed",
++      "reading": "{Decision} is allowed",
++      "roles": [
++        {
++          "object_type": "decision",
++          "role_name": "decision"
++        }
++      ],
++      "constraints": []
++    }
++  ],
++  "constraints": [],
++  "operations": [
++    {
++      "id": "decision_manifest_valid",
++      "reading": "{Decision} is allowed",
++      "parameters": [
++        {
++          "name": "decision",
++          "object_type": "decision"
++        }
++      ],
++      "preconditions": [
++        {
++          "id": "intact",
++          "require": [
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "format",
++                "reading": "supported"
++              }
++            },
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "results",
++                "reading": "complete"
++              }
++            },
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "digest",
++                "reading": "equal"
++              }
++            }
++          ],
++          "modality": "alethic",
++          "source": "user-supplied",
++          "status": "confirmed",
++          "provenance": {
++            "added_at_step": "7d"
++          }
++        },
++        {
++          "id": "current",
++          "require": [
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "model",
++                "reading": "equal"
++              }
++            },
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "evaluator",
++                "reading": "equal"
++              }
++            },
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "revision",
++                "reading": "equal"
++              }
++            }
++          ],
++          "modality": "alethic",
++          "source": "user-supplied",
++          "status": "confirmed",
++          "provenance": {
++            "added_at_step": "7d"
++          }
++        }
++      ],
++      "effects": [
++        {
++          "assert": {
++            "fact_type": "allowed",
++            "bind": {
++              "decision": "$decision"
++            }
++          }
++        }
++      ],
++      "frame": {
++        "modality": "alethic"
++      },
++      "dynamic_rules": [],
++      "source": "user-supplied",
++      "status": "confirmed",
++      "provenance": {
++        "added_at_step": "7d"
++      }
++    }
++  ]
++}
+diff --git a/.planning/milestones/reliable-delivery/notes/reach-start-phase-3.json b/.planning/milestones/reliable-delivery/notes/reach-start-phase-3.json
+new file mode 100644
+index 00000000..bb556acf
+--- /dev/null
++++ b/.planning/milestones/reliable-delivery/notes/reach-start-phase-3.json
+@@ -0,0 +1 @@
++{"base": "52127c179dc3317c877bbe6fbf6c98af11ccfc04", "start": "ba0c9c9b088fa44b1d7d12713680fdc9fd6f0722", "target": "origin/main", "target_sha": "52127c179dc3317c877bbe6fbf6c98af11ccfc04", "version": 1}
+\ No newline at end of file
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index c5d0e76d..043c2248 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -99,6 +99,27 @@ uv run --no-project --python 3.11 python devtools/build_plugins.py --check --par
+ bash devtools/ci_local.sh parity
+ ```
+ 
++### When a decision table or the GND pin changes
++
++The standalone usage reader runs without GND. Its two decision tables come from
++`skills/coders/references/gnd-decisions.json`, which records the models, the
++evaluator, the GND revision that produced the results, and a digest.
++
++- **A build needs no GND** while that file matches its models, the evaluator
++  (`skills/components/scripts/rules_check.py`) and the pin in
++  `devtools/toolchain.json`.
++- **After changing any of those,** run the builder where the pinned GND is on
++  `PATH`. It checks the installed revision first. If the revision differs or
++  cannot be established, it writes nothing. `--check` reports the same refusal.
++- **Commit together** the changed input, the decision file, the reader and both
++  plugins. The digest shows that the file was not altered by accident. It is
++  not a signature, so review a changed result like code.
++- **A source-only export** has no models. It can build and check from the
++  decision file but cannot compile a new one. Installed plugins do not carry
++  the file because they never build.
++- **To roll back,** revert those files in one commit. Do not edit the tables or
++  the decision file by hand.
++
+ The PR job runs the second check with the merge base's builder. For a base
+ that predates the inventory, the job and release helper read the phase 1
+ checker from Git by blob ID and verify its SHA-256 before running it. Keep
+diff --git a/devtools/build_plugins.py b/devtools/build_plugins.py
+index ae98aabe..7ac2df00 100644
+--- a/devtools/build_plugins.py
++++ b/devtools/build_plugins.py
+@@ -18,7 +18,9 @@ run from a plugin (they look for ``.claude-plugin/plugin.json`` above themselves
+ ``{{devtools:<key>}}`` takes the default in VALUES. Every rewrite must change some file, so
+ one that stops matching fails the build instead of leaving a stale path.
+ 
+-Scripts are copied byte for byte. plugins/ is generated: change the skills, then rebuild.
++Scripts are copied byte for byte. The standalone usage reader's GND decisions come from
++skills/coders/references/gnd-decisions.json. A build needs GND, at the pinned revision, only
++when that file no longer matches its models, evaluator or pin. plugins/ is generated: change the skills, then rebuild.
+ """
+ from __future__ import annotations
+ 
+@@ -34,7 +36,10 @@ from contextlib import chdir
+ import hashlib
+ import io
+ import json
++import os
+ import re
++import runpy
++import shlex
+ import subprocess
+ from pathlib import Path
+ from types import ModuleType
+@@ -105,6 +110,7 @@ SKILLS = {
+ }
+ REVIEW_SOURCE = Path("skills/milestone/process-phase/scripts/review_tool.py")
+ REVIEW_COPY = Path("skills/phase/process-phase/scripts/review_tool.py")
++DECISIONS = Path("skills/coders/references/gnd-decisions.json")
+ PLUGINS = {
+     name: {
+         "description": f"Dev-tools for roadmap phases and milestones. Defaults to {default} in unbound projects. "
+@@ -209,8 +215,9 @@ def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
+ def shipped(folder: Path):
+     for path in sorted(folder.rglob("*")):
+         relative = path.relative_to(folder)
+-        # Directory sync needs this copy. Both plugin paths use the milestone source.
+-        if path == ROOT / REVIEW_COPY:
++        # Directory sync needs the reviewer copy. Both plugin paths use the milestone source.
++        # The decision manifest is a build input. An installed plugin never builds.
++        if path in (ROOT / REVIEW_COPY, ROOT / DECISIONS):
+             continue
+         invocation_metadata = (
+             relative.as_posix() == "agents/openai.yaml"
+@@ -320,9 +327,25 @@ def claude_import_diagnostics(matched: bool) -> bool:
+ 
+ 
+ RULES_CHECK = ROOT / "skills/components/scripts/rules_check.py"
++# Each compiled decision: the reader's table, the Boolean fact and the consumer that asks GND.
++COMPILED = {
++    "claude_file_scope": ("CLAUDE_FILE_SCOPE", "delegated", claude_file_scope),
++    "claude_import_diagnostics": ("CLAUDE_IMPORT_DIAGNOSTICS", "matched", claude_import_diagnostics),
++}
++# Generated from the decision_manifest_valid preconditions of the reliable-delivery phase 3 model.
++MANIFEST_RULE = {'intact': {'format': 'supported', 'results': 'complete', 'digest': 'equal'}, 'current': {'model': 'equal', 'evaluator': 'equal', 'revision': 'equal'}}
++
+ 
++def verify_gnd(command: list[str], revision: str) -> None:
++    """Refuse to compile a table unless the GND that will answer is the pinned one."""
++    check = runpy.run_path(str(ROOT / "skills/commit-checks/scripts/check.py"))
++    found = check["gnd_revision"](ROOT, command, dict(os.environ), False)
++    if found["observed"] != revision:
++        raise ValueError(f"the decision tables need GND revision {revision}, but the installed GND revision is "
++                         f"{found['observed'] or 'unknown'} ({found['source']}). Nothing was written.")
+ 
+-def claude_scope_tables(evaluator: bytes | None = None) -> dict[str, dict[bool, bool]]:
++
++def claude_scope_tables(evaluator: bytes | None = None, revision: str | None = None) -> dict[str, dict[bool, bool]]:
+     """Compile both GND guards for the standalone reader, which runs without GND."""
+     # Use the exact source about to ship, even on a pin change or a second
+     # build in the same process with a different rules_check already loaded.
+@@ -331,40 +354,94 @@ def claude_scope_tables(evaluator: bytes | None = None) -> dict[str, dict[bool,
+     source = RULES_CHECK.read_bytes() if evaluator is None else evaluator
+     with chdir(ROOT), patch.dict(sys.modules, rules_check=module):
+         exec(compile(source, module.__file__, "exec"), module.__dict__)
+-        return {
+-            "CLAUDE_FILE_SCOPE": {flag: claude_file_scope(flag) for flag in (False, True)},
+-            "CLAUDE_IMPORT_DIAGNOSTICS": {flag: claude_import_diagnostics(flag) for flag in (False, True)},
+-        }
++        if revision is not None:
++            verify_gnd(shlex.split(module.SETTINGS["gnd_command"]), revision)
++        return {table: {flag: consumer(flag) for flag in (False, True)}
++                for table, _, consumer in COMPILED.values()}
+ 
+ 
+-def claude_scope_output(reader: Path, evaluator: bytes) -> bytes:
+-    """Bind the compiled block to both rules and the evaluator with its GND pin."""
+-    raw = reader.read_bytes()
+-    folder = ROOT / ".devtools/gnd-decisions"
+-    # Source-only exports and the reachability replay omit repository policy.
++def decision_models() -> dict[str, str] | None:
++    """The digest of each decision's model, or None in a source-only export, which carries none."""
+     if not (ROOT / ".devtools").exists():
+-        return raw
++        return None
+     models = {}
+-    for name in ("claude_file_scope", "claude_import_diagnostics"):
+-        path = folder / (name + ".json")
++    for name in COMPILED:
++        path = ROOT / ".devtools/gnd-decisions" / (name + ".json")
+         if path.resolve() != path:
+             raise ValueError(f"expected regular Claude scope rule: {path}")
+-        models[name] = json_object(path.read_bytes())
++        models[name] = hashlib.sha256(path.read_bytes()).hexdigest()
++    return models
++
++
++def manifest_problem(raw: bytes, *, models: dict[str, str] | None, evaluator: str, revision: str) -> str:
++    """Why these manifest bytes cannot be rendered, or an empty string when they can."""
++    try:
++        record = json_object(raw)
++    except ValueError:
++        return "damaged (not a JSON object)"
++    rows = record.get("decisions")
++    rows = rows if isinstance(rows, dict) else {}
++    complete = rows.keys() == COMPILED.keys() and all(
++        isinstance(row, dict) and row.keys() == {"model", "fact", "table", "results"}
++        and (row["table"], row["fact"]) == COMPILED[name][:2] and isinstance(row["results"], dict)
++        and row["results"].keys() == {"false", "true"} and all(type(v) is bool for v in row["results"].values())
++        for name, row in rows.items())
++    supported = (record.keys() == {"version", "revision", "evaluator", "decisions", "sha256"}
++                 and type(record["version"]) is int and record["version"] == 1)
++    signed = fingerprint({key: value for key, value in record.items() if key != "sha256"})
++    same = models is None or {name: isinstance(row, dict) and row.get("model") for name, row in rows.items()} == models
++    facts = {
++        "intact": {"format": "supported" if supported else "unsupported",
++                   "results": "complete" if complete else "incomplete",
++                   "digest": "equal" if record.get("sha256") == signed else "different"},
++        "current": {"model": "equal" if same else "different",
++                    "evaluator": "equal" if record.get("evaluator") == evaluator else "different",
++                    "revision": "equal" if record.get("revision") == revision else "different"},
++    }
++    for group, state in (("intact", "damaged"), ("current", "stale")):
++        unmet = [name for name, wanted in MANIFEST_RULE[group].items() if facts[group][name] != wanted]
++        if unmet:
++            return f"{state} ({', '.join(unmet)})"
++    return ""
++
++
++def decision_manifest(evaluator: bytes, revision: str) -> dict:
++    """Read a valid manifest without GND. Otherwise compile a new one with the pinned GND."""
++    path = ROOT / DECISIONS
++    if path.resolve() != path or not path.is_file():
++        raise ValueError(f"{DECISIONS}: missing or not a regular file. Restore it from Git. Nothing was written.")
++    raw = path.read_bytes()
++    models = decision_models()
++    checksum = hashlib.sha256(evaluator).hexdigest()
++    problem = manifest_problem(raw, models=models, evaluator=checksum, revision=revision)
++    if not problem:
++        return json_object(raw)
++    if models is None:
++        raise ValueError(f"{DECISIONS} is {problem}. A source-only export cannot compile it. "
++                         "Restore the file or build from a full checkout. Nothing was written.")
++    try:
++        tables = claude_scope_tables(evaluator, revision)
++    except ValueError as exc:
++        raise ValueError(f"{DECISIONS} is {problem}: {exc}") from exc
++    record = {"version": 1, "revision": revision, "evaluator": checksum, "decisions": {
++        name: {"model": models[name], "fact": fact, "table": table,
++               "results": {str(flag).lower(): tables[table][flag] for flag in (False, True)}}
++        for name, (table, fact, _) in COMPILED.items()}}
++    return {**record, "sha256": fingerprint(record)}
++
++
++def claude_scope_output(reader: Path, record: dict) -> bytes:
++    """Render the reader's table block from the manifest, stamped with the manifest's digest."""
+     start = "# Generated Claude scope tables (delegated, matched)\n"
+     end = "# End Claude scope tables\n"
+-    text = raw.decode("utf-8")
++    text = reader.read_bytes().decode("utf-8")
+     if text.count(start) != 1 or text.count(end) != 1 or text.index(start) >= text.index(end):
+         raise ValueError(f"{reader}: expected one Claude scope block")
+     before, _, tail = text.partition(start)
+-    block, _, after = tail.partition(end)
+-    stamp, _, body = block.partition("\n")
+-    inputs = dict(models=models, evaluator=hashlib.sha256(evaluator).hexdigest())
+-    if stamp == "# " + fingerprint(dict(inputs=inputs, tables=body)):
+-        return raw
+-    tables = claude_scope_tables(evaluator)
+-    body = "".join(f"{key} = {value!r}\n" for key, value in tables.items())
+-    stamp = "# " + fingerprint(dict(inputs=inputs, tables=body))
+-    return (before + start + stamp + "\n" + body + end + after).encode("utf-8")
++    after = tail.partition(end)[2]
++    body = "".join(f"{table} = {({flag: record['decisions'][name]['results'][str(flag).lower()] for flag in (False, True)})!r}\n"
++                   for name, (table, _, _) in COMPILED.items())
++    return (before + start + "# " + record["sha256"] + "\n" + body + end + after).encode("utf-8")
+ 
+ 
+ def toolchain_outputs() -> dict[Path, bytes]:
+@@ -399,7 +476,9 @@ def toolchain_outputs() -> dict[Path, bytes]:
+             raise SystemExit(f"{name}: no materialized GND revision")
+         out[path] = rendered.encode("utf-8")
+     reader = ROOT / "skills/coders/scripts/usage_accounting.py"
+-    out[reader] = claude_scope_output(reader, out[RULES_CHECK])
++    record = decision_manifest(out[RULES_CHECK], revision)
++    out[ROOT / DECISIONS] = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
++    out[reader] = claude_scope_output(reader, record)
+     return out
+ 
+ 
+diff --git a/plugins/dvtm/skills/coders/scripts/usage_accounting.py b/plugins/dvtm/skills/coders/scripts/usage_accounting.py
+index de5111a6..d1c73456 100644
+--- a/plugins/dvtm/skills/coders/scripts/usage_accounting.py
++++ b/plugins/dvtm/skills/coders/scripts/usage_accounting.py
+@@ -18,7 +18,7 @@ import tempfile
+ 
+ HARNESSES = ("codex", "claude")
+ # Generated Claude scope tables (delegated, matched)
+-# 89f0840207766ea3bf2ccfe3f91cfee03245db2c48b7d9c8bd5cd959bf87c477
++# 9023d8554f8c10963d9d9a187d174793db079a7e960ba2924637e61d93ae68bb
+ CLAUDE_FILE_SCOPE = {False: False, True: True}
+ CLAUDE_IMPORT_DIAGNOSTICS = {False: False, True: True}
+ # End Claude scope tables
+diff --git a/plugins/dvtp/skills/coders/scripts/usage_accounting.py b/plugins/dvtp/skills/coders/scripts/usage_accounting.py
+index de5111a6..d1c73456 100644
+--- a/plugins/dvtp/skills/coders/scripts/usage_accounting.py
++++ b/plugins/dvtp/skills/coders/scripts/usage_accounting.py
+@@ -18,7 +18,7 @@ import tempfile
+ 
+ HARNESSES = ("codex", "claude")
+ # Generated Claude scope tables (delegated, matched)
+-# 89f0840207766ea3bf2ccfe3f91cfee03245db2c48b7d9c8bd5cd959bf87c477
++# 9023d8554f8c10963d9d9a187d174793db079a7e960ba2924637e61d93ae68bb
+ CLAUDE_FILE_SCOPE = {False: False, True: True}
+ CLAUDE_IMPORT_DIAGNOSTICS = {False: False, True: True}
+ # End Claude scope tables
+diff --git a/skills/coders/references/gnd-decisions.json b/skills/coders/references/gnd-decisions.json
+new file mode 100644
+index 00000000..6bdbad21
+--- /dev/null
++++ b/skills/coders/references/gnd-decisions.json
+@@ -0,0 +1,26 @@
++{
++  "decisions": {
++    "claude_file_scope": {
++      "fact": "delegated",
++      "model": "d93b5ac83ac0751e6c310678c12d870cb862e4efda615dde01823da113e04254",
++      "results": {
++        "false": false,
++        "true": true
++      },
++      "table": "CLAUDE_FILE_SCOPE"
++    },
++    "claude_import_diagnostics": {
++      "fact": "matched",
++      "model": "bc4d769bbe7febdcc7484473145f4ce47f6f494fcf011822f48636d08007303f",
++      "results": {
++        "false": false,
++        "true": true
++      },
++      "table": "CLAUDE_IMPORT_DIAGNOSTICS"
++    }
++  },
++  "evaluator": "08cc40d018e5228c11d5b01d7cda664c9c2b26ea6ac888cd0117040db28db2b6",
++  "revision": "a3d23770ee9cff395b18614345e26040d0ffb7bf",
++  "sha256": "9023d8554f8c10963d9d9a187d174793db079a7e960ba2924637e61d93ae68bb",
++  "version": 1
++}
+diff --git a/skills/coders/scripts/usage_accounting.py b/skills/coders/scripts/usage_accounting.py
+index de5111a6..d1c73456 100644
+--- a/skills/coders/scripts/usage_accounting.py
++++ b/skills/coders/scripts/usage_accounting.py
+@@ -18,7 +18,7 @@ import tempfile
+ 
+ HARNESSES = ("codex", "claude")
+ # Generated Claude scope tables (delegated, matched)
+-# 89f0840207766ea3bf2ccfe3f91cfee03245db2c48b7d9c8bd5cd959bf87c477
++# 9023d8554f8c10963d9d9a187d174793db079a7e960ba2924637e61d93ae68bb
+ CLAUDE_FILE_SCOPE = {False: False, True: True}
+ CLAUDE_IMPORT_DIAGNOSTICS = {False: False, True: True}
+ # End Claude scope tables
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 97c899bb..5d86cc80 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -70,20 +70,13 @@ def test_clean_claude_build_checks_without_gnd(tmp_path, claude_build, monkeypat
+     assert reader.read_bytes() == original
+ 
+ 
+-@pytest.mark.parametrize("change", ["evaluator", "revision"])
+-def test_claude_build_tracks_evaluator_and_pin(tmp_path, claude_build, change):
++def test_claude_build_tracks_evaluator(tmp_path, claude_build):
+     builder, reader = claude_build
+     original = reader.read_bytes()
+-    if change == "evaluator":
+-        evaluator = tmp_path / "skills/components/scripts/rules_check.py"
+-        with evaluator.open("a") as stream:
+-            stream.write("\noriginal = decide\ndef decide(name, **inputs):\n"
+-                         "    return not original(name, **inputs)\n")
+-    else:
+-        declaration = tmp_path / "devtools/toolchain.json"
+-        settings = json.loads(declaration.read_text())
+-        settings["gnd-revision"] = "a" * 40
+-        declaration.write_text(json.dumps(settings))
++    evaluator = tmp_path / "skills/components/scripts/rules_check.py"
++    with evaluator.open("a") as stream:
++        stream.write("\noriginal = decide\ndef decide(name, **inputs):\n"
++                     "    return not original(name, **inputs)\n")
+     stale = run(tmp_path, builder, "--check")
+     assert stale.returncode == 1 and "stale: skills/coders/scripts/usage_accounting.py" in stale.stdout
+     assert reader.read_bytes() == original
+@@ -95,7 +88,7 @@ def test_claude_build_tracks_evaluator_and_pin(tmp_path, claude_build, change):
+         assert copy.read_bytes() == reader.read_bytes()
+         tables = runpy.run_path(str(copy))
+         for guard in ("CLAUDE_FILE_SCOPE", "CLAUDE_IMPORT_DIAGNOSTICS"):
+-            assert tables[guard] == {False: change == "evaluator", True: change != "evaluator"}
++            assert tables[guard] == {False: True, True: False}
+ 
+ 
+ def test_build_detects_claude_rule_and_table_drift(tmp_path, claude_build):
+@@ -127,6 +120,196 @@ def test_build_detects_claude_rule_and_table_drift(tmp_path, claude_build):
+     assert reader.read_bytes() == original
+ 
+ 
++DECISIONS = Path("skills/coders/references/gnd-decisions.json")
++
++
++def tree(root):
++    return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*")
++            if p.is_file() and "__pycache__" not in p.parts}
++
++
++def without_gnd(monkeypatch, folder):
++    folder.mkdir()
++    (folder / "git").symlink_to(shutil.which("git"))
++    monkeypatch.setenv("PATH", str(folder))
++    assert shutil.which("gnd") is None
++
++
++def reader_answers(script, base):
++    """Run one installed reader on literal transcripts. The answers below are written by hand."""
++    here, other = base / "here", base / "other"
++    for folder in (here, other):
++        folder.mkdir(parents=True, exist_ok=True)
++        subprocess.run(["git", "init", "-q", str(folder)], check=True)
++    when = "2026-12-06T12:00:00Z"
++
++    def row(cwd, tokens, session="parent"):
++        return json.dumps({"timestamp": when, "type": "assistant", "cwd": str(cwd), "version": "2.1.353",
++                           "sessionId": session, "promptId": "shared", "requestId": "request-%d" % tokens,
++                           "message": {"id": "message-%d" % tokens, "model": "claude-opus-5-5",
++                                       "usage": {"input_tokens": tokens, "output_tokens": 3}}})
++
++    module = runpy.run_path(str(script))
++    trace = base / "trace.jsonl"
++
++    def read(*lines, **options):
++        trace.write_text("".join(line + "\n" for line in lines))
++        issues = module["Counter"]()
++        found = module["read_file"]("claude", trace, {here.resolve()}, {}, module["date"](2026, 12, 6),
++                                    module["date"](2026, 12, 7), issues, **options)[1]
++        return [item["tokens"]["fresh_input"] for item in found], issues["malformed_rows"], issues["unconfirmed_child"]
++
++    return {"shared": read(row(other, 900), row(here, 40)),
++            "delegated": read(row(other, 900, "child"), row(here, 40, "child"), native_session="child"),
++            "foreign malformed": read(row(other, 900), "{broken", project_import=True),
++            "project malformed": read(row(here, 40), "{broken", project_import=True)}
++
++
++READER_ANSWERS = {"shared": ([40], 0, 0), "delegated": ([], 0, 1),
++                  "foreign malformed": ([], 0, 0), "project malformed": ([40], 1, 0)}
++
++
++def test_decision_manifest_parity(tmp_path, claude_build, monkeypatch):
++    builder, reader = claude_build
++    manifest = tmp_path / DECISIONS
++    built = tree(tmp_path)
++    record = json.loads(manifest.read_bytes())
++    assert record["revision"] == json.loads((tmp_path / "devtools/toolchain.json").read_bytes())["gnd-revision"]
++    assert {name: row["results"] for name, row in record["decisions"].items()} == {
++        "claude_file_scope": {"false": False, "true": True},
++        "claude_import_diagnostics": {"false": False, "true": True}}
++    for side in PLUGINS:
++        assert not (tmp_path / "plugins" / side / DECISIONS).exists(), "a build input is not packaged"
++        assert record["sha256"] in (tmp_path / "plugins" / side / reader.relative_to(tmp_path)).read_text()
++
++    # A repeated build and a regeneration from an empty file give the same bytes. A missing one is refused.
++    assert run(tmp_path, builder).returncode == 0 and tree(tmp_path) == built
++    manifest.unlink()
++    refused = run(tmp_path, builder)
++    assert refused.returncode == 1 and "Restore it from Git" in refused.stderr
++    assert tree(tmp_path) == {name: data for name, data in built.items() if name != str(DECISIONS)}
++    manifest.write_bytes(b"")
++    assert run(tmp_path, builder).returncode == 0 and tree(tmp_path) == built
++
++    # Installed readers against literal answers, then a reader that ignores its table.
++    for side in PLUGINS:
++        installed_reader = tmp_path / "plugins" / side / reader.relative_to(tmp_path)
++        assert reader_answers(installed_reader, tmp_path / "answers" / side) == READER_ANSWERS
++        broken = tmp_path / "answers" / side / "usage_accounting.py"
++        for table, ignored in (("CLAUDE_FILE_SCOPE[native_session is not None]", {"shared", "foreign malformed"}),
++                               ("CLAUDE_IMPORT_DIAGNOSTICS[project_file]", {"foreign malformed"})):
++            text = installed_reader.read_text()
++            assert text.count(table) == 1
++            broken.write_text(text.replace(table, "True"))
++            wrong = reader_answers(broken, tmp_path / "answers" / side)
++            assert {name for name in wrong if wrong[name] != READER_ANSWERS[name]} == ignored
++    shutil.rmtree(tmp_path / "answers")
++
++    # A pin the installed GND does not match, and a GND whose revision cannot be known.
++    declaration = tmp_path / "devtools/toolchain.json"
++    saved = declaration.read_bytes()
++    declaration.write_text(saved.decode().replace(record["revision"], "a" * 40))
++    before = tree(tmp_path)
++    for args in ((), ("--check",)):
++        refused = run(tmp_path, builder, *args)
++        assert refused.returncode == 1 and "GND revision" in refused.stderr, refused.stderr
++        assert "a" * 40 in refused.stderr and record["revision"] in refused.stderr
++        assert tree(tmp_path) == before
++    declaration.write_bytes(saved)
++    path = os.environ["PATH"]
++    unknown = tmp_path.parent / (tmp_path.name + "-unknown")
++    unknown.mkdir()
++    (unknown / "gnd").write_text("#!/bin/sh\nexec %s \"$@\"\n" % shlex.quote(shutil.which("gnd")))
++    (unknown / "gnd").chmod(0o755)
++    evaluator = tmp_path / "skills/components/scripts/rules_check.py"
++    source = evaluator.read_bytes()
++    evaluator.write_bytes(source + b"# changed\n")
++    before = tree(tmp_path)
++    monkeypatch.setenv("PATH", "%s%s%s" % (unknown, os.pathsep, path))
++    refused = run(tmp_path, builder)
++    assert refused.returncode == 1 and "GND revision" in refused.stderr and tree(tmp_path) == before
++    evaluator.write_bytes(source)
++
++    # Without GND a valid manifest builds, in the checkout and in a source-only export.
++    without_gnd(monkeypatch, tmp_path.parent / (tmp_path.name + "-bin"))
++    assert run(tmp_path, builder).returncode == 0 and tree(tmp_path) == built
++    export = tmp_path.parent / (tmp_path.name + "-export")
++    shutil.copytree(tmp_path, export, ignore=shutil.ignore_patterns(".devtools", "__pycache__"))
++    offline = export / builder.relative_to(tmp_path)
++    clean = tree(export)
++    assert run(export, offline, "--check").returncode == 0
++    copies = [export / reader.relative_to(tmp_path),
++              *(export / "plugins" / side / reader.relative_to(tmp_path) for side in PLUGINS)]
++    for copy in copies:
++        text = copy.read_text()
++        assert text.count("CLAUDE_FILE_SCOPE = {False: False") == 1
++        copy.write_text(text.replace("CLAUDE_FILE_SCOPE = {False: False", "CLAUDE_FILE_SCOPE = {False: True"))
++    edited = run(export, offline, "--check")
++    assert edited.returncode == 1 and "stale: skills/coders/scripts/usage_accounting.py" in edited.stdout
++    assert run(export, offline).returncode == 0 and tree(export) == clean
++    (export / DECISIONS).write_bytes(b"")
++    before = tree(export)
++    refused = run(export, offline)
++    assert refused.returncode == 1 and "source-only" in refused.stderr and tree(export) == before
++
++
++def test_decision_manifest_controls(tmp_path, claude_build, monkeypatch):
++    builder, _ = claude_build
++    model = json.loads((ROOT / ".planning/milestones/reliable-delivery/notes/phase-3-model/model.orm.yaml").read_bytes())
++    operation, = model["operations"]
++    assert operation["id"] == "decision_manifest_valid"
++    required = {group["id"]: {atom["bind"]["signal"]: atom["bind"]["reading"] for atom in group["require"]}
++                for group in operation["preconditions"]}
++    spec = importlib.util.spec_from_file_location("manifest_builder", builder)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    assert module.MANIFEST_RULE == required
++    without_gnd(monkeypatch, tmp_path.parent / (tmp_path.name + "-bin"))
++    manifest = tmp_path / DECISIONS
++    original = manifest.read_bytes()
++
++    def signed(change):
++        record = json.loads(original)
++        change(record)
++        record["sha256"] = module.fingerprint({k: v for k, v in record.items() if k != "sha256"})
++        return json.dumps(record).encode()
++
++    first = "claude_file_scope"
++    damaged = {
++        "format": signed(lambda r: r.update(version=2)),
++        "results": signed(lambda r: r["decisions"][first]["results"].pop("true")),
++        "digest": original.replace(b'"false": false', b'"false": true', 1),
++        "model": signed(lambda r: r["decisions"][first].update(model="0" * 64)),
++        "evaluator": signed(lambda r: r.update(evaluator="0" * 64)),
++        "revision": signed(lambda r: r.update(revision="b" * 40)),
++    }
++    assert set(damaged) == {fact for group in required.values() for fact in group}
++    accepted = module.build()
++    for fact, data in damaged.items():
++        assert data != original
++        manifest.write_bytes(data)
++        with pytest.raises(SystemExit, match=r"\(%s\)" % fact):
++            module.build()
++        # Bypass only this requirement: the same bytes are now admitted.
++        group = next(name for name in required if fact in required[name])
++        relaxed = {**required, group: {k: v for k, v in required[group].items() if k != fact}}
++        with monkeypatch.context() as patch:
++            patch.setattr(module, "MANIFEST_RULE", relaxed)
++            if fact != "results":  # Incomplete results have no table to render.
++                module.build()
++    for junk in (b"", b"[]", b"{", b'{"version": 1, "version": 1}', b"\xff"):
++        manifest.write_bytes(junk)
++        with pytest.raises(SystemExit, match="damaged"):
++            module.build()
++    manifest.write_bytes(original)
++    changed = {**required, "current": {**required["current"], "model": "different"}}
++    with monkeypatch.context() as patch:
++        patch.setattr(module, "MANIFEST_RULE", changed)
++        with pytest.raises(SystemExit, match=r"\(model\)"):
++            module.build()
++    assert module.build() == accepted
++
++
+ def markdown(plugin: str):
+     return sorted((ROOT / "plugins" / plugin).rglob("*.md"))
+ 
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 3af21e30..b3d965a5 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -3,6 +3,7 @@ repository with its own git history, so no tag or push reaches the real one."""
+ import csv
+ import hashlib
+ import json
++import runpy
+ import shutil
+ import subprocess
+ import sys
+@@ -377,6 +378,18 @@ def test_toolchain_pin_regenerates_source_and_both_plugin_copies(repo):
+     checker.write_text(checker.read_text().replace(f'GND_REVISION = "{previous}"', f"GND_REVISION = '{previous}'"))
+     declaration.write_text(json.dumps({**before, "gnd-revision": new}))
+     builder = [sys.executable, "devtools/build_plugins.py"]
++    # The decision tables came from the old GND, so the new pin alone is refused.
++    refused = subprocess.run(builder, cwd=repo, capture_output=True, text=True)
++    assert refused.returncode == 1 and "stale (evaluator, revision)" in refused.stderr, refused.stderr
++    assert git(repo, "status", "--porcelain", "--", "plugins") == ""
++    # Stand in for a compile by the newly pinned GND, which no test machine has.
++    manifest = repo / "skills/coders/references/gnd-decisions.json"
++    record = json.loads(manifest.read_text())
++    evaluator = (repo / "skills/components/scripts/rules_check.py").read_text().replace(previous, new)
++    record.update(revision=new, evaluator=hashlib.sha256(evaluator.encode()).hexdigest())
++    del record["sha256"]
++    record["sha256"] = runpy.run_path(str(repo / "devtools/build_plugins.py"))["fingerprint"](record)
++    manifest.write_text(json.dumps(record))
+     stale = subprocess.run([*builder, "--check"], cwd=repo, capture_output=True, text=True)
+     assert stale.returncode == 1
+     assert "stale: examples/components-check.yml" in stale.stdout
+@@ -426,6 +439,7 @@ def test_parity_untrusted_bootstrap_runner(tmp_path):
+ UNION_RENDER = """
+ from devtools import release_plugins as r
+ import json
++import runpy
+ b = r.build_plugins
+ def render(*, release):
+     wanted = {b.MARKETPLACE: b.MARKETPLACE.read_bytes()}

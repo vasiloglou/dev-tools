@@ -1,0 +1,2174 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 9eff9bf4..f2eb6fda 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -1107,7 +1107,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: coders.attribution, milestone.grants, milestone.intake, phase.state, plugins.parity
+ - tests: tests/test_review_tool.py, tests/test_milestone_actions.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
+-- reread: 2026-12-18. Keep the plan checks in status for a moved marker-selected draft (issue 228).
++- reread: 2026-12-23. A project panel seat needs a coding assistant with a recorded version, read-only isolation and capped effort. panel_harness_eligible refuses direct chat APIs, unserved models and missing evidence before launch. panel_route records the seat, model, effort, harness, version and billing. Single reviews keep their API routes (issue 277).
+ 
+ ## The phase workflow
+ 
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index b11662a2..8efc5a58 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1618,129 +1618,131 @@ review_tool.py: the independent review of the milestone workflow (process-phase
+ | `session_round(root, out, brief, run, argv)` | function | 1570 | Keep the thread id and cumulative counters private. A round can continue only once. |
+ | `codex_turn(root, run, argv, previous, counters)` | function | 1648 | (no docstring) |
+ | `watch(root, out, journal, *, pending, launch) -> int` | function | 1680 | (no docstring) |
+-| `panel_json(value) -> bytes` | function | 1754 | (no docstring) |
+-| `panel_digest(value) -> str` | function | 1759 | (no docstring) |
+-| `PanelRefusal` | class(Stop) | 1763 | Stable refusal reason, optionally tied to one roster seat. |
+-| `FrozenPacket` | class(NamedTuple) | 1772 | (no docstring) |
+-| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1781 | (no docstring) |
+-| `panel_answer_contract(contract) -> bytes` | function | 1797 | (no docstring) |
+-| `panel_answer_instruction(contract) -> str` | function | 1816 | (no docstring) |
+-| `ReviewedPlan` | class(NamedTuple) | 1825 | (no docstring) |
+-| `panel_subject(root, inventory, *, superseded) -> None` | function | 1830 | (no docstring) |
+-| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1867 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
+-| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1918 | (no docstring) |
+-| `RoutePin` | class(NamedTuple) | 1928 | (no docstring) |
+-| `RoutePin.driver(self) -> str` | method | 1943 | A replacement can reuse a native CLI while preserving the seat's history. |
+-| `RoutePin.effort(self, profile) -> str` | method | 1947 | (no docstring) |
+-| `RoutePin.digest(self) -> str` | method | 1952 | (no docstring) |
+-| `RoutePin.validate(self) -> None` | method | 1960 | (no docstring) |
+-| `PanelRecipient` | class(NamedTuple) | 1975 | (no docstring) |
+-| `PanelAuthorization` | class(NamedTuple) | 1986 | (no docstring) |
+-| `PanelBudget` | class(NamedTuple) | 1995 | Owner-approved upper bounds for a project round, including its reserve seats. |
+-| `PanelBudget.validate(self, grant) -> None` | method | 2005 | (no docstring) |
+-| `QualificationAuthorization` | class(NamedTuple) | 2022 | (no docstring) |
+-| `SeatAdmission` | class(NamedTuple) | 2031 | (no docstring) |
+-| `PanelSeatOutcome` | class(NamedTuple) | 2041 | (no docstring) |
+-| `PreflightResult` | class(NamedTuple) | 2047 | (no docstring) |
+-| `PanelTransport` | class(NamedTuple) | 2052 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
+-| `PanelProjection` | class(NamedTuple) | 2061 | (no docstring) |
+-| `PanelGateEvidence` | class(NamedTuple) | 2071 | (no docstring) |
+-| `PanelResponse` | class(NamedTuple) | 2079 | (no docstring) |
+-| `PanelCoordinator` | class | 2091 | Serialize one project's admissions and seat holds with a separate rollback witness. |
+-| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 2103 | (no docstring) |
+-| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 2143 | (no docstring) |
+-| `PanelCoordinator.write_witness(self, value) -> None` | method | 2146 | (no docstring) |
+-| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 2157 | (no docstring) |
+-| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 2163 | Advance only an authenticated one-commit interruption, without erasing holds. |
+-| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification, budget) -> None` | method | 2187 | Persist the approved packet and exact purpose at the trusted owner boundary. |
+-| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 2204 | (no docstring) |
+-| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 2216 | Only the coordinator's owner channel may select or readmit a pin. |
+-| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 2243 | (no docstring) |
+-| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 2260 | (no docstring) |
+-| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 2268 | (no docstring) |
+-| `panel_check(state, admission, packet, qualification) -> None` | function | 2273 | (no docstring) |
+-| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 2377 | (no docstring) |
+-| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2384 | (no docstring) |
+-| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2395 | (no docstring) |
+-| `panel_answer(packet, raw) -> bool` | function | 2402 | (no docstring) |
+-| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 2425 | (no docstring) |
+-| `reserve_panel_seat(round_, seat) -> dict` | function | 2454 | Decide under the coordinator lock, before releasing a single paid call. |
+-| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 2481 | (no docstring) |
+-| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2589 | (no docstring) |
+-| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded, minimum) …` | function | 2615 | Return a gate-bearing result only while every admitted generation is current. |
+-| `panel_api_request(projection, seat) -> bytes` | function | 2641 | Build a single-content, tool-free API request for the pinned endpoint. |
+-| `panel_api_effort_contract(pin) -> str` | function | 2658 | Bind the accepted cap contract to the exact provider controls and backend. |
+-| `panel_api_transport(pin) -> PanelTransport` | function | 2666 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
+-| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2739 | Check the CLI's actual serialized request before it can reach the provider. |
+-| `PanelWireAdmission` | class | 2783 | Forward one exact, independently approved request, including on CLI retry. |
+-| `PanelWireAdmission.close(self) -> None` | method | 2797 | (no docstring) |
+-| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2801 | (no docstring) |
+-| `panel_wire_gateway(admission, forward)` | function | 2816 | Expose the one-use validator on an ephemeral, private loopback URL. |
+-| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2871 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
+-| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2900 | Limit files and exec to the runtime and egress to a single local gateway. |
+-| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2928 | (no docstring) |
+-| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2942 | (no docstring) |
+-| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2955 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
+-| `panel_synthesis(report, clusters, *, minimum) -> dict` | function | 3051 | Validate citations and derive the summary labels and coverage from retained answers. |
+-| `current_panel_report(coordinator, round_id) -> dict` | function | 3111 | Read a finalized round from the authoritative coordinator. |
+-| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 3124 | (no docstring) |
+-| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 3131 | Derive a caller's frozen input from its brief and the current named revisions. |
+-| `panel_brief(brief, profile, pinned, verdicts)` | function | 3159 | (no docstring) |
+-| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 3170 | (no docstring) |
+-| `cmd_panel_caller(args, settings) -> int` | function | 3183 | (no docstring) |
+-| `cmd_panel_synthesis(args, settings) -> int` | function | 3197 | (no docstring) |
+-| `rounds(paths) -> list[Path]` | function | 3209 | (no docstring) |
+-| `alive(pid) -> bool` | function | 3221 | (no docstring) |
+-| `run_state(run) -> str` | function | 3229 | (no docstring) |
+-| `split_row(line) -> list[str]` | function | 3236 | The cells of a table row, with or without its outer pipes. |
+-| `ledger_rows(text) -> list[dict]` | function | 3244 | The rows of the findings table: from its Id header to the next heading or table, |
+-| `says_none(text) -> bool` | function | 3269 | (no docstring) |
+-| `declarations(answer)` | function | 3320 | Read one seat's finding IDs, raising ValueError for ambiguous numbering. |
+-| `numbered_findings(answer, headings)` | function | 3361 | Read direct numbered headings and keep them out of list recognition. |
+-| `plan_convergence(history)` | function | 3399 | Measure each seat independently. Missing evidence can establish no stop or permission. |
+-| `plan_require(ok, message)` | function | 3435 | (no docstring) |
+-| `plan_object(data)` | function | 3440 | (no docstring) |
+-| `plan_marker(data, key)` | function | 3451 | (no docstring) |
+-| `plan_grant(data, number, roadmap)` | function | 3460 | (no docstring) |
+-| `unfenced_plan_lines(text)` | function | 3497 | Yield the lines outside backtick and tilde fences, as phase_tool.unfenced_lines reads them. |
+-| `declared_obligations(text)` | function | 3515 | IDs of dvt-obligation declarations, under phase_tool.obligation_map's contract. |
+-| `plan_obligations(blobs)` | function | 3550 | Scope additions to the milestone plan's obligations or roadmap frontmatter. |
+-| `plan_git(root, *args)` | function | 3588 | (no docstring) |
+-| `selected_in_history(root, rev, pathspec)` | function | 3598 | (no docstring) |
+-| `reviewed_plan(root, brief)` | function | 3603 | The plan files as the round read them, the bytes the plan gate checks. |
+-| `plan_subject(root, out, brief, *, blobs)` | function | 3630 | Recognize the input independently of round location or a removable selection line. |
+-| `plan_run(run, reviewer, settings)` | function | 3662 | (no docstring) |
+-| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3682 | (no docstring) |
+-| `plan_ledger(root, data, answers, obligations, finished)` | function | 3707 | (no docstring) |
+-| `PlanHistory` | class | 3713 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+-| `PlanHistory.git(self, *args)` | method | 3730 | (no docstring) |
+-| `PlanHistory.ancestor(self, before, after)` | method | 3733 | (no docstring) |
+-| `PlanHistory.tree(self, rev, *paths)` | method | 3738 | (no docstring) |
+-| `PlanHistory.blobs(self, entries)` | method | 3745 | (no docstring) |
+-| `PlanHistory.draft(self, rev)` | method | 3762 | (no docstring) |
+-| `PlanHistory.check_live(self, files)` | method | 3773 | (no docstring) |
+-| `PlanHistory.rounds(self)` | method | 3784 | Track original evidence even after deletion, replacement or renumbering. |
+-| `PlanHistory.brief(self, out, files, number, prior)` | method | 3809 | (no docstring) |
+-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3832 | (no docstring) |
+-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3865 | (no docstring) |
+-| `PlanHistory.retained(self, rounds, out)` | method | 3889 | (no docstring) |
+-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3903 | (no docstring) |
+-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3919 | (no docstring) |
+-| `PlanHistory.roadmap_ruling(self)` | method | 3926 | Read the selected roadmap's ruling at the same revision as the plan set. |
+-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3938 | (no docstring) |
+-| `PlanHistory.digest(self, blobs)` | method | 3964 | (no docstring) |
+-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3975 | Return an approval diagnostic without changing the project or coordinator. |
+-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3997 | Refuse before preconditions, and again at the actual launch boundary. |
+-| `panel_plan_problem(packet, grant)` | function | 4015 | (no docstring) |
+-| `plan_rows(text, rows, answers, obligations)` | function | 4030 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4083 | (no docstring) |
+-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 4090 | Use the same ledger checks on a live file and its retained Git blob. |
+-| `cmd_status(args, settings) -> int` | function | 4130 | (no docstring) |
+-| `run_gh(args) -> str` | function | 4221 | (no docstring) |
+-| `pr_view(number) -> dict` | function | 4231 | (no docstring) |
+-| `cmd_post(args, settings) -> int` | function | 4237 | (no docstring) |
+-| `cmd_sanitize(args, settings) -> int` | function | 4283 | (no docstring) |
+-| `main(argv, *, pending, launch) -> int` | function | 4313 | (no docstring) |
++| `panel_json(value) -> bytes` | function | 1764 | (no docstring) |
++| `panel_digest(value) -> str` | function | 1769 | (no docstring) |
++| `PanelRefusal` | class(Stop) | 1773 | Stable refusal reason, optionally tied to one roster seat. |
++| `FrozenPacket` | class(NamedTuple) | 1782 | (no docstring) |
++| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1791 | (no docstring) |
++| `panel_answer_contract(contract) -> bytes` | function | 1807 | (no docstring) |
++| `panel_answer_instruction(contract) -> str` | function | 1826 | (no docstring) |
++| `ReviewedPlan` | class(NamedTuple) | 1835 | (no docstring) |
++| `panel_subject(root, inventory, *, superseded) -> None` | function | 1840 | (no docstring) |
++| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1877 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
++| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1928 | (no docstring) |
++| `RoutePin` | class(NamedTuple) | 1938 | (no docstring) |
++| `RoutePin.driver(self) -> str` | method | 1953 | A replacement can reuse a native CLI while preserving the seat's history. |
++| `RoutePin.effort(self, profile) -> str` | method | 1957 | (no docstring) |
++| `RoutePin.digest(self) -> str` | method | 1962 | (no docstring) |
++| `RoutePin.validate(self) -> None` | method | 1970 | (no docstring) |
++| `panel_harness_eligible(pin, profile) -> str` | function | 1985 | Name why a seat has no verified coding assistant, or return nothing when it has one. |
++| `panel_route(pin, profile) -> dict` | function | 2002 | Record who answers for a seat, separately from the seat's name. |
++| `PanelRecipient` | class(NamedTuple) | 2011 | (no docstring) |
++| `PanelAuthorization` | class(NamedTuple) | 2022 | (no docstring) |
++| `PanelBudget` | class(NamedTuple) | 2031 | Owner-approved upper bounds for a project round, including its reserve seats. |
++| `PanelBudget.validate(self, grant) -> None` | method | 2041 | (no docstring) |
++| `QualificationAuthorization` | class(NamedTuple) | 2058 | (no docstring) |
++| `SeatAdmission` | class(NamedTuple) | 2067 | (no docstring) |
++| `PanelSeatOutcome` | class(NamedTuple) | 2077 | (no docstring) |
++| `PreflightResult` | class(NamedTuple) | 2083 | (no docstring) |
++| `PanelTransport` | class(NamedTuple) | 2088 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
++| `PanelProjection` | class(NamedTuple) | 2097 | (no docstring) |
++| `PanelGateEvidence` | class(NamedTuple) | 2107 | (no docstring) |
++| `PanelResponse` | class(NamedTuple) | 2115 | (no docstring) |
++| `PanelCoordinator` | class | 2127 | Serialize one project's admissions and seat holds with a separate rollback witness. |
++| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 2139 | (no docstring) |
++| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 2179 | (no docstring) |
++| `PanelCoordinator.write_witness(self, value) -> None` | method | 2182 | (no docstring) |
++| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 2193 | (no docstring) |
++| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 2199 | Advance only an authenticated one-commit interruption, without erasing holds. |
++| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification, budget) -> None` | method | 2223 | Persist the approved packet and exact purpose at the trusted owner boundary. |
++| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 2240 | (no docstring) |
++| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 2252 | Only the coordinator's owner channel may select or readmit a pin. |
++| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 2279 | (no docstring) |
++| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 2296 | (no docstring) |
++| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 2304 | (no docstring) |
++| `panel_check(state, admission, packet, qualification) -> None` | function | 2309 | (no docstring) |
++| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 2419 | (no docstring) |
++| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2426 | (no docstring) |
++| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2437 | (no docstring) |
++| `panel_answer(packet, raw) -> bool` | function | 2444 | (no docstring) |
++| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 2467 | (no docstring) |
++| `reserve_panel_seat(round_, seat) -> dict` | function | 2496 | Decide under the coordinator lock, before releasing a single paid call. |
++| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 2523 | (no docstring) |
++| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2631 | (no docstring) |
++| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded, minimum) …` | function | 2657 | Return a gate-bearing result only while every admitted generation is current. |
++| `panel_api_request(projection, seat) -> bytes` | function | 2683 | Build a single-content, tool-free API request for the pinned endpoint. |
++| `panel_api_effort_contract(pin) -> str` | function | 2700 | Bind the accepted cap contract to the exact provider controls and backend. |
++| `panel_api_transport(pin) -> PanelTransport` | function | 2708 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
++| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2781 | Check the CLI's actual serialized request before it can reach the provider. |
++| `PanelWireAdmission` | class | 2825 | Forward one exact, independently approved request, including on CLI retry. |
++| `PanelWireAdmission.close(self) -> None` | method | 2839 | (no docstring) |
++| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2843 | (no docstring) |
++| `panel_wire_gateway(admission, forward)` | function | 2858 | Expose the one-use validator on an ephemeral, private loopback URL. |
++| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2913 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
++| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2943 | Limit files and exec to the runtime and egress to a single local gateway. |
++| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2971 | (no docstring) |
++| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2985 | (no docstring) |
++| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2998 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
++| `panel_synthesis(report, clusters, *, minimum) -> dict` | function | 3097 | Validate citations and derive the summary labels and coverage from retained answers. |
++| `current_panel_report(coordinator, round_id) -> dict` | function | 3157 | Read a finalized round from the authoritative coordinator. |
++| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 3170 | (no docstring) |
++| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 3177 | Derive a caller's frozen input from its brief and the current named revisions. |
++| `panel_brief(brief, profile, pinned, verdicts)` | function | 3205 | (no docstring) |
++| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 3216 | (no docstring) |
++| `cmd_panel_caller(args, settings) -> int` | function | 3229 | (no docstring) |
++| `cmd_panel_synthesis(args, settings) -> int` | function | 3243 | (no docstring) |
++| `rounds(paths) -> list[Path]` | function | 3255 | (no docstring) |
++| `alive(pid) -> bool` | function | 3267 | (no docstring) |
++| `run_state(run) -> str` | function | 3275 | (no docstring) |
++| `split_row(line) -> list[str]` | function | 3282 | The cells of a table row, with or without its outer pipes. |
++| `ledger_rows(text) -> list[dict]` | function | 3290 | The rows of the findings table: from its Id header to the next heading or table, |
++| `says_none(text) -> bool` | function | 3315 | (no docstring) |
++| `declarations(answer)` | function | 3366 | Read one seat's finding IDs, raising ValueError for ambiguous numbering. |
++| `numbered_findings(answer, headings)` | function | 3407 | Read direct numbered headings and keep them out of list recognition. |
++| `plan_convergence(history)` | function | 3445 | Measure each seat independently. Missing evidence can establish no stop or permission. |
++| `plan_require(ok, message)` | function | 3481 | (no docstring) |
++| `plan_object(data)` | function | 3486 | (no docstring) |
++| `plan_marker(data, key)` | function | 3497 | (no docstring) |
++| `plan_grant(data, number, roadmap)` | function | 3506 | (no docstring) |
++| `unfenced_plan_lines(text)` | function | 3543 | Yield the lines outside backtick and tilde fences, as phase_tool.unfenced_lines reads them. |
++| `declared_obligations(text)` | function | 3561 | IDs of dvt-obligation declarations, under phase_tool.obligation_map's contract. |
++| `plan_obligations(blobs)` | function | 3596 | Scope additions to the milestone plan's obligations or roadmap frontmatter. |
++| `plan_git(root, *args)` | function | 3634 | (no docstring) |
++| `selected_in_history(root, rev, pathspec)` | function | 3644 | (no docstring) |
++| `reviewed_plan(root, brief)` | function | 3649 | The plan files as the round read them, the bytes the plan gate checks. |
++| `plan_subject(root, out, brief, *, blobs)` | function | 3676 | Recognize the input independently of round location or a removable selection line. |
++| `plan_run(run, reviewer, settings)` | function | 3708 | (no docstring) |
++| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3728 | (no docstring) |
++| `plan_ledger(root, data, answers, obligations, finished)` | function | 3753 | (no docstring) |
++| `PlanHistory` | class | 3759 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
++| `PlanHistory.git(self, *args)` | method | 3776 | (no docstring) |
++| `PlanHistory.ancestor(self, before, after)` | method | 3779 | (no docstring) |
++| `PlanHistory.tree(self, rev, *paths)` | method | 3784 | (no docstring) |
++| `PlanHistory.blobs(self, entries)` | method | 3791 | (no docstring) |
++| `PlanHistory.draft(self, rev)` | method | 3808 | (no docstring) |
++| `PlanHistory.check_live(self, files)` | method | 3819 | (no docstring) |
++| `PlanHistory.rounds(self)` | method | 3830 | Track original evidence even after deletion, replacement or renumbering. |
++| `PlanHistory.brief(self, out, files, number, prior)` | method | 3855 | (no docstring) |
++| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3878 | (no docstring) |
++| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3911 | (no docstring) |
++| `PlanHistory.retained(self, rounds, out)` | method | 3935 | (no docstring) |
++| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3949 | (no docstring) |
++| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3965 | (no docstring) |
++| `PlanHistory.roadmap_ruling(self)` | method | 3972 | Read the selected roadmap's ruling at the same revision as the plan set. |
++| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3984 | (no docstring) |
++| `PlanHistory.digest(self, blobs)` | method | 4010 | (no docstring) |
++| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 4021 | Return an approval diagnostic without changing the project or coordinator. |
++| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4043 | Refuse before preconditions, and again at the actual launch boundary. |
++| `panel_plan_problem(packet, grant)` | function | 4061 | (no docstring) |
++| `plan_rows(text, rows, answers, obligations)` | function | 4076 | Compare each seat separately, even when a synthesis groups duplicate reports. |
++| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4129 | (no docstring) |
++| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 4136 | Use the same ledger checks on a live file and its retained Git blob. |
++| `cmd_status(args, settings) -> int` | function | 4176 | (no docstring) |
++| `run_gh(args) -> str` | function | 4267 | (no docstring) |
++| `pr_view(number) -> dict` | function | 4277 | (no docstring) |
++| `cmd_post(args, settings) -> int` | function | 4283 | (no docstring) |
++| `cmd_sanitize(args, settings) -> int` | function | 4329 | (no docstring) |
++| `main(argv, *, pending, launch) -> int` | function | 4359 | (no docstring) |
+ 
+ ## skills.milestone.process-roadmap.scripts.dispatch — `skills/milestone/process-roadmap/scripts/dispatch.py`
+ Components: milestone.preview
+@@ -2679,129 +2681,131 @@ review_tool.py: the independent review of the milestone workflow (process-phase
+ | `session_round(root, out, brief, run, argv)` | function | 1570 | Keep the thread id and cumulative counters private. A round can continue only once. |
+ | `codex_turn(root, run, argv, previous, counters)` | function | 1648 | (no docstring) |
+ | `watch(root, out, journal, *, pending, launch) -> int` | function | 1680 | (no docstring) |
+-| `panel_json(value) -> bytes` | function | 1754 | (no docstring) |
+-| `panel_digest(value) -> str` | function | 1759 | (no docstring) |
+-| `PanelRefusal` | class(Stop) | 1763 | Stable refusal reason, optionally tied to one roster seat. |
+-| `FrozenPacket` | class(NamedTuple) | 1772 | (no docstring) |
+-| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1781 | (no docstring) |
+-| `panel_answer_contract(contract) -> bytes` | function | 1797 | (no docstring) |
+-| `panel_answer_instruction(contract) -> str` | function | 1816 | (no docstring) |
+-| `ReviewedPlan` | class(NamedTuple) | 1825 | (no docstring) |
+-| `panel_subject(root, inventory, *, superseded) -> None` | function | 1830 | (no docstring) |
+-| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1867 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
+-| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1918 | (no docstring) |
+-| `RoutePin` | class(NamedTuple) | 1928 | (no docstring) |
+-| `RoutePin.driver(self) -> str` | method | 1943 | A replacement can reuse a native CLI while preserving the seat's history. |
+-| `RoutePin.effort(self, profile) -> str` | method | 1947 | (no docstring) |
+-| `RoutePin.digest(self) -> str` | method | 1952 | (no docstring) |
+-| `RoutePin.validate(self) -> None` | method | 1960 | (no docstring) |
+-| `PanelRecipient` | class(NamedTuple) | 1975 | (no docstring) |
+-| `PanelAuthorization` | class(NamedTuple) | 1986 | (no docstring) |
+-| `PanelBudget` | class(NamedTuple) | 1995 | Owner-approved upper bounds for a project round, including its reserve seats. |
+-| `PanelBudget.validate(self, grant) -> None` | method | 2005 | (no docstring) |
+-| `QualificationAuthorization` | class(NamedTuple) | 2022 | (no docstring) |
+-| `SeatAdmission` | class(NamedTuple) | 2031 | (no docstring) |
+-| `PanelSeatOutcome` | class(NamedTuple) | 2041 | (no docstring) |
+-| `PreflightResult` | class(NamedTuple) | 2047 | (no docstring) |
+-| `PanelTransport` | class(NamedTuple) | 2052 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
+-| `PanelProjection` | class(NamedTuple) | 2061 | (no docstring) |
+-| `PanelGateEvidence` | class(NamedTuple) | 2071 | (no docstring) |
+-| `PanelResponse` | class(NamedTuple) | 2079 | (no docstring) |
+-| `PanelCoordinator` | class | 2091 | Serialize one project's admissions and seat holds with a separate rollback witness. |
+-| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 2103 | (no docstring) |
+-| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 2143 | (no docstring) |
+-| `PanelCoordinator.write_witness(self, value) -> None` | method | 2146 | (no docstring) |
+-| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 2157 | (no docstring) |
+-| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 2163 | Advance only an authenticated one-commit interruption, without erasing holds. |
+-| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification, budget) -> None` | method | 2187 | Persist the approved packet and exact purpose at the trusted owner boundary. |
+-| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 2204 | (no docstring) |
+-| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 2216 | Only the coordinator's owner channel may select or readmit a pin. |
+-| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 2243 | (no docstring) |
+-| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 2260 | (no docstring) |
+-| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 2268 | (no docstring) |
+-| `panel_check(state, admission, packet, qualification) -> None` | function | 2273 | (no docstring) |
+-| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 2377 | (no docstring) |
+-| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2384 | (no docstring) |
+-| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2395 | (no docstring) |
+-| `panel_answer(packet, raw) -> bool` | function | 2402 | (no docstring) |
+-| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 2425 | (no docstring) |
+-| `reserve_panel_seat(round_, seat) -> dict` | function | 2454 | Decide under the coordinator lock, before releasing a single paid call. |
+-| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 2481 | (no docstring) |
+-| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2589 | (no docstring) |
+-| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded, minimum) …` | function | 2615 | Return a gate-bearing result only while every admitted generation is current. |
+-| `panel_api_request(projection, seat) -> bytes` | function | 2641 | Build a single-content, tool-free API request for the pinned endpoint. |
+-| `panel_api_effort_contract(pin) -> str` | function | 2658 | Bind the accepted cap contract to the exact provider controls and backend. |
+-| `panel_api_transport(pin) -> PanelTransport` | function | 2666 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
+-| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2739 | Check the CLI's actual serialized request before it can reach the provider. |
+-| `PanelWireAdmission` | class | 2783 | Forward one exact, independently approved request, including on CLI retry. |
+-| `PanelWireAdmission.close(self) -> None` | method | 2797 | (no docstring) |
+-| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2801 | (no docstring) |
+-| `panel_wire_gateway(admission, forward)` | function | 2816 | Expose the one-use validator on an ephemeral, private loopback URL. |
+-| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2871 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
+-| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2900 | Limit files and exec to the runtime and egress to a single local gateway. |
+-| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2928 | (no docstring) |
+-| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2942 | (no docstring) |
+-| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2955 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
+-| `panel_synthesis(report, clusters, *, minimum) -> dict` | function | 3051 | Validate citations and derive the summary labels and coverage from retained answers. |
+-| `current_panel_report(coordinator, round_id) -> dict` | function | 3111 | Read a finalized round from the authoritative coordinator. |
+-| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 3124 | (no docstring) |
+-| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 3131 | Derive a caller's frozen input from its brief and the current named revisions. |
+-| `panel_brief(brief, profile, pinned, verdicts)` | function | 3159 | (no docstring) |
+-| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 3170 | (no docstring) |
+-| `cmd_panel_caller(args, settings) -> int` | function | 3183 | (no docstring) |
+-| `cmd_panel_synthesis(args, settings) -> int` | function | 3197 | (no docstring) |
+-| `rounds(paths) -> list[Path]` | function | 3209 | (no docstring) |
+-| `alive(pid) -> bool` | function | 3221 | (no docstring) |
+-| `run_state(run) -> str` | function | 3229 | (no docstring) |
+-| `split_row(line) -> list[str]` | function | 3236 | The cells of a table row, with or without its outer pipes. |
+-| `ledger_rows(text) -> list[dict]` | function | 3244 | The rows of the findings table: from its Id header to the next heading or table, |
+-| `says_none(text) -> bool` | function | 3269 | (no docstring) |
+-| `declarations(answer)` | function | 3320 | Read one seat's finding IDs, raising ValueError for ambiguous numbering. |
+-| `numbered_findings(answer, headings)` | function | 3361 | Read direct numbered headings and keep them out of list recognition. |
+-| `plan_convergence(history)` | function | 3399 | Measure each seat independently. Missing evidence can establish no stop or permission. |
+-| `plan_require(ok, message)` | function | 3435 | (no docstring) |
+-| `plan_object(data)` | function | 3440 | (no docstring) |
+-| `plan_marker(data, key)` | function | 3451 | (no docstring) |
+-| `plan_grant(data, number, roadmap)` | function | 3460 | (no docstring) |
+-| `unfenced_plan_lines(text)` | function | 3497 | Yield the lines outside backtick and tilde fences, as phase_tool.unfenced_lines reads them. |
+-| `declared_obligations(text)` | function | 3515 | IDs of dvt-obligation declarations, under phase_tool.obligation_map's contract. |
+-| `plan_obligations(blobs)` | function | 3550 | Scope additions to the milestone plan's obligations or roadmap frontmatter. |
+-| `plan_git(root, *args)` | function | 3588 | (no docstring) |
+-| `selected_in_history(root, rev, pathspec)` | function | 3598 | (no docstring) |
+-| `reviewed_plan(root, brief)` | function | 3603 | The plan files as the round read them, the bytes the plan gate checks. |
+-| `plan_subject(root, out, brief, *, blobs)` | function | 3630 | Recognize the input independently of round location or a removable selection line. |
+-| `plan_run(run, reviewer, settings)` | function | 3662 | (no docstring) |
+-| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3682 | (no docstring) |
+-| `plan_ledger(root, data, answers, obligations, finished)` | function | 3707 | (no docstring) |
+-| `PlanHistory` | class | 3713 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+-| `PlanHistory.git(self, *args)` | method | 3730 | (no docstring) |
+-| `PlanHistory.ancestor(self, before, after)` | method | 3733 | (no docstring) |
+-| `PlanHistory.tree(self, rev, *paths)` | method | 3738 | (no docstring) |
+-| `PlanHistory.blobs(self, entries)` | method | 3745 | (no docstring) |
+-| `PlanHistory.draft(self, rev)` | method | 3762 | (no docstring) |
+-| `PlanHistory.check_live(self, files)` | method | 3773 | (no docstring) |
+-| `PlanHistory.rounds(self)` | method | 3784 | Track original evidence even after deletion, replacement or renumbering. |
+-| `PlanHistory.brief(self, out, files, number, prior)` | method | 3809 | (no docstring) |
+-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3832 | (no docstring) |
+-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3865 | (no docstring) |
+-| `PlanHistory.retained(self, rounds, out)` | method | 3889 | (no docstring) |
+-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3903 | (no docstring) |
+-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3919 | (no docstring) |
+-| `PlanHistory.roadmap_ruling(self)` | method | 3926 | Read the selected roadmap's ruling at the same revision as the plan set. |
+-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3938 | (no docstring) |
+-| `PlanHistory.digest(self, blobs)` | method | 3964 | (no docstring) |
+-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3975 | Return an approval diagnostic without changing the project or coordinator. |
+-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3997 | Refuse before preconditions, and again at the actual launch boundary. |
+-| `panel_plan_problem(packet, grant)` | function | 4015 | (no docstring) |
+-| `plan_rows(text, rows, answers, obligations)` | function | 4030 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4083 | (no docstring) |
+-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 4090 | Use the same ledger checks on a live file and its retained Git blob. |
+-| `cmd_status(args, settings) -> int` | function | 4130 | (no docstring) |
+-| `run_gh(args) -> str` | function | 4221 | (no docstring) |
+-| `pr_view(number) -> dict` | function | 4231 | (no docstring) |
+-| `cmd_post(args, settings) -> int` | function | 4237 | (no docstring) |
+-| `cmd_sanitize(args, settings) -> int` | function | 4283 | (no docstring) |
+-| `main(argv, *, pending, launch) -> int` | function | 4313 | (no docstring) |
++| `panel_json(value) -> bytes` | function | 1764 | (no docstring) |
++| `panel_digest(value) -> str` | function | 1769 | (no docstring) |
++| `PanelRefusal` | class(Stop) | 1773 | Stable refusal reason, optionally tied to one roster seat. |
++| `FrozenPacket` | class(NamedTuple) | 1782 | (no docstring) |
++| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1791 | (no docstring) |
++| `panel_answer_contract(contract) -> bytes` | function | 1807 | (no docstring) |
++| `panel_answer_instruction(contract) -> str` | function | 1826 | (no docstring) |
++| `ReviewedPlan` | class(NamedTuple) | 1835 | (no docstring) |
++| `panel_subject(root, inventory, *, superseded) -> None` | function | 1840 | (no docstring) |
++| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1877 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
++| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1928 | (no docstring) |
++| `RoutePin` | class(NamedTuple) | 1938 | (no docstring) |
++| `RoutePin.driver(self) -> str` | method | 1953 | A replacement can reuse a native CLI while preserving the seat's history. |
++| `RoutePin.effort(self, profile) -> str` | method | 1957 | (no docstring) |
++| `RoutePin.digest(self) -> str` | method | 1962 | (no docstring) |
++| `RoutePin.validate(self) -> None` | method | 1970 | (no docstring) |
++| `panel_harness_eligible(pin, profile) -> str` | function | 1985 | Name why a seat has no verified coding assistant, or return nothing when it has one. |
++| `panel_route(pin, profile) -> dict` | function | 2002 | Record who answers for a seat, separately from the seat's name. |
++| `PanelRecipient` | class(NamedTuple) | 2011 | (no docstring) |
++| `PanelAuthorization` | class(NamedTuple) | 2022 | (no docstring) |
++| `PanelBudget` | class(NamedTuple) | 2031 | Owner-approved upper bounds for a project round, including its reserve seats. |
++| `PanelBudget.validate(self, grant) -> None` | method | 2041 | (no docstring) |
++| `QualificationAuthorization` | class(NamedTuple) | 2058 | (no docstring) |
++| `SeatAdmission` | class(NamedTuple) | 2067 | (no docstring) |
++| `PanelSeatOutcome` | class(NamedTuple) | 2077 | (no docstring) |
++| `PreflightResult` | class(NamedTuple) | 2083 | (no docstring) |
++| `PanelTransport` | class(NamedTuple) | 2088 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
++| `PanelProjection` | class(NamedTuple) | 2097 | (no docstring) |
++| `PanelGateEvidence` | class(NamedTuple) | 2107 | (no docstring) |
++| `PanelResponse` | class(NamedTuple) | 2115 | (no docstring) |
++| `PanelCoordinator` | class | 2127 | Serialize one project's admissions and seat holds with a separate rollback witness. |
++| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 2139 | (no docstring) |
++| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 2179 | (no docstring) |
++| `PanelCoordinator.write_witness(self, value) -> None` | method | 2182 | (no docstring) |
++| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 2193 | (no docstring) |
++| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 2199 | Advance only an authenticated one-commit interruption, without erasing holds. |
++| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification, budget) -> None` | method | 2223 | Persist the approved packet and exact purpose at the trusted owner boundary. |
++| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 2240 | (no docstring) |
++| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 2252 | Only the coordinator's owner channel may select or readmit a pin. |
++| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 2279 | (no docstring) |
++| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 2296 | (no docstring) |
++| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 2304 | (no docstring) |
++| `panel_check(state, admission, packet, qualification) -> None` | function | 2309 | (no docstring) |
++| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 2419 | (no docstring) |
++| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2426 | (no docstring) |
++| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2437 | (no docstring) |
++| `panel_answer(packet, raw) -> bool` | function | 2444 | (no docstring) |
++| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 2467 | (no docstring) |
++| `reserve_panel_seat(round_, seat) -> dict` | function | 2496 | Decide under the coordinator lock, before releasing a single paid call. |
++| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 2523 | (no docstring) |
++| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2631 | (no docstring) |
++| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded, minimum) …` | function | 2657 | Return a gate-bearing result only while every admitted generation is current. |
++| `panel_api_request(projection, seat) -> bytes` | function | 2683 | Build a single-content, tool-free API request for the pinned endpoint. |
++| `panel_api_effort_contract(pin) -> str` | function | 2700 | Bind the accepted cap contract to the exact provider controls and backend. |
++| `panel_api_transport(pin) -> PanelTransport` | function | 2708 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
++| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2781 | Check the CLI's actual serialized request before it can reach the provider. |
++| `PanelWireAdmission` | class | 2825 | Forward one exact, independently approved request, including on CLI retry. |
++| `PanelWireAdmission.close(self) -> None` | method | 2839 | (no docstring) |
++| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2843 | (no docstring) |
++| `panel_wire_gateway(admission, forward)` | function | 2858 | Expose the one-use validator on an ephemeral, private loopback URL. |
++| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2913 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
++| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2943 | Limit files and exec to the runtime and egress to a single local gateway. |
++| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2971 | (no docstring) |
++| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2985 | (no docstring) |
++| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2998 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
++| `panel_synthesis(report, clusters, *, minimum) -> dict` | function | 3097 | Validate citations and derive the summary labels and coverage from retained answers. |
++| `current_panel_report(coordinator, round_id) -> dict` | function | 3157 | Read a finalized round from the authoritative coordinator. |
++| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 3170 | (no docstring) |
++| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 3177 | Derive a caller's frozen input from its brief and the current named revisions. |
++| `panel_brief(brief, profile, pinned, verdicts)` | function | 3205 | (no docstring) |
++| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 3216 | (no docstring) |
++| `cmd_panel_caller(args, settings) -> int` | function | 3229 | (no docstring) |
++| `cmd_panel_synthesis(args, settings) -> int` | function | 3243 | (no docstring) |
++| `rounds(paths) -> list[Path]` | function | 3255 | (no docstring) |
++| `alive(pid) -> bool` | function | 3267 | (no docstring) |
++| `run_state(run) -> str` | function | 3275 | (no docstring) |
++| `split_row(line) -> list[str]` | function | 3282 | The cells of a table row, with or without its outer pipes. |
++| `ledger_rows(text) -> list[dict]` | function | 3290 | The rows of the findings table: from its Id header to the next heading or table, |
++| `says_none(text) -> bool` | function | 3315 | (no docstring) |
++| `declarations(answer)` | function | 3366 | Read one seat's finding IDs, raising ValueError for ambiguous numbering. |
++| `numbered_findings(answer, headings)` | function | 3407 | Read direct numbered headings and keep them out of list recognition. |
++| `plan_convergence(history)` | function | 3445 | Measure each seat independently. Missing evidence can establish no stop or permission. |
++| `plan_require(ok, message)` | function | 3481 | (no docstring) |
++| `plan_object(data)` | function | 3486 | (no docstring) |
++| `plan_marker(data, key)` | function | 3497 | (no docstring) |
++| `plan_grant(data, number, roadmap)` | function | 3506 | (no docstring) |
++| `unfenced_plan_lines(text)` | function | 3543 | Yield the lines outside backtick and tilde fences, as phase_tool.unfenced_lines reads them. |
++| `declared_obligations(text)` | function | 3561 | IDs of dvt-obligation declarations, under phase_tool.obligation_map's contract. |
++| `plan_obligations(blobs)` | function | 3596 | Scope additions to the milestone plan's obligations or roadmap frontmatter. |
++| `plan_git(root, *args)` | function | 3634 | (no docstring) |
++| `selected_in_history(root, rev, pathspec)` | function | 3644 | (no docstring) |
++| `reviewed_plan(root, brief)` | function | 3649 | The plan files as the round read them, the bytes the plan gate checks. |
++| `plan_subject(root, out, brief, *, blobs)` | function | 3676 | Recognize the input independently of round location or a removable selection line. |
++| `plan_run(run, reviewer, settings)` | function | 3708 | (no docstring) |
++| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3728 | (no docstring) |
++| `plan_ledger(root, data, answers, obligations, finished)` | function | 3753 | (no docstring) |
++| `PlanHistory` | class | 3759 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
++| `PlanHistory.git(self, *args)` | method | 3776 | (no docstring) |
++| `PlanHistory.ancestor(self, before, after)` | method | 3779 | (no docstring) |
++| `PlanHistory.tree(self, rev, *paths)` | method | 3784 | (no docstring) |
++| `PlanHistory.blobs(self, entries)` | method | 3791 | (no docstring) |
++| `PlanHistory.draft(self, rev)` | method | 3808 | (no docstring) |
++| `PlanHistory.check_live(self, files)` | method | 3819 | (no docstring) |
++| `PlanHistory.rounds(self)` | method | 3830 | Track original evidence even after deletion, replacement or renumbering. |
++| `PlanHistory.brief(self, out, files, number, prior)` | method | 3855 | (no docstring) |
++| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3878 | (no docstring) |
++| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3911 | (no docstring) |
++| `PlanHistory.retained(self, rounds, out)` | method | 3935 | (no docstring) |
++| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3949 | (no docstring) |
++| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3965 | (no docstring) |
++| `PlanHistory.roadmap_ruling(self)` | method | 3972 | Read the selected roadmap's ruling at the same revision as the plan set. |
++| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3984 | (no docstring) |
++| `PlanHistory.digest(self, blobs)` | method | 4010 | (no docstring) |
++| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 4021 | Return an approval diagnostic without changing the project or coordinator. |
++| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4043 | Refuse before preconditions, and again at the actual launch boundary. |
++| `panel_plan_problem(packet, grant)` | function | 4061 | (no docstring) |
++| `plan_rows(text, rows, answers, obligations)` | function | 4076 | Compare each seat separately, even when a synthesis groups duplicate reports. |
++| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4129 | (no docstring) |
++| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 4136 | Use the same ledger checks on a live file and its retained Git blob. |
++| `cmd_status(args, settings) -> int` | function | 4176 | (no docstring) |
++| `run_gh(args) -> str` | function | 4267 | (no docstring) |
++| `pr_view(number) -> dict` | function | 4277 | (no docstring) |
++| `cmd_post(args, settings) -> int` | function | 4283 | (no docstring) |
++| `cmd_sanitize(args, settings) -> int` | function | 4329 | (no docstring) |
++| `main(argv, *, pending, launch) -> int` | function | 4359 | (no docstring) |
+ 
+ ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
+ Components: phase.test_selection
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 2fc72f14..20ebfddf 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"4170dc58c0bced29052a0e6070bcd626a3f474e5387709fa6a519d2c786ac1d7"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"2127966bafad5c3ffe101d5b5f9943e93d9540d3ebbefe49f6da245724a3cb17"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"76825c9dbfede239e6702da3b1d2086724a992260e1e10aa3bd3ee6f551490eb"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"32725ee6db978abfbf61a0af8ba152c804ce3ae748889cd3ae6795276fee071b"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"c08929ccb3dcfc8deef60ccaf55352722fc3ccab2697d89975dbafc1925e8cc2"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"a789b038014d40eda96f0956913004fe4f9ee26da398fd833eee4b39eaf83c53"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"e27cad22aac89fe81bfc8216c4230e3c78dc2cf9806e99505af1c42efe81f6af"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"31a4581fe906c9d3b2381fc03ae7ce58330efe686fa291ca9394cdd55fbb8caa"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9a98c45cc34f0c3e126889ef8c1afdf7c3af935e8a950af410c06bebee42df90"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"85f5f4ce96ed7838d6dbfc2155907569bd96b5af818747b335748bf1a31c457e"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"7279bfa016cd668f10db8cf8d2e6bab9e37b2061a7a81ab479ac1f1673f0ba9c","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"4170dc58c0bced29052a0e6070bcd626a3f474e5387709fa6a519d2c786ac1d7"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"2127966bafad5c3ffe101d5b5f9943e93d9540d3ebbefe49f6da245724a3cb17"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"76825c9dbfede239e6702da3b1d2086724a992260e1e10aa3bd3ee6f551490eb"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"32725ee6db978abfbf61a0af8ba152c804ce3ae748889cd3ae6795276fee071b"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"c08929ccb3dcfc8deef60ccaf55352722fc3ccab2697d89975dbafc1925e8cc2"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"a789b038014d40eda96f0956913004fe4f9ee26da398fd833eee4b39eaf83c53"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"e27cad22aac89fe81bfc8216c4230e3c78dc2cf9806e99505af1c42efe81f6af"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"31a4581fe906c9d3b2381fc03ae7ce58330efe686fa291ca9394cdd55fbb8caa"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9a98c45cc34f0c3e126889ef8c1afdf7c3af935e8a950af410c06bebee42df90"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"85f5f4ce96ed7838d6dbfc2155907569bd96b5af818747b335748bf1a31c457e"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"cd46f34fac5e4ed27d9a564587d21775741db77ff5a2555f61286d45e3d336dd"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"c21e629875d9bfc78813be358a7d988b4758d7219786ce6dfd450b67210527d3","version":1}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 9adef798..c47db693 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -144436,7 +144436,7 @@
+         "stdout": ""
+       }
+     },
+-    "9e4f5a61002b03549b4c67bd60d82bdb70d640615861df2041942103613b9f94": {
++    "baaf5a09cc3e8ba768449946ce2849f546cf3a51e35538f76b62ae577c3279c3": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144453,7 +144453,7 @@
+         "stdout": ""
+       }
+     },
+-    "a7464c5a9cc2dd0e51537617ee722c89aafca4de657f68f23a017d9c917fea9c": {
++    "ca764e3543c280df21847b2d7d9829e71f5b047c74695c592539f7ffceb305c5": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144470,7 +144470,7 @@
+         "stdout": ""
+       }
+     },
+-    "0112085de1c5ffd15eabba26285eeaa230724ff694c61a1bb2a73797090baae5": {
++    "4aa3346ed6f9a4f15a9172644932585e57e8c4bb636b913dfd712e0bfd87b2ee": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144487,7 +144487,7 @@
+         "stdout": ""
+       }
+     },
+-    "8c4f14e4e775ca96ac96bd9d97dbf9cf8f15f1c5b698f6909c2181e537bf97b1": {
++    "3128eb03b39102f3daa875706b4d8fb04f2c30d29f76a5a2764c05b51b3dbe2b": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144504,7 +144504,7 @@
+         "stdout": ""
+       }
+     },
+-    "69c882d3d2b23742b63b21bebe11fa86a5439eb41cdbd6798a94c6c1d3984963": {
++    "04478ab15790a3b35339559f2cf2e846c6c883fbd95ffa99f52d41f846a7a99f": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144521,7 +144521,7 @@
+         "stdout": ""
+       }
+     },
+-    "ea94b8f4772121ca13b2bc43ddf752f405c8ff64e725751f32898c6c806fe27c": {
++    "36cc584dd27595642b656fe94e3b9f4e95b87977449a9cdbfc8f3a69df4fd971": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144538,7 +144538,7 @@
+         "stdout": ""
+       }
+     },
+-    "a702eea34852d7e751caf305d48e402592aa328ab2ff55207a44424d7596efa0": {
++    "6f22540acb3bb49c09c40542a422c2abe224adf92fd7bd11c9efd89d8ed345f7": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144555,7 +144555,7 @@
+         "stdout": ""
+       }
+     },
+-    "17331114c626ffe139e6dbfcb23333c378302977a1187c1e4a7219cb4777e0f6": {
++    "d10c7fad67bc1b12d1204ebba5b043cabb426302d5eb254fc424d7610890fbb3": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144572,24 +144572,7 @@
+         "stdout": ""
+       }
+     },
+-    "75303cd66fdb05155189599537bd7191ae091f08a3892c226734bedbadcf61d2": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "#290 shipped at base line 214. The skip is kept and now also leaves the decision manifest out of both packages. Replay both package builds.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+-    "d368112d382d111c4c8fb883969d23b7a692bae12f78ae677fa8c972dc74dd56": {
++    "c10e3fd3aaa97519c14cebd01a3ab90f9529225d2690ba716ec97e9797e2cf38": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144606,7 +144589,7 @@
+         "stdout": ""
+       }
+     },
+-    "f6cbbe792e04f5053139a79cbd947ecb879cdc0076847de6df7525b03b09df69": {
++    "89e51f9c6d4ff4a8844f679536e920750f59dc87b2c9f1e80b1c561b903e2f11": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144614,7 +144597,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "#290 claude_scope_output at base line 346. A source-only export no longer returns an unchecked reader. It renders the table from the manifest or refuses. Replay both package builds.",
++      "disposition": "#290 claude_scope_output at base lines 349-352. Reading the models moved to decision_models. Replay both package builds.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -144623,7 +144606,7 @@
+         "stdout": ""
+       }
+     },
+-    "2b8f7bc147593e1848f4e0ef4c603b506677321c9e15fc8b513a5f3fd533d498": {
++    "7b3e4effcec21499d7409c3efa7c28748e1b66c3304b8af73ad00b0fad9b5c65": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144631,7 +144614,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "#290 claude_scope_output at base lines 349-352. Reading the models moved to decision_models. Replay both package builds.",
++      "disposition": "#290 claude_scope_output at base line 351. The refusal of an irregular model moved to decision_models. Replay both package builds.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -144640,7 +144623,7 @@
+         "stdout": ""
+       }
+     },
+-    "b2ce01f1c6d24e4d3c58965d17d6f7ebd6453372f9532f913be4773f6c1dcbe6": {
++    "ce2f1675236e74d9132d1c15ee2ac7c7c4e225768c1d78f4a74bca4e45259ae6": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144648,7 +144631,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "#290 claude_scope_output at base lines 349-352. Reading the models moved to decision_models. Replay both package builds.",
++      "disposition": "#290 claude_scope_output at base line 363. The early return on a matching stamp moved to manifest_problem. A valid manifest still needs no GND. Replay both package builds.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -144657,7 +144640,7 @@
+         "stdout": ""
+       }
+     },
+-    "41e50fac7cbbbfabbd850dc5ece6b08c45784c5ff51a0dc2a8e8f96e5b263530": {
++    "44946a9a96ee34a4aa4faaa80bb874cfeb5c0531b4c4e1597e2ddebc3abf18be": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144665,7 +144648,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "#290 claude_scope_output at base line 351. The refusal of an irregular model moved to decision_models. Replay both package builds.",
++      "disposition": "#292 main at base lines 1469-1470. The check branch is unchanged and now follows the new probe branch. Replay both package builds.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -144674,7 +144657,7 @@
+         "stdout": ""
+       }
+     },
+-    "baa29bd18166ec59a13b225b8abe1cdd336c6d5548ddf9ad5ab5c1d0b62866ed": {
++    "b33885d0c87d1c8becfb6ba54dfed01c1aac1e65fd836d138d104d9802061cf5": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144682,7 +144665,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "#290 claude_scope_output at base line 351. The refusal of an irregular model moved to decision_models. Replay both package builds.",
++      "disposition": "#292 main at base lines 1472-1473. The hook branch is unchanged and now follows the new probe branch. Replay both package builds.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -144691,7 +144674,7 @@
+         "stdout": ""
+       }
+     },
+-    "057d084ecc22d5192e40ac31dc03204b59ff2d16c42c21acaadfebb65a0c6d8b": {
++    "0be20cfad0b84e072e08e99a3d4936611115616f531ed16752f0f8603bf451b8": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144699,7 +144682,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "#290 claude_scope_output at base line 363. The early return on a matching stamp moved to manifest_problem. A valid manifest still needs no GND. Replay both package builds.",
++      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -144708,7 +144691,7 @@
+         "stdout": ""
+       }
+     },
+-    "b3df1029b5ece822ab422cd27f3c82b64783953fae348230216f91f4797ef817": {
++    "bededcddc29905020e93315b649b87c9f86806c9df24384c2c884f07bbdb057d": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144716,7 +144699,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "#290 claude_scope_output at base line 363. The early return on a matching stamp moved to manifest_problem. A valid manifest still needs no GND. Replay both package builds.",
++      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -144725,7 +144708,7 @@
+         "stdout": ""
+       }
+     },
+-    "f042d624b1ef85139b41b33a49909c821f0b290442db9432d0a15f1866f462b6": {
++    "40050f4457749132f98d0ab55585e33508cb7751e2d89f018334fb55c987b9d3": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144733,7 +144716,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "#292 main at base lines 1469-1470. The check branch is unchanged and now follows the new probe branch. Replay both package builds.",
++      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -144742,7 +144725,7 @@
+         "stdout": ""
+       }
+     },
+-    "e93955cdfd66b0789c68333e4680d28fcf39116c000a1c1997a650e29af44e55": {
++    "43e114cb5589214331dc4208ff0e7c2e7230f25cda4fff09904fe7041ff5bc16": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -144750,7 +144733,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "#292 main at base lines 1472-1473. The hook branch is unchanged and now follows the new probe branch. Replay both package builds.",
++      "disposition": "#277 panel_cli_recipe at base line 2875. The refusal of a route that is not a CLI moved to panel_harness_eligible, which runs first and names raw_chat_route. Replay both package builds.",
+       "head": {
+         "argv": [
+           "--check"
+diff --git a/.planning/milestones/reliable-delivery/notes/phase-4-model/model.orm.yaml b/.planning/milestones/reliable-delivery/notes/phase-4-model/model.orm.yaml
+new file mode 100644
+index 00000000..9ab4e9ec
+--- /dev/null
++++ b/.planning/milestones/reliable-delivery/notes/phase-4-model/model.orm.yaml
+@@ -0,0 +1,156 @@
++{
++  "version": 2,
++  "source": {
++    "kind": "codebase"
++  },
++  "object_types": [
++    {
++      "id": "signal",
++      "name": "Signal",
++      "kind": "value",
++      "primitive": "String"
++    },
++    {
++      "id": "reading",
++      "name": "Reading",
++      "kind": "value",
++      "primitive": "String"
++    },
++    {
++      "id": "decision",
++      "name": "Decision",
++      "kind": "value",
++      "primitive": "String"
++    }
++  ],
++  "fact_types": [
++    {
++      "id": "observed",
++      "reading": "{Signal} has {Reading}",
++      "roles": [
++        {
++          "object_type": "signal",
++          "role_name": "signal"
++        },
++        {
++          "object_type": "reading",
++          "role_name": "reading"
++        }
++      ],
++      "constraints": []
++    },
++    {
++      "id": "allowed",
++      "reading": "{Decision} is allowed",
++      "roles": [
++        {
++          "object_type": "decision",
++          "role_name": "decision"
++        }
++      ],
++      "constraints": []
++    }
++  ],
++  "constraints": [],
++  "operations": [
++    {
++      "id": "panel_harness_eligible",
++      "reading": "{Decision} is allowed",
++      "parameters": [
++        {
++          "name": "decision",
++          "object_type": "decision"
++        }
++      ],
++      "preconditions": [
++        {
++          "id": "assistant",
++          "require": [
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "harness",
++                "reading": "coding_assistant"
++              }
++            }
++          ],
++          "modality": "alethic",
++          "source": "user-supplied",
++          "status": "confirmed",
++          "provenance": {
++            "added_at_step": "7d"
++          }
++        },
++        {
++          "id": "model",
++          "require": [
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "model",
++                "reading": "served"
++              }
++            }
++          ],
++          "modality": "alethic",
++          "source": "user-supplied",
++          "status": "confirmed",
++          "provenance": {
++            "added_at_step": "7d"
++          }
++        },
++        {
++          "id": "evidence",
++          "require": [
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "version",
++                "reading": "recorded"
++              }
++            },
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "isolation",
++                "reading": "read_only"
++              }
++            },
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "effort",
++                "reading": "capped"
++              }
++            }
++          ],
++          "modality": "alethic",
++          "source": "user-supplied",
++          "status": "confirmed",
++          "provenance": {
++            "added_at_step": "7d"
++          }
++        }
++      ],
++      "effects": [
++        {
++          "assert": {
++            "fact_type": "allowed",
++            "bind": {
++              "decision": "$decision"
++            }
++          }
++        }
++      ],
++      "frame": {
++        "modality": "alethic"
++      },
++      "dynamic_rules": [],
++      "source": "user-supplied",
++      "status": "confirmed",
++      "provenance": {
++        "added_at_step": "7d"
++      }
++    }
++  ]
++}
+diff --git a/.planning/milestones/reliable-delivery/notes/reach-start-phase-4.json b/.planning/milestones/reliable-delivery/notes/reach-start-phase-4.json
+new file mode 100644
+index 00000000..1a96b348
+--- /dev/null
++++ b/.planning/milestones/reliable-delivery/notes/reach-start-phase-4.json
+@@ -0,0 +1 @@
++{"base": "52127c179dc3317c877bbe6fbf6c98af11ccfc04", "start": "3a207d3c48894a98929f53eae064ab38b28e0185", "target": "origin/main", "target_sha": "52127c179dc3317c877bbe6fbf6c98af11ccfc04", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/reliable-delivery/notes/study-decisions.md b/.planning/milestones/reliable-delivery/notes/study-decisions.md
+new file mode 100644
+index 00000000..a20885f7
+--- /dev/null
++++ b/.planning/milestones/reliable-delivery/notes/study-decisions.md
+@@ -0,0 +1,34 @@
++# Study decisions for the owner
++
++Prepared in phase 4, 2026-12-23. This report starts no study. The driver recommends and the owner rules at close.
++An unanswered row blocks close.
++
++| Study | Recommended ruling | Owner of the decision | Next authorization condition |
++|---|---|---|---|
++| [#288](https://github.com/vasiloglou/dev-tools/issues/288) overlap trial | Hold | the maintainer | A recorded wait with two approved plans, then an approved trial plan with its findings settled |
++| [#209](https://github.com/vasiloglou/dev-tools/issues/209) timing pilot | Keep paused | the maintainer | A ruling on the amendment, frozen inputs, a revised spec and a renewed budget |
++| [#221](https://github.com/vasiloglou/dev-tools/issues/221) CLI study | Hold | the maintainer | An explicit instruction to start |
++
++## Evidence
++
++The ticket digests are SHA-256 of each issue body as GitHub returned it on 2026-12-23.
++
++| Study | Evidence | Gap |
++|---|---|---|
++| #288 | Ticket body `8dcc59a1702f3effbc9a2ac1e3f6abd87d1c49e534f1cf9c2c1d2b206b35891e`. The [milestone plan](reliable-delivery-plan.md) reports eight handoffs with one successor plan each, approved after close. It also reports seven open plan findings. | Commit `aa1d0bb1` and the review it holds are not in this clone, on origin or on beast-3. The handoff count could not be rechecked. No measured wait with two approved plans exists. |
++| #209 | Ticket body `5e9eeb55a5cbf6fa38b6720653677fba673f7c3eb92767e186a6c6078e1a5ef5`. The [latest update](https://github.com/vasiloglou/dev-tools/issues/209#issuecomment-7862190698) says phase 1 is complete, phase 2 is paused, no pair completed and the 25% saving is unproven. | Amendment `d0441bf6` and its verdict are not in this clone, on origin or on beast-3. |
++| #221 | Ticket body `6e3824bbe33898f7ffa5380586a1da0624e37c6f19825e293e6b1247f41e8a32`. It records an approved scope and an instruction to wait. | No setup, build or trial has run, so there are no observations. |
++
++## Budget if the owner selects a study
++
++| Study | Proposed limit |
++|---|---|
++| #288 | None proposed. First measure one real wait from existing traces, with no paid call. |
++| #209 | None proposed. Round 1 already counts against its cap of three rounds. |
++| #221 | The approved cap stands: two engineering days on beast-3 and no paid prompts. |
++
++## Why hold
++
++- **#288:** no evidence shows a wait that overlap would remove. Preparing the successor plan earlier may be enough.
++- **#209:** the pilot has zero complete pairs. This milestone measured no comparison that would change that.
++- **#221:** nobody has given the start instruction. Phases 1 to 4 do not depend on it.
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 4334aafe..48810346 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -1280,6 +1280,7 @@ Counts: 1 finding, 1 blocking, 0 hardening,
+       <p>A helper script, <code>review_tool.py</code>, ships with the skills. It writes the brief: the question without the author's answer, each file to read with its fingerprint, and a rule against opening credential files. For a phase's diff or a pull request the brief also tells the reviewer to look for code that fits its tests and not the general case (a regular expression over text a parser already reads, a branch on one literal name) and to show each case with an input the tests lack. It then starts the reviewer in the other tool (Codex, read-only, when Claude Code does the work; Claude Code in plan mode when Codex does) in the background, and keeps its answer word for word. When Codex drives, the helper passes the brief to Claude Code as a positional prompt after <code>--</code>.</p>
+       <p>A project can select Kimi for a native phase or close review through its protected review settings. Each round binds the completed command, observed model and high effort to the brief and answer. The attestation names the final reviewer. For a clean milestone phase, use <code>brief --compact-kimi-phase</code> and name the phase spec with <code>--file</code>. Kimi receives the question, claims, full diff, named specs and a verified inventory of paths and hashes. Close reviews carry the complete close inputs.</p>
+       <p>Projects that require <code>review-panel</code> prepare a single pinned input. Full reviews use the current different-harness answer from the coordinator. Light reviews report the panel's advisory findings. Activation requires all seven routes to qualify under their read-only controls and high effort ceiling. Projects select panel mode through their review tool settings.</p>
++      <p>Each seat needs a coding assistant with a recorded version, read-only isolation and capped effort. Codex, Claude, Kimi and Antigravity use their own CLIs. GLM, Qwen and DeepSeek default to a direct chat API, so a project panel refuses them with <code>raw_chat_route</code> before anything launches. To keep such a seat, qualify a replacement CLI pin for it in both profiles, have the owner accept it and activate the panel again. The report names the seat, the assistant and the model that answered. Single reviews through those APIs still work.</p>
+       <p>Set <code>panel_minimum</code> to require 3 to 7 distinct valid reviews. The default is 3. With an explicit owner budget, the coordinator can hold reviewers in reserve and use them for failed seats before sealing the round. It keeps every valid opinion, including objections. The independent reviewer must still answer.</p>
+       <p>Each finding goes in a ledger: reproduced or not, its class, what was done, and the commit that holds the repair. <strong>A repaired file counts as unreviewed until a later round reads its new bytes</strong>, and the helper's <code>status</code> says which files those are. For a pull request (ask for one with <code>review-pr</code>) it reviews the diff at the PR's head, and posts the result as a comment only when you approve.</p>
+       <p><strong>When to stop a PR review.</strong> A reproduced blocker requires a repair and a review of the changed behavior. Approval with no outstanding blocker ends the round. Each brief records the PR head, recorded base, target branch name and live branch tip in a separate <code>--file</code> snapshot. Reuse approval only if all four values still match, unless you explicitly request a fresh review or someone reproduces a regression.</p>
+diff --git a/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md b/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
+index 12e15d45..563b85ae 100644
+--- a/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
++++ b/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
+@@ -24,6 +24,38 @@ Required mode checks coordinator evidence and refuses legacy launch, status
+ and posting. Activation requires live qualification and verification in both
+ profiles.
+ 
++### Which assistant answers for a seat
++
++A seat takes part in a project panel only through a coding assistant whose
++version, read-only isolation and effort are recorded. A direct chat request
++does not qualify.
++
++| Seat | Default route | Project panel |
++|---|---|---|
++| `codex`, `claude`, `kimi`, `agy` | its own CLI | allowed once qualified |
++| `glm`, `qwen`, `deepseek` | direct chat API | refused, `raw_chat_route` |
++
++These results are the same in Light and Full. They come from offline tests and
++qualify no live seat. One refused seat stops the round before any launch. Every
++seat's outcome is reported and none counts toward the quorum. A model outside
++the assistant's families gives `model_incompatible`. A missing version,
++digest or effort limit gives `route_evidence_missing`.
++
++To keep a refused seat, pin one of the CLIs for it and qualify that pin in
++both profiles. Then have the owner accept it and activate the panel again.
++Each seat needs a different model.
++
++```python
++pin = old._replace(transport="cli", cli_driver="codex", backend=None,
++                   endpoint=PANEL_ENDPOINTS["codex"], model=approved_model,
++                   client_version=installed_version)
++```
++
++Set the adapter, launcher and policy digests for the new CLI too. The round's
++`routes` and the synthesis then show the seat, the harness and the model
++that answered. Single reviews with `run --reviewer glm`, `qwen` or `deepseek`
++keep their API route.
++
+ Set `panel_minimum` to require 3 to 7 distinct valid reviewers (default 3).
+ For a higher minimum or reserve seats, the trusted runner supplies the budget
+ when the owner authorizes the exact project grant. This example holds one of
+diff --git a/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py b/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
+index c61152a3..ef4eb845 100755
+--- a/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
++++ b/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
+@@ -1749,6 +1749,16 @@ PANEL_ENDPOINTS = {
+     "kimi": "https://api.kimi.com", "agy": "https://antigravity.google",
+     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
+ }
++# Model families each coding assistant's own provider serves. An unknown family is refused.
++PANEL_FAMILIES = {"codex": r"(?:gpt|codex)-", "claude": r"claude-", "kimi": r"(?:kimi-|k[0-9])", "agy": r"gemini-"}
++# Generated from the panel_harness_eligible model. Groups are checked in this order.
++PANEL_HARNESS_RULE = {
++    "assistant": {"harness": "coding_assistant"},
++    "model": {"model": "served"},
++    "evidence": {"version": "recorded", "isolation": "read_only", "effort": "capped"},
++}
++PANEL_HARNESS_REFUSALS = {"assistant": "raw_chat_route", "model": "model_incompatible",
++                          "evidence": "route_evidence_missing"}
+ 
+ 
+ def panel_json(value) -> bytes:
+@@ -1972,6 +1982,32 @@ class RoutePin(NamedTuple):
+             raise PanelRefusal("route_unqualified", self.seat)
+ 
+ 
++def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
++    """Name why a seat has no verified coding assistant, or return nothing when it has one."""
++    driver = pin.driver()
++    digests = (pin.adapter_digest, pin.launcher_digest, pin.policy_digest)
++    facts = {
++        "harness": "coding_assistant" if pin.transport == "cli" and driver in PANEL_CLI_DRIVERS else "chat_api",
++        "model": "served" if re.match(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
++        "version": "recorded" if re.search(r"[0-9]+\.[0-9]+", pin.client_version) else "missing",
++        "isolation": "read_only" if all(re.fullmatch(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
++        "effort": "capped" if pin.effort(profile) in ("medium", "high") else "uncapped",
++    }
++    for group, required in PANEL_HARNESS_RULE.items():
++        if any(facts[fact] != value for fact, value in required.items()):
++            return PANEL_HARNESS_REFUSALS[group]
++    return ""
++
++
++def panel_route(pin: RoutePin, profile: str) -> dict:
++    """Record who answers for a seat, separately from the seat's name."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        return {"seat": pin.seat, "model": pin.model, "refusal": refusal}
++    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile), "harness": pin.driver(),
++            "harness_version": pin.client_version, "billing": pin.credential_mode}
++
++
+ class PanelRecipient(NamedTuple):
+     seat: str
+     pin_digest: str
+@@ -2273,6 +2309,10 @@ def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipi
+ def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
+                 qualification: QualificationAuthorization | None = None) -> None:
+     grant, recipient, pin = admission.grant, admission.recipient, admission.pin
++    refusal = (panel_harness_eligible(pin, grant.profile)
++               if grant.purpose in ("project_panel", "single_reviewer_exception") else "")
++    if refusal:
++        raise PanelRefusal(refusal, recipient.seat)
+     seat = state["seats"][recipient.seat]
+     if (seat["generation"] != recipient.seat_generation
+             or seat["hold"] != admission.incident or (seat["hold"] and grant.purpose != "qualification")):
+@@ -2338,6 +2378,8 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
+                   "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
+                   "inventory": json.loads(packet.inventory),
+                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
++                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile)
++                             for seat in seats if settings["pins"].get(seat)},
+                   "eligibility": "pending", "qualification": {}}
+         if budget:
+             round_.update(budget=budget, deadline=time.time() + budget["total_seconds"])
+@@ -2870,9 +2912,10 @@ def panel_wire_gateway(admission: PanelWireAdmission,
+ 
+ def panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[str], dict]:
+     """Describe the isolated CLI launch, without inheriting configuration or granting egress."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        raise PanelRefusal(refusal, pin.seat)
+     pin.validate()
+-    if pin.transport != "cli":
+-        raise PanelRefusal("route_unqualified", pin.seat)
+     effort = pin.effort(profile)
+     driver = pin.driver()
+     if driver == "codex":
+@@ -3037,6 +3080,9 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
+ 
+ 
+ PANEL_ACTIONS = {
++    "raw_chat_route": "Accept a replacement pin that runs a coding assistant for this seat.",
++    "model_incompatible": "Pin a model that the seat's coding assistant serves.",
++    "route_evidence_missing": "Record the assistant's version, its isolation digests and capped effort.",
+     "incompatible_startup": "Check the pinned client version and launch options.",
+     "authentication_failed": "Restore the approved credential before another launch.",
+     "route_unavailable": "Check the approved route and credential.",
+@@ -3104,8 +3150,8 @@ def panel_synthesis(report: dict, clusters: list[dict], *, minimum: int = 3) ->
+             "minimum": minimum, "quorum_met": quorum,
+             "verdicts": {s: a["verdict"] for s, a in attempts.items() if "verdict" in a},
+             "actions": {s: PANEL_ACTIONS[a["reason"]] for s, a in attempts.items() if a.get("reason") in PANEL_ACTIONS},
+-            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes, "findings": findings,
+-            "coverage": "sufficient" if quorum else "insufficient"}
++            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes,
++            "routes": report.get("routes", {}), "findings": findings, "coverage": "sufficient" if quorum else "insufficient"}
+ 
+ 
+ def current_panel_report(coordinator: PanelCoordinator, round_id: str) -> dict:
+diff --git a/plugins/dvtm/skills/process-phase/references/review-tool.md b/plugins/dvtm/skills/process-phase/references/review-tool.md
+index 12e15d45..563b85ae 100644
+--- a/plugins/dvtm/skills/process-phase/references/review-tool.md
++++ b/plugins/dvtm/skills/process-phase/references/review-tool.md
+@@ -24,6 +24,38 @@ Required mode checks coordinator evidence and refuses legacy launch, status
+ and posting. Activation requires live qualification and verification in both
+ profiles.
+ 
++### Which assistant answers for a seat
++
++A seat takes part in a project panel only through a coding assistant whose
++version, read-only isolation and effort are recorded. A direct chat request
++does not qualify.
++
++| Seat | Default route | Project panel |
++|---|---|---|
++| `codex`, `claude`, `kimi`, `agy` | its own CLI | allowed once qualified |
++| `glm`, `qwen`, `deepseek` | direct chat API | refused, `raw_chat_route` |
++
++These results are the same in Light and Full. They come from offline tests and
++qualify no live seat. One refused seat stops the round before any launch. Every
++seat's outcome is reported and none counts toward the quorum. A model outside
++the assistant's families gives `model_incompatible`. A missing version,
++digest or effort limit gives `route_evidence_missing`.
++
++To keep a refused seat, pin one of the CLIs for it and qualify that pin in
++both profiles. Then have the owner accept it and activate the panel again.
++Each seat needs a different model.
++
++```python
++pin = old._replace(transport="cli", cli_driver="codex", backend=None,
++                   endpoint=PANEL_ENDPOINTS["codex"], model=approved_model,
++                   client_version=installed_version)
++```
++
++Set the adapter, launcher and policy digests for the new CLI too. The round's
++`routes` and the synthesis then show the seat, the harness and the model
++that answered. Single reviews with `run --reviewer glm`, `qwen` or `deepseek`
++keep their API route.
++
+ Set `panel_minimum` to require 3 to 7 distinct valid reviewers (default 3).
+ For a higher minimum or reserve seats, the trusted runner supplies the budget
+ when the owner authorizes the exact project grant. This example holds one of
+diff --git a/plugins/dvtm/skills/process-phase/scripts/review_tool.py b/plugins/dvtm/skills/process-phase/scripts/review_tool.py
+index c61152a3..ef4eb845 100755
+--- a/plugins/dvtm/skills/process-phase/scripts/review_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/review_tool.py
+@@ -1749,6 +1749,16 @@ PANEL_ENDPOINTS = {
+     "kimi": "https://api.kimi.com", "agy": "https://antigravity.google",
+     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
+ }
++# Model families each coding assistant's own provider serves. An unknown family is refused.
++PANEL_FAMILIES = {"codex": r"(?:gpt|codex)-", "claude": r"claude-", "kimi": r"(?:kimi-|k[0-9])", "agy": r"gemini-"}
++# Generated from the panel_harness_eligible model. Groups are checked in this order.
++PANEL_HARNESS_RULE = {
++    "assistant": {"harness": "coding_assistant"},
++    "model": {"model": "served"},
++    "evidence": {"version": "recorded", "isolation": "read_only", "effort": "capped"},
++}
++PANEL_HARNESS_REFUSALS = {"assistant": "raw_chat_route", "model": "model_incompatible",
++                          "evidence": "route_evidence_missing"}
+ 
+ 
+ def panel_json(value) -> bytes:
+@@ -1972,6 +1982,32 @@ class RoutePin(NamedTuple):
+             raise PanelRefusal("route_unqualified", self.seat)
+ 
+ 
++def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
++    """Name why a seat has no verified coding assistant, or return nothing when it has one."""
++    driver = pin.driver()
++    digests = (pin.adapter_digest, pin.launcher_digest, pin.policy_digest)
++    facts = {
++        "harness": "coding_assistant" if pin.transport == "cli" and driver in PANEL_CLI_DRIVERS else "chat_api",
++        "model": "served" if re.match(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
++        "version": "recorded" if re.search(r"[0-9]+\.[0-9]+", pin.client_version) else "missing",
++        "isolation": "read_only" if all(re.fullmatch(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
++        "effort": "capped" if pin.effort(profile) in ("medium", "high") else "uncapped",
++    }
++    for group, required in PANEL_HARNESS_RULE.items():
++        if any(facts[fact] != value for fact, value in required.items()):
++            return PANEL_HARNESS_REFUSALS[group]
++    return ""
++
++
++def panel_route(pin: RoutePin, profile: str) -> dict:
++    """Record who answers for a seat, separately from the seat's name."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        return {"seat": pin.seat, "model": pin.model, "refusal": refusal}
++    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile), "harness": pin.driver(),
++            "harness_version": pin.client_version, "billing": pin.credential_mode}
++
++
+ class PanelRecipient(NamedTuple):
+     seat: str
+     pin_digest: str
+@@ -2273,6 +2309,10 @@ def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipi
+ def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
+                 qualification: QualificationAuthorization | None = None) -> None:
+     grant, recipient, pin = admission.grant, admission.recipient, admission.pin
++    refusal = (panel_harness_eligible(pin, grant.profile)
++               if grant.purpose in ("project_panel", "single_reviewer_exception") else "")
++    if refusal:
++        raise PanelRefusal(refusal, recipient.seat)
+     seat = state["seats"][recipient.seat]
+     if (seat["generation"] != recipient.seat_generation
+             or seat["hold"] != admission.incident or (seat["hold"] and grant.purpose != "qualification")):
+@@ -2338,6 +2378,8 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
+                   "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
+                   "inventory": json.loads(packet.inventory),
+                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
++                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile)
++                             for seat in seats if settings["pins"].get(seat)},
+                   "eligibility": "pending", "qualification": {}}
+         if budget:
+             round_.update(budget=budget, deadline=time.time() + budget["total_seconds"])
+@@ -2870,9 +2912,10 @@ def panel_wire_gateway(admission: PanelWireAdmission,
+ 
+ def panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[str], dict]:
+     """Describe the isolated CLI launch, without inheriting configuration or granting egress."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        raise PanelRefusal(refusal, pin.seat)
+     pin.validate()
+-    if pin.transport != "cli":
+-        raise PanelRefusal("route_unqualified", pin.seat)
+     effort = pin.effort(profile)
+     driver = pin.driver()
+     if driver == "codex":
+@@ -3037,6 +3080,9 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
+ 
+ 
+ PANEL_ACTIONS = {
++    "raw_chat_route": "Accept a replacement pin that runs a coding assistant for this seat.",
++    "model_incompatible": "Pin a model that the seat's coding assistant serves.",
++    "route_evidence_missing": "Record the assistant's version, its isolation digests and capped effort.",
+     "incompatible_startup": "Check the pinned client version and launch options.",
+     "authentication_failed": "Restore the approved credential before another launch.",
+     "route_unavailable": "Check the approved route and credential.",
+@@ -3104,8 +3150,8 @@ def panel_synthesis(report: dict, clusters: list[dict], *, minimum: int = 3) ->
+             "minimum": minimum, "quorum_met": quorum,
+             "verdicts": {s: a["verdict"] for s, a in attempts.items() if "verdict" in a},
+             "actions": {s: PANEL_ACTIONS[a["reason"]] for s, a in attempts.items() if a.get("reason") in PANEL_ACTIONS},
+-            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes, "findings": findings,
+-            "coverage": "sufficient" if quorum else "insufficient"}
++            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes,
++            "routes": report.get("routes", {}), "findings": findings, "coverage": "sufficient" if quorum else "insufficient"}
+ 
+ 
+ def current_panel_report(coordinator: PanelCoordinator, round_id: str) -> dict:
+diff --git a/plugins/dvtm/skills/review-panel/SKILL.md b/plugins/dvtm/skills/review-panel/SKILL.md
+index c5596bfc..c7a22768 100644
+--- a/plugins/dvtm/skills/review-panel/SKILL.md
++++ b/plugins/dvtm/skills/review-panel/SKILL.md
+@@ -7,7 +7,7 @@ description: Review one pinned diff or named artifact with a seven-seat read-onl
+ 
+ # Review Panel
+ 
+-Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Antigravity CLI and DeepSeek. Every seat receives the same frozen authorized packet under the route's read-only controls and stays at high effort or lower.
++Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Antigravity CLI and DeepSeek. Each seat needs a coding assistant with a recorded version, read-only isolation and capped effort. GLM, Qwen and DeepSeek default to a direct chat API, so a project panel refuses them until the owner accepts a replacement CLI pin. See [which assistant answers](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md#which-assistant-answers-for-a-seat). Every seat receives the same frozen authorized packet under the route's read-only controls and stays at high effort or lower.
+ 
+ The Antigravity seat is `agy` with route identity `https://antigravity.google`.
+ Both profiles pin `gemini-4-neon-high` and request high effort. Qualify this pin
+diff --git a/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md b/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
+index 12e15d45..563b85ae 100644
+--- a/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
++++ b/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
+@@ -24,6 +24,38 @@ Required mode checks coordinator evidence and refuses legacy launch, status
+ and posting. Activation requires live qualification and verification in both
+ profiles.
+ 
++### Which assistant answers for a seat
++
++A seat takes part in a project panel only through a coding assistant whose
++version, read-only isolation and effort are recorded. A direct chat request
++does not qualify.
++
++| Seat | Default route | Project panel |
++|---|---|---|
++| `codex`, `claude`, `kimi`, `agy` | its own CLI | allowed once qualified |
++| `glm`, `qwen`, `deepseek` | direct chat API | refused, `raw_chat_route` |
++
++These results are the same in Light and Full. They come from offline tests and
++qualify no live seat. One refused seat stops the round before any launch. Every
++seat's outcome is reported and none counts toward the quorum. A model outside
++the assistant's families gives `model_incompatible`. A missing version,
++digest or effort limit gives `route_evidence_missing`.
++
++To keep a refused seat, pin one of the CLIs for it and qualify that pin in
++both profiles. Then have the owner accept it and activate the panel again.
++Each seat needs a different model.
++
++```python
++pin = old._replace(transport="cli", cli_driver="codex", backend=None,
++                   endpoint=PANEL_ENDPOINTS["codex"], model=approved_model,
++                   client_version=installed_version)
++```
++
++Set the adapter, launcher and policy digests for the new CLI too. The round's
++`routes` and the synthesis then show the seat, the harness and the model
++that answered. Single reviews with `run --reviewer glm`, `qwen` or `deepseek`
++keep their API route.
++
+ Set `panel_minimum` to require 3 to 7 distinct valid reviewers (default 3).
+ For a higher minimum or reserve seats, the trusted runner supplies the budget
+ when the owner authorizes the exact project grant. This example holds one of
+diff --git a/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py b/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
+index c61152a3..ef4eb845 100755
+--- a/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
++++ b/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
+@@ -1749,6 +1749,16 @@ PANEL_ENDPOINTS = {
+     "kimi": "https://api.kimi.com", "agy": "https://antigravity.google",
+     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
+ }
++# Model families each coding assistant's own provider serves. An unknown family is refused.
++PANEL_FAMILIES = {"codex": r"(?:gpt|codex)-", "claude": r"claude-", "kimi": r"(?:kimi-|k[0-9])", "agy": r"gemini-"}
++# Generated from the panel_harness_eligible model. Groups are checked in this order.
++PANEL_HARNESS_RULE = {
++    "assistant": {"harness": "coding_assistant"},
++    "model": {"model": "served"},
++    "evidence": {"version": "recorded", "isolation": "read_only", "effort": "capped"},
++}
++PANEL_HARNESS_REFUSALS = {"assistant": "raw_chat_route", "model": "model_incompatible",
++                          "evidence": "route_evidence_missing"}
+ 
+ 
+ def panel_json(value) -> bytes:
+@@ -1972,6 +1982,32 @@ class RoutePin(NamedTuple):
+             raise PanelRefusal("route_unqualified", self.seat)
+ 
+ 
++def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
++    """Name why a seat has no verified coding assistant, or return nothing when it has one."""
++    driver = pin.driver()
++    digests = (pin.adapter_digest, pin.launcher_digest, pin.policy_digest)
++    facts = {
++        "harness": "coding_assistant" if pin.transport == "cli" and driver in PANEL_CLI_DRIVERS else "chat_api",
++        "model": "served" if re.match(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
++        "version": "recorded" if re.search(r"[0-9]+\.[0-9]+", pin.client_version) else "missing",
++        "isolation": "read_only" if all(re.fullmatch(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
++        "effort": "capped" if pin.effort(profile) in ("medium", "high") else "uncapped",
++    }
++    for group, required in PANEL_HARNESS_RULE.items():
++        if any(facts[fact] != value for fact, value in required.items()):
++            return PANEL_HARNESS_REFUSALS[group]
++    return ""
++
++
++def panel_route(pin: RoutePin, profile: str) -> dict:
++    """Record who answers for a seat, separately from the seat's name."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        return {"seat": pin.seat, "model": pin.model, "refusal": refusal}
++    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile), "harness": pin.driver(),
++            "harness_version": pin.client_version, "billing": pin.credential_mode}
++
++
+ class PanelRecipient(NamedTuple):
+     seat: str
+     pin_digest: str
+@@ -2273,6 +2309,10 @@ def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipi
+ def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
+                 qualification: QualificationAuthorization | None = None) -> None:
+     grant, recipient, pin = admission.grant, admission.recipient, admission.pin
++    refusal = (panel_harness_eligible(pin, grant.profile)
++               if grant.purpose in ("project_panel", "single_reviewer_exception") else "")
++    if refusal:
++        raise PanelRefusal(refusal, recipient.seat)
+     seat = state["seats"][recipient.seat]
+     if (seat["generation"] != recipient.seat_generation
+             or seat["hold"] != admission.incident or (seat["hold"] and grant.purpose != "qualification")):
+@@ -2338,6 +2378,8 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
+                   "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
+                   "inventory": json.loads(packet.inventory),
+                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
++                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile)
++                             for seat in seats if settings["pins"].get(seat)},
+                   "eligibility": "pending", "qualification": {}}
+         if budget:
+             round_.update(budget=budget, deadline=time.time() + budget["total_seconds"])
+@@ -2870,9 +2912,10 @@ def panel_wire_gateway(admission: PanelWireAdmission,
+ 
+ def panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[str], dict]:
+     """Describe the isolated CLI launch, without inheriting configuration or granting egress."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        raise PanelRefusal(refusal, pin.seat)
+     pin.validate()
+-    if pin.transport != "cli":
+-        raise PanelRefusal("route_unqualified", pin.seat)
+     effort = pin.effort(profile)
+     driver = pin.driver()
+     if driver == "codex":
+@@ -3037,6 +3080,9 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
+ 
+ 
+ PANEL_ACTIONS = {
++    "raw_chat_route": "Accept a replacement pin that runs a coding assistant for this seat.",
++    "model_incompatible": "Pin a model that the seat's coding assistant serves.",
++    "route_evidence_missing": "Record the assistant's version, its isolation digests and capped effort.",
+     "incompatible_startup": "Check the pinned client version and launch options.",
+     "authentication_failed": "Restore the approved credential before another launch.",
+     "route_unavailable": "Check the approved route and credential.",
+@@ -3104,8 +3150,8 @@ def panel_synthesis(report: dict, clusters: list[dict], *, minimum: int = 3) ->
+             "minimum": minimum, "quorum_met": quorum,
+             "verdicts": {s: a["verdict"] for s, a in attempts.items() if "verdict" in a},
+             "actions": {s: PANEL_ACTIONS[a["reason"]] for s, a in attempts.items() if a.get("reason") in PANEL_ACTIONS},
+-            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes, "findings": findings,
+-            "coverage": "sufficient" if quorum else "insufficient"}
++            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes,
++            "routes": report.get("routes", {}), "findings": findings, "coverage": "sufficient" if quorum else "insufficient"}
+ 
+ 
+ def current_panel_report(coordinator: PanelCoordinator, round_id: str) -> dict:
+diff --git a/plugins/dvtp/skills/process-phase/references/review-tool.md b/plugins/dvtp/skills/process-phase/references/review-tool.md
+index 12e15d45..563b85ae 100644
+--- a/plugins/dvtp/skills/process-phase/references/review-tool.md
++++ b/plugins/dvtp/skills/process-phase/references/review-tool.md
+@@ -24,6 +24,38 @@ Required mode checks coordinator evidence and refuses legacy launch, status
+ and posting. Activation requires live qualification and verification in both
+ profiles.
+ 
++### Which assistant answers for a seat
++
++A seat takes part in a project panel only through a coding assistant whose
++version, read-only isolation and effort are recorded. A direct chat request
++does not qualify.
++
++| Seat | Default route | Project panel |
++|---|---|---|
++| `codex`, `claude`, `kimi`, `agy` | its own CLI | allowed once qualified |
++| `glm`, `qwen`, `deepseek` | direct chat API | refused, `raw_chat_route` |
++
++These results are the same in Light and Full. They come from offline tests and
++qualify no live seat. One refused seat stops the round before any launch. Every
++seat's outcome is reported and none counts toward the quorum. A model outside
++the assistant's families gives `model_incompatible`. A missing version,
++digest or effort limit gives `route_evidence_missing`.
++
++To keep a refused seat, pin one of the CLIs for it and qualify that pin in
++both profiles. Then have the owner accept it and activate the panel again.
++Each seat needs a different model.
++
++```python
++pin = old._replace(transport="cli", cli_driver="codex", backend=None,
++                   endpoint=PANEL_ENDPOINTS["codex"], model=approved_model,
++                   client_version=installed_version)
++```
++
++Set the adapter, launcher and policy digests for the new CLI too. The round's
++`routes` and the synthesis then show the seat, the harness and the model
++that answered. Single reviews with `run --reviewer glm`, `qwen` or `deepseek`
++keep their API route.
++
+ Set `panel_minimum` to require 3 to 7 distinct valid reviewers (default 3).
+ For a higher minimum or reserve seats, the trusted runner supplies the budget
+ when the owner authorizes the exact project grant. This example holds one of
+diff --git a/plugins/dvtp/skills/process-phase/scripts/review_tool.py b/plugins/dvtp/skills/process-phase/scripts/review_tool.py
+index c61152a3..ef4eb845 100755
+--- a/plugins/dvtp/skills/process-phase/scripts/review_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/review_tool.py
+@@ -1749,6 +1749,16 @@ PANEL_ENDPOINTS = {
+     "kimi": "https://api.kimi.com", "agy": "https://antigravity.google",
+     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
+ }
++# Model families each coding assistant's own provider serves. An unknown family is refused.
++PANEL_FAMILIES = {"codex": r"(?:gpt|codex)-", "claude": r"claude-", "kimi": r"(?:kimi-|k[0-9])", "agy": r"gemini-"}
++# Generated from the panel_harness_eligible model. Groups are checked in this order.
++PANEL_HARNESS_RULE = {
++    "assistant": {"harness": "coding_assistant"},
++    "model": {"model": "served"},
++    "evidence": {"version": "recorded", "isolation": "read_only", "effort": "capped"},
++}
++PANEL_HARNESS_REFUSALS = {"assistant": "raw_chat_route", "model": "model_incompatible",
++                          "evidence": "route_evidence_missing"}
+ 
+ 
+ def panel_json(value) -> bytes:
+@@ -1972,6 +1982,32 @@ class RoutePin(NamedTuple):
+             raise PanelRefusal("route_unqualified", self.seat)
+ 
+ 
++def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
++    """Name why a seat has no verified coding assistant, or return nothing when it has one."""
++    driver = pin.driver()
++    digests = (pin.adapter_digest, pin.launcher_digest, pin.policy_digest)
++    facts = {
++        "harness": "coding_assistant" if pin.transport == "cli" and driver in PANEL_CLI_DRIVERS else "chat_api",
++        "model": "served" if re.match(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
++        "version": "recorded" if re.search(r"[0-9]+\.[0-9]+", pin.client_version) else "missing",
++        "isolation": "read_only" if all(re.fullmatch(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
++        "effort": "capped" if pin.effort(profile) in ("medium", "high") else "uncapped",
++    }
++    for group, required in PANEL_HARNESS_RULE.items():
++        if any(facts[fact] != value for fact, value in required.items()):
++            return PANEL_HARNESS_REFUSALS[group]
++    return ""
++
++
++def panel_route(pin: RoutePin, profile: str) -> dict:
++    """Record who answers for a seat, separately from the seat's name."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        return {"seat": pin.seat, "model": pin.model, "refusal": refusal}
++    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile), "harness": pin.driver(),
++            "harness_version": pin.client_version, "billing": pin.credential_mode}
++
++
+ class PanelRecipient(NamedTuple):
+     seat: str
+     pin_digest: str
+@@ -2273,6 +2309,10 @@ def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipi
+ def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
+                 qualification: QualificationAuthorization | None = None) -> None:
+     grant, recipient, pin = admission.grant, admission.recipient, admission.pin
++    refusal = (panel_harness_eligible(pin, grant.profile)
++               if grant.purpose in ("project_panel", "single_reviewer_exception") else "")
++    if refusal:
++        raise PanelRefusal(refusal, recipient.seat)
+     seat = state["seats"][recipient.seat]
+     if (seat["generation"] != recipient.seat_generation
+             or seat["hold"] != admission.incident or (seat["hold"] and grant.purpose != "qualification")):
+@@ -2338,6 +2378,8 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
+                   "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
+                   "inventory": json.loads(packet.inventory),
+                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
++                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile)
++                             for seat in seats if settings["pins"].get(seat)},
+                   "eligibility": "pending", "qualification": {}}
+         if budget:
+             round_.update(budget=budget, deadline=time.time() + budget["total_seconds"])
+@@ -2870,9 +2912,10 @@ def panel_wire_gateway(admission: PanelWireAdmission,
+ 
+ def panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[str], dict]:
+     """Describe the isolated CLI launch, without inheriting configuration or granting egress."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        raise PanelRefusal(refusal, pin.seat)
+     pin.validate()
+-    if pin.transport != "cli":
+-        raise PanelRefusal("route_unqualified", pin.seat)
+     effort = pin.effort(profile)
+     driver = pin.driver()
+     if driver == "codex":
+@@ -3037,6 +3080,9 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
+ 
+ 
+ PANEL_ACTIONS = {
++    "raw_chat_route": "Accept a replacement pin that runs a coding assistant for this seat.",
++    "model_incompatible": "Pin a model that the seat's coding assistant serves.",
++    "route_evidence_missing": "Record the assistant's version, its isolation digests and capped effort.",
+     "incompatible_startup": "Check the pinned client version and launch options.",
+     "authentication_failed": "Restore the approved credential before another launch.",
+     "route_unavailable": "Check the approved route and credential.",
+@@ -3104,8 +3150,8 @@ def panel_synthesis(report: dict, clusters: list[dict], *, minimum: int = 3) ->
+             "minimum": minimum, "quorum_met": quorum,
+             "verdicts": {s: a["verdict"] for s, a in attempts.items() if "verdict" in a},
+             "actions": {s: PANEL_ACTIONS[a["reason"]] for s, a in attempts.items() if a.get("reason") in PANEL_ACTIONS},
+-            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes, "findings": findings,
+-            "coverage": "sufficient" if quorum else "insufficient"}
++            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes,
++            "routes": report.get("routes", {}), "findings": findings, "coverage": "sufficient" if quorum else "insufficient"}
+ 
+ 
+ def current_panel_report(coordinator: PanelCoordinator, round_id: str) -> dict:
+diff --git a/plugins/dvtp/skills/review-panel/SKILL.md b/plugins/dvtp/skills/review-panel/SKILL.md
+index 04baa174..5c4784c2 100644
+--- a/plugins/dvtp/skills/review-panel/SKILL.md
++++ b/plugins/dvtp/skills/review-panel/SKILL.md
+@@ -7,7 +7,7 @@ description: Review one pinned diff or named artifact with a seven-seat read-onl
+ 
+ # Review Panel
+ 
+-Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Antigravity CLI and DeepSeek. Every seat receives the same frozen authorized packet under the route's read-only controls and stays at high effort or lower.
++Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Antigravity CLI and DeepSeek. Each seat needs a coding assistant with a recorded version, read-only isolation and capped effort. GLM, Qwen and DeepSeek default to a direct chat API, so a project panel refuses them until the owner accepts a replacement CLI pin. See [which assistant answers](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md#which-assistant-answers-for-a-seat). Every seat receives the same frozen authorized packet under the route's read-only controls and stays at high effort or lower.
+ 
+ The Antigravity seat is `agy` with route identity `https://antigravity.google`.
+ Both profiles pin `gemini-4-neon-high` and request high effort. Qualify this pin
+diff --git a/skills/milestone/process-phase/references/review-tool.md b/skills/milestone/process-phase/references/review-tool.md
+index edd7557b..042529d0 100644
+--- a/skills/milestone/process-phase/references/review-tool.md
++++ b/skills/milestone/process-phase/references/review-tool.md
+@@ -24,6 +24,38 @@ Required mode checks coordinator evidence and refuses legacy launch, status
+ and posting. Activation requires live qualification and verification in both
+ profiles.
+ 
++### Which assistant answers for a seat
++
++A seat takes part in a project panel only through a coding assistant whose
++version, read-only isolation and effort are recorded. A direct chat request
++does not qualify.
++
++| Seat | Default route | Project panel |
++|---|---|---|
++| `codex`, `claude`, `kimi`, `agy` | its own CLI | allowed once qualified |
++| `glm`, `qwen`, `deepseek` | direct chat API | refused, `raw_chat_route` |
++
++These results are the same in Light and Full. They come from offline tests and
++qualify no live seat. One refused seat stops the round before any launch. Every
++seat's outcome is reported and none counts toward the quorum. A model outside
++the assistant's families gives `model_incompatible`. A missing version,
++digest or effort limit gives `route_evidence_missing`.
++
++To keep a refused seat, pin one of the CLIs for it and qualify that pin in
++both profiles. Then have the owner accept it and activate the panel again.
++Each seat needs a different model.
++
++```python
++pin = old._replace(transport="cli", cli_driver="codex", backend=None,
++                   endpoint=PANEL_ENDPOINTS["codex"], model=approved_model,
++                   client_version=installed_version)
++```
++
++Set the adapter, launcher and policy digests for the new CLI too. The round's
++`routes` and the synthesis then show the seat, the harness and the model
++that answered. Single reviews with `run --reviewer glm`, `qwen` or `deepseek`
++keep their API route.
++
+ Set `panel_minimum` to require 3 to 7 distinct valid reviewers (default 3).
+ For a higher minimum or reserve seats, the trusted runner supplies the budget
+ when the owner authorizes the exact project grant. This example holds one of
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index c61152a3..ef4eb845 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -1749,6 +1749,16 @@ PANEL_ENDPOINTS = {
+     "kimi": "https://api.kimi.com", "agy": "https://antigravity.google",
+     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
+ }
++# Model families each coding assistant's own provider serves. An unknown family is refused.
++PANEL_FAMILIES = {"codex": r"(?:gpt|codex)-", "claude": r"claude-", "kimi": r"(?:kimi-|k[0-9])", "agy": r"gemini-"}
++# Generated from the panel_harness_eligible model. Groups are checked in this order.
++PANEL_HARNESS_RULE = {
++    "assistant": {"harness": "coding_assistant"},
++    "model": {"model": "served"},
++    "evidence": {"version": "recorded", "isolation": "read_only", "effort": "capped"},
++}
++PANEL_HARNESS_REFUSALS = {"assistant": "raw_chat_route", "model": "model_incompatible",
++                          "evidence": "route_evidence_missing"}
+ 
+ 
+ def panel_json(value) -> bytes:
+@@ -1972,6 +1982,32 @@ class RoutePin(NamedTuple):
+             raise PanelRefusal("route_unqualified", self.seat)
+ 
+ 
++def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
++    """Name why a seat has no verified coding assistant, or return nothing when it has one."""
++    driver = pin.driver()
++    digests = (pin.adapter_digest, pin.launcher_digest, pin.policy_digest)
++    facts = {
++        "harness": "coding_assistant" if pin.transport == "cli" and driver in PANEL_CLI_DRIVERS else "chat_api",
++        "model": "served" if re.match(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
++        "version": "recorded" if re.search(r"[0-9]+\.[0-9]+", pin.client_version) else "missing",
++        "isolation": "read_only" if all(re.fullmatch(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
++        "effort": "capped" if pin.effort(profile) in ("medium", "high") else "uncapped",
++    }
++    for group, required in PANEL_HARNESS_RULE.items():
++        if any(facts[fact] != value for fact, value in required.items()):
++            return PANEL_HARNESS_REFUSALS[group]
++    return ""
++
++
++def panel_route(pin: RoutePin, profile: str) -> dict:
++    """Record who answers for a seat, separately from the seat's name."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        return {"seat": pin.seat, "model": pin.model, "refusal": refusal}
++    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile), "harness": pin.driver(),
++            "harness_version": pin.client_version, "billing": pin.credential_mode}
++
++
+ class PanelRecipient(NamedTuple):
+     seat: str
+     pin_digest: str
+@@ -2273,6 +2309,10 @@ def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipi
+ def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
+                 qualification: QualificationAuthorization | None = None) -> None:
+     grant, recipient, pin = admission.grant, admission.recipient, admission.pin
++    refusal = (panel_harness_eligible(pin, grant.profile)
++               if grant.purpose in ("project_panel", "single_reviewer_exception") else "")
++    if refusal:
++        raise PanelRefusal(refusal, recipient.seat)
+     seat = state["seats"][recipient.seat]
+     if (seat["generation"] != recipient.seat_generation
+             or seat["hold"] != admission.incident or (seat["hold"] and grant.purpose != "qualification")):
+@@ -2338,6 +2378,8 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
+                   "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
+                   "inventory": json.loads(packet.inventory),
+                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
++                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile)
++                             for seat in seats if settings["pins"].get(seat)},
+                   "eligibility": "pending", "qualification": {}}
+         if budget:
+             round_.update(budget=budget, deadline=time.time() + budget["total_seconds"])
+@@ -2870,9 +2912,10 @@ def panel_wire_gateway(admission: PanelWireAdmission,
+ 
+ def panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[str], dict]:
+     """Describe the isolated CLI launch, without inheriting configuration or granting egress."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        raise PanelRefusal(refusal, pin.seat)
+     pin.validate()
+-    if pin.transport != "cli":
+-        raise PanelRefusal("route_unqualified", pin.seat)
+     effort = pin.effort(profile)
+     driver = pin.driver()
+     if driver == "codex":
+@@ -3037,6 +3080,9 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
+ 
+ 
+ PANEL_ACTIONS = {
++    "raw_chat_route": "Accept a replacement pin that runs a coding assistant for this seat.",
++    "model_incompatible": "Pin a model that the seat's coding assistant serves.",
++    "route_evidence_missing": "Record the assistant's version, its isolation digests and capped effort.",
+     "incompatible_startup": "Check the pinned client version and launch options.",
+     "authentication_failed": "Restore the approved credential before another launch.",
+     "route_unavailable": "Check the approved route and credential.",
+@@ -3104,8 +3150,8 @@ def panel_synthesis(report: dict, clusters: list[dict], *, minimum: int = 3) ->
+             "minimum": minimum, "quorum_met": quorum,
+             "verdicts": {s: a["verdict"] for s, a in attempts.items() if "verdict" in a},
+             "actions": {s: PANEL_ACTIONS[a["reason"]] for s, a in attempts.items() if a.get("reason") in PANEL_ACTIONS},
+-            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes, "findings": findings,
+-            "coverage": "sufficient" if quorum else "insufficient"}
++            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes,
++            "routes": report.get("routes", {}), "findings": findings, "coverage": "sufficient" if quorum else "insufficient"}
+ 
+ 
+ def current_panel_report(coordinator: PanelCoordinator, round_id: str) -> dict:
+diff --git a/skills/phase/process-phase/scripts/review_tool.py b/skills/phase/process-phase/scripts/review_tool.py
+index c61152a3..ef4eb845 100755
+--- a/skills/phase/process-phase/scripts/review_tool.py
++++ b/skills/phase/process-phase/scripts/review_tool.py
+@@ -1749,6 +1749,16 @@ PANEL_ENDPOINTS = {
+     "kimi": "https://api.kimi.com", "agy": "https://antigravity.google",
+     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
+ }
++# Model families each coding assistant's own provider serves. An unknown family is refused.
++PANEL_FAMILIES = {"codex": r"(?:gpt|codex)-", "claude": r"claude-", "kimi": r"(?:kimi-|k[0-9])", "agy": r"gemini-"}
++# Generated from the panel_harness_eligible model. Groups are checked in this order.
++PANEL_HARNESS_RULE = {
++    "assistant": {"harness": "coding_assistant"},
++    "model": {"model": "served"},
++    "evidence": {"version": "recorded", "isolation": "read_only", "effort": "capped"},
++}
++PANEL_HARNESS_REFUSALS = {"assistant": "raw_chat_route", "model": "model_incompatible",
++                          "evidence": "route_evidence_missing"}
+ 
+ 
+ def panel_json(value) -> bytes:
+@@ -1972,6 +1982,32 @@ class RoutePin(NamedTuple):
+             raise PanelRefusal("route_unqualified", self.seat)
+ 
+ 
++def panel_harness_eligible(pin: RoutePin, profile: str) -> str:
++    """Name why a seat has no verified coding assistant, or return nothing when it has one."""
++    driver = pin.driver()
++    digests = (pin.adapter_digest, pin.launcher_digest, pin.policy_digest)
++    facts = {
++        "harness": "coding_assistant" if pin.transport == "cli" and driver in PANEL_CLI_DRIVERS else "chat_api",
++        "model": "served" if re.match(PANEL_FAMILIES.get(driver, r"(?!)"), pin.model) else "unknown",
++        "version": "recorded" if re.search(r"[0-9]+\.[0-9]+", pin.client_version) else "missing",
++        "isolation": "read_only" if all(re.fullmatch(r"[a-f0-9]{64}", value) for value in digests) else "unverified",
++        "effort": "capped" if pin.effort(profile) in ("medium", "high") else "uncapped",
++    }
++    for group, required in PANEL_HARNESS_RULE.items():
++        if any(facts[fact] != value for fact, value in required.items()):
++            return PANEL_HARNESS_REFUSALS[group]
++    return ""
++
++
++def panel_route(pin: RoutePin, profile: str) -> dict:
++    """Record who answers for a seat, separately from the seat's name."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        return {"seat": pin.seat, "model": pin.model, "refusal": refusal}
++    return {"seat": pin.seat, "model": pin.model, "effort": pin.effort(profile), "harness": pin.driver(),
++            "harness_version": pin.client_version, "billing": pin.credential_mode}
++
++
+ class PanelRecipient(NamedTuple):
+     seat: str
+     pin_digest: str
+@@ -2273,6 +2309,10 @@ def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipi
+ def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
+                 qualification: QualificationAuthorization | None = None) -> None:
+     grant, recipient, pin = admission.grant, admission.recipient, admission.pin
++    refusal = (panel_harness_eligible(pin, grant.profile)
++               if grant.purpose in ("project_panel", "single_reviewer_exception") else "")
++    if refusal:
++        raise PanelRefusal(refusal, recipient.seat)
+     seat = state["seats"][recipient.seat]
+     if (seat["generation"] != recipient.seat_generation
+             or seat["hold"] != admission.incident or (seat["hold"] and grant.purpose != "qualification")):
+@@ -2338,6 +2378,8 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
+                   "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
+                   "inventory": json.loads(packet.inventory),
+                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
++                  "routes": {seat: panel_route(settings["pins"][seat], grant.profile)
++                             for seat in seats if settings["pins"].get(seat)},
+                   "eligibility": "pending", "qualification": {}}
+         if budget:
+             round_.update(budget=budget, deadline=time.time() + budget["total_seconds"])
+@@ -2870,9 +2912,10 @@ def panel_wire_gateway(admission: PanelWireAdmission,
+ 
+ def panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[str], dict]:
+     """Describe the isolated CLI launch, without inheriting configuration or granting egress."""
++    refusal = panel_harness_eligible(pin, profile)
++    if refusal:
++        raise PanelRefusal(refusal, pin.seat)
+     pin.validate()
+-    if pin.transport != "cli":
+-        raise PanelRefusal("route_unqualified", pin.seat)
+     effort = pin.effort(profile)
+     driver = pin.driver()
+     if driver == "codex":
+@@ -3037,6 +3080,9 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
+ 
+ 
+ PANEL_ACTIONS = {
++    "raw_chat_route": "Accept a replacement pin that runs a coding assistant for this seat.",
++    "model_incompatible": "Pin a model that the seat's coding assistant serves.",
++    "route_evidence_missing": "Record the assistant's version, its isolation digests and capped effort.",
+     "incompatible_startup": "Check the pinned client version and launch options.",
+     "authentication_failed": "Restore the approved credential before another launch.",
+     "route_unavailable": "Check the approved route and credential.",
+@@ -3104,8 +3150,8 @@ def panel_synthesis(report: dict, clusters: list[dict], *, minimum: int = 3) ->
+             "minimum": minimum, "quorum_met": quorum,
+             "verdicts": {s: a["verdict"] for s, a in attempts.items() if "verdict" in a},
+             "actions": {s: PANEL_ACTIONS[a["reason"]] for s, a in attempts.items() if a.get("reason") in PANEL_ACTIONS},
+-            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes, "findings": findings,
+-            "coverage": "sufficient" if quorum else "insufficient"}
++            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes,
++            "routes": report.get("routes", {}), "findings": findings, "coverage": "sufficient" if quorum else "insufficient"}
+ 
+ 
+ def current_panel_report(coordinator: PanelCoordinator, round_id: str) -> dict:
+diff --git a/skills/review-panel/SKILL.md b/skills/review-panel/SKILL.md
+index ab788162..f887be3e 100644
+--- a/skills/review-panel/SKILL.md
++++ b/skills/review-panel/SKILL.md
+@@ -5,7 +5,7 @@ description: Review one pinned diff or named artifact with a seven-seat read-onl
+ 
+ # Review Panel
+ 
+-Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Antigravity CLI and DeepSeek. Every seat receives the same frozen authorized packet under the route's read-only controls and stays at high effort or lower.
++Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Antigravity CLI and DeepSeek. Each seat needs a coding assistant with a recorded version, read-only isolation and capped effort. GLM, Qwen and DeepSeek default to a direct chat API, so a project panel refuses them until the owner accepts a replacement CLI pin. See [which assistant answers](../process-phase/references/review-tool.md#which-assistant-answers-for-a-seat). Every seat receives the same frozen authorized packet under the route's read-only controls and stays at high effort or lower.
+ 
+ The Antigravity seat is `agy` with route identity `https://antigravity.google`.
+ Both profiles pin `gemini-4-neon-high` and request high effort. Qualify this pin
+diff --git a/tests/fixtures/plugin-parity/documents.json b/tests/fixtures/plugin-parity/documents.json
+index aeddf163..398df874 100644
+--- a/tests/fixtures/plugin-parity/documents.json
++++ b/tests/fixtures/plugin-parity/documents.json
+@@ -98,7 +98,7 @@
+   "skills/process-milestone-phase/references/milestone-record-format.md": "2857a5158d69cd1fa3d8ad0e2bf305acdb13ea8188d0a507c948b8323c16bb86",
+   "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+   "skills/process-milestone-phase/references/review-convergence.md": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978",
+-  "skills/process-milestone-phase/references/review-tool.md": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116",
++  "skills/process-milestone-phase/references/review-tool.md": "68668f57fb7791629ce03597c1aeff2cc723b5ea023530a89e086f46714ebafd",
+   "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+   "skills/process-milestone-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
+   "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
+@@ -133,7 +133,7 @@
+   },
+   "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+   "skills/process-phase/references/review-convergence.md": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978",
+-  "skills/process-phase/references/review-tool.md": "f33bf5aeeb153b98fb26729285a27888e4465fbf1ff6fff05ba1ab4dd7568116",
++  "skills/process-phase/references/review-tool.md": "68668f57fb7791629ce03597c1aeff2cc723b5ea023530a89e086f46714ebafd",
+   "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+   "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
+   "skills/process-phase/references/specify.md": {
+@@ -223,8 +223,8 @@
+   "skills/process-roadmap-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
+   "skills/process-roadmap-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
+   "skills/review-panel/SKILL.md": {
+-    "dvtp": "a976c304f6418f58f1035066e909f0546e43a54f95fd24504c44ecf98cf375b0",
+-    "dvtm": "fef495ea476e2b43772a0feed1c3cb96fb1cefa3547d1372de8df2a34a224c8b"
++    "dvtp": "2e30e9b9bcc6a09617bfe95c1d812a3be7ff7cd33a5469a40d5185c5855110e2",
++    "dvtm": "87d00bcb6d7296b96d4bb88b4435d80cee444686576742f7e1384a23912fdfaa"
+   },
+   "skills/review-pr/SKILL.md": {
+     "dvtp": "bfb968dfdb6d81cd287e15553650e21f4641a81eb872231eae235991b3f9737a",
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index 620b107e..dbdfb94a 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -1710,41 +1710,58 @@ def test_packet_pr_brief_remains_bound_after_reported_head_is_fetched(project, m
+     assert "hunter2" not in tool.bound_packet(project, round_dir, brief)
+ 
+ 
++def panel_adapter(panel, pin):
++    """Install one offline seat."""
++    module, settings, seen, unavailable, corrupt = panel
++
++    def project(payload, recipient):
++        return module["PanelProjection"](payload, pin.endpoint, pin.backend, pin.model,
++                                        recipient.native_effort, pin.policy_digest)
++
++    def send(projection, timeout):
++        seen.append((pin.seat, projection))
++        result = module["PanelResponse"]("completed", pin.model, pin.backend, projection.effort,
++                                         pin.policy_digest, module["panel_digest"](projection.payload),
++                                         "Fixture review\nVERDICT: READY")
++        return result._replace(**corrupt.get(pin.seat, {}))
++
++    settings["pins"][pin.seat] = pin
++    settings["transports"][pin.seat] = module["PanelTransport"](pin.digest(), lambda: pin.seat not in unavailable,
++                                                                project, send)
++
++
++def cli_panel(panel):
++    """Pin a coding assistant for each seat whose default route is a chat API."""
++    module, settings, *_ = panel
++    for seat, driver, model in (("glm", "codex", "gpt-6.2-sol"), ("qwen", "claude", "claude-sonnet-5-5"),
++                                ("deepseek", "kimi", "k3.1-fixture")):
++        panel_adapter(panel, settings["pins"][seat]._replace(
++            transport="cli", cli_driver=driver, endpoint=module["PANEL_ENDPOINTS"][driver], backend=None, model=model))
++
++
+ @pytest.fixture
+ def panel(tmp_path):
++    return open_panel(tmp_path, ROOT / "skills/milestone/process-phase/scripts/review_tool.py")
++
++
++def open_panel(tmp_path, script):
+     import runpy
+ 
+-    module = runpy.run_path(str(ROOT / "skills/milestone/process-phase/scripts/review_tool.py"))
++    module = runpy.run_path(str(script))
+     database = tmp_path / "coordinator"
+     witness = tmp_path / "witness"
+     database.mkdir()
+     witness.mkdir()
+     coordinator = module["PanelCoordinator"](database / "state.db", witness / "head", "fixture")
+     coordinator.initialize(owner_ruling="fixture owner initialization")
+-    pins, adapters, seen, unavailable, corrupt = {}, {}, [], set(), {}
++    panel = module, {"coordinator": coordinator, "pins": {}, "transports": {}}, [], set(), {}
+     for name in module["PANEL_SEATS"]:
+         transport = "api" if name in module["API_ROUTES"] else "cli"
+         backend = "provider" if name in ("qwen", "deepseek") else None
+         model = module["MODELS"].get(name, name + "-fixture")
+-        pin = module["RoutePin"](name, transport, module["PANEL_ENDPOINTS"][name], backend,
+-                                model, "fixture", "1.0", "a" * 64, "b" * 64, "c" * 64, 20_000)
+-        pins[name] = pin
+-
+-        def project(payload, recipient, pin=pin):
+-            return module["PanelProjection"](payload, pin.endpoint, pin.backend, pin.model,
+-                                            recipient.native_effort, pin.policy_digest)
+-
+-        def send(projection, timeout, pin=pin):
+-            seen.append((pin.seat, projection))
+-            result = module["PanelResponse"]("completed", pin.model, pin.backend, projection.effort,
+-                                             pin.policy_digest, module["panel_digest"](projection.payload),
+-                                             "Fixture review\nVERDICT: READY")
+-            return result._replace(**corrupt.get(pin.seat, {}))
+-
+-        adapters[name] = module["PanelTransport"](pin.digest(), lambda name=name: name not in unavailable,
+-                                                 project, send)
+-
+-    return module, {"coordinator": coordinator, "pins": pins, "transports": adapters}, seen, unavailable, corrupt
++        panel_adapter(panel, module["RoutePin"](name, transport, module["PANEL_ENDPOINTS"][name], backend,
++                                                model, "fixture", "1.0", "a" * 64, "b" * 64, "c" * 64, 20_000))
++    return panel
+ 
+ 
+ def test_agy_panel(panel, tmp_path):
+@@ -2112,8 +2129,10 @@ def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel", **
+     return packet, grant, document
+ 
+ 
+-def activate_panel_fixture(panel, enlarged=False):
++def activate_panel_fixture(panel, enlarged=False, api=False):
+     m, settings, *_ = panel
++    if not api:
++        cli_panel(panel)
+     accept_panel(panel)
+     verification = {}
+     for profile in m["PANEL_PROFILES"]:
+@@ -2130,6 +2149,122 @@ def activate_panel_fixture(panel, enlarged=False):
+                     record["capacity"] = 10_000
+ 
+ 
++PANEL_INSTALLED = [ROOT / "plugins" / plugin / "skills/process-phase/scripts/review_tool.py"
++                   for plugin in ("dvtp", "dvtm")]
++PANEL_CHAT_SEATS = {"glm", "qwen", "deepseek"}
++
++
++@pytest.mark.parametrize("script", PANEL_INSTALLED, ids=["dvtp", "dvtm"])
++@pytest.mark.parametrize(("case", "change", "reason"), [
++    ("matrix", {}, None),
++    ("model", {"model": "gpt-other"}, "identity_unverified"),
++    ("packet", {"packet_sha256": "0" * 64}, "evidence_missing"),
++    ("authorization", {"status": "authentication_failed"}, "authentication_failed"),
++    ("tool", {"tool_requested": True}, "boundary_violation"),
++])
++def test_panel_harness_routes(tmp_path, script, case, change, reason):
++    panel = m, settings, seen, _, corrupt = open_panel(tmp_path, script)
++    if case == "matrix":
++        for profile in m["PANEL_PROFILES"]:
++            for seat, pin in settings["pins"].items():
++                scratch = tmp_path / (profile + seat)
++                scratch.mkdir(mode=0o700)
++                route = m["panel_route"](pin, profile)
++                if seat in PANEL_CHAT_SEATS:
++                    assert route == {"seat": seat, "model": m["MODELS"][seat], "refusal": "raw_chat_route"}
++                    with pytest.raises(m["PanelRefusal"], match="raw_chat_route"):
++                        m["panel_cli_recipe"](pin, profile, scratch)
++                else:
++                    effort = "medium" if profile == "light" and seat in ("codex", "claude") else "high"
++                    assert route == {"seat": seat, "model": pin.model, "effort": effort, "harness": seat,
++                                     "harness_version": "1.0", "billing": "fixture"}
++                    assert m["panel_cli_recipe"](pin, profile, scratch)[0]
++
++        # Accepted API pins stop a project panel before any launch.
++        activate_panel_fixture(panel, enlarged=True, api=True)
++        seen.clear()
++        packet, grant, _ = project_panel_fixture(panel, tmp_path, "chat")
++        ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
++        assert not ready.admissions and not seen
++        assert {out.reviewer: out.reason for out in ready.outcomes} == {
++            seat: "raw_chat_route" if seat in PANEL_CHAT_SEATS else "round_preflight_failed"
++            for seat in m["PANEL_SEATS"]}
++        report = m["current_panel_report"](settings["coordinator"], "chat")
++        summary = m["panel_synthesis"](report, [])
++        assert not summary["quorum_met"] and summary["completed"] == summary["transport_successes"] == 0
++        assert set(summary["outcomes"].values()) == {"refused"} and summary["roster"] == 7
++        assert set(summary["actions"]) == PANEL_CHAT_SEATS and "coding assistant" in summary["actions"]["glm"]
++        cli_panel(panel)
++        for seat in PANEL_CHAT_SEATS:
++            assert "refusal" not in m["panel_route"](settings["pins"][seat], "full")
++        return
++
++    activate_panel_fixture(panel, enlarged=True)
++    seen.clear()
++    packet, grant, _ = project_panel_fixture(panel, tmp_path, case)
++    ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
++    with settings["coordinator"].transaction(read_only=True) as state:
++        routes = state["rounds"][case]["routes"]
++    assert routes["glm"] == {"seat": "glm", "model": "gpt-6.2-sol", "effort": "high", "harness": "codex",
++                             "harness_version": "1.0", "billing": "fixture"}
++    corrupt["glm"] = change
++    admission, = (row for row in ready.admissions if row.recipient.seat == "glm")
++    outcome = m["review_frozen_packet"](packet, admission=admission, timeout_seconds=1)
++    assert outcome.status != "completed" and outcome.reason == reason and len(seen) == 1
++    summary = m["panel_synthesis"](m["finalize_panel_round"](settings["coordinator"], case, recover=True), [])
++    assert summary["routes"] == routes and summary["completed"] == 0 and not summary["quorum_met"]
++
++
++def test_panel_harness_controls(panel, tmp_path, monkeypatch):
++    m, settings, seen, *_ = panel
++    pin = settings["pins"]["codex"]
++    rule, eligible = m["PANEL_HARNESS_RULE"], m["panel_harness_eligible"]
++    model = json.loads((ROOT / ".planning/milestones/reliable-delivery/notes/phase-4-model/model.orm.yaml").read_text())
++    operation, = model["operations"]
++    assert operation["id"] == "panel_harness_eligible"
++    assert rule == {group["id"]: {fact["bind"]["signal"]: fact["bind"]["reading"] for fact in group["require"]}
++                    for group in operation["preconditions"]}
++
++    glm = settings["pins"]["glm"]
++    cases = [("assistant", glm._replace(cli_driver="codex", model="gpt-6.2-sol"), "raw_chat_route")]
++    cases += [("model", pin._replace(model=name), "model_incompatible")
++              for name in ("glm-5.4", "gemini-4-neon-high", "claude-sonnet-5-5", "gpt", "my-gpt-6", "GPT-6", " gpt-6")]
++    cases += [("model", settings["pins"]["claude"]._replace(model="gpt-6.2-sol"), "model_incompatible"),
++              ("model", settings["pins"]["kimi"]._replace(model="qwen/k3"), "model_incompatible")]
++    cases += [("evidence", pin._replace(client_version=value), "route_evidence_missing")
++              for value in ("", "unknown", "latest")]
++    cases += [("evidence", pin._replace(**{field: value}), "route_evidence_missing")
++              for field in ("adapter_digest", "launcher_digest", "policy_digest") for value in ("", "A" * 64)]
++    for group, changed, reason in cases:
++        assert eligible(changed, "full") == reason, changed
++        with pytest.raises(m["PanelRefusal"], match=reason):
++            m["panel_cli_recipe"](changed, "full", tmp_path)
++        with monkeypatch.context() as bypass:
++            bypass.setitem(rule, group, {})
++            assert eligible(changed, "full") == ""
++    assert eligible(pin, "full") == eligible(pin, "light") == ""
++    with monkeypatch.context() as uncapped:
++        uncapped.setattr(m["RoutePin"], "effort", lambda self, profile: "max")
++        assert eligible(pin, "full") == "route_evidence_missing"
++    with monkeypatch.context() as stricter:
++        stricter.setitem(rule, "evidence", {**rule["evidence"], "effort": "none"})
++        assert eligible(pin, "full") == "route_evidence_missing"
++
++    # The consumer follows the same table, for a panel and for a single-reviewer exception.
++    activate_panel_fixture(panel, enlarged=True)
++    seen.clear()
++    for number, purpose in enumerate(("project_panel", "single_reviewer_exception")):
++        for bypassed in (False, True):
++            packet, grant, _ = project_panel_fixture(panel, tmp_path, f"consumer-{number}-{bypassed}", purpose)
++            with monkeypatch.context() as change:
++                change.setitem(rule, "assistant", {} if bypassed else {"harness": "none"})
++                ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
++            assert bool(ready.admissions) == bypassed
++            if not bypassed:
++                assert {out.reason for out in ready.outcomes} == {"raw_chat_route"}
++    assert not seen
++
++
+ @pytest.mark.parametrize("case", ["replace", "cost", "attempts", "auth", "gate", "verdict", "enough"])
+ def test_panel_reserve_seat(panel, tmp_path, case):
+     m, settings, seen, _, responses = panel

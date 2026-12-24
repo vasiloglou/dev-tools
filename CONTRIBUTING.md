@@ -99,6 +99,27 @@ uv run --no-project --python 3.11 python devtools/build_plugins.py --check --par
 bash devtools/ci_local.sh parity
 ```
 
+### When a decision table or the GND pin changes
+
+The standalone usage reader runs without GND. Its two decision tables come from
+`skills/coders/references/gnd-decisions.json`, which records the models, the
+evaluator, the GND revision that produced the results, and a digest.
+
+- **A build needs no GND** while that file matches its models, the evaluator
+  (`skills/components/scripts/rules_check.py`) and the pin in
+  `devtools/toolchain.json`.
+- **After changing any of those,** run the builder where the pinned GND is on
+  `PATH`. It checks the installed revision first. If the revision differs or
+  cannot be established, it writes nothing. `--check` reports the same refusal.
+- **Commit together** every file the build changed. A new pin also rewrites the
+  scripts, examples and docs that name it. The digest shows that the file was not altered by accident. It is
+  not a signature, so review a changed result like code.
+- **A source-only export** has no models. It can build and check from the
+  decision file but cannot compile a new one. Installed plugins do not carry
+  the file because they never build.
+- **To roll back,** revert that commit as a whole. Do not edit the tables or
+  the decision file by hand.
+
 The PR job runs the second check with the merge base's builder. For a base
 that predates the inventory, the job and release helper read the phase 1
 checker from Git by blob ID and verify its SHA-256 before running it. Keep

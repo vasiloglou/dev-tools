@@ -3648,6 +3648,7 @@ def workflow_scope(root, routing=None, *, stale=None):
     # files to the proof so an upgrade invalidates it even in an offline checkout.
     unit = Path('.devtools/commit-checks')
     if PLUGIN and (root / unit / 'plugin/.claude-plugin/plugin.json').is_file():
+        mismatch = False
         for origin in SYNC_SCRIPTS:
             if origin.startswith('skills/commit-checks/scripts/'):
                 name = unit / 'scripts' / Path(origin).name
@@ -3659,11 +3660,19 @@ def workflow_scope(root, routing=None, *, stale=None):
             if str(name) not in names:
                 continue
             path = safe_index_path(root, str(name), kind='file')
+            data = path.read_bytes()
             if PLUGIN != root / unit / 'plugin':
                 source = PLUGIN / (name.relative_to(unit / 'plugin') if name.is_relative_to(unit / 'plugin') else origin)
-                if not source.is_file() or source.read_bytes() != path.read_bytes():
-                    raise IndexHold('ambiguous_scope', str(name))
-            equipment[str(name)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                if not source.is_file() or source.read_bytes() != data:
+                    mismatch = True
+            equipment[str(name)] = hashlib.sha256(data).hexdigest()
+        # Exact installed Python inventories from delivery_sources, never a
+        # version claim or a per-file mix. Still bind every byte to the proof.
+        if mismatch and index_digest(equipment) not in {
+            '917270cc2b2dd0fd82107e24dc40cd5f983576acc67aa507afb85ec3e8122408',  # 0.2.136
+            '1a387fecf2ceb6ff6e06aa1d8ef929fc81839f9e2503193a8e337d62a699c1eb',  # 0.3.3
+        }:
+            raise IndexHold('ambiguous_scope', str(unit))
     for name in sorted(names | modules):
         path = root / name
         if path.suffix.lower() not in unsupported and path.suffix.lower() != '.py':
