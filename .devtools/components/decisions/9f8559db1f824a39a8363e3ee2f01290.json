@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing wave comparison and disposable candidate checks. workflow-check stays the only judge of the proof. rules_check.index_script only resolves a path.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "531a05b4c54949a79ac82ffb547c3085",
+    "82a0a48ca4a74b77947637c5f9b5c8d7",
+    "c9d496036fb04bd4acccb52dfeaecaa4"
+  ],
+  "version": 1,
+  "id": "9f8559db1f824a39a8363e3ee2f01290"
+}

@@ -6,6 +6,7 @@ Replay follows the original commits, without consulting a later developer's acco
 """
 
 from collections import Counter
+import json
 import os
 from pathlib import Path
 import re
@@ -405,8 +406,22 @@ class Execution:
                    inputs=self.inputs(state, number, rev))
         return dict(row, assignments={t["id"]: dict(track=t, sha256=sha([row, t])) for t in tracks})
 
-    def project_checks(self, base, candidate, run):
-        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override."""
+    def index_outputs(self, base, paths):
+        """The paths that hold the component index's proof or a page it generates.
+
+        The supervisor refreshes them once the tracks are combined. The catalog is partly
+        written by hand, so it is not one of them."""
+        folder = re.escape(self.settings(base, CONFIG[2]).get("docs_dir", "docs/components"))
+        pattern = folder + r"/(verification\.json|graph\.md|modules/.+\.md|external/[^/]+\.md)"
+        return {path for path in paths if re.fullmatch(pattern, path)}
+
+    def project_checks(self, base, candidate, run, combined=False):
+        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override.
+
+        The combined candidate lands as it is, so its index must also be current. That check is not
+        in the returned list: it would change the packets of waves accepted before it existed. A track
+        never lands alone, so its generated pages are refreshed here before the check reads them. The
+        catalog keeps the track's bytes, because a track that changes it must declare it."""
         cfg = self.settings(base, CONFIG[2])
         directory = cfg.get("docs_dir", "docs/components")
         catalog, rules = directory + "/COMPONENTS.md", directory + "/rules.json"
@@ -414,12 +429,10 @@ class Execution:
         selected = cfg.get("require_search") or any(self.db.tree(rev, path)
                                                    for rev in (base, candidate) for path in (catalog, configured))
         has_rules = bool(self.db.tree(base, rules))
-        if not selected and not has_rules:
-            return []
         checks = ["components"] if selected else []
         if has_rules:
             checks.append("rules")
-        if not run:
+        if not run or not checks and not combined:
             return checks
         self.helper("components/scripts/components_index.py")
         options = self.settings(base, CONFIG[3])
@@ -436,18 +449,38 @@ class Execution:
             (tree / ".git/HEAD").write_text(candidate + "\n")
             git(tree, "read-tree", candidate)
             self.helper_tests["materialize"](self.root, candidate, tree)
+            original = (tree / catalog).read_bytes() if (tree / catalog).is_file() else None
             commands = []
+            if selected and not combined:
+                commands.append(("components_index.py", "--no-cache", "write"))
             if selected:
                 commands.append(("components_index.py", "--no-cache", "changed", "--base", base))
             if has_rules:
                 commands.append(("rules_check.py", "check", "--base", base, "--require"))
+            if combined:
+                commands.append(("components_index.py", "--no-cache", "workflow-check", "--workflow", "milestone",
+                                 "--target", self.m.target))
             for script, *args in commands:
                 path = safe(self.tool.PLUGIN, "skills/components/scripts/" + script)
                 require(path.is_file(), "MISSING_HELPER", f"missing {script}")
                 result = subprocess.run([sys.executable, "-I", "-B", path, "--root", tree, *args],
                                         cwd=tree, env=dict(os.environ, XDG_CACHE_HOME=tmp, GIT_NO_REPLACE_OBJECTS="1"),
                                         capture_output=True, timeout=120)
-                require(result.returncode == 0, "PROJECT_CHECK", f"{script} exited {result.returncode} on {candidate}")
+                if "write" in args:
+                    if original is None:
+                        (tree / catalog).unlink(missing_ok=True)
+                    else:
+                        (tree / catalog).write_bytes(original)
+                    continue  # "changed" reads the same errors next and reports them.
+                detail = ""
+                if result.returncode and "workflow-check" in args:
+                    try:
+                        reply = json.loads(result.stdout)
+                        detail = f": {reply['cause']}. {reply['recovery']}"
+                    except (ValueError, KeyError, TypeError):  # It stopped before it could answer.
+                        detail = ": " + (result.stderr.decode(errors="replace").strip().splitlines() or ["no answer"])[-1]
+                require(result.returncode == 0, "PROJECT_CHECK",
+                        f"{script} exited {result.returncode} on {candidate}{detail}")
         return checks
 
     def changed(self, base, candidate):
@@ -469,14 +502,19 @@ class Execution:
             message = git(self.root, "show", "-s", "--format=%B", candidate).decode().splitlines()
             require([s for s in message if s.startswith("dvt-track ")] == ["dvt-track " + rows[0]["sha256"]],
                     "BAD_CANDIDATE", f"wrong assignment for {key}")
-        counts = self.changed(base, candidate)
-        added = sum(counts.values())
+        changed = self.changed(base, candidate)
+        added = sum(changed.values())
         paths = {path for a in rows for path in a["track"]["paths"]}
         budget = sum(a["track"]["max_added"] for a in rows)
-        problems = self.helper("codex_gate.py")["scope_violations"](counts, added, paths, budget, literal=True)
+        # Only the combined candidate may carry index outputs no track declared. project_checks judges
+        # their content: workflow-check compares every one with what the sources generate.
+        exempt = self.index_outputs(base, changed) - paths if key == "combined" else set()
+        counts = {path: count for path, count in changed.items() if path not in exempt}
+        problems = self.helper("codex_gate.py")["scope_violations"](counts, sum(counts.values()), paths, budget,
+                                                                    literal=True)
         require(counts and not problems, "SCOPE", ", ".join(problems) or "empty candidate")
         files, inventory = {}, []
-        for path in sorted(counts):
+        for path in sorted(changed):
             self.db.tree(base, path)
             entry = self.db.tree(candidate, path)
             files[path] = b" ".join(entry).decode() if entry else None
@@ -493,7 +531,8 @@ class Execution:
                 for line in lines:
                     unit = dict(track=key, candidate=candidate, path=path, symbol=symbol, line=line)
                     inventory.append(dict(unit, id=sha(unit)[:24]))
-        return dict(files=files, added=added, checks=self.project_checks(base, candidate, run)), inventory
+        checks = self.project_checks(base, candidate, run, key == "combined")
+        return dict(files=files, added=added, checks=checks), inventory
 
     def packet(self, admitted, base, tracks, candidate, adopt, run):
         assignments = admitted["assignments"]
@@ -512,7 +551,10 @@ class Execution:
             if key in chosen:
                 combined.update(results[key]["files"])
         results["combined"], items = self.inspect(base, candidate, "combined", [assignments[k] for k in chosen], run)
-        require(results["combined"]["files"] == combined, "BAD_CANDIDATE",
+        landed = results["combined"]["files"]
+        outputs = self.index_outputs(base, landed.keys() | combined.keys())
+        require({p: landed.get(p) for p in landed.keys() - outputs}
+                == {p: combined.get(p) for p in combined.keys() - outputs}, "BAD_CANDIDATE",
                 "integration must contain exactly the chosen reviewed changes")
         # Every reviewed commit, including the unselected side of a trial, must
         # travel with the branch. Never embed raw source or commit data in a packet.

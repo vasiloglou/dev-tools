@@ -1,0 +1,1198 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 4e7302c3..5ae8f751 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -1112,7 +1112,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Use check_handoff to verify offline public pipeline outcomes before attestation and on replay. Prepare one selected successor through plan approval in an isolated worktree. Use successor_hints at plan approval, verification entry and resume to report selected dependencies. Preserve requested_phases across close and resume. Validate the reviewed contract base before omitting unchanged unrelated links during prototype adoption. Keep phase status and explicit advances scoped to the requested phase. Cache successful milestone closes and verify the original revision for refresh-close. Check component verification and tracked changes before roadmap setup or phase initialization. Parse physical record sections and inspect named Python readers with cmd_reader_audit and ReaderAudit. Preview GND adoption and resolve an explicitly permitted application route with cmd_adoption. Bind the original adoption scope across approval and resume. Collect and recheck first-result prerequisite evidence from a milestone plan or roadmap CONTEXT against its approved inputs. Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Validate the native dvt-mvp core declaration against the close selection. Verify the core contract and recorded dependency chain before additions, and authenticate legacy approvals at the original project pin. Require roadmap contract coverage and observe one locked prototype case on the integrated or adopted candidate before expansion. Bind plan review and the repair delta to the native milestone ruling or the selected roadmap plan set. Check the committed roadmap ruling against the index and working tree at initial and gap approval. Preserve unchanged approvals at the owner’s legacy pin. Require authorized observations for declared spec and roadmap test lock dependencies. Replay historical spec evidence at approval, retain the selected observations through re-locks and use the candidate’s ancestry for prototype checks. Keep the first plan fixed at gap approval when wave admission, acceptance or integration evidence remains. Use unfenced_lines to skip fenced examples when reading declarations and gates. Use planning_headings to locate phase and spec §10 boundaries in the original bytes. Use status --planning to compare first and previous Git drafts, count gates and track stable obligation IDs. Replay native approval history, retained prose bindings and roadmap plan sets to measure actual added lines against approved estimates without changing state. Surface cost questions and scope decisions separately from authority. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes. Apply governed entry and completion checks to opted-in work. Preserve measured implementation evidence across administrative prompts. Validate claim controls, frozen challenges, measured faults and inherited scope. Propose reduced replays for approval under the existing test lock. Validate a substitute review receipt for a scoped owner decision and replay that evidence before admitting another wave. Parse flat Prove settings once per document and command. Share trial paths, track quote closure separately from escape validity and preserve complete metadata keys with spaces. Reject damaged delimiters and exclude invalid fields from resolved settings. Isolate conflicting evidence pins by trial and report errors against the offending pin family. Share visible sections and validated pipe tables across Prove checks and trial facts. Stop before judging malformed goal tables and preserve draft facts without method exports. Keep outer goal scope through nested labels and recognize heading markers before comment removal. Read trial decisions, SHA-256, revisions, branch counters and replay indices with explicit scalar validators. Require ASCII phase arguments on Prove commands and physical decision rows. Report roadmap capture policy, binding presence and action without reading the usage journal. Check the scoped selection before entry while retaining the verified-state condition for completion. Check that synced and plugin settings agree on the planning directory for capture. Check active roadmap reservations before admitting native wave tracks. Verify compact wave acceptance markers against immutable integration evidence and read older full receipts.
++- does: Use check_handoff to verify offline public pipeline outcomes before attestation and on replay. Prepare one selected successor through plan approval in an isolated worktree. Use successor_hints at plan approval, verification entry and resume to report selected dependencies. Preserve requested_phases across close and resume. Validate the reviewed contract base before omitting unchanged unrelated links during prototype adoption. Keep phase status and explicit advances scoped to the requested phase. Cache successful milestone closes and verify the original revision for refresh-close. Check component verification and tracked changes before roadmap setup or phase initialization. Parse physical record sections and inspect named Python readers with cmd_reader_audit and ReaderAudit. Preview GND adoption and resolve an explicitly permitted application route with cmd_adoption. Bind the original adoption scope across approval and resume. Collect and recheck first-result prerequisite evidence from a milestone plan or roadmap CONTEXT against its approved inputs. Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Let a combined milestone candidate carry the refreshed component index proof and require its index to be current. Admit that proof in a recorded legacy roadmap wave. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Validate the native dvt-mvp core declaration against the close selection. Verify the core contract and recorded dependency chain before additions, and authenticate legacy approvals at the original project pin. Require roadmap contract coverage and observe one locked prototype case on the integrated or adopted candidate before expansion. Bind plan review and the repair delta to the native milestone ruling or the selected roadmap plan set. Check the committed roadmap ruling against the index and working tree at initial and gap approval. Preserve unchanged approvals at the owner’s legacy pin. Require authorized observations for declared spec and roadmap test lock dependencies. Replay historical spec evidence at approval, retain the selected observations through re-locks and use the candidate’s ancestry for prototype checks. Keep the first plan fixed at gap approval when wave admission, acceptance or integration evidence remains. Use unfenced_lines to skip fenced examples when reading declarations and gates. Use planning_headings to locate phase and spec §10 boundaries in the original bytes. Use status --planning to compare first and previous Git drafts, count gates and track stable obligation IDs. Replay native approval history, retained prose bindings and roadmap plan sets to measure actual added lines against approved estimates without changing state. Surface cost questions and scope decisions separately from authority. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes. Apply governed entry and completion checks to opted-in work. Preserve measured implementation evidence across administrative prompts. Validate claim controls, frozen challenges, measured faults and inherited scope. Propose reduced replays for approval under the existing test lock. Validate a substitute review receipt for a scoped owner decision and replay that evidence before admitting another wave. Parse flat Prove settings once per document and command. Share trial paths, track quote closure separately from escape validity and preserve complete metadata keys with spaces. Reject damaged delimiters and exclude invalid fields from resolved settings. Isolate conflicting evidence pins by trial and report errors against the offending pin family. Share visible sections and validated pipe tables across Prove checks and trial facts. Stop before judging malformed goal tables and preserve draft facts without method exports. Keep outer goal scope through nested labels and recognize heading markers before comment removal. Read trial decisions, SHA-256, revisions, branch counters and replay indices with explicit scalar validators. Require ASCII phase arguments on Prove commands and physical decision rows. Report roadmap capture policy, binding presence and action without reading the usage journal. Check the scoped selection before entry while retaining the verified-state condition for completion. Check that synced and plugin settings agree on the planning directory for capture. Check active roadmap reservations before admitting native wave tracks. Verify compact wave acceptance markers against immutable integration evidence and read older full receipts.
+ - verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence, replay milestone acceptance, admit milestone wave, resume native track, verify phase evidence, attest phase checks, check question sweep, replay verified completion, governed phase entry, approve roadmap prototype, trace contract coverage, observe pytest candidate, verify wave adoption, verify gate premises, bind measured observations, replay prototype evidence, planning growth, compare retained drafts, obligation transfers, estimate actual, count added lines, approval history, wave exposure, dependency preview, import sites, declared symbols, unowned reads, shared scopes, compare first candidate, track attribution, repair manifest, new imported definitions
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/milestone_execution.py, skills/phase/process-phase/scripts/milestone_state.py, skills/phase/process-phase/scripts/milestone_tests.py, skills/phase/process-phase/scripts/phase_tool.py, skills/phase/process-phase/scripts/phase_verification.py
+@@ -1122,9 +1122,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: commits.check, components.rules, milestone.grants, milestone.preview, phase.codex_gate, plugins.parity
+ - part_of: subsystem.phase_status, subsystem.rule_check
+ - also_runs: coders.attribution, coders.capture, coders.usage, commits.check, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
+-- tests: tests/test_tools.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py
++- tests: tests/test_tools.py, tests/test_wave_index_proof.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
+-- reread: 2026-12-23. Check the requested installed phase tool before reading or changing project state.
++- reread: 2026-12-24. Read the wave admission path beside this diff. Only the combined candidate gains the proof exemption, and replay does not run the new check (wave-index-proof).
+ 
+ ### phase.coder_pool
+ - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
+@@ -1217,7 +1217,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-12-23. Bind the exact embedded Python inventory to the component proof across driver updates.
++- reread: 2026-12-24. The rule flow is unchanged by the wave index proof.
+ 
+ ### subsystem.phase_status
+ - does: Keep unrelated active steps and blockers out of phase status. Check selected prerequisites before approval and on entry to an addition alongside the existing prototype proof. Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status. Keep passive roadmap usage guidance separate from managed Git readiness and live usage evidence.
+@@ -1227,4 +1227,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-12-23. Report the selected plugin separately from the response schema on explicit activation.
++- reread: 2026-12-24. Status and its coder pool call are unchanged by the wave index proof.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index eaf6b694..22a66f54 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -2090,23 +2090,24 @@ Supervise opted-in native milestone waves. No provider, project launch command o
+ | `Execution.lock(self, state, rev)` | method | 360 | (no docstring) |
+ | `Execution.inputs(self, state, number, rev)` | method | 369 | Bind the original approval commit, immutable inputs and each scoped handoff. |
+ | `Execution.admission(self, state, number, rev, driver, limits, audit)` | method | 388 | (no docstring) |
+-| `Execution.project_checks(self, base, candidate, run)` | method | 408 | Run installed checks on raw Git blobs in a disposable index. Never follow a script override. |
+-| `Execution.changed(self, base, candidate)` | method | 453 | (no docstring) |
+-| `Execution.inspect(self, base, candidate, key, rows, run)` | method | 463 | (no docstring) |
+-| `Execution.packet(self, admitted, base, tracks, candidate, adopt, run)` | method | 498 | (no docstring) |
+-| `Execution.review(self, rev, admitted, base, run)` | method | 525 | Verify the installed dedup brief and independent answer over every candidate, including integration. |
+-| `Execution.boundary(self, old, new, state)` | method | 605 | Only supervisor evidence may intervene. A reverted product commit also needs admission. |
+-| `Execution.integration(self, rev, admitted, base, dec, run)` | method | 640 | Verify the reviewed landing tree and its complete, portable Git ancestry. |
+-| `Execution.note(self, rev, path)` | method | 659 | (no docstring) |
+-| `Execution.retain(self, landing, rev)` | method | 677 | (no docstring) |
+-| `Execution.frontier(self, state, rev, *, evidence, landing)` | method | 684 | Reconstruct the accepted prefix from Git, never from a cursor or the developer's journal. |
+-| `Execution.reservations(self)` | method | 761 | (no docstring) |
+-| `Execution.key_for(self, number)` | method | 788 | (no docstring) |
+-| `Execution.released(self, entry)` | method | 791 | A missing branch alone never releases capacity or authorizes another dispatch. |
+-| `Execution.occupied(self, reservations, number, wave, limits)` | method | 812 | (no docstring) |
+-| `Execution.publish(self, reservations, path, row)` | method | 851 | Reserve under the common Git lock before returning a single dispatch to the supervisor. |
+-| `Execution.resume(self, state, driver)` | method | 868 | (no docstring) |
+-| `Execution.perform(self, state, args, reroute)` | method | 881 | (no docstring) |
++| `Execution.index_proof(self, base)` | method | 408 | The proof of the component index, which the supervisor refreshes once the tracks are combined. |
++| `Execution.project_checks(self, base, candidate, run, combined)` | method | 412 | Run installed checks on raw Git blobs in a disposable index. Never follow a script override. |
++| `Execution.changed(self, base, candidate)` | method | 464 | (no docstring) |
++| `Execution.inspect(self, base, candidate, key, rows, run)` | method | 474 | (no docstring) |
++| `Execution.packet(self, admitted, base, tracks, candidate, adopt, run)` | method | 514 | (no docstring) |
++| `Execution.review(self, rev, admitted, base, run)` | method | 544 | Verify the installed dedup brief and independent answer over every candidate, including integration. |
++| `Execution.boundary(self, old, new, state)` | method | 624 | Only supervisor evidence may intervene. A reverted product commit also needs admission. |
++| `Execution.integration(self, rev, admitted, base, dec, run)` | method | 659 | Verify the reviewed landing tree and its complete, portable Git ancestry. |
++| `Execution.note(self, rev, path)` | method | 678 | (no docstring) |
++| `Execution.retain(self, landing, rev)` | method | 696 | (no docstring) |
++| `Execution.frontier(self, state, rev, *, evidence, landing)` | method | 703 | Reconstruct the accepted prefix from Git, never from a cursor or the developer's journal. |
++| `Execution.reservations(self)` | method | 780 | (no docstring) |
++| `Execution.key_for(self, number)` | method | 807 | (no docstring) |
++| `Execution.released(self, entry)` | method | 810 | A missing branch alone never releases capacity or authorizes another dispatch. |
++| `Execution.occupied(self, reservations, number, wave, limits)` | method | 831 | (no docstring) |
++| `Execution.publish(self, reservations, path, row)` | method | 870 | Reserve under the common Git lock before returning a single dispatch to the supervisor. |
++| `Execution.resume(self, state, driver)` | method | 887 | (no docstring) |
++| `Execution.perform(self, state, args, reroute)` | method | 900 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.milestone_state — `skills/phase/process-phase/scripts/milestone_state.py`
+ Components: phase.state
+@@ -2403,177 +2404,177 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `prototype_node(first)` | function | 3310 | (no docstring) |
+ | `check_prototype(pl, nn, plans, folder, rows)` | function | 3318 | Bind the first wave to a locked contract task. Independent leaves can share it. |
+ | `check_plans(pl, nn, *, prerequisites) -> tuple` | function | 3338 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+-| `check_scope(pl, nn, base) -> tuple` | function | 3413 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+-| `check_capabilities(pl) -> list` | function | 3466 | Compare generated capability bytes without loading the product or writing files. |
+-| `heading_words(title) -> set` | function | 3497 | (no docstring) |
+-| `template_sections(path)` | function | 3501 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+-| `citation_words(rest)` | function | 3512 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+-| `check_template_citations(pl) -> list` | function | 3521 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+-| `merge_base(pl)` | function | 3551 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+-| `diff_entries(name_status)` | function | 3564 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
+-| `changed_paths(name_status)` | function | 3575 | Paths in a name-status diff, including each endpoint of a rename or copy. |
+-| `check_rule_decs(pl) -> list` | function | 3581 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+-| `markdown_tables(text) -> list` | function | 3613 | Return pipe tables as lists of (line number, cells), excluding separators. |
+-| `FrontToken` | class(NamedTuple) | 3634 | (no docstring) |
+-| `SettingError` | class(NamedTuple) | 3641 | (no docstring) |
+-| `ProveSettings` | class(NamedTuple) | 3648 | (no docstring) |
+-| `TrialPins` | class(NamedTuple) | 3656 | (no docstring) |
+-| `trial_home(pl, nn)` | function | 3926 | (no docstring) |
+-| `read_trials(home)` | function | 3943 | (no docstring) |
+-| `trial_registration(pl, nn, trial_id)` | function | 3975 | (no docstring) |
+-| `trial_gnd(pl)` | function | 3983 | Use the same configured command for experiments, status and rule judgments. |
+-| `experiment_call(pl, *args)` | function | 4007 | (no docstring) |
+-| `experiment_list(pl, home)` | function | 4018 | (no docstring) |
+-| `experiment_outcomes(pl, folder)` | function | 4023 | Read individual experiment outcomes from GND's native schema. |
+-| `trial_directory(home, ident)` | function | 4053 | (no docstring) |
+-| `trial_folders(home)` | function | 4058 | Match GND's recursive experiment inventory, without descending directory links. |
+-| `conclusions_digest(folder)` | function | 4068 | (no docstring) |
+-| `is_trial_branch(name, nn)` | function | 4082 | (no docstring) |
+-| `trial_branches(pl, nn)` | function | 4090 | (no docstring) |
+-| `trial_branch(row, native, nn)` | function | 4097 | (no docstring) |
+-| `trial_metadata(home, row, native)` | function | 4102 | (no docstring) |
+-| `trial_status(pl, nn)` | function | 4116 | (no docstring) |
+-| `literal_cell(cell)` | function | 4152 | The literal value of a plain cell or a complete Markdown inline code span. |
+-| `trial_facts(pl, nn, methods)` | function | 4161 | (no docstring) |
+-| `registration_lock(lock, error)` | function | 4257 | Keep the lock stable across replacements of a registration file. |
+-| `save_trials(home, rows)` | function | 4273 | (no docstring) |
+-| `cmd_trial(pl, args)` | function | 4284 | (no docstring) |
+-| `ProveBlocks` | class(NamedTuple) | 4370 | (no docstring) |
+-| `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 4657 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
+-| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 5191 | Report supplied evidence by default. A frozen corpus has no subject observations. |
+-| `ProveSelection` | class(NamedTuple) | 5313 | (no docstring) |
+-| `check_prove(pl, nn, notes) -> list` | function | 5360 | (no docstring) |
+-| `audit_scope(pl, scope)` | function | 5398 | (no docstring) |
+-| `audit_definitions(data)` | function | 5410 | All definitions, including private, nested and conditional functions, with qualified names. |
+-| `audit_commit(root, rev)` | function | 5424 | (no docstring) |
+-| `audit_source_roots(pl, revision)` | function | 5432 | (no docstring) |
+-| `audit_product(pl, roots, name)` | function | 5437 | Classify a committed path consistently for audit packets and wave boundaries. |
+-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 5451 | (no docstring) |
+-| `audit_round(home, number)` | function | 5544 | (no docstring) |
+-| `audit_review_settings(helper, root)` | function | 5551 | (no docstring) |
+-| `cmd_dedup_audit(pl, args)` | function | 5558 | (no docstring) |
+-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 5592 | (no docstring) |
+-| `audit_answer(raw, parse)` | function | 5615 | (no docstring) |
+-| `audit_answer_rows(raw, packet, packet_file_sha256, helper, *, substitute)` | function | 5623 | Decode a reviewer answer, validate packet/candidate binding and coverage, and return rows by id. |
+-| `audit_ordinary_file(root, base_dir, path, label)` | function | 5646 | (no docstring) |
+-| `audit_decision_reuse(pl, nn, original_candidate, candidate, decision, decision_path)` | function | 5653 | Reuse an audited packet only when candidate is its direct child adding one validated DEC. |
+-| `audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper)` | function | 5670 | (no docstring) |
+-| `audit_review_receipt(pl, nn, scope, packet, packet_bytes, review, expected_reviewer, helper, settin…` | function | 5712 | (no docstring) |
+-| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain, review_receipt, decision, deci…` | function | 5793 | (no docstring) |
+-| `cmd_wave_exposure(pl, args)` | function | 6491 | Preview or compare a committed roadmap wave without admitting it. |
+-| `wave_layout(pl, nn, candidate)` | function | 6531 | (no docstring) |
+-| `wave_home(home, plans, waves, w)` | function | 6585 | (no docstring) |
+-| `wave_attempt(home, restart)` | function | 6591 | (no docstring) |
+-| `wave_acceptance(root, folder)` | function | 6599 | Resolve the immutable acceptance marker or a legacy full receipt. |
+-| `publish_acceptance(root, folder, result)` | function | 6616 | (no docstring) |
+-| `wave_record(pl, folder, name)` | function | 6625 | (no docstring) |
+-| `wave_decision(pl, nn, base, tip, dec)` | function | 6631 | Verify the decision at the reviewed revision and permit only its own addition. |
+-| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 6649 | Allow an exact Markdown rename inside one other phase, away from evidence. |
+-| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 6669 | (no docstring) |
+-| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 6694 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
+-| `decision_cells(row)` | function | 6707 | Read the cells of a decision row, preserving escaped pipes inside cells. |
+-| `ApprovalText` | class(HTMLParser) | 6743 | Keep visible text and omit the contents of HTML strikethrough elements. |
+-| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 6751 | (no docstring) |
+-| `ApprovalText.handle_endtag(self, tag)` | method | 6758 | (no docstring) |
+-| `ApprovalText.handle_data(self, data)` | method | 6763 | (no docstring) |
+-| `ApprovalText.handle_comment(self, data)` | method | 6767 | (no docstring) |
+-| `approval_link_end(cell, start)` | function | 6773 | Return the end of a complete inline link target, including its optional title. |
+-| `approval_inline_text(cell, marker)` | function | 6807 | Protect literal code and omit Markdown link metadata before parsing HTML. |
+-| `approval_markers(cell, pattern)` | function | 6849 | Recognize complete markers in visible, uncrossed text. |
+-| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 6865 | (no docstring) |
+-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy, re…` | function | 6879 | (no docstring) |
+-| `wave_registration_only(before, after, *, extra_fields, phase_ref)` | function | 6925 | (no docstring) |
+-| `wave_supervisor_locks(pl, nn, changed)` | function | 6948 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
+-| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 6959 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
+-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 7018 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+-| `wave_evidence_blob(root, revision, path)` | function | 7052 | (no docstring) |
+-| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 7060 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
+-| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 7096 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
+-| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 7130 | Plans of the approved inventory at old whose wave has admission evidence at current. |
+-| `wave_planning_appends(pl, nn, old, current, changed)` | function | 7161 | Admit append-only edits to the phase's own planning notes between waves (#134). |
+-| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 7174 | Recognize committed additions between accepted waves by their plan-set manifests. |
+-| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions, phase_ref)` | function | 7232 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
+-| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions, phase_ref)` | function | 7254 | (no docstring) |
+-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later, phase_ref)` | function | 7258 | (no docstring) |
+-| `prototype_proof(pl, nn, tip, receipt, run_pytest, *, prototype_base)` | function | 7276 | Observe the exact prototype call once, then verify its saved inputs and reports. |
+-| `gap_prototype(pl, nn, plans, evidence)` | function | 7313 | A gap can change later plans, never the admitted prototype or its observation. |
+-| `wave_recorded_receipts(findings)` | function | 7336 | (no docstring) |
+-| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 7348 | Re-derive waived findings and bind them to the integration's original result. |
+-| `WaveMoved` | class(ValueError) | 7364 | The phase branch moved after the last accepted integration; carries both commits. |
+-| `wave_moved_waivable(pl, nn, last, head)` | function | 7374 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
+-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 7398 | (no docstring) |
+-| `wave_context(pl, nn)` | function | 7419 | (no docstring) |
+-| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 7431 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+-| `require_retained_adoption(pl, nn, state)` | function | 7472 | Require the committed adoption receipt retained by the implementation gate. |
+-| `cmd_wave_adopt(pl, args)` | function | 7490 | (no docstring) |
+-| `wave_producers(pl, names, plans, head)` | function | 7507 | (no docstring) |
+-| `wave_preflight(pl, ref, old, new)` | function | 7543 | Check the registered checkout before observation and again before installation. |
+-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 7560 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+-| `cmd_wave(pl, args)` | function | 7577 | (no docstring) |
+-| `cmd_check(pl, args) -> dict` | function | 7721 | (no docstring) |
+-| `cmd_req_coverage(pl, args) -> dict` | function | 7800 | (no docstring) |
+-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 7812 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+-| `cmd_testlock(pl, args) -> dict` | function | 7832 | (no docstring) |
+-| `set_roadmap_status(pl, nn, status) -> bool` | function | 7880 | (no docstring) |
+-| `evidence_problems(pl, nn) -> list` | function | 7892 | (no docstring) |
+-| `roadmap_plan_review(pl, paths)` | function | 7900 | Reuse the installed alias or a synced copy beside phase_tool. |
+-| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 7939 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 8041 | (no docstring) |
+-| `advance_locked(pl, args) -> dict` | function | 8048 | (no docstring) |
+-| `phase_registrations(state)` | function | 8168 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 8188 | Save the departing phase's primary registration before an enabled project advances. |
+-| `local_branch_tips(pl, base)` | function | 8197 | (no docstring) |
+-| `branch_facts(pl, nn, state, trials)` | function | 8207 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 8248 | Observe the supplied unit's paths, independently of its planning format. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 8283 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 8289 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 8297 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 8309 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 8344 | (no docstring) |
+-| `check_preparation(pl, nn, base)` | function | 8360 | Preparation is local to a pinned, private linked worktree. |
+-| `cmd_activate(pl, args) -> dict` | function | 8371 | (no docstring) |
+-| `protected_safety_tool(root, revision, directory)` | function | 8408 | Copy committed verifier modules before trusting code selected by a phase. |
+-| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 8429 | Use the shared comparison at regular phase entry and completion. |
+-| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 8466 | Capture the reach baseline on entry and verify it before marking completion. |
+-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 8537 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+-| `cmd_complete(pl, args) -> dict` | function | 8553 | (no docstring) |
+-| `module_name(token)` | function | 8616 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 8626 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 8655 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 8669 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 8673 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 8686 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 8696 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 8731 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 8756 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 8835 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 8880 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 8931 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 8935 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 8939 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 8959 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 9009 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 9026 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 9052 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `native_adapter()` | function | 9109 | Keep partial syncs usable without the optional progress adapter. |
+-| `governed_call(root, *command, private)` | function | 9117 | Only the operator-selected full release handles private driver input. |
+-| `governed_target(root, branch)` | function | 9132 | (no docstring) |
+-| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 9140 | (no docstring) |
+-| `governed_replay(root, rev, branch)` | function | 9158 | (no docstring) |
+-| `ReaderAudit` | class | 9350 | Syntactic evidence for the named pair and direct local reader dependencies. |
+-| `ReaderAudit.refuse(self, name, node, reason)` | method | 9360 | (no docstring) |
+-| `ReaderAudit.function(self, name)` | method | 9365 | (no docstring) |
+-| `ReaderAudit.calls(self, fn)` | method | 9377 | (no docstring) |
+-| `ReaderAudit.inspect_reader(self, name)` | method | 9403 | (no docstring) |
+-| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 9416 | (no docstring) |
+-| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 9455 | (no docstring) |
+-| `cmd_reader_audit(pl, args)` | function | 9473 | (no docstring) |
+-| `cmd_milestone(pl, args)` | function | 9495 | (no docstring) |
+-| `SingleValue` | class(argparse.Action) | 9499 | Reject conflicting unit selectors instead of silently using the last. |
+-| `governed_options(parser)` | function | 9521 | (no docstring) |
+-| `build_parser() -> Parser` | function | 9527 | (no docstring) |
+-| `render_md(env) -> str` | function | 9709 | (no docstring) |
+-| `main(argv) -> int` | function | 9731 | (no docstring) |
++| `check_scope(pl, nn, base) -> tuple` | function | 3414 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
++| `check_capabilities(pl) -> list` | function | 3467 | Compare generated capability bytes without loading the product or writing files. |
++| `heading_words(title) -> set` | function | 3498 | (no docstring) |
++| `template_sections(path)` | function | 3502 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
++| `citation_words(rest)` | function | 3513 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
++| `check_template_citations(pl) -> list` | function | 3522 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
++| `merge_base(pl)` | function | 3552 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
++| `diff_entries(name_status)` | function | 3565 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
++| `changed_paths(name_status)` | function | 3576 | Paths in a name-status diff, including each endpoint of a rename or copy. |
++| `check_rule_decs(pl) -> list` | function | 3582 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
++| `markdown_tables(text) -> list` | function | 3614 | Return pipe tables as lists of (line number, cells), excluding separators. |
++| `FrontToken` | class(NamedTuple) | 3635 | (no docstring) |
++| `SettingError` | class(NamedTuple) | 3642 | (no docstring) |
++| `ProveSettings` | class(NamedTuple) | 3649 | (no docstring) |
++| `TrialPins` | class(NamedTuple) | 3657 | (no docstring) |
++| `trial_home(pl, nn)` | function | 3927 | (no docstring) |
++| `read_trials(home)` | function | 3944 | (no docstring) |
++| `trial_registration(pl, nn, trial_id)` | function | 3976 | (no docstring) |
++| `trial_gnd(pl)` | function | 3984 | Use the same configured command for experiments, status and rule judgments. |
++| `experiment_call(pl, *args)` | function | 4008 | (no docstring) |
++| `experiment_list(pl, home)` | function | 4019 | (no docstring) |
++| `experiment_outcomes(pl, folder)` | function | 4024 | Read individual experiment outcomes from GND's native schema. |
++| `trial_directory(home, ident)` | function | 4054 | (no docstring) |
++| `trial_folders(home)` | function | 4059 | Match GND's recursive experiment inventory, without descending directory links. |
++| `conclusions_digest(folder)` | function | 4069 | (no docstring) |
++| `is_trial_branch(name, nn)` | function | 4083 | (no docstring) |
++| `trial_branches(pl, nn)` | function | 4091 | (no docstring) |
++| `trial_branch(row, native, nn)` | function | 4098 | (no docstring) |
++| `trial_metadata(home, row, native)` | function | 4103 | (no docstring) |
++| `trial_status(pl, nn)` | function | 4117 | (no docstring) |
++| `literal_cell(cell)` | function | 4153 | The literal value of a plain cell or a complete Markdown inline code span. |
++| `trial_facts(pl, nn, methods)` | function | 4162 | (no docstring) |
++| `registration_lock(lock, error)` | function | 4258 | Keep the lock stable across replacements of a registration file. |
++| `save_trials(home, rows)` | function | 4274 | (no docstring) |
++| `cmd_trial(pl, args)` | function | 4285 | (no docstring) |
++| `ProveBlocks` | class(NamedTuple) | 4371 | (no docstring) |
++| `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 4658 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
++| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 5192 | Report supplied evidence by default. A frozen corpus has no subject observations. |
++| `ProveSelection` | class(NamedTuple) | 5314 | (no docstring) |
++| `check_prove(pl, nn, notes) -> list` | function | 5361 | (no docstring) |
++| `audit_scope(pl, scope)` | function | 5399 | (no docstring) |
++| `audit_definitions(data)` | function | 5411 | All definitions, including private, nested and conditional functions, with qualified names. |
++| `audit_commit(root, rev)` | function | 5425 | (no docstring) |
++| `audit_source_roots(pl, revision)` | function | 5433 | (no docstring) |
++| `audit_product(pl, roots, name)` | function | 5438 | Classify a committed path consistently for audit packets and wave boundaries. |
++| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 5452 | (no docstring) |
++| `audit_round(home, number)` | function | 5545 | (no docstring) |
++| `audit_review_settings(helper, root)` | function | 5552 | (no docstring) |
++| `cmd_dedup_audit(pl, args)` | function | 5559 | (no docstring) |
++| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 5593 | (no docstring) |
++| `audit_answer(raw, parse)` | function | 5616 | (no docstring) |
++| `audit_answer_rows(raw, packet, packet_file_sha256, helper, *, substitute)` | function | 5624 | Decode a reviewer answer, validate packet/candidate binding and coverage, and return rows by id. |
++| `audit_ordinary_file(root, base_dir, path, label)` | function | 5647 | (no docstring) |
++| `audit_decision_reuse(pl, nn, original_candidate, candidate, decision, decision_path)` | function | 5654 | Reuse an audited packet only when candidate is its direct child adding one validated DEC. |
++| `audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper)` | function | 5671 | (no docstring) |
++| `audit_review_receipt(pl, nn, scope, packet, packet_bytes, review, expected_reviewer, helper, settin…` | function | 5713 | (no docstring) |
++| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain, review_receipt, decision, deci…` | function | 5794 | (no docstring) |
++| `cmd_wave_exposure(pl, args)` | function | 6492 | Preview or compare a committed roadmap wave without admitting it. |
++| `wave_layout(pl, nn, candidate)` | function | 6532 | (no docstring) |
++| `wave_home(home, plans, waves, w)` | function | 6586 | (no docstring) |
++| `wave_attempt(home, restart)` | function | 6592 | (no docstring) |
++| `wave_acceptance(root, folder)` | function | 6600 | Resolve the immutable acceptance marker or a legacy full receipt. |
++| `publish_acceptance(root, folder, result)` | function | 6617 | (no docstring) |
++| `wave_record(pl, folder, name)` | function | 6626 | (no docstring) |
++| `wave_decision(pl, nn, base, tip, dec)` | function | 6632 | Verify the decision at the reviewed revision and permit only its own addition. |
++| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 6650 | Allow an exact Markdown rename inside one other phase, away from evidence. |
++| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 6670 | (no docstring) |
++| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 6695 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
++| `decision_cells(row)` | function | 6708 | Read the cells of a decision row, preserving escaped pipes inside cells. |
++| `ApprovalText` | class(HTMLParser) | 6744 | Keep visible text and omit the contents of HTML strikethrough elements. |
++| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 6752 | (no docstring) |
++| `ApprovalText.handle_endtag(self, tag)` | method | 6759 | (no docstring) |
++| `ApprovalText.handle_data(self, data)` | method | 6764 | (no docstring) |
++| `ApprovalText.handle_comment(self, data)` | method | 6768 | (no docstring) |
++| `approval_link_end(cell, start)` | function | 6774 | Return the end of a complete inline link target, including its optional title. |
++| `approval_inline_text(cell, marker)` | function | 6808 | Protect literal code and omit Markdown link metadata before parsing HTML. |
++| `approval_markers(cell, pattern)` | function | 6850 | Recognize complete markers in visible, uncrossed text. |
++| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 6866 | (no docstring) |
++| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy, re…` | function | 6880 | (no docstring) |
++| `wave_registration_only(before, after, *, extra_fields, phase_ref)` | function | 6926 | (no docstring) |
++| `wave_supervisor_locks(pl, nn, changed)` | function | 6949 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
++| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 6960 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
++| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 7019 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
++| `wave_evidence_blob(root, revision, path)` | function | 7053 | (no docstring) |
++| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 7061 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
++| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 7097 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
++| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 7131 | Plans of the approved inventory at old whose wave has admission evidence at current. |
++| `wave_planning_appends(pl, nn, old, current, changed)` | function | 7162 | Admit append-only edits to the phase's own planning notes between waves (#134). |
++| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 7175 | Recognize committed additions between accepted waves by their plan-set manifests. |
++| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions, phase_ref)` | function | 7233 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
++| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions, phase_ref)` | function | 7255 | (no docstring) |
++| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later, phase_ref)` | function | 7259 | (no docstring) |
++| `prototype_proof(pl, nn, tip, receipt, run_pytest, *, prototype_base)` | function | 7277 | Observe the exact prototype call once, then verify its saved inputs and reports. |
++| `gap_prototype(pl, nn, plans, evidence)` | function | 7314 | A gap can change later plans, never the admitted prototype or its observation. |
++| `wave_recorded_receipts(findings)` | function | 7337 | (no docstring) |
++| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 7349 | Re-derive waived findings and bind them to the integration's original result. |
++| `WaveMoved` | class(ValueError) | 7365 | The phase branch moved after the last accepted integration; carries both commits. |
++| `wave_moved_waivable(pl, nn, last, head)` | function | 7375 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
++| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 7399 | (no docstring) |
++| `wave_context(pl, nn)` | function | 7420 | (no docstring) |
++| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 7432 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
++| `require_retained_adoption(pl, nn, state)` | function | 7473 | Require the committed adoption receipt retained by the implementation gate. |
++| `cmd_wave_adopt(pl, args)` | function | 7491 | (no docstring) |
++| `wave_producers(pl, names, plans, head)` | function | 7508 | (no docstring) |
++| `wave_preflight(pl, ref, old, new)` | function | 7544 | Check the registered checkout before observation and again before installation. |
++| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 7561 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
++| `cmd_wave(pl, args)` | function | 7578 | (no docstring) |
++| `cmd_check(pl, args) -> dict` | function | 7722 | (no docstring) |
++| `cmd_req_coverage(pl, args) -> dict` | function | 7801 | (no docstring) |
++| `require_dec(pl, dec, *, hook_phase) -> str` | function | 7813 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
++| `cmd_testlock(pl, args) -> dict` | function | 7833 | (no docstring) |
++| `set_roadmap_status(pl, nn, status) -> bool` | function | 7881 | (no docstring) |
++| `evidence_problems(pl, nn) -> list` | function | 7893 | (no docstring) |
++| `roadmap_plan_review(pl, paths)` | function | 7901 | Reuse the installed alias or a synced copy beside phase_tool. |
++| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 7940 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 8042 | (no docstring) |
++| `advance_locked(pl, args) -> dict` | function | 8049 | (no docstring) |
++| `phase_registrations(state)` | function | 8169 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 8189 | Save the departing phase's primary registration before an enabled project advances. |
++| `local_branch_tips(pl, base)` | function | 8198 | (no docstring) |
++| `branch_facts(pl, nn, state, trials)` | function | 8208 | Observe local commits relative to the base and the phase's other registered heads. |
++| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 8249 | Observe the supplied unit's paths, independently of its planning format. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 8284 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 8290 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 8298 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 8310 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 8345 | (no docstring) |
++| `check_preparation(pl, nn, base)` | function | 8361 | Preparation is local to a pinned, private linked worktree. |
++| `cmd_activate(pl, args) -> dict` | function | 8372 | (no docstring) |
++| `protected_safety_tool(root, revision, directory)` | function | 8409 | Copy committed verifier modules before trusting code selected by a phase. |
++| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 8430 | Use the shared comparison at regular phase entry and completion. |
++| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 8467 | Capture the reach baseline on entry and verify it before marking completion. |
++| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 8538 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
++| `cmd_complete(pl, args) -> dict` | function | 8554 | (no docstring) |
++| `module_name(token)` | function | 8617 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 8627 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 8656 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 8670 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 8674 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 8687 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 8697 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 8732 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 8757 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 8836 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 8881 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 8932 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 8936 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 8940 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 8960 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 9010 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 9027 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 9053 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `native_adapter()` | function | 9110 | Keep partial syncs usable without the optional progress adapter. |
++| `governed_call(root, *command, private)` | function | 9118 | Only the operator-selected full release handles private driver input. |
++| `governed_target(root, branch)` | function | 9133 | (no docstring) |
++| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 9141 | (no docstring) |
++| `governed_replay(root, rev, branch)` | function | 9159 | (no docstring) |
++| `ReaderAudit` | class | 9351 | Syntactic evidence for the named pair and direct local reader dependencies. |
++| `ReaderAudit.refuse(self, name, node, reason)` | method | 9361 | (no docstring) |
++| `ReaderAudit.function(self, name)` | method | 9366 | (no docstring) |
++| `ReaderAudit.calls(self, fn)` | method | 9378 | (no docstring) |
++| `ReaderAudit.inspect_reader(self, name)` | method | 9404 | (no docstring) |
++| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 9417 | (no docstring) |
++| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 9456 | (no docstring) |
++| `cmd_reader_audit(pl, args)` | function | 9474 | (no docstring) |
++| `cmd_milestone(pl, args)` | function | 9496 | (no docstring) |
++| `SingleValue` | class(argparse.Action) | 9500 | Reject conflicting unit selectors instead of silently using the last. |
++| `governed_options(parser)` | function | 9522 | (no docstring) |
++| `build_parser() -> Parser` | function | 9528 | (no docstring) |
++| `render_md(env) -> str` | function | 9710 | (no docstring) |
++| `main(argv) -> int` | function | 9732 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
+ Components: phase.state
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 338a8642..153f7b7b 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"4170dc58c0bced29052a0e6070bcd626a3f474e5387709fa6a519d2c786ac1d7"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"2127966bafad5c3ffe101d5b5f9943e93d9540d3ebbefe49f6da245724a3cb17"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"76825c9dbfede239e6702da3b1d2086724a992260e1e10aa3bd3ee6f551490eb"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"32725ee6db978abfbf61a0af8ba152c804ce3ae748889cd3ae6795276fee071b"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"dc6ee2b770c224920699c7fc46ce5a73b1d7e7c1d44a420a203434a82bf9b6ef"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"3dc3d4d7a0036f91614e55459b587539aa0dd59c652ca8c66757700295d5a2b4"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"31a4581fe906c9d3b2381fc03ae7ce58330efe686fa291ca9394cdd55fbb8caa"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9a98c45cc34f0c3e126889ef8c1afdf7c3af935e8a950af410c06bebee42df90"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"85f5f4ce96ed7838d6dbfc2155907569bd96b5af818747b335748bf1a31c457e"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"bef1c8d6b4a08e660d5da900c973d2adad9bd72122dc672c3b560cf21a3d6687"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"752299370e6ea77f101c719be8b9baaf3b4e70e1d6f1e193644805fa7b5ff7a0","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"4170dc58c0bced29052a0e6070bcd626a3f474e5387709fa6a519d2c786ac1d7"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"2127966bafad5c3ffe101d5b5f9943e93d9540d3ebbefe49f6da245724a3cb17"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"76825c9dbfede239e6702da3b1d2086724a992260e1e10aa3bd3ee6f551490eb"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"32725ee6db978abfbf61a0af8ba152c804ce3ae748889cd3ae6795276fee071b"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"dc6ee2b770c224920699c7fc46ce5a73b1d7e7c1d44a420a203434a82bf9b6ef"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"20b9d134469b8623a95026ec443c63d279111aa95bbc899b591a030029a7e1df"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"31a4581fe906c9d3b2381fc03ae7ce58330efe686fa291ca9394cdd55fbb8caa"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9a98c45cc34f0c3e126889ef8c1afdf7c3af935e8a950af410c06bebee42df90"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"85f5f4ce96ed7838d6dbfc2155907569bd96b5af818747b335748bf1a31c457e"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"bef1c8d6b4a08e660d5da900c973d2adad9bd72122dc672c3b560cf21a3d6687"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"a84ac67d3c482ae05dcc6a5ecf7c681367252eb5a03b2ed75c783900f9c5fc92","version":1}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 42045aca..c2c0004f 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.3.4
++0.3.5
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 48810346..605cc2b6 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -1126,6 +1126,10 @@ PY</pre>
+       fresh admission permits dispatch. Preserve private clones while work
+       is pending. Restore a missing branch for a pending reservation and
+       inspect existing work before resuming. Never repeat a completed track.</li>
++    <li>If the tracks changed indexed source, refresh the component index
++      proof, <code>verification.json</code>, in the combined commit. No track
++      needs to declare it. A combined commit whose index is not current is
++      refused.</li>
+     <li>Check the isolated and combined commits with <code>wave-audit</code>.
+       Obtain the independent review. Use <code>wave-review</code> for the
+       exact adoption marker, including any proposed trial substitution.
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 4de670c3..3547af93 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.3.4",
++  "version": "0.3.5",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index 8e7d36ec..8c95d176 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-889e98a906c5ae73080f7f60edce38ec3e7d2b5ea9166673baebb87348cd4b1a
+\ No newline at end of file
++e40b46daf4fca7c5c7608af30c9925308f6636874763c9ffe99955411e9704a9
+\ No newline at end of file
+diff --git a/plugins/dvtm/skills/process-milestone-phase/SKILL.md b/plugins/dvtm/skills/process-milestone-phase/SKILL.md
+index c5170929..e212aee5 100644
+--- a/plugins/dvtm/skills/process-milestone-phase/SKILL.md
++++ b/plugins/dvtm/skills/process-milestone-phase/SKILL.md
+@@ -348,6 +348,9 @@ isolated supervisor loop and the coders skill gives the capture boundaries.
+    single combined commit on the same base in another isolated copy. Include
+    exactly the primary changes. To propose a trial replacement, substitute
+    that track for its primary and add `--adopt TRIAL_ID` below.
++   If the tracks changed indexed source, refresh the component index proof
++   (`verification.json`) in that combined commit. No track needs to declare
++   it. The audit refuses a combined commit whose index is not current.
+ 3. Run `wave-audit --candidate COMBINED_SHA --track ID=SHA`, repeating
+    `--track` even for discarded trials. Save its `data.packet` object as
+    `packet.json` under `data.folder`. Use the same installed review helper
+diff --git a/plugins/dvtm/skills/process-phase/scripts/milestone_execution.py b/plugins/dvtm/skills/process-phase/scripts/milestone_execution.py
+index 999b4204..08450340 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/milestone_execution.py
++++ b/plugins/dvtm/skills/process-phase/scripts/milestone_execution.py
+@@ -405,8 +405,15 @@ class Execution:
+                    inputs=self.inputs(state, number, rev))
+         return dict(row, assignments={t["id"]: dict(track=t, sha256=sha([row, t])) for t in tracks})
+ 
+-    def project_checks(self, base, candidate, run):
+-        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override."""
++    def index_proof(self, base):
++        """The proof of the component index, which the supervisor refreshes once the tracks are combined."""
++        return self.settings(base, CONFIG[2]).get("docs_dir", "docs/components") + "/verification.json"
++
++    def project_checks(self, base, candidate, run, combined=False):
++        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override.
++
++        The combined candidate lands as it is, so its index must also be current. That check is not
++        in the returned list: it would change the packets of waves accepted before it existed."""
+         cfg = self.settings(base, CONFIG[2])
+         directory = cfg.get("docs_dir", "docs/components")
+         catalog, rules = directory + "/COMPONENTS.md", directory + "/rules.json"
+@@ -414,12 +421,10 @@ class Execution:
+         selected = cfg.get("require_search") or any(self.db.tree(rev, path)
+                                                    for rev in (base, candidate) for path in (catalog, configured))
+         has_rules = bool(self.db.tree(base, rules))
+-        if not selected and not has_rules:
+-            return []
+         checks = ["components"] if selected else []
+         if has_rules:
+             checks.append("rules")
+-        if not run:
++        if not run or not checks and not combined:
+             return checks
+         self.helper("components/scripts/components_index.py")
+         options = self.settings(base, CONFIG[3])
+@@ -441,13 +446,19 @@ class Execution:
+                 commands.append(("components_index.py", "--no-cache", "changed", "--base", base))
+             if has_rules:
+                 commands.append(("rules_check.py", "check", "--base", base, "--require"))
++            if combined:
++                commands.append(("components_index.py", "workflow-check", "--workflow", "milestone",
++                                 "--target", self.m.target))
+             for script, *args in commands:
+                 path = safe(self.tool.PLUGIN, "skills/components/scripts/" + script)
+                 require(path.is_file(), "MISSING_HELPER", f"missing {script}")
+                 result = subprocess.run([sys.executable, "-I", "-B", path, "--root", tree, *args],
+                                         cwd=tree, env=dict(os.environ, XDG_CACHE_HOME=tmp, GIT_NO_REPLACE_OBJECTS="1"),
+                                         capture_output=True, timeout=120)
+-                require(result.returncode == 0, "PROJECT_CHECK", f"{script} exited {result.returncode} on {candidate}")
++                cause = re.search(rb'"cause": ?"([a-z_]+)"', result.stdout) if "workflow-check" in args else None
++                detail = f": component index {cause[1].decode()}, refresh its proof in this commit" if cause else ""
++                require(result.returncode == 0, "PROJECT_CHECK",
++                        f"{script} exited {result.returncode} on {candidate}{detail}")
+         return checks
+ 
+     def changed(self, base, candidate):
+@@ -469,14 +480,18 @@ class Execution:
+             message = git(self.root, "show", "-s", "--format=%B", candidate).decode().splitlines()
+             require([s for s in message if s.startswith("dvt-track ")] == ["dvt-track " + rows[0]["sha256"]],
+                     "BAD_CANDIDATE", f"wrong assignment for {key}")
+-        counts = self.changed(base, candidate)
+-        added = sum(counts.values())
++        changed = self.changed(base, candidate)
++        added = sum(changed.values())
+         paths = {path for a in rows for path in a["track"]["paths"]}
+         budget = sum(a["track"]["max_added"] for a in rows)
+-        problems = self.helper("codex_gate.py")["scope_violations"](counts, added, paths, budget, literal=True)
++        # Only the combined candidate may carry a proof no track declared. project_checks judges its content.
++        exempt = {self.index_proof(base)} - paths if key == "combined" else set()
++        counts = {path: count for path, count in changed.items() if path not in exempt}
++        problems = self.helper("codex_gate.py")["scope_violations"](counts, sum(counts.values()), paths, budget,
++                                                                    literal=True)
+         require(counts and not problems, "SCOPE", ", ".join(problems) or "empty candidate")
+         files, inventory = {}, []
+-        for path in sorted(counts):
++        for path in sorted(changed):
+             self.db.tree(base, path)
+             entry = self.db.tree(candidate, path)
+             files[path] = b" ".join(entry).decode() if entry else None
+@@ -493,7 +508,8 @@ class Execution:
+                 for line in lines:
+                     unit = dict(track=key, candidate=candidate, path=path, symbol=symbol, line=line)
+                     inventory.append(dict(unit, id=sha(unit)[:24]))
+-        return dict(files=files, added=added, checks=self.project_checks(base, candidate, run)), inventory
++        checks = self.project_checks(base, candidate, run, key == "combined")
++        return dict(files=files, added=added, checks=checks), inventory
+ 
+     def packet(self, admitted, base, tracks, candidate, adopt, run):
+         assignments = admitted["assignments"]
+@@ -512,7 +528,10 @@ class Execution:
+             if key in chosen:
+                 combined.update(results[key]["files"])
+         results["combined"], items = self.inspect(base, candidate, "combined", [assignments[k] for k in chosen], run)
+-        require(results["combined"]["files"] == combined, "BAD_CANDIDATE",
++        proof = self.index_proof(base)
++        landed = {path: entry for path, entry in results["combined"]["files"].items() if path != proof}
++        combined.pop(proof, None)
++        require(landed == combined, "BAD_CANDIDATE",
+                 "integration must contain exactly the chosen reviewed changes")
+         # Every reviewed commit, including the unselected side of a trial, must
+         # travel with the branch. Never embed raw source or commit data in a packet.
+diff --git a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+index b05de4e7..4bb3eccd 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+@@ -3407,7 +3407,8 @@ def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
+     return issues + ordered, warnings
+ 
+ 
+-INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md")
++INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md",
++               "verification.json")
+ 
+ 
+ def check_scope(pl: Planning, nn: str, base) -> tuple:
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_execution.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_execution.py
+index 999b4204..08450340 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_execution.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_execution.py
+@@ -405,8 +405,15 @@ class Execution:
+                    inputs=self.inputs(state, number, rev))
+         return dict(row, assignments={t["id"]: dict(track=t, sha256=sha([row, t])) for t in tracks})
+ 
+-    def project_checks(self, base, candidate, run):
+-        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override."""
++    def index_proof(self, base):
++        """The proof of the component index, which the supervisor refreshes once the tracks are combined."""
++        return self.settings(base, CONFIG[2]).get("docs_dir", "docs/components") + "/verification.json"
++
++    def project_checks(self, base, candidate, run, combined=False):
++        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override.
++
++        The combined candidate lands as it is, so its index must also be current. That check is not
++        in the returned list: it would change the packets of waves accepted before it existed."""
+         cfg = self.settings(base, CONFIG[2])
+         directory = cfg.get("docs_dir", "docs/components")
+         catalog, rules = directory + "/COMPONENTS.md", directory + "/rules.json"
+@@ -414,12 +421,10 @@ class Execution:
+         selected = cfg.get("require_search") or any(self.db.tree(rev, path)
+                                                    for rev in (base, candidate) for path in (catalog, configured))
+         has_rules = bool(self.db.tree(base, rules))
+-        if not selected and not has_rules:
+-            return []
+         checks = ["components"] if selected else []
+         if has_rules:
+             checks.append("rules")
+-        if not run:
++        if not run or not checks and not combined:
+             return checks
+         self.helper("components/scripts/components_index.py")
+         options = self.settings(base, CONFIG[3])
+@@ -441,13 +446,19 @@ class Execution:
+                 commands.append(("components_index.py", "--no-cache", "changed", "--base", base))
+             if has_rules:
+                 commands.append(("rules_check.py", "check", "--base", base, "--require"))
++            if combined:
++                commands.append(("components_index.py", "workflow-check", "--workflow", "milestone",
++                                 "--target", self.m.target))
+             for script, *args in commands:
+                 path = safe(self.tool.PLUGIN, "skills/components/scripts/" + script)
+                 require(path.is_file(), "MISSING_HELPER", f"missing {script}")
+                 result = subprocess.run([sys.executable, "-I", "-B", path, "--root", tree, *args],
+                                         cwd=tree, env=dict(os.environ, XDG_CACHE_HOME=tmp, GIT_NO_REPLACE_OBJECTS="1"),
+                                         capture_output=True, timeout=120)
+-                require(result.returncode == 0, "PROJECT_CHECK", f"{script} exited {result.returncode} on {candidate}")
++                cause = re.search(rb'"cause": ?"([a-z_]+)"', result.stdout) if "workflow-check" in args else None
++                detail = f": component index {cause[1].decode()}, refresh its proof in this commit" if cause else ""
++                require(result.returncode == 0, "PROJECT_CHECK",
++                        f"{script} exited {result.returncode} on {candidate}{detail}")
+         return checks
+ 
+     def changed(self, base, candidate):
+@@ -469,14 +480,18 @@ class Execution:
+             message = git(self.root, "show", "-s", "--format=%B", candidate).decode().splitlines()
+             require([s for s in message if s.startswith("dvt-track ")] == ["dvt-track " + rows[0]["sha256"]],
+                     "BAD_CANDIDATE", f"wrong assignment for {key}")
+-        counts = self.changed(base, candidate)
+-        added = sum(counts.values())
++        changed = self.changed(base, candidate)
++        added = sum(changed.values())
+         paths = {path for a in rows for path in a["track"]["paths"]}
+         budget = sum(a["track"]["max_added"] for a in rows)
+-        problems = self.helper("codex_gate.py")["scope_violations"](counts, added, paths, budget, literal=True)
++        # Only the combined candidate may carry a proof no track declared. project_checks judges its content.
++        exempt = {self.index_proof(base)} - paths if key == "combined" else set()
++        counts = {path: count for path, count in changed.items() if path not in exempt}
++        problems = self.helper("codex_gate.py")["scope_violations"](counts, sum(counts.values()), paths, budget,
++                                                                    literal=True)
+         require(counts and not problems, "SCOPE", ", ".join(problems) or "empty candidate")
+         files, inventory = {}, []
+-        for path in sorted(counts):
++        for path in sorted(changed):
+             self.db.tree(base, path)
+             entry = self.db.tree(candidate, path)
+             files[path] = b" ".join(entry).decode() if entry else None
+@@ -493,7 +508,8 @@ class Execution:
+                 for line in lines:
+                     unit = dict(track=key, candidate=candidate, path=path, symbol=symbol, line=line)
+                     inventory.append(dict(unit, id=sha(unit)[:24]))
+-        return dict(files=files, added=added, checks=self.project_checks(base, candidate, run)), inventory
++        checks = self.project_checks(base, candidate, run, key == "combined")
++        return dict(files=files, added=added, checks=checks), inventory
+ 
+     def packet(self, admitted, base, tracks, candidate, adopt, run):
+         assignments = admitted["assignments"]
+@@ -512,7 +528,10 @@ class Execution:
+             if key in chosen:
+                 combined.update(results[key]["files"])
+         results["combined"], items = self.inspect(base, candidate, "combined", [assignments[k] for k in chosen], run)
+-        require(results["combined"]["files"] == combined, "BAD_CANDIDATE",
++        proof = self.index_proof(base)
++        landed = {path: entry for path, entry in results["combined"]["files"].items() if path != proof}
++        combined.pop(proof, None)
++        require(landed == combined, "BAD_CANDIDATE",
+                 "integration must contain exactly the chosen reviewed changes")
+         # Every reviewed commit, including the unselected side of a trial, must
+         # travel with the branch. Never embed raw source or commit data in a packet.
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+index b05de4e7..4bb3eccd 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -3407,7 +3407,8 @@ def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
+     return issues + ordered, warnings
+ 
+ 
+-INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md")
++INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md",
++               "verification.json")
+ 
+ 
+ def check_scope(pl: Planning, nn: str, base) -> tuple:
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 85b161c7..e1e2ec5d 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.3.4",
++  "version": "0.3.5",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index 8e7d36ec..8c95d176 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-889e98a906c5ae73080f7f60edce38ec3e7d2b5ea9166673baebb87348cd4b1a
+\ No newline at end of file
++e40b46daf4fca7c5c7608af30c9925308f6636874763c9ffe99955411e9704a9
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/process-milestone-phase/SKILL.md b/plugins/dvtp/skills/process-milestone-phase/SKILL.md
+index 33e5e392..0ef54c59 100644
+--- a/plugins/dvtp/skills/process-milestone-phase/SKILL.md
++++ b/plugins/dvtp/skills/process-milestone-phase/SKILL.md
+@@ -348,6 +348,9 @@ isolated supervisor loop and the coders skill gives the capture boundaries.
+    single combined commit on the same base in another isolated copy. Include
+    exactly the primary changes. To propose a trial replacement, substitute
+    that track for its primary and add `--adopt TRIAL_ID` below.
++   If the tracks changed indexed source, refresh the component index proof
++   (`verification.json`) in that combined commit. No track needs to declare
++   it. The audit refuses a combined commit whose index is not current.
+ 3. Run `wave-audit --candidate COMBINED_SHA --track ID=SHA`, repeating
+    `--track` even for discarded trials. Save its `data.packet` object as
+    `packet.json` under `data.folder`. Use the same installed review helper
+diff --git a/plugins/dvtp/skills/process-phase/scripts/milestone_execution.py b/plugins/dvtp/skills/process-phase/scripts/milestone_execution.py
+index 999b4204..08450340 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/milestone_execution.py
++++ b/plugins/dvtp/skills/process-phase/scripts/milestone_execution.py
+@@ -405,8 +405,15 @@ class Execution:
+                    inputs=self.inputs(state, number, rev))
+         return dict(row, assignments={t["id"]: dict(track=t, sha256=sha([row, t])) for t in tracks})
+ 
+-    def project_checks(self, base, candidate, run):
+-        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override."""
++    def index_proof(self, base):
++        """The proof of the component index, which the supervisor refreshes once the tracks are combined."""
++        return self.settings(base, CONFIG[2]).get("docs_dir", "docs/components") + "/verification.json"
++
++    def project_checks(self, base, candidate, run, combined=False):
++        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override.
++
++        The combined candidate lands as it is, so its index must also be current. That check is not
++        in the returned list: it would change the packets of waves accepted before it existed."""
+         cfg = self.settings(base, CONFIG[2])
+         directory = cfg.get("docs_dir", "docs/components")
+         catalog, rules = directory + "/COMPONENTS.md", directory + "/rules.json"
+@@ -414,12 +421,10 @@ class Execution:
+         selected = cfg.get("require_search") or any(self.db.tree(rev, path)
+                                                    for rev in (base, candidate) for path in (catalog, configured))
+         has_rules = bool(self.db.tree(base, rules))
+-        if not selected and not has_rules:
+-            return []
+         checks = ["components"] if selected else []
+         if has_rules:
+             checks.append("rules")
+-        if not run:
++        if not run or not checks and not combined:
+             return checks
+         self.helper("components/scripts/components_index.py")
+         options = self.settings(base, CONFIG[3])
+@@ -441,13 +446,19 @@ class Execution:
+                 commands.append(("components_index.py", "--no-cache", "changed", "--base", base))
+             if has_rules:
+                 commands.append(("rules_check.py", "check", "--base", base, "--require"))
++            if combined:
++                commands.append(("components_index.py", "workflow-check", "--workflow", "milestone",
++                                 "--target", self.m.target))
+             for script, *args in commands:
+                 path = safe(self.tool.PLUGIN, "skills/components/scripts/" + script)
+                 require(path.is_file(), "MISSING_HELPER", f"missing {script}")
+                 result = subprocess.run([sys.executable, "-I", "-B", path, "--root", tree, *args],
+                                         cwd=tree, env=dict(os.environ, XDG_CACHE_HOME=tmp, GIT_NO_REPLACE_OBJECTS="1"),
+                                         capture_output=True, timeout=120)
+-                require(result.returncode == 0, "PROJECT_CHECK", f"{script} exited {result.returncode} on {candidate}")
++                cause = re.search(rb'"cause": ?"([a-z_]+)"', result.stdout) if "workflow-check" in args else None
++                detail = f": component index {cause[1].decode()}, refresh its proof in this commit" if cause else ""
++                require(result.returncode == 0, "PROJECT_CHECK",
++                        f"{script} exited {result.returncode} on {candidate}{detail}")
+         return checks
+ 
+     def changed(self, base, candidate):
+@@ -469,14 +480,18 @@ class Execution:
+             message = git(self.root, "show", "-s", "--format=%B", candidate).decode().splitlines()
+             require([s for s in message if s.startswith("dvt-track ")] == ["dvt-track " + rows[0]["sha256"]],
+                     "BAD_CANDIDATE", f"wrong assignment for {key}")
+-        counts = self.changed(base, candidate)
+-        added = sum(counts.values())
++        changed = self.changed(base, candidate)
++        added = sum(changed.values())
+         paths = {path for a in rows for path in a["track"]["paths"]}
+         budget = sum(a["track"]["max_added"] for a in rows)
+-        problems = self.helper("codex_gate.py")["scope_violations"](counts, added, paths, budget, literal=True)
++        # Only the combined candidate may carry a proof no track declared. project_checks judges its content.
++        exempt = {self.index_proof(base)} - paths if key == "combined" else set()
++        counts = {path: count for path, count in changed.items() if path not in exempt}
++        problems = self.helper("codex_gate.py")["scope_violations"](counts, sum(counts.values()), paths, budget,
++                                                                    literal=True)
+         require(counts and not problems, "SCOPE", ", ".join(problems) or "empty candidate")
+         files, inventory = {}, []
+-        for path in sorted(counts):
++        for path in sorted(changed):
+             self.db.tree(base, path)
+             entry = self.db.tree(candidate, path)
+             files[path] = b" ".join(entry).decode() if entry else None
+@@ -493,7 +508,8 @@ class Execution:
+                 for line in lines:
+                     unit = dict(track=key, candidate=candidate, path=path, symbol=symbol, line=line)
+                     inventory.append(dict(unit, id=sha(unit)[:24]))
+-        return dict(files=files, added=added, checks=self.project_checks(base, candidate, run)), inventory
++        checks = self.project_checks(base, candidate, run, key == "combined")
++        return dict(files=files, added=added, checks=checks), inventory
+ 
+     def packet(self, admitted, base, tracks, candidate, adopt, run):
+         assignments = admitted["assignments"]
+@@ -512,7 +528,10 @@ class Execution:
+             if key in chosen:
+                 combined.update(results[key]["files"])
+         results["combined"], items = self.inspect(base, candidate, "combined", [assignments[k] for k in chosen], run)
+-        require(results["combined"]["files"] == combined, "BAD_CANDIDATE",
++        proof = self.index_proof(base)
++        landed = {path: entry for path, entry in results["combined"]["files"].items() if path != proof}
++        combined.pop(proof, None)
++        require(landed == combined, "BAD_CANDIDATE",
+                 "integration must contain exactly the chosen reviewed changes")
+         # Every reviewed commit, including the unselected side of a trial, must
+         # travel with the branch. Never embed raw source or commit data in a packet.
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index b05de4e7..4bb3eccd 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -3407,7 +3407,8 @@ def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
+     return issues + ordered, warnings
+ 
+ 
+-INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md")
++INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md",
++               "verification.json")
+ 
+ 
+ def check_scope(pl: Planning, nn: str, base) -> tuple:
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_execution.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_execution.py
+index 999b4204..08450340 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_execution.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_execution.py
+@@ -405,8 +405,15 @@ class Execution:
+                    inputs=self.inputs(state, number, rev))
+         return dict(row, assignments={t["id"]: dict(track=t, sha256=sha([row, t])) for t in tracks})
+ 
+-    def project_checks(self, base, candidate, run):
+-        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override."""
++    def index_proof(self, base):
++        """The proof of the component index, which the supervisor refreshes once the tracks are combined."""
++        return self.settings(base, CONFIG[2]).get("docs_dir", "docs/components") + "/verification.json"
++
++    def project_checks(self, base, candidate, run, combined=False):
++        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override.
++
++        The combined candidate lands as it is, so its index must also be current. That check is not
++        in the returned list: it would change the packets of waves accepted before it existed."""
+         cfg = self.settings(base, CONFIG[2])
+         directory = cfg.get("docs_dir", "docs/components")
+         catalog, rules = directory + "/COMPONENTS.md", directory + "/rules.json"
+@@ -414,12 +421,10 @@ class Execution:
+         selected = cfg.get("require_search") or any(self.db.tree(rev, path)
+                                                    for rev in (base, candidate) for path in (catalog, configured))
+         has_rules = bool(self.db.tree(base, rules))
+-        if not selected and not has_rules:
+-            return []
+         checks = ["components"] if selected else []
+         if has_rules:
+             checks.append("rules")
+-        if not run:
++        if not run or not checks and not combined:
+             return checks
+         self.helper("components/scripts/components_index.py")
+         options = self.settings(base, CONFIG[3])
+@@ -441,13 +446,19 @@ class Execution:
+                 commands.append(("components_index.py", "--no-cache", "changed", "--base", base))
+             if has_rules:
+                 commands.append(("rules_check.py", "check", "--base", base, "--require"))
++            if combined:
++                commands.append(("components_index.py", "workflow-check", "--workflow", "milestone",
++                                 "--target", self.m.target))
+             for script, *args in commands:
+                 path = safe(self.tool.PLUGIN, "skills/components/scripts/" + script)
+                 require(path.is_file(), "MISSING_HELPER", f"missing {script}")
+                 result = subprocess.run([sys.executable, "-I", "-B", path, "--root", tree, *args],
+                                         cwd=tree, env=dict(os.environ, XDG_CACHE_HOME=tmp, GIT_NO_REPLACE_OBJECTS="1"),
+                                         capture_output=True, timeout=120)
+-                require(result.returncode == 0, "PROJECT_CHECK", f"{script} exited {result.returncode} on {candidate}")
++                cause = re.search(rb'"cause": ?"([a-z_]+)"', result.stdout) if "workflow-check" in args else None
++                detail = f": component index {cause[1].decode()}, refresh its proof in this commit" if cause else ""
++                require(result.returncode == 0, "PROJECT_CHECK",
++                        f"{script} exited {result.returncode} on {candidate}{detail}")
+         return checks
+ 
+     def changed(self, base, candidate):
+@@ -469,14 +480,18 @@ class Execution:
+             message = git(self.root, "show", "-s", "--format=%B", candidate).decode().splitlines()
+             require([s for s in message if s.startswith("dvt-track ")] == ["dvt-track " + rows[0]["sha256"]],
+                     "BAD_CANDIDATE", f"wrong assignment for {key}")
+-        counts = self.changed(base, candidate)
+-        added = sum(counts.values())
++        changed = self.changed(base, candidate)
++        added = sum(changed.values())
+         paths = {path for a in rows for path in a["track"]["paths"]}
+         budget = sum(a["track"]["max_added"] for a in rows)
+-        problems = self.helper("codex_gate.py")["scope_violations"](counts, added, paths, budget, literal=True)
++        # Only the combined candidate may carry a proof no track declared. project_checks judges its content.
++        exempt = {self.index_proof(base)} - paths if key == "combined" else set()
++        counts = {path: count for path, count in changed.items() if path not in exempt}
++        problems = self.helper("codex_gate.py")["scope_violations"](counts, sum(counts.values()), paths, budget,
++                                                                    literal=True)
+         require(counts and not problems, "SCOPE", ", ".join(problems) or "empty candidate")
+         files, inventory = {}, []
+-        for path in sorted(counts):
++        for path in sorted(changed):
+             self.db.tree(base, path)
+             entry = self.db.tree(candidate, path)
+             files[path] = b" ".join(entry).decode() if entry else None
+@@ -493,7 +508,8 @@ class Execution:
+                 for line in lines:
+                     unit = dict(track=key, candidate=candidate, path=path, symbol=symbol, line=line)
+                     inventory.append(dict(unit, id=sha(unit)[:24]))
+-        return dict(files=files, added=added, checks=self.project_checks(base, candidate, run)), inventory
++        checks = self.project_checks(base, candidate, run, key == "combined")
++        return dict(files=files, added=added, checks=checks), inventory
+ 
+     def packet(self, admitted, base, tracks, candidate, adopt, run):
+         assignments = admitted["assignments"]
+@@ -512,7 +528,10 @@ class Execution:
+             if key in chosen:
+                 combined.update(results[key]["files"])
+         results["combined"], items = self.inspect(base, candidate, "combined", [assignments[k] for k in chosen], run)
+-        require(results["combined"]["files"] == combined, "BAD_CANDIDATE",
++        proof = self.index_proof(base)
++        landed = {path: entry for path, entry in results["combined"]["files"].items() if path != proof}
++        combined.pop(proof, None)
++        require(landed == combined, "BAD_CANDIDATE",
+                 "integration must contain exactly the chosen reviewed changes")
+         # Every reviewed commit, including the unselected side of a trial, must
+         # travel with the branch. Never embed raw source or commit data in a packet.
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+index b05de4e7..4bb3eccd 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -3407,7 +3407,8 @@ def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
+     return issues + ordered, warnings
+ 
+ 
+-INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md")
++INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md",
++               "verification.json")
+ 
+ 
+ def check_scope(pl: Planning, nn: str, base) -> tuple:
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 06343a16..d331b68f 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -335,6 +335,9 @@ isolated supervisor loop and the coders skill gives the capture boundaries.
+    single combined commit on the same base in another isolated copy. Include
+    exactly the primary changes. To propose a trial replacement, substitute
+    that track for its primary and add `--adopt TRIAL_ID` below.
++   If the tracks changed indexed source, refresh the component index proof
++   (`verification.json`) in that combined commit. No track needs to declare
++   it. The audit refuses a combined commit whose index is not current.
+ 3. Run `wave-audit --candidate COMBINED_SHA --track ID=SHA`, repeating
+    `--track` even for discarded trials. Save its `data.packet` object as
+    `packet.json` under `data.folder`. Use the same installed review helper
+diff --git a/skills/phase/process-phase/scripts/milestone_execution.py b/skills/phase/process-phase/scripts/milestone_execution.py
+index 999b4204..08450340 100644
+--- a/skills/phase/process-phase/scripts/milestone_execution.py
++++ b/skills/phase/process-phase/scripts/milestone_execution.py
+@@ -405,8 +405,15 @@ class Execution:
+                    inputs=self.inputs(state, number, rev))
+         return dict(row, assignments={t["id"]: dict(track=t, sha256=sha([row, t])) for t in tracks})
+ 
+-    def project_checks(self, base, candidate, run):
+-        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override."""
++    def index_proof(self, base):
++        """The proof of the component index, which the supervisor refreshes once the tracks are combined."""
++        return self.settings(base, CONFIG[2]).get("docs_dir", "docs/components") + "/verification.json"
++
++    def project_checks(self, base, candidate, run, combined=False):
++        """Run installed checks on raw Git blobs in a disposable index. Never follow a script override.
++
++        The combined candidate lands as it is, so its index must also be current. That check is not
++        in the returned list: it would change the packets of waves accepted before it existed."""
+         cfg = self.settings(base, CONFIG[2])
+         directory = cfg.get("docs_dir", "docs/components")
+         catalog, rules = directory + "/COMPONENTS.md", directory + "/rules.json"
+@@ -414,12 +421,10 @@ class Execution:
+         selected = cfg.get("require_search") or any(self.db.tree(rev, path)
+                                                    for rev in (base, candidate) for path in (catalog, configured))
+         has_rules = bool(self.db.tree(base, rules))
+-        if not selected and not has_rules:
+-            return []
+         checks = ["components"] if selected else []
+         if has_rules:
+             checks.append("rules")
+-        if not run:
++        if not run or not checks and not combined:
+             return checks
+         self.helper("components/scripts/components_index.py")
+         options = self.settings(base, CONFIG[3])
+@@ -441,13 +446,19 @@ class Execution:
+                 commands.append(("components_index.py", "--no-cache", "changed", "--base", base))
+             if has_rules:
+                 commands.append(("rules_check.py", "check", "--base", base, "--require"))
++            if combined:
++                commands.append(("components_index.py", "workflow-check", "--workflow", "milestone",
++                                 "--target", self.m.target))
+             for script, *args in commands:
+                 path = safe(self.tool.PLUGIN, "skills/components/scripts/" + script)
+                 require(path.is_file(), "MISSING_HELPER", f"missing {script}")
+                 result = subprocess.run([sys.executable, "-I", "-B", path, "--root", tree, *args],
+                                         cwd=tree, env=dict(os.environ, XDG_CACHE_HOME=tmp, GIT_NO_REPLACE_OBJECTS="1"),
+                                         capture_output=True, timeout=120)
+-                require(result.returncode == 0, "PROJECT_CHECK", f"{script} exited {result.returncode} on {candidate}")
++                cause = re.search(rb'"cause": ?"([a-z_]+)"', result.stdout) if "workflow-check" in args else None
++                detail = f": component index {cause[1].decode()}, refresh its proof in this commit" if cause else ""
++                require(result.returncode == 0, "PROJECT_CHECK",
++                        f"{script} exited {result.returncode} on {candidate}{detail}")
+         return checks
+ 
+     def changed(self, base, candidate):
+@@ -469,14 +480,18 @@ class Execution:
+             message = git(self.root, "show", "-s", "--format=%B", candidate).decode().splitlines()
+             require([s for s in message if s.startswith("dvt-track ")] == ["dvt-track " + rows[0]["sha256"]],
+                     "BAD_CANDIDATE", f"wrong assignment for {key}")
+-        counts = self.changed(base, candidate)
+-        added = sum(counts.values())
++        changed = self.changed(base, candidate)
++        added = sum(changed.values())
+         paths = {path for a in rows for path in a["track"]["paths"]}
+         budget = sum(a["track"]["max_added"] for a in rows)
+-        problems = self.helper("codex_gate.py")["scope_violations"](counts, added, paths, budget, literal=True)
++        # Only the combined candidate may carry a proof no track declared. project_checks judges its content.
++        exempt = {self.index_proof(base)} - paths if key == "combined" else set()
++        counts = {path: count for path, count in changed.items() if path not in exempt}
++        problems = self.helper("codex_gate.py")["scope_violations"](counts, sum(counts.values()), paths, budget,
++                                                                    literal=True)
+         require(counts and not problems, "SCOPE", ", ".join(problems) or "empty candidate")
+         files, inventory = {}, []
+-        for path in sorted(counts):
++        for path in sorted(changed):
+             self.db.tree(base, path)
+             entry = self.db.tree(candidate, path)
+             files[path] = b" ".join(entry).decode() if entry else None
+@@ -493,7 +508,8 @@ class Execution:
+                 for line in lines:
+                     unit = dict(track=key, candidate=candidate, path=path, symbol=symbol, line=line)
+                     inventory.append(dict(unit, id=sha(unit)[:24]))
+-        return dict(files=files, added=added, checks=self.project_checks(base, candidate, run)), inventory
++        checks = self.project_checks(base, candidate, run, key == "combined")
++        return dict(files=files, added=added, checks=checks), inventory
+ 
+     def packet(self, admitted, base, tracks, candidate, adopt, run):
+         assignments = admitted["assignments"]
+@@ -512,7 +528,10 @@ class Execution:
+             if key in chosen:
+                 combined.update(results[key]["files"])
+         results["combined"], items = self.inspect(base, candidate, "combined", [assignments[k] for k in chosen], run)
+-        require(results["combined"]["files"] == combined, "BAD_CANDIDATE",
++        proof = self.index_proof(base)
++        landed = {path: entry for path, entry in results["combined"]["files"].items() if path != proof}
++        combined.pop(proof, None)
++        require(landed == combined, "BAD_CANDIDATE",
+                 "integration must contain exactly the chosen reviewed changes")
+         # Every reviewed commit, including the unselected side of a trial, must
+         # travel with the branch. Never embed raw source or commit data in a packet.
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index b05de4e7..4bb3eccd 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -3407,7 +3407,8 @@ def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
+     return issues + ordered, warnings
+ 
+ 
+-INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md")
++INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md",
++               "verification.json")
+ 
+ 
+ def check_scope(pl: Planning, nn: str, base) -> tuple:
+diff --git a/tests/fixtures/plugin-parity/documents.json b/tests/fixtures/plugin-parity/documents.json
+index 35f3660e..fb3a3f92 100644
+--- a/tests/fixtures/plugin-parity/documents.json
++++ b/tests/fixtures/plugin-parity/documents.json
+@@ -90,8 +90,8 @@
+   },
+   "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
+   "skills/process-milestone-phase/SKILL.md": {
+-    "dvtp": "8e7bc43c202e9bf996000cfd51167491843820598e27cfa3930c1e657edd618c",
+-    "dvtm": "16cd9bbe643d719e9a0193672f8cc51a7c51623703c04ed8ff4565752f0472f7"
++    "dvtp": "003c03531f79f657431ad9a5386165505a86fea3df44b83bf8c8c5d6928ce00e",
++    "dvtm": "114ed1d2e64bfa0c0e7ba77b5ddf52e2d612213277ea622fab709c42adb1ec37"
+   },
+   "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+   "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index ecd0e766..c44acad5 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -9697,16 +9697,17 @@ def test_execution_real_index_and_search(native_progress):
+     (directory / "COMPONENTS.md").write_text("# Components\n" + entry("demo.reader", "Read answer", "src/reader.py"))
+     index = p.plugin / "skills/components/scripts/components_index.py"
+ 
+-    def invoke(*args, stdin=None):
++    def invoke(*args, stdin=None, cwd=p.root):
+         result = subprocess.run([p.plugin / "bin/dvt-python", index, "--no-cache", *args], input=stdin,
+-                                cwd=p.root, env=p.env, text=True, capture_output=True)
++                                cwd=cwd, env=p.env, text=True, capture_output=True)
+         assert result.returncode == 0, result.stdout + result.stderr
+         if args[0] != "write":
+             return result.stdout.split()[-1]
+ 
+     invoke("write")
+     probes = dict(version=1, cases=[dict(component="demo.reader", positive="read answer", negative="rotate bitmap")])
+-    invoke("workflow-check", "--workflow", "milestone", "--target", "reader", "--verify-stdin", stdin=json.dumps(probes))
++    verify = ("workflow-check", "--workflow", "milestone", "--target", "reader", "--verify-stdin")
++    invoke(*verify, stdin=json.dumps(probes))
+     commit(p.root)
+     rid = invoke("search", "--record", "read", "answer")
+     catalog = folder + "/COMPONENTS.md"
+@@ -9719,6 +9720,14 @@ def test_execution_real_index_and_search(native_progress):
+     wave_command(p, "start", 1)
+     commit(p.root)
+     args = offline_wave(p, 1, texts={"reader": "answer = 42\n"})
++    # The supervisor refreshes the proof in the combined commit.
++    combined = p.root.parent / "workers 1/combined"
++    invoke("write", cwd=combined)
++    invoke(*verify, stdin=json.dumps(probes), cwd=combined)
++    git_in(combined, "add", "-A")
++    git_in(combined, "commit", "-q", "--amend", "--no-edit")
++    git_in(p.root, "fetch", "-q", "--no-tags", str(combined), "+HEAD:refs/fixture/combined-1")
++    args[1] = git_in(combined, "rev-parse", "HEAD")
+     packet = wave_command(p, "audit", 1, *args)["packet"]
+     assert all(row["checks"] == ["components"] for row in packet["results"].values())
+     assert source.read_text() == "answer = 0\n"
+@@ -9796,11 +9805,12 @@ def test_execution_r1_audit_rows(native_progress, harness, reviewer):
+ def test_execution_r1_non_python_coverage(native_progress):
+     p = native_progress
+     contract = execution_tracks(p, ["reader"])
+-    contract["waves"][0][0]["paths"] = ["src/read.js"]
++    # The mandatory index refuses other program source here, so use a file it does not count.
++    contract["waves"][0][0]["paths"] = ["src/read.sql"]
+     execution_ready(p, contract)
+     wave_command(p, "start", 1)
+     commit(p.root)
+-    packet = wave_packet(p, 1, offline_wave(p, 1, texts={"reader": "function read() {}\n"}))
++    packet = wave_packet(p, 1, offline_wave(p, 1, texts={"reader": "CREATE VIEW read AS SELECT 1;\n"}))
+     assert [i["symbol"] for i in packet["inventory"]] == ["<file>", "<file>"]
+     review = p.root / packet["folder"] / "review"
+     for problem in ("missing", "duplicate", "line", None):

@@ -3407,7 +3407,8 @@ def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
     return issues + ordered, warnings
 
 
-INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md")
+INDEX_FILES = ("graph.md", "external.toml", "unassigned-baseline.txt", "layers.toml", "rules.json", "REVIEW.md",
+               "verification.json")
 
 
 def check_scope(pl: Planning, nn: str, base) -> tuple:
