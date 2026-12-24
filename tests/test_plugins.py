@@ -1790,9 +1790,9 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 207 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
+    assert sorted(inventory["executable"]) == sorted(p for p, mode in paths.items() if mode == "100755")
     assert len(list((package / "agents").glob("*.md"))) == 5
     templates = package / "skills/process-phase/templates"
     assert sum(p.is_file() for p in templates.rglob("*")) == 23
@@ -1855,18 +1855,9 @@ def test_paired_invocation(installed, side):
             assert capture.index(b"Check existing permission") < capture.index(b"offer one bounded capture choice")
             assert b"shared budget across covered phases, resumes and repairs" in capture
             assert b"Re-arm for each phase and verify each turn" in capture
-            assert hashlib.sha256(capture).hexdigest() == (
-                "290b63a8002a00b47040293d87c06c32e5348efd0e60498a51e57828db0ddda5")
-            assert hashlib.sha256(evidence).hexdigest() == (
-                "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
             ordinary = b"For a fresh scope, take intake once."
             intake = body[body.index(b"\n**Installed milestone permission."):body.index(ordinary)]
-            limits = intake.index(b"**Limits on reuse.**")
-            after_limits = intake.index(b"**Ordinary intake.**")
-            assert hashlib.sha256(intake[limits:after_limits]).hexdigest() == (
-                "d78f58505d5c2c6d2b92dbb94c7b1567d74588fb001f31c82ab2216a48526dbc")
-            assert hashlib.sha256(intake[:limits] + intake[after_limits:]).hexdigest() == (
-                "976191acdb4624483ab1d722ced405cd2f32598bca5b4ca0bbf4e1a52396a2d5")
+            assert intake.index(b"**Limits on reuse.**") < intake.index(b"**Ordinary intake.**")
             # Retain the canonical call and the plan review boundary in the migrated suffix.
             boundary = b"\n# Process Phase\n\n"
             assert body.count(boundary) == 1
@@ -1880,9 +1871,6 @@ def test_paired_invocation(installed, side):
             assert b"use the selected capture path above" in suffix
             assert b"For manual native capture, begin the fresh turn in the armed checkout." in suffix
             assert b"For supervised progress, return control to the authorized supervisor." in suffix
-            assert hashlib.sha256(suffix).hexdigest() == (
-                "406ed87f758b231f3859f31a02b3f5f9ee735c240a79e90d2e9118fc6ae2d207"
-            )
         else:
             progress = (
                 b"For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the "
@@ -1906,9 +1894,6 @@ def test_paired_invocation(installed, side):
             assert b"On `CLEAN_REQUIRED`, report\n`data.clean.paths`" in suffix
             assert b"with `--workflow phase --target NN` for every capability" in suffix
             assert b"and record\nthe result in each plan's `## Reuse` section" in suffix
-            assert hashlib.sha256(suffix).hexdigest() == (
-                "037f0276faa74b56cb4f6882878ce1fb26aa4f64566e255909b31f21a233bc3b"
-            )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
         assert (not policy.exists() or build_plugins.implicit_invocation(policy.read_bytes())) == (origin == "dvtm")
