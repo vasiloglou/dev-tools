@@ -1462,6 +1462,59 @@ def test_agy_profile(project, monkeypatch, marker):
     assert run["state"] == "failed" and "ambient" in run["note"]
 
 
+def agy_written_settings():
+    """The shape Antigravity 1.6.3 writes, with synthetic identifiers."""
+    board = {"projectId": "synthetic-project", "resolvedPermissions": {}, "schemaVersion": 1}
+    return {"plugins": {"swarm": {"enabled": True}}, "sidecars": {"swarm/swarm_board": board},
+            "userSettings": {"permissionGrantsV2Migrated": True, "remoteControlHostname": "local",
+                             "sandboxEnabledAtV2Migration": True, "useAiCredits": False}}
+
+
+def agy_home_check(tmp_path, value):
+    import runpy
+    config = tmp_path / ".gemini/config"
+    config.mkdir(parents=True)
+    (config / "config.json").write_text(json.dumps(value))
+    module = runpy.run_path(str(ROOT / "skills/milestone/process-phase/scripts/review_tool.py"))
+    return module["agy_home"], module["Stop"]
+
+
+def test_agy_accepts_what_antigravity_writes(tmp_path):
+    check, _ = agy_home_check(tmp_path, agy_written_settings())
+    check(tmp_path)
+
+
+BOARD = ("sidecars", "swarm/swarm_board")
+
+
+@pytest.mark.parametrize("path,value", [
+    ((*BOARD, "resolvedPermissions"), {"access_grants": ["command(*)"]}),
+    ((*BOARD, "resolvedPermissions"), []),
+    ((*BOARD, "resolvedPermissions"), None),
+    ((*BOARD, "schemaVersion"), 2),
+    ((*BOARD, "schemaVersion"), True),
+    ((*BOARD, "projectId"), 7),
+    ((*BOARD, "enabled"), True),
+    (BOARD, {}),
+    (("sidecars", "custom"), {"enabled": True}),
+    (("userSettings", "permissionGrantsV2Migrated"), False),
+    (("userSettings", "sandboxEnabledAtV2Migration"), False),
+    (("userSettings", "useAiCredits"), True),
+    (("userSettings", "useAiCredits"), 0),
+    (("userSettings", "unknown"), True),
+    (("unknown",), {}),
+])
+def test_agy_refuses_any_other_setting(tmp_path, path, value):
+    settings = agy_written_settings()
+    entry = settings
+    for key in path[:-1]:
+        entry = entry[key]
+    entry[path[-1]] = value
+    check, stop = agy_home_check(tmp_path, settings)
+    with pytest.raises(stop, match="only stock login settings"):
+        check(tmp_path)
+
+
 @pytest.mark.parametrize("outcome", ["success", "nonzero", "timeout", "ambient-scratch",
                                     "invalid-utf8", "subject-changed", "missing-agent"])
 def test_agy_packet(project, monkeypatch, outcome):
