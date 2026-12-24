@@ -194,8 +194,7 @@ Verify the model's work independently after a completed implementation. The publ
 
 #### Optional milestone budget
 
-Before the first discovery or manual qualification, bind the owner's ceilings to a dedicated private route.
-For example, with costs in millionths of a US dollar, set
+Before the first discovery or manual qualification, bind the owner's ceilings to a dedicated private route. For example, with costs in millionths of a US dollar, set
 
 ```python
 route["milestone_budget"] = dict(
@@ -204,14 +203,7 @@ route["milestone_budget"] = dict(
     costs=dict(qualification=100000, implementation=600000, recovery=500000, review=500000))
 ```
 
-The supervisor must verify the plan digest and enforce the maximum cost and
-deadline for each operation, including the entire independent panel. Stop
-if either bound is unknown. The controller reserves each maximum before
-dispatch and counts elapsed time from the first reservation, including
-interruptions. Phase edits and repairs use implementation attempts. Gap
-recovery and close evidence corrections use recovery attempts. Display
-`milestone_usage(route)` between operations for used and remaining amounts.
-Keep the original limits and all existing authorization checks on resume.
+The supervisor must verify the plan digest and enforce the maximum cost and deadline for each operation, including the entire independent panel. Stop if either bound is unknown. The controller reserves each maximum before dispatch and counts elapsed time from the first reservation, including interruptions. Phase edits and repairs use implementation attempts. Gap recovery and close evidence corrections use recovery attempts. Display `milestone_usage(route)` between operations for used and remaining amounts. Keep the original limits and all existing authorization checks on resume.
 
 #### Recover an interrupted unit
 
@@ -264,27 +256,9 @@ Use `scope="direct"` with `phase` equal to the requested member of the full plan
 
 ### Automatic qualification
 
-When the owner asks Claude Code to start an issue in the evidence lane,
-handle-issue or direct start-milestone runs
-`coders versions --driver claude --evidence-issue ISSUE --model MODEL`
-before planning, independently of the reminder. Supply your exact active
-model ID automatically. Check the installed CLI and first-party sign-in
-on every request. A new version, account, workspace or model needs one
-isolated no-tools turn. Only a completed turn with matching model usage
-can qualify. Compatible starts share private proof across providers,
-branches and worktrees. Report performed or reused and continue, or
-report blocked and stop. Respect owner limits. Keep each startup ledger
-separate. This proof grants no work or review and cannot qualify Codex.
-Skip passive triage and fast-lane work.
+When the owner asks Claude Code to start an issue in the evidence lane, handle-issue or direct start-milestone runs `coders versions --driver claude --evidence-issue ISSUE --model MODEL` before planning, independently of the reminder. Supply your exact active model ID automatically. Check the installed CLI and first-party sign-in on every request. A new version, account, workspace or model needs one isolated no-tools turn. Only a completed turn with matching model usage can qualify. Compatible starts share private proof across providers, branches and worktrees. Report performed or reused and continue, or report blocked and stop. Respect owner limits. Keep each startup ledger separate. This proof grants no work or review and cannot qualify Codex. Skip passive triage and fast-lane work.
 
-For an owner-requested Codex evidence-lane issue start, the installed
-handle-issue and start-milestone entries use
-`coders versions --driver codex --evidence-issue N` before planning.
-This is independent of the version reminder. The CLI selection or an
-explicit `--model MODEL` determines the exact model. A private issue
-ledger records one startup and at most one measured no-edit turn.
-A match sends no turn. The shared proof also works with measured advance.
-The issue entry never dispatches implementation or grants later work.
+For an owner-requested Codex evidence-lane issue start, the installed handle-issue and start-milestone entries use `coders versions --driver codex --evidence-issue N` before planning. This is independent of the version reminder. The CLI selection or an explicit `--model MODEL` determines the exact model. A private issue ledger records one startup and at most one measured no-edit turn. A match sends no turn. The shared proof also works with measured advance. The issue entry never dispatches implementation or grants later work.
 
 On first use the supervisor qualifies Codex automatically. Later sessions and branches can reuse that result for the same CLI version, user, workspace and model. This applies to measured `advance` on fresh state. Both installed providers use the OS user's private `.devtools/qualification-v1` directory. Only compatibility evidence travels. Keep each checkout's ledger, grants, reviews, recovery and work measurements separate.
 
@@ -308,13 +282,7 @@ Supply these synchronous callbacks in trusted application code. Serialize the wa
 | `stage(stage, unit, proof=None)` | Perform or verify the named operation through the project's existing workflow entry points. Verify the actual exit and durable outputs before acknowledging it. At native attest, pipe the private proof (journal, session, completed) to the installed verifier on stdin for selected capture. |
 | `review(stage, unit)` | At diff or close-review, verify the independently authorized review of the exact revision, including its findings ledger and any required panel. Reuse a verified current round on resume. Launch a new round only with current approval and capacity. Report findings needing repair in state. Keep close review separate. |
 
-With a milestone budget, `review_current(stage, unit)` must reverify the
-saved close result against the unchanged clean checkout and current policy
-without launching a review. Return `True` only for that exact result.
-For a verified evidence-only gap, `review` may return `"repair-evidence"`.
-The controller then reserves a separately authorized `stage("close-recovery", None, None)`
-to correct and verify only the evidence, repeats exit gates and requires a
-fresh independent review. Escalate unresolved blockers on exhaustion.
+With a milestone budget, `review_current(stage, unit)` must reverify the saved close result against the unchanged clean checkout and current policy without launching a review. Return `True` only for that exact result. For a verified evidence-only gap, `review` may return `"repair-evidence"`. The controller then reserves a separately authorized `stage("close-recovery", None, None)` to correct and verify only the evidence, repeats exit gates and requires a fresh independent review. Escalate unresolved blockers on exhaustion.
 
 For milestone work, `plan` verifies the plan gate. `prepare` covers admission, harvest, spec and ruling; `ready` verifies dependencies, the approved spec and remaining authority. After the measured worker stops, the installed controller rechecks its fresh reservation and matching observed journal run. The host runs `gates`, the independent `diff` review, any bounded repair and `affected-gates`, then `refactoring`. A diff finding sets repair for one authorized repair. Keep it set through dispatch. Run affected gates even if the repair clears the flag, and require a clear flag when those gates finish. A repair flag at admission, completion or any other stage leaves progress pending. If the native verifier needs another authorized review, leave the checkpoint pending until its requirements are satisfied. Run selected `attest`, then `record`, `commit` and `complete` under the project protocol. Publish the checked completion receipt before returning from complete. The loop reads eligibility again. Milestone close runs `exit-gates`, `close-review`, `sweep`, `close-ruling`, `close-record` and `close` with unit None, including the applicable close attestation and record commit. A refused close checkpoint reports `close-reconciliation`. Findings from close-review leave the walk pending there before sweep. Reconcile them through the close workflow before resuming.
 
@@ -324,56 +292,31 @@ On refusal, record the redacted pending stage. Retain private evidence outside t
 
 ### Native phase capture setup
 
-The optional routing SessionStart monitor never records usage. Disabled
-hooks can conceal stale producers. In linked worktrees require a trusted
-effective handler list for this checkout, client, session and definitions.
-If unresolved, inspect inheritance before adding any producer. Preserve
-the local refusal and require fresh admission at implementation entry.
+The optional routing SessionStart monitor never records usage. Disabled hooks can conceal stale producers. In linked worktrees require a trusted effective handler list for this checkout, client, session and definitions. If unresolved, inspect inheritance before adding any producer. Preserve the local refusal and require fresh admission at implementation entry.
 
 At setup and after upgrades, authenticate the active installation and absolute Python 3.11+ independently. Inspect existing commands as text. Never run a discovered command or select the newest cache folder. Check `hook --help` only on the verified copy of `skills/coders/scripts/usage_capture.py`. Resolve the paths before writing the settings. Replace each angle-bracket placeholder with its actual value. Quote literal arguments for the client's shell, then JSON-escape the command. On POSIX use Python's `shlex.join` on the argument list and put `-E -s -S -B` between the interpreter and script to suppress environment overrides, site imports and bytecode writes.
 
 #### New Codex projects with an installed plugin
 
-After the owner opts into native capture, use the stable pair by default on
-POSIX with the standard Git marketplace at `~/.codex`, dvtm or dvtp, and an
-ordinary Git checkout. Versioned cache paths disappear on upgrades. Set
-`P` to the verified installed plugin root, `DVT_PYTHON` to a trusted stable
-absolute interpreter, `JOURNAL` to the private journal and `TRACES` to the
-authorized sessions directory. Export `DVT_PYTHON`. From the project root run
+After the owner opts into native capture, use the stable pair by default on POSIX with the standard Git marketplace at `~/.codex`, dvtm or dvtp, and an ordinary Git checkout. Versioned cache paths disappear on upgrades. Set `P` to the verified installed plugin root, `DVT_PYTHON` to a trusted stable absolute interpreter, `JOURNAL` to the private journal and `TRACES` to the authorized sessions directory. Export `DVT_PYTHON`. From the project root run
 
 ```sh
 "$P/bin/dvt-python" -I -S -B "$P/skills/coders/scripts/codex_hooks.py" preview --project "$PWD" --journal "$JOURNAL" --trace-root "$TRACES"
 ```
 
-Review both events, the exact command, source and automatic update permission
-with the owner. Inspect all effective sources, including user, managed,
-inherited, inline, plugin and external controllers. Require a single producer
-and exclusive settings access. Keep settings untracked. Honor **Skip setup**.
-Use the printed token only with approval covering this proposal.
+Review both events, the exact command, source and automatic update permission with the owner. Inspect all effective sources, including user, managed, inherited, inline, plugin and external controllers. Require a single producer and exclusive settings access. Keep settings untracked. Honor **Skip setup**. Use the printed token only with approval covering this proposal.
 
 ```sh
 "$P/bin/dvt-python" -I -S -B "$P/skills/coders/scripts/codex_hooks.py" apply --project "$PWD" --journal "$JOURNAL" --trace-root "$TRACES" --approve TOKEN --confirm-sources
 ```
 
-On refusal inspect the sources again. Never append the manual template to
-work around a conflict. On success review and trust both definitions in Codex
-and perform the fresh checks below. Leave trust and disabled states to the owner.
+On refusal inspect the sources again. Never append the manual template to work around a conflict. On success review and trust both definitions in Codex and perform the fresh checks below. Leave trust and disabled states to the owner.
 
-The first event after an update checks the local dvt Git revision, provider
-manifest and installed capture and accounting files. The private launcher
-keeps project commands unchanged across compatible releases. Inspect
-`~/.local/share/dev-tools/codex-hooks/PROVIDER/active.json` for the revision.
-An interrupted or incompatible update leaves the previous pair running with
-`update-pending.txt` beside it. Repair the installation and verify a fresh turn.
-A damaged active pair stops capture. Review launcher replacement separately
-across every project using that provider. To withdraw, disable or remove only
-this pair in the client and remove private copies only after the last user.
+The first event after an update checks the local dvt Git revision, provider manifest and installed capture and accounting files. The private launcher keeps project commands unchanged across compatible releases. Inspect `~/.local/share/dev-tools/codex-hooks/PROVIDER/active.json` for the revision. An interrupted or incompatible update leaves the previous pair running with `update-pending.txt` beside it. Repair the installation and verify a fresh turn. A damaged active pair stops capture. Review launcher replacement separately across every project using that provider. To withdraw, disable or remove only this pair in the client and remove private copies only after the last user.
 
 #### Direct setup and client review
 
-For synced delivery, Claude Code or another unsupported installation, use the
-reviewed direct setup below. For enrolled repairs follow the signed procedure.
-Choose the settings file by client below. Merge the two synchronous command handlers into its existing `hooks` object. Substitute `codex` or `claude` for `<HARNESS>`.
+For synced delivery, Claude Code or another unsupported installation, use the reviewed direct setup below. For enrolled repairs follow the signed procedure. Choose the settings file by client below. Merge the two synchronous command handlers into its existing `hooks` object. Substitute `codex` or `claude` for `<HARNESS>`.
 
 ```json
 {
@@ -472,17 +415,7 @@ The report adds primary round counts when a ledger exists. Use `--phase-dir FOLD
 
 ## Native milestone assignments
 
-An approved `dvt-execution` declaration selects explicit pool checks for
-NAME/phase-N in either plugin. Inspect `coder_pool.py show` locally. Require
-the exact available tool/model and account, with risk `any`. All models of
-one tool/account share its limit. Count isolated trial tracks too. Apply
-the local trial filter and phase cap even for an explicit request. Keep
-environment overrides and capture data private. Use `milestone wave-resume`
-to check the reservation before continuing an interrupted worker. It grants
-no new dispatch. Restore a missing branch for a pending reservation before
-resuming it. Follow the milestone guide for separate review and adoption.
-Confirm retention permission for every candidate, including unchosen trial
-work, since the landing preserves each commit in branch history.
+An approved `dvt-execution` declaration selects explicit pool checks for NAME/phase-N in either plugin. Inspect `coder_pool.py show` locally. Require the exact available tool/model and account, with risk `any`. All models of one tool/account share its limit. Count isolated trial tracks too. Apply the local trial filter and phase cap even for an explicit request. Keep environment overrides and capture data private. Use `milestone wave-resume` to check the reservation before continuing an interrupted worker. It grants no new dispatch. Restore a missing branch for a pending reservation before resuming it. Follow the milestone guide for separate review and adoption. Confirm retention permission for every candidate, including unchosen trial work, since the landing preserves each commit in branch history.
 
 ## Isolated trials in the phase workflow
 

@@ -21,8 +21,8 @@
   "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
   "agents/phase-verifier.md": "baf511a294e2758fff870504ee55c94666d3db5ced6c97818c88a109063aa698",
   "skills/coders/SKILL.md": {
-    "dvtp": "ec6685bd517de8aa194c633d724253bc233b49222d4bd40f892dc37a2b5be90a",
-    "dvtm": "e86bbf27a596bee49e6e83685c5e0b5e8235337db1c9e4a73d666be66845c858"
+    "dvtp": "81ae431011247188fee1cab5e1df945359a8e696fdaa2c6615c10bdec4a26431",
+    "dvtm": "3107f9ea22b784cb0a494e02cd85dace42f6b5fea0d00795d6e4c5b9f88e4cbb"
   },
   "skills/commit-checks/SKILL.md": {
     "dvtp": "94ab613cecbf1e4d5fa3d06681ac9651118ebcd470bc21edefed11d6e8ae711a",
@@ -77,8 +77,8 @@
   },
   "skills/gnd-existing-applications/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/handle-issue/SKILL.md": {
-    "dvtp": "58b7596fa0c6839f99d43acb90b64e156a0ed89c5af5e45f7d4c5e8fbb55e1b3",
-    "dvtm": "a10292eda05400db3eb76b13ac88ff335f6ac9ea7d52624467dcacbc161ceaad"
+    "dvtp": "ad13ae93e3dd4e5f182b147ac216bed919df070acba1cbdd1aae94e6b28ddac5",
+    "dvtm": "8b5fa4f99443b9b05a4b6e38b93841ef7e4590a844075dc7dbfc2878a297aba7"
   },
   "skills/phase-tests/SKILL.md": {
     "dvtp": "e6399b8edf8904910d1400b3fce6fa4b483f419552fc8a636cee818c8770884c",
