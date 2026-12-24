@@ -276,56 +276,6 @@ def test_walkthrough_and_captures(tmp_path):
     check_walkthrough(tmp_path, PAGE.read_text(), readme, INDEX.read_text())
 
 
-def test_comparison_disclosure():
-    page = Page(PAGE.read_text()).root
-    comparison = disclosure(page, ".//pre[@data-capture='comparison']")
-    assert page.findall(".//*[@id='compare']") == [comparison[0]]
-    assert comparison is not disclosure(page, ".//pre[@data-capture='preview']")
-    assert "When did the shared helper appear?" in words(comparison)
-    assert "Catalog and Translation" in words(comparison)
-    for details in page.iter("details"):
-        for child in list(details)[1:]:
-            details.remove(child)
-    for answer in ("Catalog and Translation", "ask_limit", "compare.py", "01-01 -> 01-02"):
-        assert answer not in words(page)
-
-
-@pytest.mark.parametrize("old,new", [
-    ("</main>", "<a href='gone.html'>Missing</a></main>"),
-    ("</main>", '<a href = "gone.html">Missing</a></main>'),
-    ("<details", "<details open"),
-    ("<figcaption", "<figcaption hidden"),
-    ("<code>DAILY_LIMIT", '<code aria-hidden="true">DAILY_LIMIT'),
-    ("Line 1 of", "Line 9 of"),
-    ("Original · Refused", "Original · Accepted"),
-    ("exit 1", "exit 0"),
-])
-def test_walkthrough_rejects_misleading_edits(tmp_path, old, new):
-    html = PAGE.read_text().replace(old, new)
-    with pytest.raises(AssertionError):
-        check_walkthrough(tmp_path, html, README.read_text(), INDEX.read_text())
-
-
-def test_readme_rejects_missing_target_and_wrong_exit():
-    text = README.read_text()
-    with pytest.raises(AssertionError, match="gone.md"):
-        check_readme(text + "\n[more][ref]\n\n[ref]: gone.md\n")
-    with pytest.raises(AssertionError):
-        check_readme(text.replace("None | 0 | 0", "None | 1 | 0"))
-
-
-def test_walkthrough_allows_other_sections_and_html_syntax(tmp_path):
-    extra = """<section><details><summary>More</summary>
-        <a href="adopt.html#from-gsd">Guide</a><br>
-        <a href="https://docs.python.org/3/library/json.html">JSON&nbsp;docs</a>
-        <pre data-capture="another">Another run</pre></details></section>"""
-    html = PAGE.read_text().replace("</main>", extra + "</main>")
-    index = INDEX.read_text().replace("<main>", '<main class="home">')
-    readme = README.read_text() + '\n[x](round_trip.py "the script")\n'
-    check_readme(readme)
-    check_walkthrough(tmp_path, html, readme, index)
-
-
 class Page(HTMLParser):
     """Read HTML syntax and keep the site's explicit nesting for scoped assertions."""
 

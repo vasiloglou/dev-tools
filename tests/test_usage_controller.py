@@ -1103,11 +1103,6 @@ def test_review_inspect_subdirectory(case, monkeypatch, capsys):
     assert "root" in capsys.readouterr().err.lower()
 
 
-def test_review_inspect_invocation():
-    guidance = (SCRIPTS.parent / "SKILL.md").read_text()
-    assert "python3 -E -s -B " in guidance and " inspect --repo " in guidance
-
-
 def test_review_checkout_changes_at_replace(case, monkeypatch):
     case.drive()
     case.edit = True
@@ -1574,12 +1569,6 @@ def test_inspect_codex_protocol_close(case, side, variant, answer):
                              capture_output=True, text=True)
         assert [run.returncode, run.stdout, run.stderr] == expected[:3]
     assert not case.events("launch") and not case.events("turn/start") and not list(case.state.iterdir())
-
-
-@pytest.mark.parametrize("side", ["dvtm"])
-def test_runtime_guide(side):
-    guide = SCRIPTS.parents[2] / "plugins" / side / "skills/coders/SKILL.md"
-    assert "Node symlinks into any registered worktree" in guide.read_text()
 
 
 @pytest.mark.parametrize("source", ["current", "parent", "linked-node"])

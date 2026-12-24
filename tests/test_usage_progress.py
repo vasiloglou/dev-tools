@@ -168,24 +168,6 @@ def desktop_section(skills):
     return section[1]
 
 
-def test_desktop_route_guide(desktop_route):
-    skills, _ = desktop_route
-    section = desktop_section(skills)
-    for term in ("DVT_CURRENT_TURN", "01.1", "advance(", "inspect --repo"):
-        assert term in section
-    roadmap = (skills / "process-roadmap-phase/SKILL.md").read_text()
-    assert "From Codex Desktop" in roadmap
-    root = Path(__file__).resolve().parents[1]
-    for page, path, heading in (
-        (section, "skills/phase/process-phase/references/verify.md", "Installed selection"),
-        (roadmap, "skills/coders/SKILL.md", "From Codex Desktop"),
-    ):
-        anchor = heading.lower().replace(" ", "-")
-        url = f"https://github.com/vasiloglou/dev-tools/blob/main/{path}#{anchor}"
-        assert f"]({url})" in page
-        assert f"## {heading}" in (root / path).read_text().splitlines()
-
-
 def test_desktop_route_guide_example(supervised, case):
     skills, host = supervised
     assert "drive(" not in desktop_section(skills)

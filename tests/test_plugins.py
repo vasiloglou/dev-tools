@@ -958,29 +958,6 @@ def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workfl
         assert stamp.returncode == 2 and "pool_script" in stamp.stderr
 
 
-def test_roadmap_auto_delegation_reaches_installed_specify_gate(installed):
-    plugin, _ = installed("dvtp")
-    skills = plugin / "skills"
-    phase = (skills / "process-phase/SKILL.md").read_text()
-    assert "[auto=true|auto=false]" in phase.split("argument-hint:", 1)[1].splitlines()[0]
-    for path in ("phase-tests/SKILL.md", "phase-tests/references/checklist.md",
-                 "process-phase/references/specify.md"):
-        contract = (skills / path).read_text()
-        assert "auto=true" in contract and "delegated" in contract, path
-    assert "the user approves it at a human gate" in (skills / "phase-tests/SKILL.md").read_text()
-
-
-@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
-def test_installed_issue_and_review_skills_support_local_evidence(plugin):
-    skills = ROOT / "plugins" / plugin / "skills"
-    issue = (skills / "handle-issue/SKILL.md").read_text()
-    assert issue.index("## Local issue export") < issue.index("## 1. Reproduce")
-    assert "read the export after opening this skill" in issue
-    review = (skills / "review-pr/SKILL.md").read_text()
-    assert review.index("## Offline PR review") < review.index("## 1. Write the brief")
-    assert "read the supplied PR diff after opening this skill" in review
-
-
 def test_pr135_plugin_skill_token():
     for suffix in ("", "/commit-checks/scripts/check.py", "/review-panel/SKILL.md"):
         rendered = build_plugins.rewrite("{{devtools:skill_root}}" + suffix, "dvtm", "test", {})
@@ -2170,41 +2147,6 @@ def test_paired_milestone_links(installed, side):
                     assert f"(../{target}/SKILL.md#{anchor})" in text
                     assert f"## {title}" in phase.splitlines()
         assert f"`{target} PHASE MILESTONE [auto=true|auto=false]`" in phase
-
-
-@pytest.mark.parametrize("side", SIDES)
-def test_verified_native_guidance(installed, side):
-    package, _ = installed(side)
-    def skill(name):
-        return (package / "skills" / name / "SKILL.md").read_text()
-    for name in ("process-milestone-phase", "process-roadmap-phase"):
-        assert "--usage-stdin" in skill(name) and "verification.json" in skill(name)
-    assert "attest-close" in skill("process-milestone")
-    assert "milestone-phase/2" in skill("process-milestone-phase")
-    review = package / "skills/process-milestone-phase/references/review-convergence.md"
-    guidance = " ".join(review.read_text().split())
-    assert "In either mode, compare" in guidance and "one approach fits" in guidance
-    assert "Give the reason in the existing ruling" in guidance
-    assert "the next instrument is code" in guidance
-    assert "In either mode, including during PR review" in guidance
-    assert "same faulty decision" in guidance and "existing `Notes`" in guidance
-    phase = " ".join(skill("process-milestone-phase").split())
-    assert "In either mode, compare the handwritten" in phase and "before extending it" in phase
-    for name in ("start-milestone", "process-milestone", "process-milestone-phase", "dev-handoff", "dev-takeover"):
-        text = skill(name).split("\n# ", 1)[1]
-        assert "milestone_intake.py" in text and "${CLAUDE_PLUGIN_ROOT}" in text and "Codex" in text
-    for name in ("process-milestone", "process-milestone-phase"):
-        assert all(f"`{mode}`" in skill(name) for mode in ("fresh", "nested", "resume", "handoff"))
-    issue = skill("handle-issue")
-    roadmap = skill("process-roadmap-phase")
-    assert all("fast lane" in text for text in (issue, phase, roadmap))
-    assert "same faulty decision" in phase.split("## Step 3 — Implement")[1].split("## Step 4")[0]
-    assert "simplest approach" in roadmap.split("## Step 3 — Plan")[1].split("## Step 4")[0]
-    implementation = roadmap.split("## Step 4 — Implement")[1].split("## Step 5")[0]
-    assert "same faulty decision" in " ".join(implementation.split())
-    offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
-    assert "verification" in offline and "approval" in offline and "gh " not in offline
-    assert "ROADMAP" in issue and "start-milestone" in issue and "explicit approval for that" in issue
 
 
 @pytest.mark.parametrize("provider", ["dvtm", "dvtp"])

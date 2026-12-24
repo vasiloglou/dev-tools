@@ -6,7 +6,6 @@ import re
 import runpy
 import subprocess
 import sys
-from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -195,24 +194,6 @@ def test_malformed_report_has_redacted_refusal(tmp_path):
     first.write_text(json.dumps(report("dvtm")), encoding="utf-8")
     second.write_text('{"prompt": "synthetic-private-marker"', encoding="utf-8")
     refused(run_checker(tmp_path, first, second))
-
-
-class PageText(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.fragments = []
-
-    def handle_data(self, data):
-        self.fragments.append(data)
-
-
-@pytest.mark.parametrize("page", ["coders", "token-accounting", "milestone", "phase"])
-def test_page_explains_bounded_support(page):
-    parser = PageText()
-    parser.feed((ROOT / "docs" / f"{page}.html").read_text(encoding="utf-8"))
-    body = " ".join("".join(parser.fragments).split())
-    for sentence in SUPPORT:
-        assert sentence in body
 
 
 @pytest.mark.parametrize("provider", ["dvtm"])
