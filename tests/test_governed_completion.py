@@ -327,7 +327,7 @@ def test_fresh_clone_public_replay(tmp_path, phase):
     assert not (clone.parent / "private").exists()
     assert "governed range checked" in ok(cli(clone, tool, "pr", *argv))
     ok(cli(clone, CHECK, *argv))
-    evidence = next(clone.rglob("verification.json"))
+    evidence = next((clone / ".planning").rglob("verification.json"))  # not the index proof
     git(clone, "rm", "-q", str(evidence))
     refused(cli(clone, CHECK, "--staged"), "retain approved")
     git(clone, "restore", "--staged", "--worktree", str(evidence))
@@ -657,7 +657,7 @@ def test_r1_measured_turn_and_later_prompt(tmp_path, later):
 @pytest.mark.parametrize("scenario", ["concurrent", "inherited", "credit", "novel", "drop"])
 def test_r1_merge_parents(tmp_path, scenario):
     """F2. Distinguish historical target evidence from a new claim or a merge resolution."""
-    # These paths count for attribution. Keep them outside the indexed src package
+    # These paths count for attribution. Keep them under tests, which the index does not count,
     # so introducing a module does not independently require a catalog change.
     if scenario in ("concurrent", "inherited", "drop"):
         root, gate, record, companion = candidate(tmp_path.resolve())
@@ -666,16 +666,16 @@ def test_r1_merge_parents(tmp_path, scenario):
     else:
         root, package, *_ = procedural(tmp_path.resolve())
         gate = review_gate(package)
-        put(root, "product/main.py", "value = 1\n")
+        put(root, "tests/product/main.py", "value = 1\n")
         save(root)
     git(root, "switch", "-qc", "feature", "main^" if scenario in ("inherited", "drop") else "target")
-    put(root, "product/feature.py", "other = 2\n")
+    put(root, "tests/product/feature.py", "other = 2\n")
     save(root)
     git(root, "merge", "--no-ff", "--no-commit", "main")
     if scenario == "drop":
         git(root, "rm", "-qf", companion)
     elif scenario == "novel":
-        put(root, "product/resolution.py", "combined = 3\n")
+        put(root, "tests/product/resolution.py", "combined = 3\n")
     if scenario in ("inherited", "drop"):
         staged = cli(root, CHECK, "--staged")
         if scenario == "drop":
@@ -1261,7 +1261,11 @@ def test_r1_governed_pr_with_python_safety(tmp_path):
 def test_r1_milestone_replay_policy(review_project, case):
     """F6. Use the actual numbered writer and native replay in addition to the roadmap path."""
     p = review_project(governed=False)
-    notes, checks, _ = native.verified_candidate(p)
+    def index_input(p):
+        verify_entry_fixture(p.root, p.plugin / "skills/components/scripts", workflow="milestone",
+                             component="reader.input", positive="read input")
+
+    notes, checks, _ = native.verified_candidate(p, change=index_input)
     private = capture_fixture.fixture_driver(p)
     native.verified_record(p, notes, checks, native.attest(p, private))
     if case == "trial":

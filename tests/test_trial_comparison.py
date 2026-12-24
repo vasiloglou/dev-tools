@@ -862,9 +862,9 @@ def test_trial_primary_tool_authority(tmp_path, tool, allowed):
 
 
 @pytest.mark.parametrize("path,refusal", [
-    ("./checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
-    ("src/../checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
-    ("checks/milestones/reader/phase-1/test_reader.py", "BAD_EXECUTION"),
+    ("./tests/checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
+    ("src/../tests/checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
+    ("tests/checks/milestones/reader/phase-1/test_reader.py", "BAD_EXECUTION"),
     ("data/reader/original", "BAD_EXECUTION"),
 ])
 def test_locked_wave_scope_at_admission(tmp_path, path, refusal):

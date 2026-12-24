@@ -4039,15 +4039,15 @@ def test_plan_triage_full_panel(tmp_path, panel, case, monkeypatch):
 
 
 def index_reader(p):
-    from test_ontology_admission import verify_entry_fixture
+    from test_ontology_admission import verify_index_fixture
     from test_tools import entry
 
     catalog = p.root / "docs/components/COMPONENTS.md"
     if "demo.reader" not in catalog.read_text():
         with catalog.open("a") as stream:
             stream.write(entry("demo.reader", "Provide the fixture answer.", "src/reader.py"))
-    verify_entry_fixture(p.root, p.plugin / "skills/components/scripts", workflow="milestone",
-                         target="reader/phase-01", component="demo.reader", positive="fixture answer")
+    verify_index_fixture(p.root, p.plugin / "skills/components/scripts", workflow="milestone",
+                         target="reader/phase-01")
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
