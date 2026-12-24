@@ -4098,7 +4098,9 @@ def test_verified_native_private_log(tmp_path, side, monkeypatch):
 
     monkeypatch.setitem(main.__globals__, "preconditions", lambda name: [])
     monkeypatch.setitem(main.__globals__, "reviewer_command", fixture_command)
-    assert main(["run", str(out), "--reviewer", "claude", "--wait"]) == 0
+    # A numbered round reuses a client session by default, which never reaches the local command above.
+    monkeypatch.setitem(main.__globals__, "session_round", lambda *args: pytest.fail("launched a client session"))
+    assert main(["run", str(out), "--reviewer", "claude", "--no-reuse-session", "--wait"]) == 0
     git_in(p.root, "add", "--", str(out / "run.json"))
     git_in(p.root, "commit", "-qm", "fixture command completed")
     private = fixture_driver(p)
@@ -4120,15 +4122,33 @@ def test_verified_native_product_links(tmp_path, side):
     p = ProgressProject(tmp_path, side, "milestone")
 
     def product_links(project):
-        reader = project.root / "src/reader.py"  # Explicitly named in the approved paths.
-        reader.rename(reader.with_name("reader_impl.py"))
-        reader.symlink_to("reader_impl.py")
-        (project.root / "src/dangling").symlink_to("../../absent")
-        git_in(project.root, "update-index", "--add", "--cacheinfo", "160000", project.project, "vendor")
-        (project.root / "vendor").mkdir()
+        # The index accepts tracked links to a file or a real directory, outside the source root.
+        (project.root / "latest").symlink_to("src/reader.py")
+        (project.root / "tool").symlink_to("src")
+        git_in(project.root, "add", "--", "src", "latest", "tool")
+
+    def linked(folder):
+        return {f["path"]: f["sha256"] for f in json.loads((folder / "brief.json").read_bytes())["files"]}
 
     notes, path, out = verified_candidate(p, change=product_links)
     private = fixture_driver(p)
+    good = git_in(p.root, "rev-parse", "HEAD")
+    # A brief still describes a dangling link and a gitlink. The index then refuses both.
+    (p.root / "dangling").symlink_to("../absent")
+    git_in(p.root, "update-index", "--add", "--cacheinfo", "160000", p.project, "vendor")
+    (p.root / "vendor").mkdir()
+    commit(p.root, "links the index refuses")
+    second = out.with_name("phase-1-r2")
+    fixture_round(p, second, json.loads((out / "brief.json").read_bytes())["base"], [notes / "phase-1-spec.md"])
+    files = linked(second)
+    assert files["dangling"] == hashlib.sha256(b"../absent").hexdigest()
+    assert files["vendor"] == hashlib.sha256(p.project.encode()).hexdigest()
+    commit(p.root, "review the refused links")
+    attest(p, private, error="INDEX_REQUIRED", code=2, message="unsafe_path")
+    (p.root / "dangling").unlink()
+    commit(p.root, "leave only the gitlink")
+    attest(p, private, error="INDEX_REQUIRED", code=2, message="ambiguous_scope")
+    git_in(p.root, "reset", "--hard", good)
     ledger = out / "FINDINGS.md"
     data = ledger.read_bytes()
     ledger.unlink()
@@ -4139,9 +4159,9 @@ def test_verified_native_product_links(tmp_path, side):
     ledger.write_bytes(data)
     commit(p.root, "restore ordinary ledger")
     result = attest(p, private)
-    files = {f["path"]: f["sha256"] for f in json.loads((out / "brief.json").read_bytes())["files"]}
-    assert files["src/reader.py"] == hashlib.sha256(b"reader_impl.py").hexdigest()
-    assert files["vendor"] == hashlib.sha256(p.project.encode()).hexdigest()
+    files = linked(out)
+    assert files["latest"] == hashlib.sha256(b"src/reader.py").hexdigest()
+    assert files["tool"] == hashlib.sha256(b"src").hexdigest()
     verified_record(p, notes, path, result)
     commit(p.root, "retain link metadata")
     assert p.unit("complete")["status"] == "complete"
@@ -4211,6 +4231,7 @@ def test_verified_native_public_replay(tmp_path, side, case):
     Path(private["journal"]).unlink()
     (p.root / ".devtools/review_tool.settings.json").write_text('{"claude_model":"later"}')
     (p.root / "src/reader.py").write_text("answer = 44\n")
+    index_reader(p)
     commit(p.root, "later project settings and product")
     assert p.unit("complete")["status"] == "complete"
 
@@ -4228,6 +4249,7 @@ def test_verified_native_repair_history(tmp_path, side):
         commit(p.root, "claim a repair already read by the reviewer")
         attest(p, private, error="FINDINGS")
     (p.root / "src/reader.py").write_text("answer = 43\n")
+    index_reader(p)
     fixed = commit(p.root, "actual later repair")
     sibling = git_in(p.root, "commit-tree", brief["base"] + "^{tree}", "-p", brief["base"], "-m", "other branch")
     git_in(p.root, "merge", "--no-edit", sibling)

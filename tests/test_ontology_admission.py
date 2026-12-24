@@ -51,6 +51,23 @@ def verify_entry_fixture(root, scripts, *, workflow="phase", target="01", compon
     assert json.loads(proof.stdout)["cause"] == "verified"
 
 
+def sync_fixture(root, *entries):
+    """Deliver shared folders as a sync does: copied files, each bound by the receipt."""
+    files, config = {}, ""
+    for source, folder in entries:
+        config += f'[[sync]]\nsource = "{source}"\ndest = "{folder}"\n'
+        for path in sorted((ROOT / source).rglob("*")):
+            if path.is_file() and "__pycache__" not in path.parts:
+                relative = path.relative_to(ROOT / source).as_posix()
+                copy = root / folder / relative
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, copy)
+                files[f"{folder}/{relative}"] = {"origin": f"{source}/{relative}",
+                                                 "sha256": hashlib.sha256(copy.read_bytes()).hexdigest()}
+    (root / ".devtools.toml").write_text(config)
+    (root / ".devtools-receipt.json").write_text(json.dumps({"files": files}))
+
+
 def roadmap_record(root, entry, target):
     records = (json.loads(path.read_bytes()) for path in (root / ".git/dvt-ontology").glob("request-*.json"))
     result, = [row for row in records if row.get("roadmap_entry") == entry and row["target"] == target]

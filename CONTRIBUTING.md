@@ -47,6 +47,23 @@ later fix leaves an earlier failing commit visible in that range.
    In GitHub Actions, run `gates` on the PR branch with its number for installed behavior checks and commit replay. Leave the number blank to run the full macOS suite with Python 3.11 and 3.14 on the selected revision. Grant fixtures have a separate manual workflow. On macOS, `devtools/ci_local.sh` checks generated plugins and the index. Use `devtools/ci_local.sh macos-3.11` or `devtools/ci_local.sh macos-3.14` to run the full suite for one Python version.
 5. **Review.** You may be asked for changes before it is merged.
 
+### Preparing a test checkout on another machine
+
+Five things about a machine can fail tests on an unchanged `main`:
+
+- **Tags.** Tests that compare with a released plugin read `plugins-v*` tags. A bundle,
+  a shallow clone or a copied tree may lack them. Run `git fetch origin --tags` and
+  check that `git tag -l 'plugins-v*'` lists the releases.
+- **Path.** A command sent over SSH gets a short `PATH`. Put the folder that holds `uv`
+  and `gnd` on it, for example `export PATH="$HOME/.local/bin:$PATH"`.
+- **Disk.** Each test builds its own repositories. For many workers, check free space
+  first and pass `-o tmp_path_retention_policy=none`, so finished tests leave nothing.
+- **Temporary folder.** Keep pytest's temporary folder outside your home folder. The
+  `agy` tests refuse a workspace below a folder that holds agent settings such as
+  `.gemini` or `.agents`.
+- **Load.** The parity and release tests have deadlines. Run them alone, with no other
+  suite on the machine.
+
 ## dev-tools is developed with dev-tools
 
 The maintainer's own larger work on this repository runs under the milestone workflow it

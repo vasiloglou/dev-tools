@@ -40,7 +40,7 @@ after planning. Never advance it automatically to cover new work.
 
 ### Tracked directory links
 
-A discovery link such as `.claude/skills/greet -> ../../host` can point at a
+A discovery link in `.claude/skills/`, such as `greet -> ../../host`, can point at a
 real source directory. Keep the link outside source roots. Stage it and its
 target files before verifying, even on the first commit. Use one relative hop.
 Leading `../` segments may climb as far as the checkout root. Each directory

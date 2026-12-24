@@ -1082,6 +1082,19 @@ def build_widget_package(project):
                          component="widget.package", positive="import namespace")
 
 
+def index_widget(project):
+    """Let widget.package own every module of the package, then refresh its pages and proof.
+
+    Each phase transition checks the index against the current sources.
+    """
+    from test_ontology_admission import verify_entry_fixture
+
+    catalog_file = project / "docs/components/COMPONENTS.md"
+    catalog_file.write_text(catalog_file.read_text().replace("- modules: src/widget/__init__.py\n",
+                                                             "- modules: src/widget/\n"))
+    verify_entry_fixture(project, project / "scripts", component="widget.package", positive="import namespace")
+
+
 def setup_widget_roadmap(project):
     # Some callers already verified their own component and purpose probes.
     if not (project / "docs/components/verification.json").exists():
@@ -5050,6 +5063,8 @@ def test_branch_registration_is_scoped_and_does_not_switch_the_checkout(project)
 
 def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_path):
     """The explicit adoption setting leaves the older checkout's status and transitions alone."""
+    from test_ontology_admission import sync_fixture, verify_entry_fixture
+
     old = tmp_path / "released/scripts"
     old.mkdir(parents=True)
     source = "skills/phase/process-phase/scripts/"
@@ -5062,6 +5077,10 @@ def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_pa
     (repo / ".planning/STATE.md").write_text(state_text)
     (repo / ".planning/ROADMAP.md").write_text("## Phase 5: Local\n- **Slug:** local\n- **Status:** verified\n")
     git_in(repo, "init", "-qb", "main")
+    # Transitions need a verified index under any adoption setting. The released script ignores it.
+    sync_fixture(repo, ("skills/components/scripts", "scripts"),
+                 ("skills/workflow-routing", ".claude/skills/workflow-routing"))
+    verify_entry_fixture(repo, repo / "scripts", target="05")
     commit(repo)
     git_in(repo, "switch", "-qc", "topic/uncounted")
     (phase_dir / "side.txt").write_text("one commit on the side branch\n")
@@ -5546,6 +5565,7 @@ def admitted_project(project, parallel=False):
     if parallel:
         (project/"src/widget/other.py").write_text("def first(): pass\n")
         second.write_text(second.read_text().replace("src/widget/jobs.py","src/widget/other.py"))
+    index_widget(project)
     commit(project)
     state(project,phase_status="tests_approved")
     (project/".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
@@ -5730,6 +5750,14 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
         shutil.copy(project / INDEX_SETTINGS, plugin_settings)
         shutil.copy(project / ".claude/skills/process-phase/scripts/phase_tool.settings.json",
                     project / ".devtools/phase_tool.settings.json")
+        # The wave below only switches docs_dir, so its verified catalog is already in place.
+        original = plugin_settings.read_bytes()
+        plugin_settings.write_text(json.dumps(dict(json.loads(original), docs_dir="later/catalog")))
+        (project / "later/catalog").mkdir(parents=True)
+        shutil.copy(catalog / "COMPONENTS.md", project / "later/catalog")
+        verify_entry_fixture(project, ROOT / "plugins/dvtp/skills/components/scripts",
+                             component="widget.jobs", positive="run jobs")
+        plugin_settings.write_bytes(original)
 
     def search(query):
         result = run_index(project, "search", "--record", query)
@@ -5872,7 +5900,11 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
         return
     # Replay must resolve both the settings location and its contents from the wave base.
     (project / INDEX_SETTINGS).unlink()
-    (project / ".devtools-receipt.json").write_text('{"files": {}}')
+    delivered = json.loads((project / ".devtools-receipt.json").read_bytes())
+    del delivered["files"][INDEX_SETTINGS]
+    (project / ".devtools-receipt.json").write_text(json.dumps(delivered))
+    # The current pages name their own reader. Refresh them under its default settings.
+    verify_entry_fixture(project, project / "scripts", component="widget.jobs", positive="run jobs")
     succeeds(*implement)
 
 
@@ -5964,6 +5996,7 @@ def test_owner_override_waives_planning_only_branch_movement(project):
     assert code == 1 and env["error"]["code"] == "UNKNOWN_DEC", env
 
     module.write_text("def run():\n    return 9\n")
+    index_widget(project)
     commit(project)
     code, env = phase(project, *implement, "--override", "DEC-001")
     assert code == 1 and moved in env["data"]["hard"], env
@@ -6027,6 +6060,7 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
         (folder / f"{plan_id}-PLAN.md").write_text(plan)
     decisions = planning / "DECISIONS.md"
     decisions.write_text("| DEC-001 | Fixture waiver |\n")
+    index_widget(project)
     commit(project)
     state(project, current_phase=f'"{nn}"', phase_status="tests_approved")
     assert phase(project, "dedup-init", nn)[0] == 0
@@ -6038,6 +6072,7 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     assert phase(project, "wave-start", nn, "1")[0] == 0
     for module in sources:
         module.write_text("def run(): return 1\n")
+    index_widget(project)
     commit(project)
 
     code, result = phase(project, *implement)
@@ -6125,7 +6160,8 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
     assert phase(project,"wave-start","01","1")[0] == 0
     g("switch","-q",env["data"]["integration_branch"])
     module.write_text("def run():\n    return 2\n")
-    g("add",str(module))
+    index_widget(project)
+    g("add",str(module),"docs/components")
     g("-c","user.name=t","-c","user.email=t@e","commit","-qm","candidate")
     candidate = g("rev-parse","HEAD")
     g("switch","-q","main")
@@ -6179,7 +6215,10 @@ def test_parallel_wave_needs_individual_and_combined_evidence(project, marker_fo
     other=project/"src/widget/other.py"
     other.write_text(other.read_text()+"\ndef dispatch(queue, item):\n    queue.append(item)\n")
     g("add",str(other)); g("commit","-qm","track2"); b = g("rev-parse","HEAD")
-    g("switch","-q",branch); g("cherry-pick",a,b); tip=g("rev-parse","HEAD"); g("switch","-q","main")
+    g("switch","-q",branch); g("cherry-pick",a,b)
+    index_widget(project)
+    g("add","docs/components"); g("commit","-qm","refresh the index for both tracks")
+    tip=g("rev-parse","HEAD"); g("switch","-q","main")
     def audit(scope,target, conflict=False, round=1):
         import hashlib
         code, env = phase(project,"dedup-audit",scope,"--base",base,"--candidate",target,"--driver","codex","--round",str(round))
@@ -6350,9 +6389,9 @@ def test_gap_wave_then_legacy_wave_advances_in_original_scope(project):
     assert phase(project,"wave-accept","01","2","--candidate",base)[0] == 0
     assert phase(project,"wave-start","01","3")[0] == 0
     (project/"src/widget/work3.py").write_text("def old_work(): pass\n")
-    generated=project/"docs/components/modules/widget.md";generated.parent.mkdir(parents=True,exist_ok=True)
-    generated.write_text("Updated legacy module index.\n")
-    g("add","src/widget/work3.py",str(generated));g("commit","-qm","previously approved legacy wave")
+    index_widget(project)
+    assert "docs/components/modules/" in g("status","--porcelain","--untracked-files=all")
+    g("add","src/widget/work3.py","docs/components");g("commit","-qm","previously approved legacy wave")
     code,env=phase(project,"advance","--to","implemented","--override","DEC-001")
     assert code==0,env
 
@@ -6510,7 +6549,9 @@ def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
         if case != "supervisor":
             foreign.write_text("def test_limit(): assert 20 <= 20\n")
         module.write_text("def run():\n    return 2\n")
-        return (module, foreign) if case != "supervisor" else (module,)
+        index_widget(project)
+        index = project / "docs/components"
+        return (module, index, foreign) if case != "supervisor" else (module, index)
 
     accept_wave("1", "01-01", track_edit)
     commit(project)
@@ -6544,6 +6585,7 @@ def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
         own.write_text("def test_limit(): assert 1\n")
     elif case == "product":
         module.write_text("def run():\n    return 3\n")
+        index_widget(project)
     elif case == "fixture-covers-test":
         # PR #133 review: a foreign lock's fixtures map must not cover another phase's acceptance test.
         own.write_text("def test_limit(): assert 2\n")
@@ -9226,10 +9268,14 @@ def wave_command(p, action, number, *args, name="reader", token=None, harness="c
                  "--harness", harness, "--wave", str(number), *args, **options)
 
 
-def offline_wave(p, number, *, texts=None, extra=None, adopt=None, harness="codex"):
-    """Interlock real writes in separate local clones. A second invocation would repeat the counted IDs."""
+def offline_wave(p, number, *, texts=None, extra=None, adopt=None, harness="codex", refresh=None):
+    """Interlock real writes in separate local clones. A second invocation would repeat the counted IDs.
+
+    A track that declares more paths than its source supplies `refresh`, which writes them in its clone.
+    """
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier, Lock
+    from types import SimpleNamespace
 
     current = wave_command(p, "resume", number, harness=harness)
     base = current["base"]
@@ -9255,6 +9301,8 @@ def offline_wave(p, number, *, texts=None, extra=None, adopt=None, harness="code
         path.write_text((texts or {}).get(name, f"def {name}():\n    return 42\n"))
         if extra:
             (tree / extra).write_text("out of scope\n")
+        if refresh:
+            refresh(SimpleNamespace(root=tree, plugin=p.plugin))
         with guard:
             p.writes.append((number, name))
             p.peaks.append(p.active)
@@ -9276,9 +9324,9 @@ def offline_wave(p, number, *, texts=None, extra=None, adopt=None, harness="code
     git_in(p.root, "clone", "-q", "--no-local", "--", str(p.root), str(tree))
     git_in(tree, "switch", "-q", "--detach", base)
     for key in chosen:
-        path = assignments[key]["track"]["paths"][0]
-        (tree / path).parent.mkdir(exist_ok=True)
-        shutil.copyfile(root / key / path, tree / path)
+        for path in assignments[key]["track"]["paths"]:
+            (tree / path).parent.mkdir(exist_ok=True)
+            shutil.copyfile(root / key / path, tree / path)
     commit(tree)
     candidate = git_in(tree, "rev-parse", "HEAD")
     git_in(p.root, "fetch", "-q", "--no-tags", str(tree), f"HEAD:refs/fixture/combined-{number}")
@@ -10036,12 +10084,20 @@ def test_execution_r1_material_amendment(native_progress, expand):
 
 @pytest.mark.parametrize("finished", ["accepted", "pruned", None])
 def test_execution_r1_deleted_branch(native_progress, finished):
+    from test_review_tool import index_reader
+
     p = native_progress
-    execution_ready(p, execution_tracks(p, ["reader"]))
+    # The candidate edits an indexed source and lands its new proof, which every later command checks.
+    (p.root / "src").mkdir()
+    (p.root / "src/reader.py").write_text("answer = 41\n")
+    index_reader(p)
+    contract = execution_tracks(p, ["reader"])
+    contract["waves"][0][0]["paths"].append("docs/components/verification.json")
+    execution_ready(p, contract)
     wave_command(p, "start", 1)
     commit(p.root)
     if finished:
-        wave_finish(p, 1, offline_wave(p, 1))
+        wave_finish(p, 1, offline_wave(p, 1, texts={"reader": "answer = 42\n"}, refresh=index_reader))
     tip = git_in(p.root, "rev-parse", "HEAD")
     git_in(p.root, "switch", "-qc", "topic/b", "main")
     git_in(p.root, "branch", "-D", "topic/work")
@@ -10163,7 +10219,7 @@ def verification_fixture(project, approval, path, commands=(FOCUSED,), **extra):
 
 
 def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION, notes=None):
-    from test_review_tool import fixture_round
+    from test_review_tool import fixture_round, index_reader
     notes = notes or p.prepare(verification=selection, close=CLOSE)
     base = git_in(p.root, "rev-parse", "HEAD")
     p.move("start")
@@ -10171,6 +10227,9 @@ def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION, n
     (p.root / "src/reader.py").write_text("answer = 42\n")
     if change:
         change(p)
+    # Attestation needs a current index, unless the caller already described the reader.
+    if "demo.reader" not in (p.root / "docs/components/COMPONENTS.md").read_text():
+        index_reader(p)
     commit(p.root)
     out = notes / "reviews/phase-1-r1"
     path = notes.parent / "evidence/phase-1/verification.json"

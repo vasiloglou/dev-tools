@@ -42,7 +42,7 @@ def check_summary(done):
 @pytest.fixture
 def repo(tmp_path):
     """No historical Git trees are needed to mutate a current render."""
-    for name in COPIED:
+    for name in (*COPIED, ".devtools/gnd-decisions"):
         shutil.copytree(ROOT / name, tmp_path / name, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
     (tmp_path / CELLS).parent.mkdir(parents=True)
     (tmp_path / PROTOCOL).parent.mkdir(parents=True)
@@ -961,9 +961,9 @@ def test_capture_checkout_mutations(repo, sides, mutation, harness):
     wrapper = f"""
 original_check = check_phase
 
-def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs):
+def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, **options):
     try:
-        answer = original_check(location, repo, milestone, phase, harness, session, completed, list_runs)
+        answer = original_check(location, repo, milestone, phase, harness, session, completed, list_runs, **options)
     except ValueError as exc:
         if harness == {harness!r} and str(exc).startswith("This driver has an open run in another worktree."):
             if {mutation!r} == "generic":
@@ -1046,10 +1046,11 @@ def test_worker_probe_rejects_missing_close_receipt(repo, provider):
     path = "skills/process-roadmap/scripts/worker.py"
     script = repo / "plugins" / provider / path
     original = script.read_text()
-    accept = "                self.owner.accept()"
+    permit = '        self.permit(None, "close", after=True)\n'
+    accept = permit + "        self.owner.accept()\n"
     assert original.count(accept) == 1
     # Preserve the explicit refusal, the commit and the ordinary stage result.
-    script.write_text(original.replace(accept, '                if stage != "close":\n    ' + accept))
+    script.write_text(original.replace(accept, permit))
     expected = ["verified-worker-close", "close-reconciliation-wait"]
     done = run_installed_probe(repo, provider, path, "worker", expected)
     assert done.returncode != 0 and "worker.py" in done.stderr, done.stderr
@@ -2093,7 +2094,7 @@ def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeyp
         for lane in ("solo", "dual"):
             evidence[lane] = {cell: cell.split("/")[1:] for cell in cases[lane]}
         checksum = hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
-        assert summary == ("8 solo, 12 dual, 196 paths, 60 executable pairs, "
+        assert summary == ("8 solo, 12 dual, 196 paths, 61 executable pairs, "
                            f"0 skipped, sha256={checksum}")
         assert validated == [(lane, cell) for lane in ("solo", "dual") for cell in cases[lane]]
     assert sorted(submitted) == sorted((side, mode) for side in SIDES for mode in runner["MODES"])
