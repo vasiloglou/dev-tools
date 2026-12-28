@@ -157,6 +157,279 @@
       "provenance": {
         "added_at_step": "7d"
       }
+    },
+    {
+      "id": "planning_root",
+      "reading": "{Decision} is allowed",
+      "parameters": [
+        {
+          "name": "decision",
+          "object_type": "decision"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "planning_root_evidence",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "settings_roots",
+                "reading": "one"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "absolute_paths",
+                "reading": "none"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "parent_segments",
+                "reading": "none"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "symlinks",
+                "reading": "none"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "assert": {
+            "fact_type": "allowed",
+            "bind": {
+              "decision": "$decision"
+            }
+          }
+        }
+      ],
+      "frame": {
+        "modality": "alethic"
+      },
+      "dynamic_rules": [],
+      "source": "user-supplied",
+      "status": "confirmed",
+      "provenance": {
+        "added_at_step": "7d"
+      }
+    },
+    {
+      "id": "invocation_scope",
+      "reading": "{Decision} is allowed",
+      "parameters": [
+        {
+          "name": "decision",
+          "object_type": "decision"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "invocation_scope_evidence",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "command",
+                "reading": "supported"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "namespace",
+                "reading": "shipped_or_absent"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "plan",
+                "reading": "present"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "close_record",
+                "reading": "absent"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "phase_record",
+                "reading": "absent"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "assert": {
+            "fact_type": "allowed",
+            "bind": {
+              "decision": "$decision"
+            }
+          }
+        }
+      ],
+      "frame": {
+        "modality": "alethic"
+      },
+      "dynamic_rules": [],
+      "source": "user-supplied",
+      "status": "confirmed",
+      "provenance": {
+        "added_at_step": "7d"
+      }
+    },
+    {
+      "id": "branch_eligible",
+      "reading": "{Decision} is allowed",
+      "parameters": [
+        {
+          "name": "decision",
+          "object_type": "decision"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "branch_eligible_evidence",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "request",
+                "reading": "prose"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "branch",
+                "reading": "matching"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "base_branch",
+                "reading": "distinct"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "unit",
+                "reading": "matching"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "approval_format",
+                "reading": "supported"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "decision",
+                "reading": "approved"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "plan_digest",
+                "reading": "matching"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "spec_digest",
+                "reading": "matching"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "progress_action",
+                "reading": "active_or_absent"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "progress_digest_mismatches",
+                "reading": "none"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "close_record",
+                "reading": "absent"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "phase_record",
+                "reading": "absent"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "assert": {
+            "fact_type": "allowed",
+            "bind": {
+              "decision": "$decision"
+            }
+          }
+        }
+      ],
+      "frame": {
+        "modality": "alethic"
+      },
+      "dynamic_rules": [],
+      "source": "user-supplied",
+      "status": "confirmed",
+      "provenance": {
+        "added_at_step": "7d"
+      }
     }
   ]
 }

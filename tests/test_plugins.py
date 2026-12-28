@@ -2207,3 +2207,19 @@ def test_startup_instructions(installed, plugin):
     for name in ("start-milestone", "process-milestone", "process-milestone-phase", "process-roadmap-phase"):
         guide = (package / "skills" / name / "SKILL.md").read_text()
         assert "SessionStart is disabled" in guide and "fresh evidence" in guide
+
+
+def test_automatic_attribution_guidance():
+    paths = [ROOT / "plugins" / plugin / "skills/coders/SKILL.md" for plugin in ("dvtp", "dvtm")]
+    paths.extend(ROOT / "docs" / name for name in ("coders.html", "token-accounting.html"))
+    for path in paths:
+        guidance = path.read_text()
+        for instruction in (
+            "With the owner's approval and an existing hook pair",
+            "usage_capture.py arm --auto --repo DIR --journal FILE",
+            "Ordinary prompts use current approvals on the checked-out branch.",
+            "Multiple eligible phases in one milestone, or a named phase awaiting its spec, earn milestone only.",
+            "Unsupported workflow requests and missing or conflicting milestone evidence earn project only.",
+            "cannot supply implementation evidence",
+        ):
+            assert instruction in guidance, (path, instruction)

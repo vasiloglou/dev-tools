@@ -122,8 +122,22 @@ def atomic_json(path, state, *, delegated, recoverable=False):
 
 
 # Generated from .devtools/automatic-usage/model.orm.yaml. Keep the hook self-contained.
-SCOPE_RULES = {"attribute_milestone": {"milestones": "one"},
-               "attribute_phase": {"milestones": "one", "phases": "one"}}
+SCOPE_RULES = {
+    "attribute_milestone": {"milestones": "one"},
+    "attribute_phase": {"milestones": "one", "phases": "one"},
+    "planning_root": {"settings_roots": "one", "absolute_paths": "none",
+                      "parent_segments": "none", "symlinks": "none"},
+    "invocation_scope": {"command": "supported", "namespace": "shipped_or_absent", "plan": "present",
+                         "close_record": "absent", "phase_record": "absent"},
+    "branch_eligible": {"request": "prose", "branch": "matching", "base_branch": "distinct",
+                        "unit": "matching", "approval_format": "supported", "decision": "approved",
+                        "plan_digest": "matching", "spec_digest": "matching", "progress_action": "active_or_absent",
+                        "progress_digest_mismatches": "none", "close_record": "absent", "phase_record": "absent"},
+}
+
+
+def scope_verdicts(**facts):
+    return {operation for operation, required in SCOPE_RULES.items() if required.items() <= facts.items()}
 
 
 def unique_scope(candidates):
@@ -131,82 +145,235 @@ def unique_scope(candidates):
     phases = {phase for _, phase in candidates if phase}
     facts = {key: "one" if len(values) == 1 else "many" if values else "none"
              for key, values in (("milestones", names), ("phases", phases))}
-    allowed = {key for key, rule in SCOPE_RULES.items() if rule.items() <= facts.items()}
-    if "attribute_milestone" not in allowed:
+    verdicts = scope_verdicts(**facts)
+    if not names or "attribute_milestone" not in verdicts:
         return None, None
-    return next(iter(names)), next(iter(phases)) if "attribute_phase" in allowed else None
+    phase = next(iter(phases)) if phases and "attribute_phase" in verdicts else None
+    return next(iter(names)), phase
 
 
-def branch_scopes(home, branch, plan):
-    """Yield open phases with matching branch, approval and current plan and spec."""
-    name, notes = home.name, home / "notes"
-    for path in notes.glob("phase-*-approval.json"):
-        phase = path.name.removesuffix("-approval.json")
-        if not PHASE.fullmatch(phase) or any(home.glob(f"[0-9][0-9][0-9]-{phase}.md")):
+_SCOPE_DOC_LIMIT = 4 * 1024 * 1024
+_SCOPE_COMMAND = re.compile(
+    r"[/@$]?(?:(?P<namespace>[A-Za-z0-9_-]+):)?process-"
+    r"(?:milestone|(?:milestone-)?phase[ \t]+(?:phase-)?(?P<number>[0-9]+[a-z]?))"
+    rf"[ \t]+(?P<name>{SLUG.pattern})(?:[ \t]+auto(?:=true|=false)?)?"
+)
+# A leading invocation stays a request even when its arguments cannot be parsed.
+_WORKFLOW_REQUEST = re.compile(
+    r"(?:[/@$]|[a-z0-9_-]+:|dvt[mp]\b|(?:process|start|route|review|handle)[-_]"
+    r"|(?:coders|components|phase-tests|workflow-routing|commit-checks|dependency-exposure|"
+    r"dev-handoff|dev-takeover|disk-cleanup|gnd-application|gnd-existing-applications)\b)",
+    re.IGNORECASE,
+)
+
+
+def scope_bytes(path, limit=_SCOPE_DOC_LIMIT, *, optional=False):
+    if path.resolve() != path:
+        raise ValueError("redirected scope evidence")
+    try:
+        info = path.stat()
+    except FileNotFoundError:
+        if optional:
+            return None
+        raise
+    if not path.is_file() or info.st_size > limit:
+        raise ValueError("invalid scope file")
+    with path.open("rb") as source:
+        raw = source.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("oversized scope file")
+    return raw
+
+
+def scope_object(raw):
+    def fields(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("duplicate scope field")
+        return obj
+
+    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=fields)
+    if not isinstance(obj, dict):
+        raise ValueError("expected scope object")
+    return obj
+
+
+def scope_relative(value):
+    if (not isinstance(value, str) or not value.strip() or re.search(r"[:\\*?\[\]\x00-\x1f]", value)
+            or any(part.casefold() in ("", ".", ".git") for part in value.lstrip("/").split("/"))):
+        raise ValueError("invalid planning path")
+    return Path(value)
+
+
+def scope_settings(worktree):
+    """Identify the project settings and companions delivered by sync."""
+    yield worktree / ".devtools/phase_tool.settings.json", None
+    receipt = scope_bytes(worktree / ".devtools-receipt.json", optional=True)
+    if receipt is None:
+        # Without a sync receipt, only project settings identify the planning root.
+        return
+    files = scope_object(receipt).get("files")
+    if not isinstance(files, dict):
+        raise ValueError("invalid sync inventory")
+    companions = set()
+    origin_script = "skills/phase/process-phase/scripts/phase_tool.py"
+    for label, row in files.items():
+        if not isinstance(row, dict):
+            raise ValueError("invalid sync entry")
+        origin = row.get("origin")
+        if origin != origin_script:
             continue
-        if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
-            raise ValueError("unsafe phase metadata")
-        raw = path.read_bytes()
-        approval = history.decode(raw)
-        progress = notes / f"{phase}-progress.json"
-        if progress.is_symlink():
-            raise ValueError("unsafe phase metadata")
-        if progress.exists():
-            if not progress.is_file() or progress.stat().st_size > 65536:
-                raise ValueError("unsafe phase metadata")
-            current = history.decode(progress.read_bytes())
-            if (current.get("milestone") != name or current.get("phase") != phase
-                    or current.get("action") not in ("start", "resume", "amend")
-                    or current.get("approval_sha256") != history.digest(raw)):
-                continue
-        spec = notes / f"{phase}-spec.md"
-        expected = dict(planning_dir=".planning", milestone=name, phase=phase, branch=branch)
-        if (expected.items() <= approval.items()
-                and approval.get("format") in ("milestone-phase/1", "milestone-phase/2")
-                and isinstance(approval.get("base_branch"), str) and approval["base_branch"].strip()
-                and approval["base_branch"] != branch
-                and approval.get("plan_sha256") == history.digest(plan.read_bytes())
-                and approval.get("decision") in ("owner approved", "delegated (auto=true) approved")
-                and not spec.is_symlink() and spec.is_file() and spec.stat().st_size <= 4 * 1024 * 1024
-                and history.digest(spec.read_bytes()) == approval.get("spec_sha256")):
-            yield name, phase
+        relative = scope_relative(label)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError("unsafe sync destination")
+        delivered = worktree / relative
+        if history.digest(scope_bytes(delivered)) != row.get("sha256"):
+            raise ValueError("changed sync evidence")
+        companions.add(delivered.with_suffix(".settings.json"))
+    for path in sorted(companions):
+        row = files.get(path.relative_to(worktree).as_posix())
+        if row is not None and (row.get("origin") != "settings" or not isinstance(row.get("sha256"), str)):
+            raise ValueError("invalid synced settings entry")
+        yield path, row and row["sha256"]
+
+
+def scope_planning_dir(worktree):
+    directories = set()
+    for path, digest in scope_settings(worktree):
+        raw = scope_bytes(path, 65536, optional=digest is None)
+        if raw is None:
+            continue
+        if digest is not None and history.digest(raw) != digest:
+            raise ValueError("changed synced settings")
+        directories.add(scope_relative(scope_object(raw).get("planning_dir", ".planning")))
+    if not directories:
+        directories.add(Path(".planning"))
+    absolute = any(path.is_absolute() for path in directories)
+    parents = any(".." in path.parts for path in directories)
+    # Check links only after lexical containment, including the milestones directory.
+    linked = False
+    if not absolute and not parents:
+        for directory in directories:
+            milestones = worktree / directory / "milestones"
+            if milestones.resolve() != milestones:
+                linked = True
+    if "planning_root" not in scope_verdicts(
+        settings_roots="one" if len(directories) == 1 else "many",
+        absolute_paths="present" if absolute else "none",
+        parent_segments="present" if parents else "none", symlinks="present" if linked else "none",
+    ):
+        raise ValueError("unresolved planning directory")
+    return next(iter(directories)).as_posix()
+
+
+def scope_record(home, label):
+    if not label:
+        return "absent"
+    pattern = re.compile(r"[0-9]{3}-" + re.escape(label) + r"\.md")
+    return "present" if any(pattern.fullmatch(path.name) for path in home.iterdir()) else "absent"
+
+
+def progress_evidence(path, unit, approval):
+    raw = scope_bytes(path, 65536, optional=True)
+    if raw is None:
+        return "active_or_absent", "none"
+    current = scope_object(raw)
+    action, digest = current.get("action"), current.get("approval_sha256")
+    if (not unit.items() <= current.items() or action not in ("start", "resume", "amend", "pause")
+            or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+        raise ValueError("invalid progress for matching branch")
+    return ("paused" if action == "pause" else "active_or_absent",
+            "none" if digest == history.digest(approval) else "present")
+
+
+def branch_scopes(home, branch, plan, planning_dir=".planning"):
+    """Yield open, current approvals. Unknown branch relevance invalidates the scan."""
+    notes = home / "notes"
+    plan_digest = None
+    for path in notes.iterdir():
+        if not path.name.endswith("-approval.json"):
+            continue
+        phase = path.name.removesuffix("-approval.json")
+        if not PHASE.fullmatch(phase):
+            continue
+        phase_record = scope_record(home, phase)
+        if phase_record == "present":
+            continue
+        raw = scope_bytes(path, 1024 * 1024)
+        approval = scope_object(raw)
+        owner = approval.get("branch")
+        if not isinstance(owner, str) or not owner.strip() or re.search(r"[\s\x00-\x1f]", owner):
+            raise ValueError("unknown approval branch")
+        if owner != branch:
+            continue
+        unit = dict(planning_dir=planning_dir, milestone=home.name, phase=phase)
+        action, mismatches = progress_evidence(notes / f"{phase}-progress.json", unit, raw)
+        if plan_digest is None:
+            plan_digest = history.digest(scope_bytes(plan))
+        spec = scope_bytes(notes / f"{phase}-spec.md", optional=True)
+        base = approval.get("base_branch")
+        if "branch_eligible" in scope_verdicts(
+            request="prose", branch="matching" if owner == branch else "foreign",
+            base_branch="distinct" if isinstance(base, str) and base.strip() and base != branch else "invalid",
+            unit="matching" if unit.items() <= approval.items() else "different",
+            approval_format="supported" if approval.get("format") in ("milestone-phase/1", "milestone-phase/2") else "other",
+            decision="approved" if approval.get("decision") in ("owner approved", "delegated (auto=true) approved") else "other",
+            plan_digest="matching" if plan_digest == approval.get("plan_sha256") else "different",
+            spec_digest="matching" if spec is not None and history.digest(spec) == approval.get("spec_sha256") else "different",
+            progress_action=action, progress_digest_mismatches=mismatches,
+            close_record=scope_record(home, "close"), phase_record=phase_record,
+        ):
+            yield home.name, phase
 
 
 def automatic_scope(worktree, prompt):
-    """Match an exact workflow invocation or gather active approvals for this branch."""
-    command = re.fullmatch(
-        r"[/@$]?(?:dvtm:)?process-(?:milestone|(?:milestone-)?phase\s+(?:phase-)?([0-9]+[a-z]?))"
-        rf"\s+({SLUG.pattern})(?:\s+auto(?:=true|=false)?)?", prompt.strip() if isinstance(prompt, str) else "")
-    if not command and isinstance(prompt, str) and re.match(
-            r"[/@$]?(?:dvtm:)?process-(?:milestone|phase)\b", prompt.strip()):
+    """Freeze the named request or, for prose, the unique supported branch context."""
+    if not isinstance(prompt, str) or not prompt.strip():
         return None, None
-    requested = command and command[2]
-    target = command and command[1] and "phase-" + command[1]
-    candidates = set()
+    prompt = prompt.strip()
+    command = _SCOPE_COMMAND.fullmatch(prompt)
+    if not command and _WORKFLOW_REQUEST.match(prompt):
+        return None, None
     try:
-        root = worktree / ".planning/milestones"
-        if root.resolve() != root or not root.is_dir():
+        planning_dir = scope_planning_dir(worktree)
+        root = worktree / planning_dir / "milestones"
+        if command:
+            name, number = command["name"], command["number"]
+            phase = "phase-" + number if number else None
+            home = root / name
+            notes = home / "notes"
+            plan = scope_bytes(notes / f"{name}-plan.md", optional=True)
+            if not home.is_dir() or "invocation_scope" not in scope_verdicts(
+                command="supported",
+                namespace="shipped_or_absent" if command["namespace"] in (None, "dvtm", "dvtp") else "other",
+                plan="present" if plan is not None else "absent", close_record=scope_record(home, "close"),
+                phase_record=scope_record(home, phase),
+            ):
+                return None, None
+            if phase and scope_bytes(notes / f"{phase}-spec.md", optional=True) is None:
+                phase = None
+            return unique_scope({(name, phase)})
+
+        ref = history.git(worktree, "symbolic-ref", "--quiet", "HEAD").decode().rstrip("\n")
+        if not ref.startswith("refs/heads/") or ref == "refs/heads/":
             return None, None
-        branch = None if command else history.git(worktree, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
+        branch = ref.removeprefix("refs/heads/")
+        candidates = set()
         for home in root.iterdir():
-            name, notes = home.name, home / "notes"
-            if (requested and requested != name or not SLUG.fullmatch(name) or home.is_symlink()
-                    or notes.is_symlink() or not notes.is_dir() or any(home.glob("[0-9][0-9][0-9]-close.md"))):
+            if not SLUG.fullmatch(home.name):
                 continue
-            plan = notes / f"{name}-plan.md"
-            if plan.is_symlink() or not plan.is_file() or plan.stat().st_size > 4 * 1024 * 1024:
+            if home.is_symlink():
+                raise ValueError("redirected milestone")
+            if not home.is_dir() or scope_record(home, "close") == "present":
                 continue
-            if requested:
-                if target:
-                    spec = notes / f"{target}-spec.md"
-                    if spec.is_symlink() or not spec.is_file() or any(home.glob(f"[0-9][0-9][0-9]-{target}.md")):
-                        continue
-                candidates.add((name, target))
-                continue
-            candidates.update(branch_scopes(home, branch, plan))
+            plan = home / "notes" / f"{home.name}-plan.md"
+            if plan.resolve() != plan:
+                raise ValueError("redirected plan")
+            if plan.is_file():
+                candidates.update(branch_scopes(home, branch, plan, planning_dir))
+        return unique_scope(candidates)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
         return None, None
-    return unique_scope(candidates)
 
 
 def arm(location, repo, milestone, phase, role):
