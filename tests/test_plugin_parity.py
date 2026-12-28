@@ -40,7 +40,7 @@ def check_summary(done):
 @pytest.fixture
 def repo(tmp_path):
     """No historical Git trees are needed to mutate a current render."""
-    for name in (*COPIED, ".devtools/gnd-decisions"):
+    for name in (*COPIED, ".devtools/gnd-decisions", ".devtools/automatic-usage"):
         shutil.copytree(ROOT / name, tmp_path / name, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
     (tmp_path / CELLS).parent.mkdir(parents=True)
     (tmp_path / PROTOCOL).parent.mkdir(parents=True)

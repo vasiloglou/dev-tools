@@ -1,0 +1,125 @@
+{
+  "base": "901b424b435684d9e2c6f0f1aa478eb061439419",
+  "base_commit": "901b424b435684d9e2c6f0f1aa478eb061439419",
+  "claims": [],
+  "created": "2026-12-28T08:04:35.261126+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "327513f204ba1f3b199b69ad20f42fdd51b29f3b9daefee4f7f4a8acfb246fd6"
+    },
+    {
+      "path": ".devtools/automatic-usage/model.orm.yaml",
+      "sha256": "87bcd819dfb58350551f9fb92fc38cd54c132304418e38174580ae68748399fc"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "5c5362d5ac244963142eb0726ddca2ef4ba5ab3cab01ddd3c020cde28c5ae9aa"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "19b490c1e67682e6dab4d66c9a281adef76e17539c6ee1079c6fd3869ffb0478"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "859f1343c04f5f45e39e6f42ef3fa3175d0f75522b1d380411d98917c2fc6698"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "93b6957150a9a0558565e155fcf521b9e5dfc731bd174b939290355a328e6bc8"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/auto-intake.md",
+      "sha256": "9010c0bb512061a9855330d67ebdfb02bf633058902a32b326db0954edd6f8c9"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-REACH-START.json",
+      "sha256": "0cdb3287f60c90c8cfedbc10bfdafe93b8510416a66424bcdd3dc10325d426bf"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-approval.json",
+      "sha256": "24c7eb06ffe39af18cd91399bff027ee7524ac5810f83055fbd3529527c21b9b"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-first-replay.md",
+      "sha256": "6fee8a3e6762710ba859a4f40583c2400da18047313f4b72be39273c0fa1e745"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-progress.json",
+      "sha256": "3a61144f7458847264013da1c924ea8e4c2262303cd25637c6a2dc2384c04634"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-ruling.md",
+      "sha256": "67154341c737cff00ac3840a8d12bbc98f78fc756b96f4afe4ed83cc346954f8"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-spec.md",
+      "sha256": "fd71a5d9ebda18e13549e4341bfb06c792e43ef9358c8fd4a8effceb949e03ea"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "986489ec745f6b45b3e46d0c11e947631c79c6703097e1a5d25624b11a8bec60"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "4ca0e9acb0947db013a518236f1a4b5ffb391155b593262672a346f3d12cde5e"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "cfb8014b026bd8ca1ee8f004322e43054c9ec6f0a14cb569b4247b237bee6f11"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "bac37bf8653718f346e12ff628649b51263bc44961571608a94ff7009c9aa83f"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "ca719fc1910e996527d82ba580a5e6fddc713b6de461fb0a77d91b671c593bb1"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "1cf7a3ee939cb946f035a8f8e4b83e3fe302d3dcc61b2e7e751806d8b40b2c1e"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "d5e488dd517f02c532ecd54c117a9ce3b3e48c12d3cef4a5643d69495a87fe7d"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "6a9f6cee056d473ccc740f126d90930f24e9feefb161a21edc20ec59d2b980bc"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "1cf7a3ee939cb946f035a8f8e4b83e3fe302d3dcc61b2e7e751806d8b40b2c1e"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "2718fd9db966fa9292238bc3802686e08931bee99ea38a1f4823c86639f1330c"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "1cf7a3ee939cb946f035a8f8e4b83e3fe302d3dcc61b2e7e751806d8b40b2c1e"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "4c827df494ae9d2a6297eb1008ab5821052c51f97d313e83971bdfc6dcebd862"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "b0f0ac8ef395efefe1d01668197a85f8649f08c6fb66dfcb4d2be94bd526a315"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "ba504790dc24774ac3ce318d571f66550bac04a375e61052121b39911e71acd5"
+    }
+  ],
+  "head": "402d718b76d5cccb4c245d2b04fb0de3f32de443",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the reporting hook still assign an observation to the wrong unit or violate the approved phase 1 contract? Treat the owner amendment for Claude output in phase-1-spec.md as controlling. Legacy binding transitions and review semantics belong to phases 2 and 3. Use read-only inspection, no additional tests or network. Check actual consumers, both installed providers, GND mutations, reach evidence and regressions. Keep this review limited to the approved phase. Give each finding a unique F1. or F2. on its own line with reproduction and impact. End with a single explicit verdict.",
+  "subject": "phase",
+  "version": 1
+}

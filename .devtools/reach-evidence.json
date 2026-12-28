@@ -1,5 +1,39 @@
 {
   "rows": {
+    "088aa96824076dd75c8c1169606d41af32d01cb65bbfe8c681b1c19e9da325d5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Automatic token attribution, usage_capture.py arm. Base line 126 rejects missing milestones. Keep rejection for manual assignments and admit only the automatic reporting binding with empty labels and unknown role. test_automatic_commands_are_per_turn_and_never_driver_evidence exercises the CLI and the implementation gate. Build replay checks packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "31fc3e9ae8af4b867491ddd9108a5743fef5a37df06fa61ca3104c1cedffd42c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Automatic token attribution, usage_capture.py hook. Base line 497 skips unarmed worktrees. Keep that early return and freeze automatic scope on submit. test_unarmed_hook_leaves_no_private_state and test_automatic_scope_follows_open_approvals_and_freezes_on_submit exercise both hook paths. Build replay checks packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "beec068cb2ff7936f752f6134565ae16be72a723a28625871f30900d46e4b8fb": {
       "base": {
         "argv": [
@@ -144707,6 +144741,2148 @@
         "expect": 0,
         "stdout": ""
       }
+    },
+    "32d8eacb1d857f2c9a6a1d2eb1cbfd3555b35335e4821bb6a82efa8514ba3e0d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py automatic_scope base line 182. Keep malformed workflow requests at project level. workflow_request identifies leading skill tokens for the branch_eligible request guard. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
+    },
+    "44ed33ba562744ad48df457e1d311ce2cc1c53250dd763525d44b86f5b5fa8a7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py automatic_scope base line 189. Keep project-only fallback for missing and unsafe roots. scope_planning_dir now resolves project and synced settings. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
+    },
+    "b143293464aff60f28f021ca2aba416611ce431f796dcd3c2a3adc3a3417b192": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py automatic_scope base line 195. Split named lookup from branch scanning. Skip terminal work and reject redirected evidence instead of following it. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
+    },
+    "0f52ed96374627095467886179bca594e13f1f6010970645339ba027a31e01f2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py automatic_scope base line 198. Read the plan through scope_bytes. Missing named plans give no attribution. Branch candidates still require the plan. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
+    },
+    "83593f8b87e1260560638f8352a67ce0d7e79818e0599e3e7e074d27668403dc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py automatic_scope base line 200. Split named requests from branch scans. Only exact phase requests consult the corresponding phase record and spec. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
+    },
+    "3b9793649734132042debf9766ad402f949b6cc99280411b019c83a5277c949c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py automatic_scope base line 201. Keep named spec lookup under notes in the selected root. The missing-spec exception grants milestone alone. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
+    },
+    "e8e23c24295e27052aae395aa2185c4dc4394a3086be8aaf72731e42cdf6af8e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py automatic_scope base line 203. Change the combined rejection. Completed phases still give no credit. An absent spec alone preserves an open milestone. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
+    },
+    "c88955ff7740aba2101984702e034a8cfb5561c32d366abe3bbfb749077b1f27": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py branch_scopes base line 140. Retain the eligibility generator and pass the selected planning root into the approval identity check. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
+    },
+    "c4721580a41a8be92d53c3fc58f57da96ed21d29fdd9418afe813ad2d71dfb67": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py branch_scopes base line 144. Retain the exact approval suffix and derive phase from that name. Reject invalid phase identifiers. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
+    },
+    "463679a7546486b37b54c47c3d2d1aead69fc3a68711a21cf90faeabd74a0389": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py branch_scopes base line 146. Exclude completed phases through the terminal condition from branch_eligible before reading progress. Require native phase syntax. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
+    },
+    "a76d550d246425bb61d7672842ddd92b7ebab70a9247817e78364ad86d43546d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py branch_scopes base line 148. Move the nonregular, size and symlink checks into scope_bytes before decoding the approval. Unknown relevance blocks inference. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
+    },
+    "83624765e94911803fee2430661087c2095a6d2d5048ab62a7cf79db1f5be93e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py branch_scopes base line 153. Check progress symlinks inside scope_bytes after filtering foreign branches so a foreign checkpoint cannot suppress local credit. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
+    },
+    "b22b82cd822f1df9b4e2a2ed224914c16fa24b5958753b61c50c7cea1c09d9df": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py branch_scopes base line 155. Check progress type and the 65536 byte limit in scope_bytes before reading and bound the read too. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
+    },
+    "8a48901a6f6a4265bc81561955285ede4643aa94d2667d8c83f3991195dfde58": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py branch_scopes base line 156. Raise on invalid relevant checkpoint bytes. Only an absent checkpoint supports pre-start credit. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
+    },
+    "881a9fde6c64cdbe294f2ff9338cde2f9b57bb3c388f6eda720a84297a289ee3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py branch_scopes base line 161. Retain active action and digest checks through progress_evidence and branch_eligible. Exclude paused and stale work. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
+    },
+    "de29e532da85656f456859bb1487a0ecc501d8094b4cd79ed0110de7ef985e7d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py branch_scopes base line 172. Yield only on the branch_eligible verdict for current evidence. Detect tag collisions using the full HEAD ref. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
+    },
+    "5fc54f4d9293194d6588611e5946b7a3a05ec63c8ab272904636cfee8acbe275": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 1 usage_capture.py unique_scope base line 136. Retain the no-name or ambiguous-name refusal through the attribute_milestone guard. Behavior under test_automatic_attribution_model. Replay checks package generation only."
+    },
+    "5a37e869b2cdd38a5fa948bc35f4b15c5d512981296dd10e31fd47726c86cb22": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Automatic token attribution, usage_capture.py arm. Base line 126 rejects missing milestones. Keep rejection for manual assignments and admit only the automatic reporting binding with empty labels and unknown role. test_automatic_commands_are_per_turn_and_never_driver_evidence exercises the CLI and the implementation gate. Build replay checks packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "53974372e841ddfcf97f3ada3b90159bdd6ebd64ca18bf907497c25c9c0ee753": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Automatic token attribution, usage_capture.py hook. Base line 497 skips unarmed worktrees. Keep that early return and freeze automatic scope on submit. test_unarmed_hook_leaves_no_private_state and test_automatic_scope_follows_open_approvals_and_freezes_on_submit exercise both hook paths. Build replay checks packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4ead118323e3091f0064306c5514eccf8b409f3bfe96f178f970cefcce6ab8f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py hook base line 889. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "146be66c02ab096ac5b2d257ae0bdd2b7f5ea37fd636772e0783cf4774750693": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py issue_probe base line 804. Keep the unarmed probe refusal. Use the same lookup as submit so an opted-in marker can be probed. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "cb16741a47dba3e387a4943879c9952e26fece4289f7880930278657e8b756f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py observe_probe base line 842. Retain the submit result for a missing binding. Observe manual and supported automatic probes with the same worktree key. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "cf0f31488b402fc260fbbcebfccb0a92398277c601db21949a927ad15d336030": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py start_run base line 707. An absent manual assignment still yields no unscoped review capture. The hook supplies the locked effective configuration for automatic turns. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "e569fd56a4c74f5ca38714e06da2551ecc95d84fd60387b2af068c2d58541773": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py arm base line 126. Still refuse invalid manual labels and roles. Allow validated automatic opt-in through automatic_binding only, stored separately from the old manual map. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "749aa696f26c4f6facef2557d8567b9bbc07470b5b34e5a572e579c21d3893ea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py hook base line 497. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "aef0ba7599feb959061ab921d98fab8184df2fac0e7b6712e664d7cf905f3f7e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py hook base line 500. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "c785ec8899af0b0fb938e06fa5e2e27504267515d1a872dfcc907cc92656cd9c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py issue_probe base line 420. Keep the unarmed probe refusal. Use the same lookup as submit so an opted-in marker can be probed. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "378513f207e1733691fa0b7bc9de29d804e9ae49a6535d307c856ef1ee04bccc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py observe_probe base line 458. Retain the submit result for a missing binding. Observe manual and supported automatic probes with the same worktree key. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "4ecf4820a30b57f26060cde15a4c6e553be6ca38a0f191ff3a9556c27775ae2e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py start_run base line 325. An absent manual assignment still yields no unscoped review capture. The hook supplies the locked effective configuration for automatic turns. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "a5ebb81f931e8a844e49437fcd284667414f214d1e829e63db1703fe6e8bb5ca": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py capture_review base line 1933. Retain the journal transaction and require the explicit review_binding verdict before starting a review run. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
+    },
+    "b17d976770e9a07ef7c2418a6ef6afbf8ef58efd6fe91efda53126b8db0f55c9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py capture_review base line 1942. Preserve one subprocess and its exit outcome after scope setup. The caller runs the optional plain review on refusal. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
+    },
+    "4fd714c20a6c2d1ccd1894f28ba7c21795efd4433ae63c5686aa5fc635a200e5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py capture_review base line 1948. Preserve stream parsing and result delivery. Only explicitly bound optional review runs can reach measured ingestion. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
+    },
+    "30e76fe9af28ce3cf67e9ebd78c950c420569e271ce21eafc80f779f51f1846c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py capture_review base line 1953. Reopen under lock and settle by run ID. No writes on a refused optional binding. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
+    },
+    "b4e5d281fc2da03639d15b2c2de495090bb827d07f6d25ac55bb5d5f20a09dea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py main base line 2054. Keep check read-only and print the coverage. A separate restore command can release the assignment after final acceptance. Exercise through test_automatic_reporting_restoration. Replay checks package generation only."
+    },
+    "0b5b36d661030f749ae92a3bf661152f9cf5b540a6b7b9f45d2f8d74b3c15d12": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py main base line 2057. Decode stdin only for the hook. The new restore subcommand never consumes a hook payload. Exercise through test_automatic_reporting_restoration. Replay checks package generation only."
+    },
+    "4a5184a3e731c9223e7f4f08feab2afdc1ed6523a3b2eada3b5bfee30cc8b2af": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py arm base line 126. Still refuse invalid manual labels and roles. Allow validated automatic opt-in through automatic_binding only, stored separately from the old manual map. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
+    },
+    "8a05a72b58893b7186abad244e6a878aafa19b0b38a38a458fa86e2094fef117": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py capture_review base line 1480. Retain the journal transaction and require the explicit review_binding verdict before starting a review run. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
+    },
+    "2f4ca64f26a14292c34f4b20d7fe1615adb30d27cc8f92a797c76e98db83473d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py capture_review base line 1489. Preserve one subprocess and its exit outcome after scope setup. The caller runs the optional plain review on refusal. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
+    },
+    "20a2249b549de2c43282881964f645b7e29ee0a283e5e75a0bdc2493c1f974f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py capture_review base line 1495. Preserve stream parsing and result delivery. Only explicitly bound optional review runs can reach measured ingestion. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
+    },
+    "3ba5e4b9880ac6b971c82827cdd35614641dec28ff6193ceab08cac3602d7a17": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py capture_review base line 1500. Reopen under lock and settle by run ID. No writes on a refused optional binding. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
+    },
+    "72ec92acdf2343468664fcf730b1e80b7ebe72fa4c412e6dde86228bb7c18fdc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py hook base line 497. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
+    },
+    "905ba6e793fb43751cc73ab7695bac530c6ec433ba6fe69c100b502e52b6822c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py hook base line 500. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
+    },
+    "5e66d886b479f9330af6f6fbc20879f7c9282af1241fab6ef316be41295bbdb0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py issue_probe base line 420. Keep the unarmed probe refusal. Use the same lookup as submit so an opted-in marker can be probed. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
+    },
+    "4d61b971fb1b5e88efc57fac4a290ef664de73d895faf60e6bcf67d8c3d5c050": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py main base line 1596. Keep check read-only and print the coverage. A separate restore command can release the assignment after final acceptance. Exercise through test_automatic_reporting_restoration. Replay checks package generation only."
+    },
+    "f2d28a499fe98e9aabd511030d78d41050adbf50160cbdea5a2b5822660b94f8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py main base line 1599. Decode stdin only for the hook. The new restore subcommand never consumes a hook payload. Exercise through test_automatic_reporting_restoration. Replay checks package generation only."
+    },
+    "26cd8026108d04fb80921134315a039aca87f324e26b125f1dd97a7d0dbcd4f6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py observe_probe base line 458. Retain the submit result for a missing binding. Observe manual and supported automatic probes with the same worktree key. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
+    },
+    "281e4de0175473ea1b378fb2cbde52dddce48751699cc3b8b8a1befd859097ba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 usage_capture.py start_run base line 325. An absent manual assignment still yields no unscoped review capture. The hook supplies the locked effective configuration for automatic turns. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
+    },
+    "aa10c3c3d299164b9985dcf179c1e2e4f264334d685704ce56c00055f9cf1183": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py arm line 126. Keep invalid manual assignments out. Automatic activation is explicit. Check with test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "cf1b3b2c7606426a34174727adfcf608a5e12ad893fe438450e24e297f24be6e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py capture_review line 1480. Require an explicit project-matched review role before writing a journal. Preserve reviewer output on optional setup refusal. See test_automatic_attribution_reviews and test_delegated_launch_review_routes. Build replay covers packaging only."
+    },
+    "63033ccbb7383e590452bbf9f7268938074837101a4a88b5bd03088812d36dbd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py capture_review line 1489. Require an explicit project-matched review role before writing a journal. Preserve reviewer output on optional setup refusal. See test_automatic_attribution_reviews and test_delegated_launch_review_routes. Build replay covers packaging only."
+    },
+    "da7ad1a9d34c002b4fe0e323091544749234f5c0495c411aa231a22b7d0c7666": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py capture_review line 1495. Require an explicit project-matched review role before writing a journal. Preserve reviewer output on optional setup refusal. See test_automatic_attribution_reviews and test_delegated_launch_review_routes. Build replay covers packaging only."
+    },
+    "8340119e328a9a3744a11f6f4c8176d84eee6f7198e1a9d97f4a8862955a4049": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py capture_review line 1500. Require an explicit project-matched review role before writing a journal. Preserve reviewer output on optional setup refusal. See test_automatic_attribution_reviews and test_delegated_launch_review_routes. Build replay covers packaging only."
+    },
+    "e96437bacf6fdc975fb0c327afb7b171d47bec00955fe205738aabde5ff51a81": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py hook line 493. Keep probe handling separate and check the project on both binding reads. Scope open turns to the same project. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "9336692be929742f9ad933fcc37d77e0be15b685b304eaaea6b5f2d4d84699a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py hook line 497. Keep probe handling separate and check the project on both binding reads. Scope open turns to the same project. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "766673c6facd05d644020a429803e3f7d5597442bf6d5d416325082897311ab8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py hook line 500. Keep probe handling separate and check the project on both binding reads. Scope open turns to the same project. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "71f58241f1cf4cd9789e2461c4f7f47b396c03f78c69b4b465273e0ef6beab4f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py issue_probe line 420. Continue refusing probes without a matching assignment, including an old project's marker. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "0d0bf3267be44336820a74d6ad8d2a63f30e253f8d0a5298730ae7471b9a2a53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py main line 1596. Keep ordinary check reads observational. Only explicit --abandon-open can mark the selected lost stop interrupted. The default hook still reads stdin. See test_automatic_lost_stop. Build replay covers packaging only."
+    },
+    "ebbc05d2dc02d3835540cdbc86b4facfc6919a116f89d94c61d5b2234b2013a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py main line 1599. Keep ordinary check reads observational. Only explicit --abandon-open can mark the selected lost stop interrupted. The default hook still reads stdin. See test_automatic_lost_stop. Build replay covers packaging only."
+    },
+    "360c2240d80a8bf55c8e6634b0b81dd5735e835f877f82b6c08a681ab03795e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py observe_probe line 458. Preserve the probe submit exception and use the same project-aware binding lookup as issue_probe. See test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "656b6fbc940cd467a40d40088bcbf0ad3f4ce1db929bd88ba2909981eed902fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py start_run line 325. The hook supplies a checked configuration. Other callers still require a manual assignment. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "a280a0c15abf0268aa92228927ae4bd2da308ae720cd5b58393309c6cd82b609": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py branch_scopes line 398. Use one revision for committed approval, plan, spec, progress and terminal evidence. Read the plan once per milestone. See test_automatic_branch_snapshot. Build replay covers packaging only."
+    },
+    "06b14810fc902a2f6fd48f198f5fc1f7215437fbd55dbb6d492b4a973b50be79": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py branch_scopes line 431. Use one revision for committed approval, plan, spec, progress and terminal evidence. Read the plan once per milestone. See test_automatic_branch_snapshot. Build replay covers packaging only."
+    },
+    "17a0df4afec5eab99089aac3702beaccbd47222cd8eaaa91dc0f18e5e8f86a35": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py capture_binding line 547. Both manual and automatic bindings require a matching project before the hook can use them. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "988929dd90fbc5a16911825c431a3c78c30c271e47fd8a64f6cf31b70f7ec625": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py capture_binding line 552. Both manual and automatic bindings require a matching project before the hook can use them. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "1d18fe2a16d901b8edd2c5ba4c9db1384fb1efc658a71d29336c2285286fdacd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py hook line 1011. Keep probe handling separate and check the project on both binding reads. Scope open turns to the same project. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "61e2dfa092988fb68bb4757e98ff9bc6ffbb4f112d6b5728f6494845a828624e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py issue_probe line 938. Continue refusing probes without a matching assignment, including an old project's marker. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "225b290110f26a5400497b9ab770d08b90afe14e346cfdf349f742961c627576": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py main line 2147. Keep ordinary check reads observational. Only explicit --abandon-open can mark the selected lost stop interrupted. The default hook still reads stdin. See test_automatic_lost_stop. Build replay covers packaging only."
+    },
+    "8b4572bc16d62497096b39de041accf15e69bce4eba130cb7e9a0f721b5ed9c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py main line 2150. Keep ordinary check reads observational. Only explicit --abandon-open can mark the selected lost stop interrupted. The default hook still reads stdin. See test_automatic_lost_stop. Build replay covers packaging only."
+    },
+    "f871bfc4f240a6d0dd68f5ef1e1352aeda1a665a0ef74e249623f8d9fdecc07f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py observe_probe line 976. Preserve the probe submit exception and use the same project-aware binding lookup as issue_probe. See test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "bb9f1dbfbea54cc862993c43ea118057c5525af32ffca2d2cb0adaa1a52225f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py restore line 812. The prior_opt_in verdict requires an earlier matching marker. Keep missing, equal or later markers ineligible. See test_automatic_reporting_restoration. Build replay covers packaging only."
+    },
+    "149fe36d08398603b8d1fe6f297ac5abc9d6daa9e07bdce219553354bda821ba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py restore line 814. The prior_opt_in verdict requires an earlier matching marker. Keep missing, equal or later markers ineligible. See test_automatic_reporting_restoration. Build replay covers packaging only."
+    },
+    "edf79d9b954a4003f24b115e189e9838308106dc5acfd0ad6483cee79fce6e8e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py workflow_request line 245. Classify bare noun continuations and code paths using ordinary_noun and module_reference. Preserve deliberate workflow prefixes. See test_automatic_branch_snapshot. Build replay covers packaging only."
+    },
+    "7d7ceaf932c0e01d0f0d55a5e0e2680d3492550ff1a7585ac9899921a8ac8b04": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_accounting.py merge_capture line 646. Filter run history and orphan event counts by project and repository family. Legacy rows retain path semantics. See test_automatic_replaced_checkout and test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "44aa2a626ef6f2ad5a2bfd17eccdb73d2f685b5cba7f068b927a051d970fcc1c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_accounting.py merge_capture line 666. Filter run history and orphan event counts by project and repository family. Legacy rows retain path semantics. See test_automatic_replaced_checkout and test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "d43c6e2068d2047b9bda288c223445ce33b5a98d3a0b6591791127e2912ad7ac": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_accounting.py merge_capture line 670. Filter run history and orphan event counts by project and repository family. Legacy rows retain path semantics. See test_automatic_replaced_checkout and test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "a5b5c34b966d40908fec4bb398c087d95cb3c0a5fbdfc7ab1f8ebb634dd79cf3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py arm line 126. Native manual assignments still require a named milestone. Create the shared Git family identifier only for explicit automatic arming or migration. See test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "32a34bb69c98f19560227fbc8752c8bb9ad355aeef36aee6781b8fb6f6d12ed5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py capture_review line 1480. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "c7f9df080f1ccdf4cf3621801c040609a5fe058793ed3f17d272857b0d7945a8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py capture_review line 1489. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "34aa1bc1b52000270e96b62a966da839a854a7deed8cd8cee84d94ed344d0bcc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py capture_review line 1495. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "a83f1ee4701559d9639c71771f55eb54e63255d8f05d4c8ca9e2e0f770ffa21e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py capture_review line 1500. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "aeb91b296826c80533e83dc5b52697623383d2173c921a5058af01dd4a48d792": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py check_phase line 261. List older open turns for the original assignment and session without changing completion eligibility. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "bcad14c9a1379d32822eb90efbe8da6a691e128bd086f3dd30af9221153c25a4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py hook line 493. Recheck the project and repository family at submit and stop. Prevent a replacement checkout from inheriting a turn. See test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "da849dd992d755ca958d9eada9f9b810b7e3728d617f38f5446a72106cc82428": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py hook line 497. Recheck the project and repository family at submit and stop. Prevent a replacement checkout from inheriting a turn. See test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "9c07e8ed75308ddb4b83c0f4ade41304c19a70b9c625381362c01fd67f2ac469": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py hook line 500. Recheck the project and repository family at submit and stop. Prevent a replacement checkout from inheriting a turn. See test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "c0f14ef8eb675ac79c6dfc82b4f31b6316492eae42732e3ad50a0da6c2cb68b4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py issue_probe line 420. Keep the matching worktree requirement for probe creation with a validated project binding. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "d136d010ed819bb785d7ae95a2913f54cc37ff1f91793ceb2931607b9caffbb1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py main line 1596. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "a37d4e54675be7732c93ee09c7d74a89f2b26ae75d76078af8b3c22780109baa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py main line 1599. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "6a320e19fb0a3173590ccc3abacb51ed2d3a82f34fa4e64488e5fd725e4ad466": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py observe_probe line 458. Handle only matching probe submissions before normal capture. See test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "1ff1cd3c18c6a4b9722ddfb522b8953ad30c556b0d1ea653474d21d089235e57": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 245bee81, usage_capture.py start_run line 325. Scope turn IDs to the repository family when available. Preserve the v1 identity for older journals. See test_automatic_hook_compatibility and test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "69b42102ad6687b4351af3c132f8d8b8b1dcef92a40211680c8eb6dff52287af": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_accounting.py merge_capture line 646. Filter run history and orphan event counts by project and repository family. Legacy rows retain path semantics. See test_automatic_replaced_checkout and test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "a5bcda1b92efd7c9aea778709994c346bb8ed74c01d617eaac759e57a01014ba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_accounting.py merge_capture line 666. Filter run history and orphan event counts by project and repository family. Legacy rows retain path semantics. See test_automatic_replaced_checkout and test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "9b26c61a53566793305c0457bd9720610c6a479a39919d4b08eafdaae77f8bb5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_accounting.py merge_capture line 670. Filter run history and orphan event counts by project and repository family. Legacy rows retain path semantics. See test_automatic_replaced_checkout and test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "6276332436c5e99c6cb26014eda4eb569d060d0274bc58c391d06384ab672b58": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py automatic_scope line 594. Exact commands consult committed completion records. Competing approvals may restrict credit even if edited. See test_automatic_committed_competitors. Build replay covers packaging only."
+    },
+    "26d5e7712f30a3891e487ce9b05d80b3b9e58645ca2d7e894ab452e93e4948d2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py binding_kind line 641. Accept the optional family digest while keeping manual roles and legacy null entries distinct. See test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "f810a7a383a71ab7ad7633ff22cc1d8ba8ea396b61be762be06c0196e403edfd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py capture_binding line 685. Replace the redundant path comparison with the stored family identifier. See the reversal in test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "428032c8aaaadd58ade5d5aba321f84026c41263d65c688fdec8947aac052a71": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py capture_review line 2177. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "963d9f75ea6bc912839f7580b60d78f180abde99de827bf8ba7708d3b67fd27e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py capture_review line 2198. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "000d60b03567a708f59807a15bc2428e3ece5fc4849d1aad1f9454728f502ebb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py capture_review line 2204. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "f229b2040282d86c359ea0bfd26b9c00b11adf7a6953385f4168b0d3cbf031c5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py capture_review line 2209. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "834d8db259b8de2c0d2aa08de932830cd35d0ab2fa373baa434c8be17b8b706e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py check_phase line 845. List older open turns for the original assignment and session without changing completion eligibility. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "6c4abe4bb05465b989b8d966ce04e4a96b703089b6e984ded06f7a6d8d39c5e3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py main line 2315. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "1a1d20d26a06ce3f71c89f542431f01558a0a78e51f9fe81bd68a18689f37439": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py main line 2317. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "b0604fb18dce698a34ea55342ae3ee3e88f06457b8b5b73734dc8e1b0570dc4a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py main line 2318. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "6daa14b7287e56858a66a53d33a701f6a40ded9ec3468b311493c0308978ae95": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py main line 2320. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "5144f283c0bc4eaa7e420140ea8d8429242ad0c23a0631f405b5ea19166a111d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py main line 2321. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "f70180288190184a12b5a6c463cab312eb05358927ee3183728bc2549e4badf9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py main line 2324. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "afa1491f093e48cf25b30adb615b2989f25974ec6886bd2b56981d93c9d319b2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py workflow_request line 305. Recognize module paths at sentence start and Rust macro paths. Keep marked workflow commands reserved. See test_automatic_branch_snapshot. Build replay covers packaging only."
+    },
+    "c3123b93bde4d43c35eb781d5dded2f0e1d36aa5e7419a5d9f5998cede7e9a4d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r3 against 36bf3113, usage_capture.py workflow_request line 311. Recognize module paths at sentence start and Rust macro paths. Keep marked workflow commands reserved. See test_automatic_branch_snapshot. Build replay covers packaging only."
+    },
+    "9d6d49c50ce26214edcc5699f6cb9202b257c05d6fdf963a2aff3426c922c16b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_accounting.py merge_capture line 646. Filter run history and orphan event counts by project and repository family. Legacy rows retain path semantics. See test_automatic_replaced_checkout and test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "276fb2dd9fbe9ca8fb6765c7974e61a463348bb0f1279d9a5c8a5e34b42c7d6d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_accounting.py merge_capture line 666. Filter run history and orphan event counts by project and repository family. Legacy rows retain path semantics. See test_automatic_replaced_checkout and test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "16ba3d6575f3fdd01d62517ff55553fee59d75cb344b704f4c772fbad5532934": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_accounting.py merge_capture line 670. Filter run history and orphan event counts by project and repository family. Legacy rows retain path semantics. See test_automatic_replaced_checkout and test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "285101e057c9064ed86a6bed39433f0bd87be6dc8ad2f8d786cde2aeafea5fe3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py arm line 126. Preserve the original run, observation and implementation assignment across first opt-in. Match tagged families strictly and deduplicate repeated submits. See test_first_opt_in_preserves_turn, test_first_opt_in_linked_entry and test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "f24e7e999f1a5fccab30f4bdca3fdb7879a2134a9105918081a8b3a309d6a51a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py capture_review line 1480. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "5f4f5afa0bf9e5b906222c3202186224ca1758b3f9841ab23c026b92e78d6b21": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py capture_review line 1489. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "390365b816df89ebf596ae3a791fe11784cede1c0ebfa43c5e925e5e43f2a884": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py capture_review line 1495. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "57bb388194d181915dbd2490a3514f567038e797507884760cc44135f0b1947a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py capture_review line 1500. Resolve the live checkout binding before permitting a manual review. Preserve the optional answer when capture setup is unavailable. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "6ee00a3263d50d8f6de0ec04ab0cec92ad02e24bdcec353e01c5344cbcc54bde": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py check_phase line 261. Preserve the original run, observation and implementation assignment across first opt-in. Match tagged families strictly and deduplicate repeated submits. See test_first_opt_in_preserves_turn, test_first_opt_in_linked_entry and test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "e06e28ecd6ffdfb7022b9d945524b6f7c5a424d220d5d19efd222b547c137000": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py hook line 493. Preserve the original run, observation and implementation assignment across first opt-in. Match tagged families strictly and deduplicate repeated submits. See test_first_opt_in_preserves_turn, test_first_opt_in_linked_entry and test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "457875d29cad83ea6fead35af4582a7741810837fac7fb428f61fedfa3c2603c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py hook line 497. Preserve the original run, observation and implementation assignment across first opt-in. Match tagged families strictly and deduplicate repeated submits. See test_first_opt_in_preserves_turn, test_first_opt_in_linked_entry and test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "ce1f8a2759cc9060f65c615c2abecd5d839999baf58bc00d7e4f3d1596a7a51e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py hook line 500. Preserve the original run, observation and implementation assignment across first opt-in. Match tagged families strictly and deduplicate repeated submits. See test_first_opt_in_preserves_turn, test_first_opt_in_linked_entry and test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "540b23300372642782ea79f890f26d4fd9c7afa43cbd07492c47e3a34ec7b353": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py issue_probe line 420. Keep the matching worktree requirement for probe creation with a validated project binding. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "127743ecb8fd497f72bc3ee0323dfe4459e0a0f1a5f8c2bf0f4c342824d65eb7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py main line 1596. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "9cb0d2d71c8b7ce2875cd81e566f544e9f32eb50c3156f4f602e30fdc68587fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py main line 1599. Keep evidence checks read-only. Only the operator's explicit restore --abandon-open option interrupts a run. See test_automatic_old_activation_recovery. Build replay covers packaging only."
+    },
+    "9efbac21325ecefe99d20a837fdccba9b6137bbed7c5f578d679a97f19a5b9a6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py observe_probe line 458. Handle only matching probe submissions before normal capture. See test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "fda5daf6c57ddcb0b380201a0b9f2d0afdbdd9163604755d22bac931990d4919": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against 245bee81, usage_capture.py start_run line 325. Preserve the original run, observation and implementation assignment across first opt-in. Match tagged families strictly and deduplicate repeated submits. See test_first_opt_in_preserves_turn, test_first_opt_in_linked_entry and test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "b59c1b1833773f31e35c117a2a41feb79dfed83456772cd8d0d589b191549127": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r4 against ff72d067, usage_capture.py capture_binding line 766. Share the project_binding decision for existing runs and opt-in markers. Only an untagged v1 turn or fixed entry can predate family creation. See test_first_opt_in_preserves_turn and test_automatic_replaced_checkout. Build replay covers packaging only."
     }
   },
   "version": 1

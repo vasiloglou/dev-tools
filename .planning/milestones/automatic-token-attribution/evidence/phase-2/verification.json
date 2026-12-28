@@ -1,0 +1,21 @@
+{
+  "head": "67813397cb38685e057bd093ff6a557fa2bdbcff",
+  "approval_sha256": "393f8b1bd6a4bd928406b5077d1f4934470e347a5a1d461243e6c912a62fecf8",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_hook_compatibility",
+      "exit": 0,
+      "output": "28 passed in 29.93s"
+    }
+  ],
+  "slow": {
+    "command": "bash devtools/ci_local.sh parity",
+    "trigger": "after installed behavior changes and at close on beast-3",
+    "reason": "Focused offline parity for the two installed packages"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "The shared lookup resolves legacy and current assignments once per read. Submit checks again under the lock. Probe, hook and review share binding validation, with manual driver checks unchanged. A new migration command would duplicate the explicit arm operation."
+  },
+  "round": 1
+}

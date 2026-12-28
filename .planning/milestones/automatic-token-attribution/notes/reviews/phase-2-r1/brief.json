@@ -1,0 +1,109 @@
+{
+  "base": "8270ae6783deb7db72b48670960f0c4a2db15900",
+  "base_commit": "8270ae6783deb7db72b48670960f0c4a2db15900",
+  "claims": [],
+  "created": "2026-12-28T15:11:53.341984+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "d40b1749c0e0ea611fa06f7af6864b344ba7d9144afc759e62add903595a3da8"
+    },
+    {
+      "path": ".devtools/automatic-usage/model.orm.yaml",
+      "sha256": "32e74a119376a7232fcf49a2e4d7059628c288b23618f3352e9dfc608b018715"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "c05063567c2dfbd4dce612d6c1b02f4825b9e87c4e3e48c63def8974da36df21"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "da2f5e113f9b3f15a0a9b2e3c2444ceffc761ae8718f44282a2547d01d59b86f"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "56ddcd509edb867248df56b8b2234f19e8b2d31cdf522f64d2910718b01e6e6e"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "d9820b23a7433ded4adb1c61faaf3bcda0b3fb00e3a6b46b73dfc31744ae939d"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-2-REACH-START.json",
+      "sha256": "0b79b0a71404eb94da1e70a365ab0f8f6be1a6131bebde808daca8efc5090af9"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-2-progress.json",
+      "sha256": "0c889bf686fe2166f08d4ee9c5718404dcd93bd4f5a95949e428a392d39c9c5c"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "9c9a2728fbc8f59e74b3ae5a1223a13f641f61d677aa5f892d1b0d7ab5e9cf6e"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "50a02c1f6ea56ed026d168c18f5bf631cb3a626f5ff4b7d3309a003cf9bd8201"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "a733c9bd24ef7304b5a54d7609c6d5457490a0d0bb46c9ae89be161b6998d850"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "74aa7633c124a10c66ea99ccfa363676cccd41f093e10d09dea60b63b2cdd651"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "753ec827900959e6dce3c17928dac04ee52cf13bf7066f63ce172a47a3fb7b60"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "10e18979947713a0831b63c5138c56b61542e7bd09ba7607d42a6e1db49e664f"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "5636d27babb0c05829491b2fe137a0c0bf8520eeadf50a9cab51bac2c32bcd0c"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "4c70e0d0707dc56a6d53f33d185d7c96c4bab65f51e0d0a91f7314892fd0fe1b"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "10e18979947713a0831b63c5138c56b61542e7bd09ba7607d42a6e1db49e664f"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "c4add218b128020c0c229922914b55bd01a45d95191a44008a18773ec6875afa"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "10e18979947713a0831b63c5138c56b61542e7bd09ba7607d42a6e1db49e664f"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "5c754900e731cf00a627e1042e9f5e4eb91e5f2f02f1682d873d0e51f865f00c"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "538ab215f79b71b4fc75006c9935f9c0039ba52ba4d1351816419b17266adfd3"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "1d7edd43b052d689441911cfb25372ddf5172b4491dccf07157154e8c1789215"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-2-spec.md",
+      "sha256": "1b6d56218ca7551030d01973bd741b4e03eafad38adf8402e2b10b43748c26ba"
+    }
+  ],
+  "head": "67813397cb38685e057bd093ff6a557fa2bdbcff",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Static review only. No executing project code, interpreter calls, tests, probes, network or writes, even if generic instructions suggest them. Use Read, Grep and Glob. Leave all reproductions to the driver on beast-3. Keep the response concise. Give each actual finding a unique F1. or F2. on its own line with impact and reproduction, and end with one explicit verdict. Assess phase 2 per its approved spec and plan sections 4 and 9. Verify from the diff that the 0.3.10 fallback will skip automatic markers and preserve manual activity and valid observations. Audit GND wiring and the installed matrix, legacy null handling and review setup. Expected unsafe negative control is isolated. Manual restoration and full explicit review binding belong to phase 3. Do not assume actual client delivery. Report concrete violations only. Driver verifies hashes on beast-3.",
+  "subject": "phase",
+  "version": 1
+}

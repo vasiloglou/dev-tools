@@ -1,0 +1,184 @@
+{
+  "base": "33ee4de01c8c9e9965ed61c5ba137a8659026517",
+  "base_commit": "33ee4de01c8c9e9965ed61c5ba137a8659026517",
+  "claims": [],
+  "created": "2026-12-28T15:47:05.754043+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r2/diff.patch",
+      "sha256": "a4f953de20402c332a8af1baade43ffc9ab53b1f085751e01bb6581f328d221a"
+    },
+    {
+      "path": ".devtools/automatic-usage/model.orm.yaml",
+      "sha256": "36370767c7005f9d5ecbf5b54f5a15254e11d5d1c6d0b41664e5dd84dd9b4b4b"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "f383b37dc3d5f7e205d7029ecead7e2068b46b2361df563f38fac0c555282325"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "d6bcf9427d013919e84473048cec674218018b124b4d6918ff4f8c4af1352728"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "c79b874c55d24857f970658b09df567c262e5414d86d2b45b2252271a3660cee"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "3707ef8d2808f2ef27ccea4ed589f11259fec43e428cf7d5c7a48a83b6f469c0"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-3-REACH-START.json",
+      "sha256": "c100e9dcc25435a23162afdda3c7061bfc97a153e0fc3dcddb1c8db581864b5a"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-3-progress.json",
+      "sha256": "c35710df36760eb2e2c7ee6ae2c68c228f90ff05e4120f27dd3c7cb5220fcd9e"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-3-repair-authority.md",
+      "sha256": "aa9504cfa53bb5717429707d5a4317e42d7c363c8debd596362865d5f96c67b5"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/BRIEF.md",
+      "sha256": "824a352f6cb82f41dd5878c2e005b21c4a13b367367a908d91346b8d38aecd9f"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/FINDINGS.md",
+      "sha256": "16951acaa0b9c0e176a6d60012f67902b241bb53b23675f9e7c29ebce77f8da5"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/brief.json",
+      "sha256": "02a15067c7e71a8474bfe4193521f178b964fda3dc64165b896cb8703a19f856"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "024ce856e1dce2bd4bd1f6fdbda9f03aa7ff96b4f0196c8913470999e41cbb43"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/review.md",
+      "sha256": "46186027958f7ccdc141c2ef8457c250d80440e6c0a125812d5d73a7656a21e7"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/run.json",
+      "sha256": "1b40d2f371b7387c03b89ba366cdb6ae29be0b1e2bbd796764a41f95e0e32a50"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "674321dc05c5db36c4fe5c42ad6c138ae7eba5c67dd6b40321316589b6c2f9b8"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "3bc299467711202bcb7443bf2f12300a3dd1a19309c1d5519b4b98978ce3c1a3"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "e986f81e7b0e93f19355c9f4f234be7e06dbd28b2d871b77d5555ba5e53b3feb"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "cdf2c25cb409c47b669f3a080e025b972cdf85f8e2046f428e082758309311ed"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "d686363d1b3b5c997449b1c289aaeeaeaaef43e75afdf4f08718f810db25f1fe"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "61de0d9883def2e05d3b9cbf6a765ed0dbe56fe372e12c2811646e244f7eea9d"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "0a6cc6ad72c12cc444c2ac848c5cfc9b5d16b9e20705b8fc792527994b68e378"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "e5550afd3036209cf60340ace116d06ef701845a1ba65d6e8eb2fe10964b017e"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/SKILL.md",
+      "sha256": "cfb7fc713fdc9269e70dd63b7a99b116f3268185265b4767698a85b85c58b5a7"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/verify.md",
+      "sha256": "3654eb592275c3546b52974daa882234661c2fa68ca3ea89acbead762d9c652c"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/verify.md",
+      "sha256": "3654eb592275c3546b52974daa882234661c2fa68ca3ea89acbead762d9c652c"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "3e6ef81d232fb5660ac6e1554b86b9c74cb1cbbe61434144835d616009771121"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "31aaa0b7ad49955dbfb6a2446e97a01ab10d9935b844adc61443a85bdb65f839"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "e5550afd3036209cf60340ace116d06ef701845a1ba65d6e8eb2fe10964b017e"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/SKILL.md",
+      "sha256": "5be9f3287e9580b86de8b7a2cd72b39e9cc02be7a30fea59c7d2b09e18b74e22"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/verify.md",
+      "sha256": "ba8b4670531d1096bd27d746628c4fa79bc7e9a52ac898ca98fca9469004c098"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/verify.md",
+      "sha256": "ba8b4670531d1096bd27d746628c4fa79bc7e9a52ac898ca98fca9469004c098"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "0c0da29e37bde54a6f42c911f060ded3382bd635974e349c2e416d0a6bdc931e"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "e5550afd3036209cf60340ace116d06ef701845a1ba65d6e8eb2fe10964b017e"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "2bc511e23d46530dadbb1fd9a90e13143960ef7558df6995974271306ce1526f"
+    },
+    {
+      "path": "skills/phase/process-phase/references/verify.md",
+      "sha256": "f9d05ba5163ad0f49e5913826d2af1927f00aca51fa93b1cf240a9c9c008d001"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "461cb82e62b42b459a61955bd8ce5c6f1ea6d973606ed423ae6e83bdee343628"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "c87a2d1cff3c37c42b82f589d00b6a36ecddb1b3bfaba3268d457f63a71104bb"
+    },
+    {
+      "path": "tests/test_review_tool.py",
+      "sha256": "c0cc47c0321ad9fd5f9cbcb9f83453fc7d2f7e15ce90e99240c1266640e02a18"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "50f2e53793ec5e7fe34f4a906a61a7da7cdf772ac229641475cc3b62b46d4b61"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-3-spec.md",
+      "sha256": "1e4f4ade34da2b210724fd7a93bfd6844a6457885f47b50bffc3a0df5eb7af9e"
+    }
+  ],
+  "head": "97cc056cda4311cf28fa6482bc8e0706dd0e8c1d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/diff.patch"
+  ],
+  "question": "Static review only. No executing project code, interpreter calls, tests, probes, network or writes, even if generic instructions suggest them. Use Read, Grep and Glob. Leave all reproductions to the driver on beast-3. Keep the response concise. Give each actual finding a unique F1. or F2. on its own line with impact and reproduction, and end with one explicit verdict. Full phase 3 diff and verification of repairs since 7e6703fe. Review phase-3-r1 F1-F3 against fd11009a, including committed governance, later administrative turns after stop, replacing assignments, renewal model, scope and explicit review binding. Retain F4 as an evidence limitation unless it produces a concrete defect. Acceptance ordering belongs to the manual workflow; it excludes controller state and requires a separate review journal and terminal after stops. Fresh proof uses the real governed fixture. Driver verifies hashes on beast-3. Report any reproducible contract violation.",
+  "subject": "phase",
+  "version": 1
+}

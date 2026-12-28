@@ -1,0 +1,1336 @@
+diff --git a/.devtools/automatic-usage/model.orm.yaml b/.devtools/automatic-usage/model.orm.yaml
+index 2179948f..a5d529fb 100644
+--- a/.devtools/automatic-usage/model.orm.yaml
++++ b/.devtools/automatic-usage/model.orm.yaml
+@@ -423,6 +423,69 @@
+       "provenance": {
+         "added_at_step": "7d"
+       }
++    },
++    {
++      "id": "automatic_binding",
++      "reading": "{Decision} is allowed",
++      "parameters": [
++        {
++          "name": "decision",
++          "object_type": "decision"
++        }
++      ],
++      "preconditions": [
++        {
++          "id": "automatic_binding_conditions",
++          "require": [
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "opt_in",
++                "reading": "yes"
++              }
++            },
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "binding_kind",
++                "reading": "automatic"
++              }
++            },
++            {
++              "fact_type": "observed",
++              "bind": {
++                "signal": "journal_state",
++                "reading": "supported"
++              }
++            }
++          ],
++          "modality": "alethic",
++          "source": "user-supplied",
++          "status": "confirmed",
++          "provenance": {
++            "added_at_step": "7d"
++          }
++        }
++      ],
++      "effects": [
++        {
++          "assert": {
++            "fact_type": "allowed",
++            "bind": {
++              "decision": "$decision"
++            }
++          }
++        }
++      ],
++      "frame": {
++        "modality": "alethic"
++      },
++      "dynamic_rules": [],
++      "source": "user-supplied",
++      "status": "confirmed",
++      "provenance": {
++        "added_at_step": "7d"
++      }
+     }
+   ]
+ }
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 44ed0c4c..18005c2a 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -766,7 +766,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-28. The regenerated GND 0.8.0 manifest changes the stamp. Both Boolean tables retain their answers.
+ 
+ ### coders.capture
+-- does: Resolve marked workflow tokens across formatting and separator punctuation. Attribute exact requests or eligible branch approvals from verified planning roots and project identity through the automatic usage model. Install stable Codex hooks after approval, check private journal placement and refresh the capture pair from the selected dvt Git installation. Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. For Claude Code, bind hooks by the event's prompt_id, record the submit event's transcript under the hook's trace root (trace_path) and read the current prompt for entry from that recorded transcript only, failing closed (claude_current_prompt), when no launcher turn is supplied. Issue a one-use probe and report whether the next submit named this checkout, another one or never arrived, outside the journal and without opening a run (issue_probe, observe_probe, probe_result, probe_state). Preserve historical queries and verify governed admission separately. The delegate command binds native descendant events to a private scope and records closure separately from driver turns. Validate the initial Codex turn and reject mismatched child traces before journal updates. Register opted-in external helpers and reviewers before dispatch, retain incremental usage and settle private launch receipts across restarts.
++- does: Resolve version 1 automatic markers outside manual assignments, including legacy null reads under automatic_binding. Resolve marked workflow tokens across formatting and separator punctuation. Attribute exact requests or eligible branch approvals from verified planning roots and project identity through the automatic usage model. Install stable Codex hooks after approval, check private journal placement and refresh the capture pair from the selected dvt Git installation. Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. For Claude Code, bind hooks by the event's prompt_id, record the submit event's transcript under the hook's trace root (trace_path) and read the current prompt for entry from that recorded transcript only, failing closed (claude_current_prompt), when no launcher turn is supplied. Issue a one-use probe and report whether the next submit named this checkout, another one or never arrived, outside the journal and without opening a run (issue_probe, observe_probe, probe_result, probe_state). Preserve historical queries and verify governed admission separately. The delegate command binds native descendant events to a private scope and records closure separately from driver turns. Validate the initial Codex turn and reject mismatched child traces before journal updates. Register opted-in external helpers and reviewers before dispatch, retain incremental usage and settle private launch receipts across restarts.
+ - verbs: update Codex usage hooks, capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn, verify phase capture, fresh driver turn, read current Claude prompt, probe submit hook
+ - status: canonical
+ - modules: skills/coders/scripts/codex_hooks.py, skills/coders/scripts/usage_capture.py
+@@ -775,7 +775,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: commits.check, milestone.grants, phase.state, plugins.parity
+ - part_of: subsystem.measured_turn
+ - tests: tests/test_codex_hooks.py, tests/test_usage_capture.py, tests/test_governed_completion.py
+-- reread: 2026-12-28. Resolve marked workflow tokens across formatting and separator punctuation. Attribute exact requests or eligible branch approvals from verified planning roots and project identity through the automatic usage model.
++- reread: 2026-12-28. Resolve version 1 automatic markers outside manual assignments, including legacy null reads under automatic_binding.
+ 
+ ### coders.controller
+ - does: Stop provisional development after focused gates. Qualify Codex and Claude Code evidence issues without dispatching implementation. Verify isolated Claude Code usage and share private proof across worktrees. Reuse measured Codex compatibility across branches by version, user, workspace and model. Match one workspaceRoutingReady notice to the initial ChatGPT identity reply and block subsequent identity notifications. Replace a binding only on verified publication and settle interrupted qualification gaps by exact audited reservation. Check dispatch roots, union constraints, unique required tags and equivalent payload shapes before admitting a launch. Exclude project worktrees from runtime lookup. Keep a pending drift retry across proven pre-connect refusals. Inspect the checkout passively or check a selected executable against its experimental schema. Require stable identity and matching thread and native versions before accepting measured work. Qualify and drive one bounded Codex turn, verify native phase evidence and mediate writes to authorized files. Bind the installed provider and validate the route before admission. Check fresh private completion, receipt consistency and the current repair or recovery stage before advancing the workflow through independent review and close. Settle audited reservations before recovery. Check the active turn ID at entry and again before authorizing each write. Check remaining launches against current permission and retained milestone usage.
+@@ -1192,14 +1192,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-14. Both installations bind the selected actions under the grant lock. A one-time receipt conveys no authority to the standing dispatcher.
+ 
+ ### subsystem.measured_turn
+-- does: Freeze unknown-role reporting assignments before recording usage. No automatic assignment satisfies implementation entry or completion. Share Codex qualification between issue entry and supervised work while keeping the ledgers separate. Measure Claude Code issue starts separately. Reject incompatible envelopes before reservation. Establish startup identity from the requested ChatGPT reply and stop on conflicting routing information. Preserve startup charges and pending drift retries when a route changes before connect. Recheck the selected CLI protocol and executable identity on every launch. Advance the approved workflow by reserving each authorized turn, binding its checkout and session, and verifying entry, writes and measured completion. Match the controller turn to the current capture before admitting a change. Treat replayed counters as partial observations, separate from the controller's live proof. Native child evidence occupies a separate journal and cannot satisfy driver completion. The original scope retains its launcher turn across restarts. External launch receipts can supply usage to reports but cannot satisfy the driver gate.
++- does: Preserve measured history across stale hooks and refuse unbound review capture. Freeze unknown-role reporting assignments before recording usage. No automatic assignment satisfies implementation entry or completion. Share Codex qualification between issue entry and supervised work while keeping the ledgers separate. Measure Claude Code issue starts separately. Reject incompatible envelopes before reservation. Establish startup identity from the requested ChatGPT reply and stop on conflicting routing information. Preserve startup charges and pending drift retries when a route changes before connect. Recheck the selected CLI protocol and executable identity on every launch. Advance the approved workflow by reserving each authorized turn, binding its checkout and session, and verifying entry, writes and measured completion. Match the controller turn to the current capture before admitting a change. Treat replayed counters as partial observations, separate from the controller's live proof. Native child evidence occupies a separate journal and cannot satisfy driver completion. The original scope retains its launcher turn across restarts. External launch receipts can supply usage to reports but cannot satisfy the driver gate.
+ - verbs: measure a driver turn, attest a controller session, verify edit ordering
+ - status: canonical
+ - components: coders.controller, coders.usage, coders.capture
+ - members_uses: (none)
+ - flow: coders.controller -> coders.usage -> coders.capture
+ - notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
+-- reread: 2026-12-28. Freeze unknown-role reporting assignments before recording usage. No automatic assignment satisfies implementation entry or completion.
++- reread: 2026-12-28. Preserve measured history across stale hooks and refuse unbound review capture.
+ 
+ ### subsystem.release
+ - does: Include the reviewed Codex schema projection when comparing installed behavior. Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging. The installed probes cover both approval and refusal when a decision relies on existing behavior. Check the installed Prove workflow and its case inventory in both release and CI gates. The paired checks include native child usage and refusal cases. Paired probes check single-writer review dispatch and helper recovery boundaries.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index fd14d3a7..f86af903 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -230,80 +230,83 @@ Bind and retain opt-in local usage for interactive turns and reviews.
+ | `private_lock(path, *, delegated)` | function | 56 | Hold the exclusive lock beside a private file. |
+ | `transaction(location, worktree, *, delegated, launches)` | function | 77 | (no docstring) |
+ | `atomic_json(path, state, *, delegated, recoverable)` | function | 91 | (no docstring) |
+-| `scope_verdicts(**facts)` | function | 145 | (no docstring) |
+-| `unique_scope(candidates, *, spec)` | function | 149 | (no docstring) |
+-| `request_start(prompt, offset)` | function | 192 | (no docstring) |
+-| `workflow_request(prompt) -> str \| None` | function | 198 | (no docstring) |
+-| `scope_bytes(path, limit, *, optional)` | function | 242 | (no docstring) |
+-| `scope_object(raw)` | function | 260 | (no docstring) |
+-| `scope_relative(value)` | function | 273 | (no docstring) |
+-| `scope_settings(worktree)` | function | 280 | Identify the project settings and companions delivered by sync. |
+-| `scope_planning_dir(worktree)` | function | 312 | (no docstring) |
+-| `scope_record(home, label)` | function | 343 | (no docstring) |
+-| `progress_evidence(path, unit, approval)` | function | 350 | (no docstring) |
+-| `exact_scope_path(parent, name)` | function | 363 | Reject case aliases, including a misnamed spec on case-sensitive filesystems. |
+-| `scope_project(worktree)` | function | 379 | (no docstring) |
+-| `branch_scopes(home, branch, plan, planning_dir, *, request, project_root, close_record)` | function | 388 | Yield open, current approvals. Unknown branch relevance invalidates the scan. |
+-| `automatic_scope(worktree, prompt)` | function | 441 | Freeze the named request or, for prose, the unique supported branch context. |
+-| `arm(location, repo, milestone, phase, role)` | function | 504 | (no docstring) |
+-| `driver_coverage(run)` | function | 524 | (no docstring) |
+-| `peers(state, run)` | function | 569 | Other sessions can take over only within the same implementation activation. |
+-| `admit(state, run, scope, revision)` | function | 576 | Replace the implementation admission, even on a change of driver session. |
+-| `trace_path(raw_path, root)` | function | 586 | The event's transcript path when it is canonical and under the authorized trace root. |
+-| `claude_current_prompt(recorded)` | function | 596 | Read the current prompt ID from the transcript the submit hook recorded for this run. |
+-| `current_driver_turn(harness, run, current_turn)` | function | 621 | (no docstring) |
+-| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final, cur…` | function | 630 | (no docstring) |
+-| `identifier(harness, value)` | function | 700 | (no docstring) |
+-| `start_run(state, key, harness, session, turn, at, role)` | function | 704 | (no docstring) |
+-| `annotate(row, run, role)` | function | 720 | (no docstring) |
+-| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child, *, delegated)` | function | 727 | (no docstring) |
+-| `probe_path(location, worktree)` | function | 765 | (no docstring) |
+-| `read_probe(path)` | function | 770 | Read the probe state. Every unusable file is the same refusal. |
+-| `probe_state(path)` | function | 790 | Read the state to update, or start empty in place of a missing or unusable file. |
+-| `issue_probe(location, repo)` | function | 798 | Replace any earlier probe and return the one-use prompt that observes the next submit. |
+-| `probe_result(location, repo)` | function | 812 | Describe what was observed. Name no path, identity or other checkout. |
+-| `observe_probe(location, harness, event, key, turn, trace_root)` | function | 831 | Keep every probe prompt and its own stop out of the journal. Return whether the event was one. |
+-| `hook(location, harness, event, trace_root)` | function | 864 | (no docstring) |
+-| `delegated_label(value)` | function | 941 | (no docstring) |
+-| `delegated_scope(location, repo, scope_file, trace_root)` | function | 947 | (no docstring) |
+-| `member_list(values, harness)` | function | 993 | (no docstring) |
+-| `close_inventory(binding, event, attempts)` | function | 1002 | (no docstring) |
+-| `capture_descendant(binding, attempts, event, worktree, trace_root, driver)` | function | 1023 | (no docstring) |
+-| `delegate(location, repo, scope, event, *, trace_root)` | function | 1104 | (no docstring) |
+-| `launch_path(path, worktree)` | function | 1167 | (no docstring) |
+-| `launch_parent(consent, driver, native)` | function | 1181 | (no docstring) |
+-| `review_scope_bytes(path)` | function | 1222 | Read the exact private bytes bound by the review parent and the registration. |
+-| `launch_consent(path, expected_sha256)` | function | 1231 | (no docstring) |
+-| `launch_state(repo, scope, *, register, expected_sha256)` | function | 1241 | (no docstring) |
+-| `launch_id(binding, key)` | function | 1275 | (no docstring) |
+-| `register_launch(repo, scope, source, *, attempt, at, expected_sha256)` | function | 1279 | Claim one dispatch. The returned private handle binds stream evidence and settlement. |
+-| `claimed_attempt(state, binding, attempt)` | function | 1293 | (no docstring) |
+-| `launch_close(repo, scope, inventory)` | function | 1306 | (no docstring) |
+-| `original_times(rows, previous)` | function | 1322 | (no docstring) |
+-| `launch_progress(repo, scope, attempt, observations, issues)` | function | 1332 | (no docstring) |
+-| `settle_receipt(repo, scope, attempt, terminal)` | function | 1340 | Commit an adapter result, or recover only the durable receipt for this claim. |
+-| `finish_launch(repo, scope, attempt, *, at, outcome, observations, issues)` | function | 1380 | Write terminal proof before journal settlement. Recovery never calls the adapter. |
+-| `LaunchStream` | class | 1386 | One delivery. Only completed increments or explicitly covered totals carry counters. |
+-| `LaunchStream.bind_session(self, session)` | method | 1401 | (no docstring) |
+-| `LaunchStream.local_key(self, kind, key)` | method | 1411 | (no docstring) |
+-| `LaunchStream.retain(self, identity, model, basis, amounts, *, inclusive, covers, confirmed_response)` | method | 1414 | (no docstring) |
+-| `LaunchStream.codex_usage(self, item, identity, covers)` | method | 1442 | (no docstring) |
+-| `LaunchStream.codex(self, item)` | method | 1458 | (no docstring) |
+-| `LaunchStream.agy(self, item)` | method | 1528 | (no docstring) |
+-| `LaunchStream.claude(self, item)` | method | 1554 | (no docstring) |
+-| `read_launch_events(stream, *, source, attempt, declared_model, progress)` | function | 1573 | Read newline-terminated byte records. A progress callback receives normalized evidence only. |
+-| `launch_lines(chunks)` | function | 1602 | (no docstring) |
+-| `tee_launch_lines(stream, output)` | function | 1615 | (no docstring) |
+-| `codex_exec_model(argv, repo)` | function | 1625 | Check the actual exec options, excluding option values and the literal prompt. |
+-| `launch_codex(argv, repo, scope, *, attempt, stdout, stderr)` | function | 1659 | (no docstring) |
+-| `review_argv(argv, harness)` | function | 1704 | (no docstring) |
+-| `stream_events(stream)` | function | 1711 | (no docstring) |
+-| `review_result(events, run, declared_model, sink)` | function | 1720 | (no docstring) |
+-| `claim_review(cwd, harness, launch)` | function | 1774 | (no docstring) |
+-| `finish_review(cwd, launch, claim, code, failure, rows, gaps)` | function | 1782 | (no docstring) |
+-| `scoped_review(argv, cwd, harness, declared_model, sink, log, timeout, launch)` | function | 1794 | (no docstring) |
+-| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout, *, launch)` | function | 1865 | Run the opted-in reviewer without passing its free-form stream into the journal. |
+-| `main(argv)` | function | 1906 | (no docstring) |
++| `scope_verdicts(**facts)` | function | 146 | (no docstring) |
++| `unique_scope(candidates, *, spec)` | function | 150 | (no docstring) |
++| `request_start(prompt, offset)` | function | 193 | (no docstring) |
++| `workflow_request(prompt) -> str \| None` | function | 199 | (no docstring) |
++| `scope_bytes(path, limit, *, optional)` | function | 243 | (no docstring) |
++| `scope_object(raw)` | function | 261 | (no docstring) |
++| `scope_relative(value)` | function | 274 | (no docstring) |
++| `scope_settings(worktree)` | function | 281 | Identify the project settings and companions delivered by sync. |
++| `scope_planning_dir(worktree)` | function | 313 | (no docstring) |
++| `scope_record(home, label)` | function | 344 | (no docstring) |
++| `progress_evidence(path, unit, approval)` | function | 351 | (no docstring) |
++| `exact_scope_path(parent, name)` | function | 364 | Reject case aliases, including a misnamed spec on case-sensitive filesystems. |
++| `scope_project(worktree)` | function | 380 | (no docstring) |
++| `branch_scopes(home, branch, plan, planning_dir, *, request, project_root, close_record)` | function | 389 | Yield open, current approvals. Unknown branch relevance invalidates the scan. |
++| `automatic_scope(worktree, prompt)` | function | 442 | Freeze the named request or, for prose, the unique supported branch context. |
++| `binding_kind(binding)` | function | 505 | (no docstring) |
++| `binding_verdicts(binding, *, opted_in)` | function | 527 | (no docstring) |
++| `capture_binding(state, key)` | function | 536 | (no docstring) |
++| `arm(location, repo, milestone, phase, role)` | function | 550 | (no docstring) |
++| `driver_coverage(run)` | function | 582 | (no docstring) |
++| `peers(state, run)` | function | 627 | Other sessions can take over only within the same implementation activation. |
++| `admit(state, run, scope, revision)` | function | 634 | Replace the implementation admission, even on a change of driver session. |
++| `trace_path(raw_path, root)` | function | 644 | The event's transcript path when it is canonical and under the authorized trace root. |
++| `claude_current_prompt(recorded)` | function | 654 | Read the current prompt ID from the transcript the submit hook recorded for this run. |
++| `current_driver_turn(harness, run, current_turn)` | function | 679 | (no docstring) |
++| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final, cur…` | function | 688 | (no docstring) |
++| `identifier(harness, value)` | function | 758 | (no docstring) |
++| `start_run(state, key, harness, session, turn, at, role, *, config)` | function | 762 | (no docstring) |
++| `annotate(row, run, role)` | function | 779 | (no docstring) |
++| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child, *, delegated)` | function | 786 | (no docstring) |
++| `probe_path(location, worktree)` | function | 824 | (no docstring) |
++| `read_probe(path)` | function | 829 | Read the probe state. Every unusable file is the same refusal. |
++| `probe_state(path)` | function | 849 | Read the state to update, or start empty in place of a missing or unusable file. |
++| `issue_probe(location, repo)` | function | 857 | Replace any earlier probe and return the one-use prompt that observes the next submit. |
++| `probe_result(location, repo)` | function | 871 | Describe what was observed. Name no path, identity or other checkout. |
++| `observe_probe(location, harness, event, key, turn, trace_root)` | function | 890 | Keep every probe prompt and its own stop out of the journal. Return whether the event was one. |
++| `hook(location, harness, event, trace_root)` | function | 923 | (no docstring) |
++| `delegated_label(value)` | function | 1003 | (no docstring) |
++| `delegated_scope(location, repo, scope_file, trace_root)` | function | 1009 | (no docstring) |
++| `member_list(values, harness)` | function | 1055 | (no docstring) |
++| `close_inventory(binding, event, attempts)` | function | 1064 | (no docstring) |
++| `capture_descendant(binding, attempts, event, worktree, trace_root, driver)` | function | 1085 | (no docstring) |
++| `delegate(location, repo, scope, event, *, trace_root)` | function | 1166 | (no docstring) |
++| `launch_path(path, worktree)` | function | 1229 | (no docstring) |
++| `launch_parent(consent, driver, native)` | function | 1243 | (no docstring) |
++| `review_scope_bytes(path)` | function | 1284 | Read the exact private bytes bound by the review parent and the registration. |
++| `launch_consent(path, expected_sha256)` | function | 1293 | (no docstring) |
++| `launch_state(repo, scope, *, register, expected_sha256)` | function | 1303 | (no docstring) |
++| `launch_id(binding, key)` | function | 1337 | (no docstring) |
++| `register_launch(repo, scope, source, *, attempt, at, expected_sha256)` | function | 1341 | Claim one dispatch. The returned private handle binds stream evidence and settlement. |
++| `claimed_attempt(state, binding, attempt)` | function | 1355 | (no docstring) |
++| `launch_close(repo, scope, inventory)` | function | 1368 | (no docstring) |
++| `original_times(rows, previous)` | function | 1384 | (no docstring) |
++| `launch_progress(repo, scope, attempt, observations, issues)` | function | 1394 | (no docstring) |
++| `settle_receipt(repo, scope, attempt, terminal)` | function | 1402 | Commit an adapter result, or recover only the durable receipt for this claim. |
++| `finish_launch(repo, scope, attempt, *, at, outcome, observations, issues)` | function | 1442 | Write terminal proof before journal settlement. Recovery never calls the adapter. |
++| `LaunchStream` | class | 1448 | One delivery. Only completed increments or explicitly covered totals carry counters. |
++| `LaunchStream.bind_session(self, session)` | method | 1463 | (no docstring) |
++| `LaunchStream.local_key(self, kind, key)` | method | 1473 | (no docstring) |
++| `LaunchStream.retain(self, identity, model, basis, amounts, *, inclusive, covers, confirmed_response)` | method | 1476 | (no docstring) |
++| `LaunchStream.codex_usage(self, item, identity, covers)` | method | 1504 | (no docstring) |
++| `LaunchStream.codex(self, item)` | method | 1520 | (no docstring) |
++| `LaunchStream.agy(self, item)` | method | 1590 | (no docstring) |
++| `LaunchStream.claude(self, item)` | method | 1616 | (no docstring) |
++| `read_launch_events(stream, *, source, attempt, declared_model, progress)` | function | 1635 | Read newline-terminated byte records. A progress callback receives normalized evidence only. |
++| `launch_lines(chunks)` | function | 1664 | (no docstring) |
++| `tee_launch_lines(stream, output)` | function | 1677 | (no docstring) |
++| `codex_exec_model(argv, repo)` | function | 1687 | Check the actual exec options, excluding option values and the literal prompt. |
++| `launch_codex(argv, repo, scope, *, attempt, stdout, stderr)` | function | 1721 | (no docstring) |
++| `review_argv(argv, harness)` | function | 1766 | (no docstring) |
++| `stream_events(stream)` | function | 1773 | (no docstring) |
++| `review_result(events, run, declared_model, sink)` | function | 1782 | (no docstring) |
++| `claim_review(cwd, harness, launch)` | function | 1836 | (no docstring) |
++| `finish_review(cwd, launch, claim, code, failure, rows, gaps)` | function | 1844 | (no docstring) |
++| `scoped_review(argv, cwd, harness, declared_model, sink, log, timeout, launch)` | function | 1856 | (no docstring) |
++| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout, *, launch)` | function | 1927 | Run the opted-in reviewer without passing its free-form stream into the journal. |
++| `main(argv)` | function | 1968 | (no docstring) |
+ 
+ ## skills.coders.scripts.usage_controller — `skills/coders/scripts/usage_controller.py`
+ Components: coders.controller
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 0169da1d..333cdbff 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"27e671636f5e43a94f5e8bf3ba9c02b412b542e1ad941e3d2e35d76511833138"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"0c2096b328f1928c20fb8d907b7d217d1b0673cda7c745d92d9466c541c99445"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"c4f5709d43210600137f17e11b277944f4994e4e5ca614a9d442c96e506087ee"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","coders.capture","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"2bb9f27dfdd9413665c54655b0bdfb6b9ec5c6c4cd85a41d86065fff238412f2"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","commits.choices","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"dc6ee2b770c224920699c7fc46ce5a73b1d7e7c1d44a420a203434a82bf9b6ef"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"1f90d52132d5cda55676dfc74a26bc849e81d1f327254eeab0dc097135d1eec6"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","coders.capture","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"01f89df4687baccf514e47d49db28ac775d9f4061afafc4cb9934f0487e4f957"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"7d4021a645d761165d967fed55d967783ebd9f38fd698e1872180c896c463eb6"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"31a4581fe906c9d3b2381fc03ae7ce58330efe686fa291ca9394cdd55fbb8caa"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"582bfe06d07754fd466ab8066e10604823f95ac6f1c68f3db178f1a2ec33405e"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"9ace808a9e919fdd1f1e76a7e9ac347567b9df5a44a6f2e87d9748de12a5f1e8"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"8aecbf03c55eb65117045f5069dbfab0ada24e06659da377cc5c58fa07579a25"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.capture","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","milestone.grants","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.choices","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.capture","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"579e43640f3471a27d7d42730a0154a1b74534182572eda7d4ccbf0c891a7700"}],"inventory_sha256":"747e0d226219adbe0d8ffb0bf4200bc1d047254653ef763dcc45ecdf2cb4cea0","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"095d3f638fd146b411fc67f3f686c3bbe37a7d70fbc21c2764cce91779e2b57d"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"0c2096b328f1928c20fb8d907b7d217d1b0673cda7c745d92d9466c541c99445"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"c4f5709d43210600137f17e11b277944f4994e4e5ca614a9d442c96e506087ee"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","coders.capture","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"2bb9f27dfdd9413665c54655b0bdfb6b9ec5c6c4cd85a41d86065fff238412f2"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","commits.choices","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"dc6ee2b770c224920699c7fc46ce5a73b1d7e7c1d44a420a203434a82bf9b6ef"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"1f90d52132d5cda55676dfc74a26bc849e81d1f327254eeab0dc097135d1eec6"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","coders.capture","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"01f89df4687baccf514e47d49db28ac775d9f4061afafc4cb9934f0487e4f957"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"7d4021a645d761165d967fed55d967783ebd9f38fd698e1872180c896c463eb6"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"31a4581fe906c9d3b2381fc03ae7ce58330efe686fa291ca9394cdd55fbb8caa"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"582bfe06d07754fd466ab8066e10604823f95ac6f1c68f3db178f1a2ec33405e"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.capture","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"9ace808a9e919fdd1f1e76a7e9ac347567b9df5a44a6f2e87d9748de12a5f1e8"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"8aecbf03c55eb65117045f5069dbfab0ada24e06659da377cc5c58fa07579a25"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.capture","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","milestone.grants","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.choices","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.capture","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"579e43640f3471a27d7d42730a0154a1b74534182572eda7d4ccbf0c891a7700"}],"inventory_sha256":"577ebfde084cff1d6f0d32576e1f2516aa9835e6443abdbb0880f6cc2fcdbda8","version":1}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index f9545951..ea4132c0 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -145064,6 +145064,176 @@
+         "expect": 0,
+         "stdout": ""
+       }
++    },
++    "4ead118323e3091f0064306c5514eccf8b409f3bfe96f178f970cefcce6ab8f0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py hook base line 889. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
++    },
++    "146be66c02ab096ac5b2d257ae0bdd2b7f5ea37fd636772e0783cf4774750693": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py issue_probe base line 804. Keep the unarmed probe refusal. Use the same lookup as submit so an opted-in marker can be probed. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
++    },
++    "cb16741a47dba3e387a4943879c9952e26fece4289f7880930278657e8b756f5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py observe_probe base line 842. Retain the submit result for a missing binding. Observe manual and supported automatic probes with the same worktree key. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
++    },
++    "cf0f31488b402fc260fbbcebfccb0a92398277c601db21949a927ad15d336030": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py start_run base line 707. An absent manual assignment still yields no unscoped review capture. The hook supplies the locked effective configuration for automatic turns. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
++    },
++    "e569fd56a4c74f5ca38714e06da2551ecc95d84fd60387b2af068c2d58541773": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py arm base line 126. Still refuse invalid manual labels and roles. Allow validated automatic opt-in through automatic_binding only, stored separately from the old manual map. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
++    },
++    "749aa696f26c4f6facef2557d8567b9bbc07470b5b34e5a572e579c21d3893ea": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py hook base line 497. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
++    },
++    "aef0ba7599feb959061ab921d98fab8184df2fac0e7b6712e664d7cf905f3f7e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py hook base line 500. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
++    },
++    "c785ec8899af0b0fb938e06fa5e2e27504267515d1a872dfcc907cc92656cd9c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py issue_probe base line 420. Keep the unarmed probe refusal. Use the same lookup as submit so an opted-in marker can be probed. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
++    },
++    "378513f207e1733691fa0b7bc9de29d804e9ae49a6535d307c856ef1ee04bccc": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py observe_probe base line 458. Retain the submit result for a missing binding. Observe manual and supported automatic probes with the same worktree key. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
++    },
++    "4ecf4820a30b57f26060cde15a4c6e553be6ca38a0f191ff3a9556c27775ae2e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 2 usage_capture.py start_run base line 325. An absent manual assignment still yields no unscoped review capture. The hook supplies the locked effective configuration for automatic turns. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+     }
+   },
+   "version": 1
+diff --git a/.planning/milestones/automatic-token-attribution/notes/phase-2-REACH-START.json b/.planning/milestones/automatic-token-attribution/notes/phase-2-REACH-START.json
+new file mode 100644
+index 00000000..80d2027a
+--- /dev/null
++++ b/.planning/milestones/automatic-token-attribution/notes/phase-2-REACH-START.json
+@@ -0,0 +1 @@
++{"base": "245bee819100f2178d633a8613f32a57ddc48ecd", "start": "8270ae6783deb7db72b48670960f0c4a2db15900", "target": "main", "target_sha": "245bee819100f2178d633a8613f32a57ddc48ecd", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/automatic-token-attribution/notes/phase-2-progress.json b/.planning/milestones/automatic-token-attribution/notes/phase-2-progress.json
+new file mode 100644
+index 00000000..0b21ea29
+--- /dev/null
++++ b/.planning/milestones/automatic-token-attribution/notes/phase-2-progress.json
+@@ -0,0 +1,10 @@
++{
++  "action": "start",
++  "approval_sha256": "393f8b1bd6a4bd928406b5077d1f4934470e347a5a1d461243e6c912a62fecf8",
++  "head": "8270ae6783deb7db72b48670960f0c4a2db15900",
++  "milestone": "automatic-token-attribution",
++  "phase": "phase-2",
++  "planning_dir": ".planning",
++  "previous": null,
++  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
++}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 0b9c0199..e4737652 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.3.12
++0.3.13
+diff --git a/docs/coders.html b/docs/coders.html
+index abc4eb79..12d996dc 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -119,6 +119,8 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+   <h2 id="count-development-tokens">Recover historical token usage</h2>
+   <p>See how importing, capturing and replaying usage fit together. <a href="token-accounting.html">Token accounting overview →</a></p>
+   <p>With the owner's approval and an existing hook pair, run <code>usage_capture.py arm --auto --repo DIR --journal FILE</code> once per checkout. An exact milestone or phase request selects the named open work. A marked workflow command anywhere in an inexact prompt earns project only, including a slash, at-sign, dollar sign or namespace form. A bare shipped command at the start also reserves the turn, even after list markers or decoration and even with bad arguments. Sentences opening with <code>phase-tests</code> or <code>review-pr</code> therefore earn project only. For branch credit, rephrase as <code>Explain why phase-tests fail</code>. Bare <code>coders</code> and <code>components</code> followed by prose are ordinary nouns. A namespace and skill separated by whitespace reserve a leading request. An unmarked mid-sentence mention such as <code>the dvtm review-pr skill</code> is ordinary prose. Ordinary prompts use current approvals on the checked-out branch. Multiple eligible phases in one milestone, or a named phase awaiting its spec, earn milestone only. Unsupported workflow requests and missing or conflicting milestone evidence earn project only. Automatic runs cannot supply implementation evidence.</p>
++  <p>Verify that both paired scripts, <code>usage_capture.py</code> and <code>usage_accounting.py</code>, support automatic bindings, including the pair used by a fallback launcher. A stale 0.3.10 hook skips the separate automatic marker and can omit turns. Its reader cannot safely replay a turn it recorded from the legacy null binding. Before rollback, re-arm each such checkout with <code>arm --auto</code> using the supporting pair to migrate the binding. Valid measured history remains replayable. Migration neither repairs historical rows nor recovers omitted usage.</p>
++  <p>With automatic reporting alone, an optional unscoped review runs without measurement and reports <code>setup_unavailable</code>. A review requiring capture refuses to launch. Journal replay does not establish native hook delivery.</p>
+   <p>Use the installed <code>skills/coders/scripts/usage_accounting.py import</code> command with <code>--repo</code>, UTC <code>--start</code> and <code>--end</code> dates, and <code>--snapshot</code> in a private directory outside the current project's worktrees. The start date is inclusive and the end date is exclusive. Pass <code>--codex-root ~/.codex</code> and <code>--claude-root ~/.claude</code> only for local roots you authorize.</p>
+   <p>Compatible Codex <code>token_usage_record</code> rows and Claude assistant usage rows supply response observations for replay. Codex <code>token_count</code> snapshots alone supply no per-turn observations. Standard output contains aggregate token buckets and coverage by source and model. Claude Code transcript output and unsupported writer versions remain unmeasured. The coverage writer label identifies the adapter reference version. Private observations retain their actual source versions. Unassigned phases and unattempted review joins are visible alongside the observed subtotal.</p>
+   <p>A fresh checkout can use <code>--historical-map</code> with a JSON list. Each entry identifies a historical <code>cwd</code>, a <code>commit</code> from the destination checkout's history and a <code>sha256</code> of the exact source file. Keep mappings and snapshots private.</p>
+diff --git a/docs/token-accounting.html b/docs/token-accounting.html
+index 6961e176..110fb226 100644
+--- a/docs/token-accounting.html
++++ b/docs/token-accounting.html
+@@ -175,6 +175,8 @@ python3 -E -s -S -B "$SCRIPTS/usage_accounting.py" report --snapshot "$SNAPSHOT"
+ <p>Count a shared driver once. Proven provider calls or explicit summary membership can establish overlap. A retry can have the same counters as its predecessor. Disputed contributions stay out of the subtotal. Read unknown-row counts alongside known sums. Claude fresh input, cache reads and cache writes remain separate, and mixed providers have no combined inclusive input. Gaps can overlap. Full coverage requires independently measured driver evidence and closure of every enabled inventory.</p></section>
+ <section class="wrap"><h2>Required milestone phase capture</h2>
+ <p>With the owner's approval and an existing hook pair, run <code>usage_capture.py arm --auto --repo DIR --journal FILE</code> once per checkout. An exact milestone or phase request selects the named open work. A marked workflow command anywhere in an inexact prompt earns project only, including a slash, at-sign, dollar sign or namespace form. A bare shipped command at the start also reserves the turn, even after list markers or decoration and even with bad arguments. Sentences opening with <code>phase-tests</code> or <code>review-pr</code> therefore earn project only. For branch credit, rephrase as <code>Explain why phase-tests fail</code>. Bare <code>coders</code> and <code>components</code> followed by prose are ordinary nouns. A namespace and skill separated by whitespace reserve a leading request. An unmarked mid-sentence mention such as <code>the dvtm review-pr skill</code> is ordinary prose. Ordinary prompts use current approvals on the checked-out branch. Multiple eligible phases in one milestone, or a named phase awaiting its spec, earn milestone only. Unsupported workflow requests and missing or conflicting milestone evidence earn project only. Automatic runs cannot supply implementation evidence.</p>
++<p>Verify that both paired scripts, <code>usage_capture.py</code> and <code>usage_accounting.py</code>, support automatic bindings, including the pair used by a fallback launcher. A stale 0.3.10 hook skips the separate automatic marker and can omit turns. Its reader cannot safely replay a turn it recorded from the legacy null binding. Before rollback, re-arm each such checkout with <code>arm --auto</code> using the supporting pair to migrate the binding. Valid measured history remains replayable. Migration neither repairs historical rows nor recovers omitted usage.</p>
++<p>With automatic reporting alone, an optional unscoped review runs without measurement and reports <code>setup_unavailable</code>. A review requiring capture refuses to launch. Journal replay does not establish native hook delivery.</p>
+ <p>Keep the journal (0600) in an owner-only directory (0700) outside Git.
+ The writer checks the immediate directory even when the file is private. If a
+ repair preview reports <code>journal-directory-not-private</code>, have the
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 184d386e..58ff5f3a 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.3.12",
++  "version": "0.3.13",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/coders/SKILL.md b/plugins/dvtm/skills/coders/SKILL.md
+index 81d998cb..b1972576 100644
+--- a/plugins/dvtm/skills/coders/SKILL.md
++++ b/plugins/dvtm/skills/coders/SKILL.md
+@@ -73,6 +73,10 @@ The scripts below live in this skill's `scripts/` directory in either plugin var
+ 
+ With the owner's approval and an existing hook pair, run `usage_capture.py arm --auto --repo DIR --journal FILE` once in the checkout. Verify the active hook release supports this mode before switching. This replaces a fixed assignment for future submits. It leaves open turns and history alone.
+ 
++Verify that both paired scripts, `usage_capture.py` and `usage_accounting.py`, support automatic bindings, including the pair used by a fallback launcher. A stale 0.3.10 hook skips the separate automatic marker and can omit turns. Its reader cannot safely replay a turn it recorded from the legacy null binding. Before rollback, re-arm each such checkout with `arm --auto` using the supporting pair to migrate the binding. Valid measured history remains replayable. Migration neither repairs historical rows nor recovers omitted usage.
++
++With automatic reporting alone, an optional unscoped review runs without measurement and reports `setup_unavailable`. A review requiring capture refuses to launch. Journal replay does not establish native hook delivery.
++
+ At submit, an exact `process-milestone NAME`, `process-phase N NAME` or `process-milestone-phase N NAME` request selects the named open plan in the configured planning directory. Both plugin prefixes and the optional auto argument are supported. A completed target earns project only. A marked workflow command anywhere in an inexact prompt earns project only, including a slash, at-sign, dollar sign or namespace form. A bare shipped command at the start also reserves the turn, even after list markers or decoration and even with bad arguments. Sentences opening with `phase-tests` or `review-pr` therefore earn project only. For branch credit, rephrase as `Explain why phase-tests fail`. Bare `coders` and `components` followed by prose are ordinary nouns. A namespace and skill separated by whitespace reserve a leading request. An unmarked mid-sentence mention such as `the dvtm review-pr skill` is ordinary prose. Ordinary prompts use current approvals on the checked-out branch. Multiple eligible phases in one milestone, or a named phase awaiting its spec, earn milestone only. Unsupported workflow requests and missing or conflicting milestone evidence earn project only. Paused approvals and stale plan or spec digests supply no branch evidence. Prompt text stays out of the journal.
+ 
+ Automatic runs have role `unknown` and cannot supply implementation evidence. Explicit arming replaces automatic mode. For a required phase, follow the implementation capture procedure. After its final completion check, restore `arm --auto` if this was the owner's selected reporting mode. Do not switch modes in a supervisor journal.
+diff --git a/plugins/dvtm/skills/coders/scripts/usage_capture.py b/plugins/dvtm/skills/coders/scripts/usage_capture.py
+index 621d7558..afbee41a 100644
+--- a/plugins/dvtm/skills/coders/scripts/usage_capture.py
++++ b/plugins/dvtm/skills/coders/scripts/usage_capture.py
+@@ -139,6 +139,7 @@ SCOPE_RULES = {
+         "progress_action": "active_or_absent", "progress_digest_mismatches": "none", "phase_record": "absent",
+         "close_record": "absent",
+     },
++    "automatic_binding": {"opt_in": "yes", "binding_kind": "automatic", "journal_state": "supported"},
+ }
+ 
+ 
+@@ -501,6 +502,51 @@ def automatic_scope(worktree, prompt):
+         return None, None
+ 
+ 
++def binding_kind(binding):
++    if not isinstance(binding, dict) or set(binding) - {"activation"} != {"project", "milestone", "phase", "role"}:
++        return None
++    project = binding["project"]
++    if not isinstance(project, str) or not history.SHA.fullmatch(project):
++        return None
++    activation = binding.get("activation")
++    if "activation" in binding and (not isinstance(activation, str) or not activation):
++        return None
++    milestone, phase = binding["milestone"], binding["phase"]
++    if activation and milestone is None and phase is None and binding["role"] == "unknown":
++        try:
++            history.delegated_time(activation)
++        except (ValueError, OverflowError):
++            return None
++        return "automatic"
++    if (binding["role"] in ROLES and isinstance(milestone, str) and SLUG.fullmatch(milestone)
++            and (phase is None or isinstance(phase, str) and PHASE.fullmatch(phase))):
++        return "manual"
++    return None
++
++
++def binding_verdicts(binding, *, opted_in):
++    kind = binding_kind(binding)
++    return scope_verdicts(
++        opt_in="yes" if opted_in else "no",
++        binding_kind=kind or "invalid",
++        journal_state="supported" if kind else "unsupported",
++    )
++
++
++def capture_binding(state, key):
++    fixed = state["worktrees"]
++    if key in fixed:
++        binding = fixed[key]
++        if binding_kind(binding) == "manual":
++            return binding
++    else:
++        entries = state.get("automatic")
++        binding = entries.get(key) if isinstance(entries, dict) else None
++    if "automatic_binding" in binding_verdicts(binding, opted_in=binding is not None):
++        return binding
++    return None
++
++
+ def arm(location, repo, milestone, phase, role):
+     automatic = milestone is None and phase is None and role == "unknown"
+     if not automatic and (not SLUG.fullmatch(milestone or "") or
+@@ -511,14 +557,26 @@ def arm(location, repo, milestone, phase, role):
+         raise ValueError("arm requires a Git worktree")
+     with transaction(location, worktree) as state:
+         key = history.digest(str(worktree))
+-        previous = state["worktrees"].get(key, {})
++        previous = capture_binding(state, key) or {}
+         binding = {
+             "milestone": milestone, "phase": phase, "role": role,
+             "project": history.project_identity(worktree),
+         }
+         same_phase = all(previous.get(k) == binding[k] for k in ("project", "milestone", "phase"))
+         activation = previous.get("activation") if same_phase else None
+-        state["worktrees"][key] = {**binding, "activation": activation or now()}
++        binding["activation"] = activation or now()
++        migrate = key in state["worktrees"] and binding_kind(previous) == "automatic"
++        if automatic and "automatic_binding" not in binding_verdicts(binding, opted_in=automatic):
++            raise ValueError("unsupported automatic binding")
++        if automatic or migrate:
++            entries = state.setdefault("automatic", {})
++            if not isinstance(entries, dict):
++                raise ValueError("invalid automatic bindings")
++            entries[key] = binding if automatic else previous
++        if automatic:
++            state["worktrees"].pop(key, None)
++        else:
++            state["worktrees"][key] = binding
+ 
+ 
+ def driver_coverage(run):
+@@ -701,10 +759,11 @@ def identifier(harness, value):
+     return history.digest(harness + ":" + value) if isinstance(value, str) and value else None
+ 
+ 
+-def start_run(state, key, harness, session, turn, at, role=None):
+-    config = state["worktrees"].get(key)
+-    if not config:
+-        return None
++def start_run(state, key, harness, session, turn, at, role=None, *, config=None):
++    if config is None:
++        config = state["worktrees"].get(key)
++        if binding_kind(config) != "manual":
++            return None
+     run_id = history.digest(json.dumps([key, harness, session, turn, at if turn is None else None]))
+     if any(row["id"] == run_id for row in state["runs"]):
+         return None
+@@ -800,7 +859,7 @@ def issue_probe(location, repo):
+     worktree = history.git_owner(repo.resolve())
+     key = worktree and history.digest(str(worktree))
+     path = probe_path(location, worktree)
+-    if key is None or key not in history.read_capture_state(location)["worktrees"]:
++    if key is None or capture_binding(history.read_capture_state(location), key) is None:
+         raise ValueError("arm this worktree before probing it")
+     challenge = "dvt-capture-probe:" + secrets.token_hex(16)
+     with private_lock(path):
+@@ -838,7 +897,7 @@ def observe_probe(location, harness, event, key, turn, trace_root):
+     path = probe_path(location)
+     if not path.is_file():
+         # Without a request only an armed checkout needs the turn, to set its stop aside.
+-        if not submit or key is None or key not in history.read_capture_state(location)["worktrees"]:
++        if not submit or key is None or capture_binding(history.read_capture_state(location), key) is None:
+             return submit
+     with private_lock(path):
+         state = probe_state(path)
+@@ -877,7 +936,7 @@ def hook(location, harness, event, trace_root):
+         return
+     if worktree is None or session is None:
+         return
+-    binding = history.read_capture_state(location)["worktrees"].get(key)
++    binding = capture_binding(history.read_capture_state(location), key)
+     if not binding:
+         return
+     # Scan outside the shared journal lock. A concurrent re-arm takes precedence.
+@@ -885,8 +944,11 @@ def hook(location, harness, event, trace_root):
+     if name == "UserPromptSubmit" and binding["role"] == "unknown":
+         scope = automatic_scope(worktree, event.get("prompt"))
+     with transaction(location, worktree) as state:
+-        if key not in state["worktrees"]:
++        current = capture_binding(state, key)
++        if current is None:
+             return
++        if name == "UserPromptSubmit" and current["role"] == "unknown" and current != binding:
++            scope = automatic_scope(worktree, event.get("prompt"))
+         open_runs = [row for row in state["runs"] if row["worktree"] == key
+                      and row["harness"] == harness and row["session"] == session and row["status"] == "open"]
+         if name == "UserPromptSubmit":
+@@ -894,7 +956,7 @@ def hook(location, harness, event, trace_root):
+                 if turn is None or row["turn"] != turn:
+                     row.update(status="superseded", ended=at)
+                     row["issues"] = {**row.get("issues", {}), "ambiguous_start": 1}
+-            run = start_run(state, key, harness, session, turn, at)
++            run = start_run(state, key, harness, session, turn, at, config=current)
+             if run is not None and run["role"] == "unknown":
+                 run["milestone"], run["phase"] = scope
+             if run is not None and harness == "claude":
+@@ -918,7 +980,7 @@ def hook(location, harness, event, trace_root):
+                 last["issues"] = dict(counts)
+             else:
+                 state.setdefault("orphan_events", []).append({
+-                    "worktree": key, "project": state["worktrees"][key].get("project"),
++                    "worktree": key, "project": current["project"],
+                     "timestamp": at, "reason": reason,
+                 })
+             return
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index da60f6bd..2b326654 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.3.12",
++  "version": "0.3.13",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/coders/SKILL.md b/plugins/dvtp/skills/coders/SKILL.md
+index 027c622b..7d15a282 100644
+--- a/plugins/dvtp/skills/coders/SKILL.md
++++ b/plugins/dvtp/skills/coders/SKILL.md
+@@ -73,6 +73,10 @@ The scripts below live in this skill's `scripts/` directory in either plugin var
+ 
+ With the owner's approval and an existing hook pair, run `usage_capture.py arm --auto --repo DIR --journal FILE` once in the checkout. Verify the active hook release supports this mode before switching. This replaces a fixed assignment for future submits. It leaves open turns and history alone.
+ 
++Verify that both paired scripts, `usage_capture.py` and `usage_accounting.py`, support automatic bindings, including the pair used by a fallback launcher. A stale 0.3.10 hook skips the separate automatic marker and can omit turns. Its reader cannot safely replay a turn it recorded from the legacy null binding. Before rollback, re-arm each such checkout with `arm --auto` using the supporting pair to migrate the binding. Valid measured history remains replayable. Migration neither repairs historical rows nor recovers omitted usage.
++
++With automatic reporting alone, an optional unscoped review runs without measurement and reports `setup_unavailable`. A review requiring capture refuses to launch. Journal replay does not establish native hook delivery.
++
+ At submit, an exact `process-milestone NAME`, `process-phase N NAME` or `process-milestone-phase N NAME` request selects the named open plan in the configured planning directory. Both plugin prefixes and the optional auto argument are supported. A completed target earns project only. A marked workflow command anywhere in an inexact prompt earns project only, including a slash, at-sign, dollar sign or namespace form. A bare shipped command at the start also reserves the turn, even after list markers or decoration and even with bad arguments. Sentences opening with `phase-tests` or `review-pr` therefore earn project only. For branch credit, rephrase as `Explain why phase-tests fail`. Bare `coders` and `components` followed by prose are ordinary nouns. A namespace and skill separated by whitespace reserve a leading request. An unmarked mid-sentence mention such as `the dvtm review-pr skill` is ordinary prose. Ordinary prompts use current approvals on the checked-out branch. Multiple eligible phases in one milestone, or a named phase awaiting its spec, earn milestone only. Unsupported workflow requests and missing or conflicting milestone evidence earn project only. Paused approvals and stale plan or spec digests supply no branch evidence. Prompt text stays out of the journal.
+ 
+ Automatic runs have role `unknown` and cannot supply implementation evidence. Explicit arming replaces automatic mode. For a required phase, follow the implementation capture procedure. After its final completion check, restore `arm --auto` if this was the owner's selected reporting mode. Do not switch modes in a supervisor journal.
+diff --git a/plugins/dvtp/skills/coders/scripts/usage_capture.py b/plugins/dvtp/skills/coders/scripts/usage_capture.py
+index 621d7558..afbee41a 100644
+--- a/plugins/dvtp/skills/coders/scripts/usage_capture.py
++++ b/plugins/dvtp/skills/coders/scripts/usage_capture.py
+@@ -139,6 +139,7 @@ SCOPE_RULES = {
+         "progress_action": "active_or_absent", "progress_digest_mismatches": "none", "phase_record": "absent",
+         "close_record": "absent",
+     },
++    "automatic_binding": {"opt_in": "yes", "binding_kind": "automatic", "journal_state": "supported"},
+ }
+ 
+ 
+@@ -501,6 +502,51 @@ def automatic_scope(worktree, prompt):
+         return None, None
+ 
+ 
++def binding_kind(binding):
++    if not isinstance(binding, dict) or set(binding) - {"activation"} != {"project", "milestone", "phase", "role"}:
++        return None
++    project = binding["project"]
++    if not isinstance(project, str) or not history.SHA.fullmatch(project):
++        return None
++    activation = binding.get("activation")
++    if "activation" in binding and (not isinstance(activation, str) or not activation):
++        return None
++    milestone, phase = binding["milestone"], binding["phase"]
++    if activation and milestone is None and phase is None and binding["role"] == "unknown":
++        try:
++            history.delegated_time(activation)
++        except (ValueError, OverflowError):
++            return None
++        return "automatic"
++    if (binding["role"] in ROLES and isinstance(milestone, str) and SLUG.fullmatch(milestone)
++            and (phase is None or isinstance(phase, str) and PHASE.fullmatch(phase))):
++        return "manual"
++    return None
++
++
++def binding_verdicts(binding, *, opted_in):
++    kind = binding_kind(binding)
++    return scope_verdicts(
++        opt_in="yes" if opted_in else "no",
++        binding_kind=kind or "invalid",
++        journal_state="supported" if kind else "unsupported",
++    )
++
++
++def capture_binding(state, key):
++    fixed = state["worktrees"]
++    if key in fixed:
++        binding = fixed[key]
++        if binding_kind(binding) == "manual":
++            return binding
++    else:
++        entries = state.get("automatic")
++        binding = entries.get(key) if isinstance(entries, dict) else None
++    if "automatic_binding" in binding_verdicts(binding, opted_in=binding is not None):
++        return binding
++    return None
++
++
+ def arm(location, repo, milestone, phase, role):
+     automatic = milestone is None and phase is None and role == "unknown"
+     if not automatic and (not SLUG.fullmatch(milestone or "") or
+@@ -511,14 +557,26 @@ def arm(location, repo, milestone, phase, role):
+         raise ValueError("arm requires a Git worktree")
+     with transaction(location, worktree) as state:
+         key = history.digest(str(worktree))
+-        previous = state["worktrees"].get(key, {})
++        previous = capture_binding(state, key) or {}
+         binding = {
+             "milestone": milestone, "phase": phase, "role": role,
+             "project": history.project_identity(worktree),
+         }
+         same_phase = all(previous.get(k) == binding[k] for k in ("project", "milestone", "phase"))
+         activation = previous.get("activation") if same_phase else None
+-        state["worktrees"][key] = {**binding, "activation": activation or now()}
++        binding["activation"] = activation or now()
++        migrate = key in state["worktrees"] and binding_kind(previous) == "automatic"
++        if automatic and "automatic_binding" not in binding_verdicts(binding, opted_in=automatic):
++            raise ValueError("unsupported automatic binding")
++        if automatic or migrate:
++            entries = state.setdefault("automatic", {})
++            if not isinstance(entries, dict):
++                raise ValueError("invalid automatic bindings")
++            entries[key] = binding if automatic else previous
++        if automatic:
++            state["worktrees"].pop(key, None)
++        else:
++            state["worktrees"][key] = binding
+ 
+ 
+ def driver_coverage(run):
+@@ -701,10 +759,11 @@ def identifier(harness, value):
+     return history.digest(harness + ":" + value) if isinstance(value, str) and value else None
+ 
+ 
+-def start_run(state, key, harness, session, turn, at, role=None):
+-    config = state["worktrees"].get(key)
+-    if not config:
+-        return None
++def start_run(state, key, harness, session, turn, at, role=None, *, config=None):
++    if config is None:
++        config = state["worktrees"].get(key)
++        if binding_kind(config) != "manual":
++            return None
+     run_id = history.digest(json.dumps([key, harness, session, turn, at if turn is None else None]))
+     if any(row["id"] == run_id for row in state["runs"]):
+         return None
+@@ -800,7 +859,7 @@ def issue_probe(location, repo):
+     worktree = history.git_owner(repo.resolve())
+     key = worktree and history.digest(str(worktree))
+     path = probe_path(location, worktree)
+-    if key is None or key not in history.read_capture_state(location)["worktrees"]:
++    if key is None or capture_binding(history.read_capture_state(location), key) is None:
+         raise ValueError("arm this worktree before probing it")
+     challenge = "dvt-capture-probe:" + secrets.token_hex(16)
+     with private_lock(path):
+@@ -838,7 +897,7 @@ def observe_probe(location, harness, event, key, turn, trace_root):
+     path = probe_path(location)
+     if not path.is_file():
+         # Without a request only an armed checkout needs the turn, to set its stop aside.
+-        if not submit or key is None or key not in history.read_capture_state(location)["worktrees"]:
++        if not submit or key is None or capture_binding(history.read_capture_state(location), key) is None:
+             return submit
+     with private_lock(path):
+         state = probe_state(path)
+@@ -877,7 +936,7 @@ def hook(location, harness, event, trace_root):
+         return
+     if worktree is None or session is None:
+         return
+-    binding = history.read_capture_state(location)["worktrees"].get(key)
++    binding = capture_binding(history.read_capture_state(location), key)
+     if not binding:
+         return
+     # Scan outside the shared journal lock. A concurrent re-arm takes precedence.
+@@ -885,8 +944,11 @@ def hook(location, harness, event, trace_root):
+     if name == "UserPromptSubmit" and binding["role"] == "unknown":
+         scope = automatic_scope(worktree, event.get("prompt"))
+     with transaction(location, worktree) as state:
+-        if key not in state["worktrees"]:
++        current = capture_binding(state, key)
++        if current is None:
+             return
++        if name == "UserPromptSubmit" and current["role"] == "unknown" and current != binding:
++            scope = automatic_scope(worktree, event.get("prompt"))
+         open_runs = [row for row in state["runs"] if row["worktree"] == key
+                      and row["harness"] == harness and row["session"] == session and row["status"] == "open"]
+         if name == "UserPromptSubmit":
+@@ -894,7 +956,7 @@ def hook(location, harness, event, trace_root):
+                 if turn is None or row["turn"] != turn:
+                     row.update(status="superseded", ended=at)
+                     row["issues"] = {**row.get("issues", {}), "ambiguous_start": 1}
+-            run = start_run(state, key, harness, session, turn, at)
++            run = start_run(state, key, harness, session, turn, at, config=current)
+             if run is not None and run["role"] == "unknown":
+                 run["milestone"], run["phase"] = scope
+             if run is not None and harness == "claude":
+@@ -918,7 +980,7 @@ def hook(location, harness, event, trace_root):
+                 last["issues"] = dict(counts)
+             else:
+                 state.setdefault("orphan_events", []).append({
+-                    "worktree": key, "project": state["worktrees"][key].get("project"),
++                    "worktree": key, "project": current["project"],
+                     "timestamp": at, "reason": reason,
+                 })
+             return
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index f55695f0..f5bb366e 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -71,6 +71,10 @@ The scripts below live in this skill's `scripts/` directory in either plugin var
+ 
+ With the owner's approval and an existing hook pair, run `usage_capture.py arm --auto --repo DIR --journal FILE` once in the checkout. Verify the active hook release supports this mode before switching. This replaces a fixed assignment for future submits. It leaves open turns and history alone.
+ 
++Verify that both paired scripts, `usage_capture.py` and `usage_accounting.py`, support automatic bindings, including the pair used by a fallback launcher. A stale 0.3.10 hook skips the separate automatic marker and can omit turns. Its reader cannot safely replay a turn it recorded from the legacy null binding. Before rollback, re-arm each such checkout with `arm --auto` using the supporting pair to migrate the binding. Valid measured history remains replayable. Migration neither repairs historical rows nor recovers omitted usage.
++
++With automatic reporting alone, an optional unscoped review runs without measurement and reports `setup_unavailable`. A review requiring capture refuses to launch. Journal replay does not establish native hook delivery.
++
+ At submit, an exact `process-milestone NAME`, `process-phase N NAME` or `process-milestone-phase N NAME` request selects the named open plan in the configured planning directory. Both plugin prefixes and the optional auto argument are supported. A completed target earns project only. A marked workflow command anywhere in an inexact prompt earns project only, including a slash, at-sign, dollar sign or namespace form. A bare shipped command at the start also reserves the turn, even after list markers or decoration and even with bad arguments. Sentences opening with `phase-tests` or `review-pr` therefore earn project only. For branch credit, rephrase as `Explain why phase-tests fail`. Bare `coders` and `components` followed by prose are ordinary nouns. A namespace and skill separated by whitespace reserve a leading request. An unmarked mid-sentence mention such as `the dvtm review-pr skill` is ordinary prose. Ordinary prompts use current approvals on the checked-out branch. Multiple eligible phases in one milestone, or a named phase awaiting its spec, earn milestone only. Unsupported workflow requests and missing or conflicting milestone evidence earn project only. Paused approvals and stale plan or spec digests supply no branch evidence. Prompt text stays out of the journal.
+ 
+ Automatic runs have role `unknown` and cannot supply implementation evidence. Explicit arming replaces automatic mode. For a required phase, follow the implementation capture procedure. After its final completion check, restore `arm --auto` if this was the owner's selected reporting mode. Do not switch modes in a supervisor journal.
+diff --git a/skills/coders/scripts/usage_capture.py b/skills/coders/scripts/usage_capture.py
+index 621d7558..afbee41a 100644
+--- a/skills/coders/scripts/usage_capture.py
++++ b/skills/coders/scripts/usage_capture.py
+@@ -139,6 +139,7 @@ SCOPE_RULES = {
+         "progress_action": "active_or_absent", "progress_digest_mismatches": "none", "phase_record": "absent",
+         "close_record": "absent",
+     },
++    "automatic_binding": {"opt_in": "yes", "binding_kind": "automatic", "journal_state": "supported"},
+ }
+ 
+ 
+@@ -501,6 +502,51 @@ def automatic_scope(worktree, prompt):
+         return None, None
+ 
+ 
++def binding_kind(binding):
++    if not isinstance(binding, dict) or set(binding) - {"activation"} != {"project", "milestone", "phase", "role"}:
++        return None
++    project = binding["project"]
++    if not isinstance(project, str) or not history.SHA.fullmatch(project):
++        return None
++    activation = binding.get("activation")
++    if "activation" in binding and (not isinstance(activation, str) or not activation):
++        return None
++    milestone, phase = binding["milestone"], binding["phase"]
++    if activation and milestone is None and phase is None and binding["role"] == "unknown":
++        try:
++            history.delegated_time(activation)
++        except (ValueError, OverflowError):
++            return None
++        return "automatic"
++    if (binding["role"] in ROLES and isinstance(milestone, str) and SLUG.fullmatch(milestone)
++            and (phase is None or isinstance(phase, str) and PHASE.fullmatch(phase))):
++        return "manual"
++    return None
++
++
++def binding_verdicts(binding, *, opted_in):
++    kind = binding_kind(binding)
++    return scope_verdicts(
++        opt_in="yes" if opted_in else "no",
++        binding_kind=kind or "invalid",
++        journal_state="supported" if kind else "unsupported",
++    )
++
++
++def capture_binding(state, key):
++    fixed = state["worktrees"]
++    if key in fixed:
++        binding = fixed[key]
++        if binding_kind(binding) == "manual":
++            return binding
++    else:
++        entries = state.get("automatic")
++        binding = entries.get(key) if isinstance(entries, dict) else None
++    if "automatic_binding" in binding_verdicts(binding, opted_in=binding is not None):
++        return binding
++    return None
++
++
+ def arm(location, repo, milestone, phase, role):
+     automatic = milestone is None and phase is None and role == "unknown"
+     if not automatic and (not SLUG.fullmatch(milestone or "") or
+@@ -511,14 +557,26 @@ def arm(location, repo, milestone, phase, role):
+         raise ValueError("arm requires a Git worktree")
+     with transaction(location, worktree) as state:
+         key = history.digest(str(worktree))
+-        previous = state["worktrees"].get(key, {})
++        previous = capture_binding(state, key) or {}
+         binding = {
+             "milestone": milestone, "phase": phase, "role": role,
+             "project": history.project_identity(worktree),
+         }
+         same_phase = all(previous.get(k) == binding[k] for k in ("project", "milestone", "phase"))
+         activation = previous.get("activation") if same_phase else None
+-        state["worktrees"][key] = {**binding, "activation": activation or now()}
++        binding["activation"] = activation or now()
++        migrate = key in state["worktrees"] and binding_kind(previous) == "automatic"
++        if automatic and "automatic_binding" not in binding_verdicts(binding, opted_in=automatic):
++            raise ValueError("unsupported automatic binding")
++        if automatic or migrate:
++            entries = state.setdefault("automatic", {})
++            if not isinstance(entries, dict):
++                raise ValueError("invalid automatic bindings")
++            entries[key] = binding if automatic else previous
++        if automatic:
++            state["worktrees"].pop(key, None)
++        else:
++            state["worktrees"][key] = binding
+ 
+ 
+ def driver_coverage(run):
+@@ -701,10 +759,11 @@ def identifier(harness, value):
+     return history.digest(harness + ":" + value) if isinstance(value, str) and value else None
+ 
+ 
+-def start_run(state, key, harness, session, turn, at, role=None):
+-    config = state["worktrees"].get(key)
+-    if not config:
+-        return None
++def start_run(state, key, harness, session, turn, at, role=None, *, config=None):
++    if config is None:
++        config = state["worktrees"].get(key)
++        if binding_kind(config) != "manual":
++            return None
+     run_id = history.digest(json.dumps([key, harness, session, turn, at if turn is None else None]))
+     if any(row["id"] == run_id for row in state["runs"]):
+         return None
+@@ -800,7 +859,7 @@ def issue_probe(location, repo):
+     worktree = history.git_owner(repo.resolve())
+     key = worktree and history.digest(str(worktree))
+     path = probe_path(location, worktree)
+-    if key is None or key not in history.read_capture_state(location)["worktrees"]:
++    if key is None or capture_binding(history.read_capture_state(location), key) is None:
+         raise ValueError("arm this worktree before probing it")
+     challenge = "dvt-capture-probe:" + secrets.token_hex(16)
+     with private_lock(path):
+@@ -838,7 +897,7 @@ def observe_probe(location, harness, event, key, turn, trace_root):
+     path = probe_path(location)
+     if not path.is_file():
+         # Without a request only an armed checkout needs the turn, to set its stop aside.
+-        if not submit or key is None or key not in history.read_capture_state(location)["worktrees"]:
++        if not submit or key is None or capture_binding(history.read_capture_state(location), key) is None:
+             return submit
+     with private_lock(path):
+         state = probe_state(path)
+@@ -877,7 +936,7 @@ def hook(location, harness, event, trace_root):
+         return
+     if worktree is None or session is None:
+         return
+-    binding = history.read_capture_state(location)["worktrees"].get(key)
++    binding = capture_binding(history.read_capture_state(location), key)
+     if not binding:
+         return
+     # Scan outside the shared journal lock. A concurrent re-arm takes precedence.
+@@ -885,8 +944,11 @@ def hook(location, harness, event, trace_root):
+     if name == "UserPromptSubmit" and binding["role"] == "unknown":
+         scope = automatic_scope(worktree, event.get("prompt"))
+     with transaction(location, worktree) as state:
+-        if key not in state["worktrees"]:
++        current = capture_binding(state, key)
++        if current is None:
+             return
++        if name == "UserPromptSubmit" and current["role"] == "unknown" and current != binding:
++            scope = automatic_scope(worktree, event.get("prompt"))
+         open_runs = [row for row in state["runs"] if row["worktree"] == key
+                      and row["harness"] == harness and row["session"] == session and row["status"] == "open"]
+         if name == "UserPromptSubmit":
+@@ -894,7 +956,7 @@ def hook(location, harness, event, trace_root):
+                 if turn is None or row["turn"] != turn:
+                     row.update(status="superseded", ended=at)
+                     row["issues"] = {**row.get("issues", {}), "ambiguous_start": 1}
+-            run = start_run(state, key, harness, session, turn, at)
++            run = start_run(state, key, harness, session, turn, at, config=current)
+             if run is not None and run["role"] == "unknown":
+                 run["milestone"], run["phase"] = scope
+             if run is not None and harness == "claude":
+@@ -918,7 +980,7 @@ def hook(location, harness, event, trace_root):
+                 last["issues"] = dict(counts)
+             else:
+                 state.setdefault("orphan_events", []).append({
+-                    "worktree": key, "project": state["worktrees"][key].get("project"),
++                    "worktree": key, "project": current["project"],
+                     "timestamp": at, "reason": reason,
+                 })
+             return
+diff --git a/tests/fixtures/plugin-parity/documents.json b/tests/fixtures/plugin-parity/documents.json
+index b011f62f..7890c33d 100644
+--- a/tests/fixtures/plugin-parity/documents.json
++++ b/tests/fixtures/plugin-parity/documents.json
+@@ -21,8 +21,8 @@
+   "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
+   "agents/phase-verifier.md": "baf511a294e2758fff870504ee55c94666d3db5ced6c97818c88a109063aa698",
+   "skills/coders/SKILL.md": {
+-    "dvtp": "251868c245b62375231ebf98a2a5657ca3357138a268740295a6d845c81c7ea4",
+-    "dvtm": "5469a194a1c673373f1bb9468f05620f48e1f7f1b481b20b3038055797ac2432"
++    "dvtp": "4c70e0d0707dc56a6d53f33d185d7c96c4bab65f51e0d0a91f7314892fd0fe1b",
++    "dvtm": "753ec827900959e6dce3c17928dac04ee52cf13bf7066f63ce172a47a3fb7b60"
+   },
+   "skills/commit-checks/SKILL.md": {
+     "dvtp": "94ab613cecbf1e4d5fa3d06681ac9651118ebcd470bc21edefed11d6e8ae711a",
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 4c238207..54ab27cb 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -2230,5 +2230,14 @@ def test_automatic_attribution_guidance():
+             "Multiple eligible phases in one milestone, or a named phase awaiting its spec, earn milestone only.",
+             "Unsupported workflow requests and missing or conflicting milestone evidence earn project only.",
+             "cannot supply implementation evidence",
++            "including the pair used by a fallback launcher",
++            "A stale 0.3.10 hook skips the separate automatic marker and can omit turns.",
++            "Its reader cannot safely replay a turn it recorded from the legacy null binding.",
++            "Before rollback, re-arm each such checkout with arm --auto using the supporting pair",
++            "Valid measured history remains replayable.",
++            "Migration neither repairs historical rows nor recovers omitted usage.",
++            "an optional unscoped review runs without measurement and reports setup_unavailable.",
++            "A review requiring capture refuses to launch.",
++            "Journal replay does not establish native hook delivery.",
+         ):
+             assert instruction in guidance, (path, instruction)
+diff --git a/tests/test_usage_capture.py b/tests/test_usage_capture.py
+index be217c36..8bb4d1cc 100644
+--- a/tests/test_usage_capture.py
++++ b/tests/test_usage_capture.py
+@@ -2672,11 +2672,11 @@ def automatic_capture(request, monkeypatch):
+     return case
+ 
+ 
+-def automatic_replay(case, scripts, *sources):
++def automatic_replay(case, scripts, *sources, snapshot=None):
+     run = case.state()["runs"][-1]
+     start = datetime.fromisoformat(run["started"]).date()
+     end = datetime.fromisoformat(run["ended"]).date() + timedelta(days=1)
+-    snapshot = case.base / "replay/snapshot.json"
++    snapshot = snapshot or case.base / "replay/snapshot.json"
+     cli = scripts / "usage_accounting.py"
+     imported = json.loads(case.invoke(cli, ["import", "--repo", case.repo, "--journal", case.journal,
+                                            "--start", start, "--end", end, "--snapshot", snapshot, *sources]))
+@@ -2745,8 +2745,155 @@ def test_automatic_turn_routing(automatic_capture, plugin, harness):
+         assert SECRET not in content and example["prompt"] not in content
+ 
+ 
++def historical_capture_pair(case, revision):
++    scripts = case.base / revision
++    scripts.mkdir()
++    for script in (CAPTURE, HISTORY):
++        blob = git(ROOT, "show", f"{revision}:{script.relative_to(ROOT).as_posix()}")
++        (scripts / script.name).write_bytes(blob)
++    return scripts
++
++
++def compatibility_report(case, scripts, harness, expected):
++    snapshot = case.base / "replay" / ("-".join(expected) + ".json")
++    report = automatic_replay(case, scripts, snapshot=snapshot)
++    digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
++    reopened = case.invoke(scripts / HISTORY.name, ["report", "--snapshot", snapshot,
++                                                    "--sha256", digest, "--rollups"])
++    assert json.loads(reopened) == report
++    rows = json.loads(snapshot.read_bytes())["observations"]
++    assert len(rows) == len(expected)
++    labels = {}
++    for turn, binding in expected.items():
++        response = turn + "-response"
++        identity = response if harness == "codex" else json.dumps([response, turn + "-message"])
++        labels[hashlib.sha256(f"{harness}:{identity}".encode()).hexdigest()] = binding
++    assert {row["id"]: (row["milestone"], row["phase"], row["role"]) for row in rows} == labels
++    count = len(expected)
++    project = report["rollups"]["project"]
++    assert project["observations"] == count
++    assert project["driver_observations"] == sum(role == "implementation" for _, _, role in expected.values())
++    for bucket, value in (("fresh_input", 30), ("cache_read", 10), ("cache_write", 0),
++                          ("output", 5), ("reasoning_output", 2)):
++        unknown = harness == "claude" and bucket in ("output", "reasoning_output")
++        assert project["tokens"][bucket] == {"known": 0 if unknown else count * value,
++                                             "unknown_rows": count if unknown else 0}
++
++
++def compatibility_review(base, plugin):
++    from test_review_tool import install_launch_clients, launch_review, prepare_launch_round
++
++    cli = DelegationCLI(base, plugin)
++    install_launch_clients(cli)
++    cli.call(CAPTURE, "arm", "--auto", "--journal", cli.driver)
++    before = cli.driver.read_bytes()
++    workflow = "process-milestone-phase"
++    run, _ = launch_review(cli, workflow, "codex", "optional", "--usage-journal", cli.driver)
++    assert run["usage_capture"] == "setup_unavailable"
++    watcher = prepare_launch_round(cli, workflow, "required")
++    cli.call(watcher, "run", "required", "--reviewer", "codex", "--wait", "--usage-journal", cli.driver,
++             "--launch-scope", cli.launch_scope, "--attempt", "required", status=1)
++    folder = cli.repo / "required"
++    refused = json.loads((folder / "run.json").read_bytes())
++    assert (refused["state"], refused["usage_capture"]) == ("failed", "setup_unavailable")
++    assert not (folder / "review.md").exists()
++    assert not cli.launch_journal.exists()
++    assert cli.driver.read_bytes() == before
++
++
++@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
++@pytest.mark.parametrize("harness", ["codex", "claude"])
++@pytest.mark.parametrize("client,initial", [
++    *[pytest.param(client, initial, id=f"{client}-{initial}")
++      for client, initial in product(("old", "candidate"), ("manual", "null", "marker"))],
++    pytest.param("old", "raw-null", id="unmigrated-refusal"),
++])
++def test_automatic_hook_compatibility(automatic_capture, plugin, harness, client, initial, monkeypatch):
++    case = automatic_capture
++    monkeypatch.delenv("PYTHONPATH", raising=False)
++    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
++    candidate = shutil.copytree(ROOT / "plugins" / plugin / "skills/coders/scripts", case.base / plugin,
++                                ignore=shutil.ignore_patterns("__pycache__"))
++    old = historical_capture_pair(case, "245bee819100f2178d633a8613f32a57ddc48ecd")
++    selected = old if client == "old" else candidate
++    example = json.loads(AUTOMATIC_INPUT.read_bytes())
++    automatic_unit(case.repo, **example["named"])
++    manual = ("fixture", "phase-9", "implementation")
++    named = ("other", "phase-2", "unknown")
++    arm = ["arm", "--journal", case.journal]
++
++    def turn(scripts, identity):
++        automatic_turn(case, scripts, harness, example["prompt"], example["usage"], turn=identity)
++
++    case.invoke(old / CAPTURE.name, [*arm, "--milestone", manual[0], "--phase", manual[1], "--role", manual[2]])
++    turn(old, "prior")
++    prior, = case.state()["runs"]
++    expected = {"prior": manual}
++    compatibility_report(case, old, harness, expected)
++    key = hashlib.sha256(str(case.repo).encode()).hexdigest()
++    if initial in ("null", "raw-null"):
++        legacy = historical_capture_pair(case, "3702285b1cf5ff3ebc5819a6b93378f0f0b07bfc")
++        case.invoke(legacy / CAPTURE.name, [*arm, "--auto"])
++        binding = case.state()["worktrees"][key]
++        assert (binding["milestone"], binding["phase"], binding["role"]) == (None, None, "unknown")
++        if initial == "raw-null":
++            turn(old, "collision")
++            run = case.state()["runs"][-1]
++            start = datetime.fromisoformat(prior["started"]).date()
++            end = datetime.fromisoformat(run["ended"]).date() + timedelta(days=1)
++            snapshot = case.base / "replay" / "collision.json"
++            cli = [sys.executable, str(old / HISTORY.name)]
++            imported = subprocess.run(
++                [*cli, "import", "--repo", case.repo, "--journal", case.journal,
++                 "--start", str(start), "--end", str(end), "--snapshot", snapshot],
++                cwd=case.repo, text=True, capture_output=True)
++            assert imported.returncode == 0, imported.stderr
++            raw = snapshot.read_bytes()
++            digest = hashlib.sha256(raw).hexdigest()
++            assert digest == json.loads(imported.stdout)["snapshot_sha256"]
++            collision, = (row for row in json.loads(raw)["observations"] if row["run"] == run["id"])
++            assert (collision["scope"], collision["scope_basis"], collision["milestone"],
++                    collision["phase"], collision["role"]) == ("milestone", "explicit_binding", None, None, "unknown")
++            replay = subprocess.run(
++                [*cli, "report", "--snapshot", snapshot, "--sha256", digest, "--rollups"],
++                cwd=case.repo, text=True, capture_output=True)
++            assert replay.returncode == 1
++            assert replay.stderr.strip() == "usage accounting: invalid private snapshot or digest"
++            return
++
++    if initial == "marker" or (initial == "null" and client == "old"):
++        case.invoke(candidate / CAPTURE.name, [*arm, "--auto"])
++        state = case.state()
++        assert key in state["automatic"] and key not in state["worktrees"]
++        assert state["runs"] == [prior]
++        probe = ["probe", "--repo", case.repo, "--journal", case.journal]
++        challenge = case.invoke(candidate / CAPTURE.name, probe).strip()
++        automatic_turn(case, candidate, harness, challenge, example["usage"], turn="probe")
++        assert case.invoke(candidate / CAPTURE.name, [*probe, "--result"]) == PROBE_MATCH
++        assert case.state()["runs"] == [prior]
++
++    before = case.state()
++    turn(selected, "selected")
++    if initial == "manual" or client == "candidate":
++        expected["selected"] = manual if initial == "manual" else named
++    assert len(case.state()["runs"]) == len(expected)
++    assert case.state()["worktrees"] == before["worktrees"]
++    assert case.state().get("automatic") == before.get("automatic")
++    compatibility_report(case, selected, harness, expected)
++    retained = case.state()["runs"]
++    case.invoke(candidate / CAPTURE.name, [*arm, "--auto"])
++    turn(candidate, "resumed")
++    expected["resumed"] = named
++    assert case.state()["runs"][:-1] == retained
++    assert retained[0] == prior
++    compatibility_report(case, candidate, harness, expected)
++    if (client, initial, harness) == ("candidate", "marker", "codex"):
++        compatibility_review(case.base / "review", plugin)
++
++
+ def automatic_install(case, plugin):
+-    scripts = shutil.copytree(ROOT / "plugins" / plugin / "skills/coders/scripts", case.base / plugin)
++    scripts = shutil.copytree(ROOT / "plugins" / plugin / "skills/coders/scripts", case.base / plugin,
++                              ignore=shutil.ignore_patterns("__pycache__"))
+     git(case.repo, "checkout", "-qb", "topic")
+     case.invoke(scripts / "usage_capture.py", ["arm", "--auto", "--journal", case.journal])
+     return scripts
+@@ -3019,7 +3166,9 @@ def test_automatic_attribution_planning(automatic_capture, plugin, finding):
+ 
+ @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
+ @pytest.mark.parametrize("finding", [None, "F5", "r2-F3", "r3-F4"])
+-def test_automatic_attribution_model(automatic_capture, plugin, finding):
++def test_automatic_attribution_model(automatic_capture, plugin, finding, monkeypatch):
++    monkeypatch.delenv("PYTHONPATH", raising=False)
++    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
+     if finding and finding.startswith("r3-"):
+         round_three_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
+         return
+@@ -3057,7 +3206,24 @@ def test_automatic_attribution_model(automatic_capture, plugin, finding):
+         "attribute_milestone": ("milestones", "many", named, ()),
+         "attribute_phase": ("phases", "many", named, ("other",)),
+     }
+-    assert rules.keys() == cases.keys()
++    assert rules.keys() == cases.keys() | {"automatic_binding"}
++    assert rules["automatic_binding"]["opt_in"] == "yes"
++    changed = {**rules, "automatic_binding": {**rules["automatic_binding"], "opt_in": "no"}}
++    script.write_text(source.replace(original, repr(changed)))
++    arm = ["arm", "--auto", "--journal", case.journal]
++    before = case.state()
++    refused = subprocess.run([sys.executable, script, *arm], cwd=case.repo, capture_output=True)
++    assert refused.returncode != 0 and b"unsupported automatic binding" in refused.stderr
++    automatic_hook(case, scripts, "UserPromptSubmit", "reversed", prompt=named)
++    assert case.state() == before
++    script.write_text(source)
++    case.invoke(script, arm)
++    automatic_expect(case, scripts, named, "other", "phase-2")
++    check = subprocess.run([sys.executable, script, "check", "--journal", case.journal,
++                            "--repo", case.repo, "--milestone", "other", "--phase", "phase-2",
++                            "--harness", "codex", "--session", "thread-a"], cwd=case.repo,
++                           env={**os.environ, "DVT_CURRENT_TURN": "scope-0"}, capture_output=True)
++    assert check.returncode != 0 and b"arm the implementation worktree" in check.stderr
+     for operation, (signal, reversal, prompt, refused) in cases.items():
+         assert reversal != rules[operation][signal]
+         reversed_rules = {**rules, operation: {**rules[operation], signal: reversal}}

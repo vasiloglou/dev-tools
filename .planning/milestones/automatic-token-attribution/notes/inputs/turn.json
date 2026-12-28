@@ -1,0 +1,8 @@
+{
+  "branch": "topic",
+  "base_branch": "main",
+  "approval": {"milestone": "reader", "phase": "phase-1"},
+  "named": {"milestone": "other", "phase": "phase-2"},
+  "prompt": "/dvtp:process-milestone-phase 2 other",
+  "usage": {"input_tokens": 40, "cached_input_tokens": 10, "cache_write_input_tokens": 0, "output_tokens": 5, "reasoning_output_tokens": 2}
+}

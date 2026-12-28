@@ -41,7 +41,7 @@ def test_claude_scope_rules_match_standalone_reader(monkeypatch):
 
 @pytest.fixture
 def claude_build(tmp_path):
-    for folder in ("skills", "devtools", "agents", ".devtools/gnd-decisions"):
+    for folder in ("skills", "devtools", "agents", ".devtools/gnd-decisions", ".devtools/automatic-usage"):
         shutil.copytree(ROOT / folder, tmp_path / folder, symlinks=True)
     builder = tmp_path / "devtools/build_plugins.py"
     reader = tmp_path / "skills/coders/scripts/usage_accounting.py"
@@ -2207,3 +2207,88 @@ def test_startup_instructions(installed, plugin):
     for name in ("start-milestone", "process-milestone", "process-milestone-phase", "process-roadmap-phase"):
         guide = (package / "skills" / name / "SKILL.md").read_text()
         assert "SessionStart is disabled" in guide and "fresh evidence" in guide
+
+
+def test_automatic_attribution_guidance():
+    paths = [ROOT / "plugins" / plugin / "skills/coders/SKILL.md" for plugin in ("dvtp", "dvtm")]
+    paths.extend(ROOT / "docs" / name for name in ("coders.html", "token-accounting.html"))
+    for path in paths:
+        guidance = re.sub(r"</?code>|`", "", path.read_text())
+        for instruction in (
+            "A marked workflow command anywhere in an inexact prompt earns project only, "
+            "including a slash, at-sign, dollar sign or namespace form.",
+            "A bare shipped command at the start also reserves the turn, "
+            "even after list markers or decoration and even with bad arguments.",
+            "Sentences opening with phase-tests or review-pr therefore earn project only.",
+            "For branch credit, rephrase as Explain why phase-tests fail.",
+            "Bare coders and components followed by prose are ordinary nouns.",
+            "A namespace and skill separated by whitespace reserve a leading request. "
+            "An unmarked mid-sentence mention such as the dvtm review-pr skill is ordinary prose.",
+            "With the owner's approval and an existing hook pair",
+            "usage_capture.py arm --auto --repo DIR --journal FILE",
+            "Ordinary prompts use current approvals on the checked-out branch.",
+            "Multiple eligible phases in one milestone, or a named phase awaiting its spec, earn milestone only.",
+            "Unsupported workflow requests and missing or conflicting milestone evidence earn project only.",
+            "cannot supply implementation evidence",
+            "Branch credit requires the approval, plan, spec and any progress checkpoint to match the current commit.",
+            "Review measurement changed even for manual-only checkouts.",
+            "review_tool.py run ROUND --usage-journal REVIEW_FILE",
+            "--abandon-open RUN_ID",
+            "This records an interruption and leaves the assignment in place.",
+            "including the pair used by a fallback launcher",
+            "A stale 0.3.10 hook skips the separate automatic marker and can omit turns.",
+            "Its reader cannot safely replay a turn it recorded from the legacy null binding.",
+            "Before rollback, re-arm each such checkout with arm --auto using the supporting pair",
+            "Valid measured history remains replayable.",
+            "Migration neither repairs historical rows nor recovers omitted usage.",
+            "an optional unscoped review runs without measurement and reports setup_unavailable.",
+            "A review requiring capture refuses to launch.",
+            "Journal replay does not establish native hook delivery.",
+            "Optional --usage-journal capture needs a separate arm --role review assignment "
+            "for the matching project and review worktree with an explicit milestone.",
+            "Include a phase for phase credit.",
+            "An implementation assignment also yields setup_unavailable and preserves the optional reviewer’s answer.",
+            "native or governed attestation and record acceptance",
+            "let the worker consume it first. Then run usage_capture.py restore",
+            "Never call restore on a controller journal.",
+        ):
+            assert instruction in guidance, (path, instruction)
+
+    for plugin in ("dvtp", "dvtm"):
+        skills = ROOT / "plugins" / plugin / "skills"
+        for path, evidence in (
+            (skills / "process-roadmap-phase/references/verify.md", "NN-EVIDENCE/attestation.json"),
+            (skills / "process-milestone-phase/SKILL.md", "evidence/phase-N/attestation.json"),
+        ):
+            guide = path.read_text().replace("`", "")
+            order = [guide.index(phrase) for phrase in (
+                evidence, "wait for all final checks, native or governed attestation and record acceptance",
+                "let the worker consume it first", "Then run usage_capture.py restore --repo DIR --journal FILE "
+                "--milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID",
+                "Never call restore on a controller journal.",
+                "Finalize from a terminal outside hooked prompts",
+                "--abandon-open RUN_ID",
+            )]
+            assert order == sorted(order), path
+
+
+@pytest.mark.parametrize("name", ["model.orm.yaml", "context.orm.yaml"])
+def test_automatic_attribution_build(tmp_path, claude_build, name):
+    builder, _ = claude_build
+    model = tmp_path / ".devtools/automatic-usage" / name
+    original = model.read_bytes()
+    candidate = json.loads(original)
+    atom = candidate["operations"][0]["preconditions"][0]["require"][0]
+    atom["bind"]["reading"] = "fixture_reversal"
+    model.write_text(json.dumps(candidate))
+    path = Path("skills/coders/scripts/usage_capture.py")
+    outputs = [tmp_path / path, *(tmp_path / "plugins" / side / path for side in PLUGINS)]
+    frozen = outputs[0].read_bytes()
+    assert run(tmp_path, builder, "--check").returncode == 1
+    assert all(p.read_bytes() == frozen for p in outputs)
+    assert run(tmp_path, builder).returncode == 0
+    assert all(b"fixture_reversal" in p.read_bytes() for p in outputs)
+    assert run(tmp_path, builder, "--check").returncode == 0
+    model.write_bytes(original)
+    assert run(tmp_path, builder).returncode == 0
+    assert all(p.read_bytes() == frozen for p in outputs)

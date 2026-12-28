@@ -21,8 +21,8 @@
   "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
   "agents/phase-verifier.md": "baf511a294e2758fff870504ee55c94666d3db5ced6c97818c88a109063aa698",
   "skills/coders/SKILL.md": {
-    "dvtp": "81ae431011247188fee1cab5e1df945359a8e696fdaa2c6615c10bdec4a26431",
-    "dvtm": "3107f9ea22b784cb0a494e02cd85dace42f6b5fea0d00795d6e4c5b9f88e4cbb"
+    "dvtp": "b79d73ce1a57b8273f49444c1b51893da375e761b1ed753267cf8afd91e1b9cd",
+    "dvtm": "5f826cd4d12cc27e211cdf2f54c0b7d8d3e8b8bfddbec545bfb7afb249a7dc1e"
   },
   "skills/commit-checks/SKILL.md": {
     "dvtp": "94ab613cecbf1e4d5fa3d06681ac9651118ebcd470bc21edefed11d6e8ae711a",
@@ -90,8 +90,8 @@
   },
   "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
   "skills/process-milestone-phase/SKILL.md": {
-    "dvtp": "3264797bc5b0a367ec245ca741a3cffa03a032d7086f974c9d2616fe833897d2",
-    "dvtm": "047d17c32dab209b2735c266630eb7e1d420c4ae7330474c9fdfa9ebd1e6cc31"
+    "dvtp": "821fc9c680b16d5a532fc403cf73d4e24b40101283b78b97716cde7d9741ac53",
+    "dvtm": "9ab3985681f769c3d3ef2536df40308118aadd04703484fc34dd74465e99158a"
   },
   "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
   "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
@@ -144,8 +144,8 @@
   "skills/process-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
   "skills/process-phase/references/verification-selection.md": "b7c8d51b4613dd0a00f17404b35173631b72d280b7d4e872133725239e131f22",
   "skills/process-phase/references/verify.md": {
-    "dvtp": "b808723ca62d6053a015cc24b6562f800bb1f5502f7619f1a4fce4815e204147",
-    "dvtm": "65d1f60aa74321e43ca7f54dc699b4393f667503177570b731f63aaeacdb50ca"
+    "dvtp": "23c58fd67a01cc3ca6291ce49791d3fdc9653f34c87a489ed0a862267550d196",
+    "dvtm": "4fd63f7c1cdd77b1a84dd7d3a5742f57d483f16836984d69ce033bd163515e74"
   },
   "skills/process-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
   "skills/process-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
@@ -195,8 +195,8 @@
   },
   "skills/process-roadmap-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
   "skills/process-roadmap-phase/references/verify.md": {
-    "dvtp": "b808723ca62d6053a015cc24b6562f800bb1f5502f7619f1a4fce4815e204147",
-    "dvtm": "65d1f60aa74321e43ca7f54dc699b4393f667503177570b731f63aaeacdb50ca"
+    "dvtp": "23c58fd67a01cc3ca6291ce49791d3fdc9653f34c87a489ed0a862267550d196",
+    "dvtm": "4fd63f7c1cdd77b1a84dd7d3a5742f57d483f16836984d69ce033bd163515e74"
   },
   "skills/process-roadmap-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
   "skills/process-roadmap-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",

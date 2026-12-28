@@ -1,0 +1,153 @@
+{
+  "base": "33ee4de01c8c9e9965ed61c5ba137a8659026517",
+  "base_commit": "33ee4de01c8c9e9965ed61c5ba137a8659026517",
+  "claims": [],
+  "created": "2026-12-28T15:34:46.272495+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "024ce856e1dce2bd4bd1f6fdbda9f03aa7ff96b4f0196c8913470999e41cbb43"
+    },
+    {
+      "path": ".devtools/automatic-usage/model.orm.yaml",
+      "sha256": "3f7c34434a943ceb220abc62c531671cc6bb89cc7c1a659df265627bf8a62fc9"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "f0ba5fc95377f3d5a46e8ca02de4840065edc60de36aee7ae3a2f2ae8a6cc4f3"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "582b81e4d0ebd5b2ef5ee8de97e65d736a10ee049c811fe560fcd8b25e549c7d"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "c9b8344fbe43d697ad7343c917e0c201a373e39b3259d72d1c03f17316ef1340"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "3c6d68e529f99f98fc146fcc21343efe27924dcec29927678736291fa141062b"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-3-REACH-START.json",
+      "sha256": "c100e9dcc25435a23162afdda3c7061bfc97a153e0fc3dcddb1c8db581864b5a"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-3-progress.json",
+      "sha256": "c35710df36760eb2e2c7ee6ae2c68c228f90ff05e4120f27dd3c7cb5220fcd9e"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "674321dc05c5db36c4fe5c42ad6c138ae7eba5c67dd6b40321316589b6c2f9b8"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "d008efd58f2688653003633f04f3d14556bd25bf2e25224fb8e732eb3185afbb"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "4b3116b34461c4638fd7516fd3990aa7e5e1b7917b5298d61b8002b63a5c78e4"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "89a89204304597a8f71f2b5b6b5a84e87f004b30c7554dd8d45c2e47a969e818"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "fe205cec17668c31e09df6d07a4bac5c9f92aab06449d0f3a893a82e276a238f"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "61de0d9883def2e05d3b9cbf6a765ed0dbe56fe372e12c2811646e244f7eea9d"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "ebb1d864250979a02b7c15ce822fbe97b475a19c5f72cfb48f920f03141b2323"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "2919f0859f018ae2783431ce13a64c3fce834564f0cb7a4861e4b8dd4396387d"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/SKILL.md",
+      "sha256": "768c347aada69cc3199efdc96f2d0938a9c44266013be63b92c6f320a34cc29e"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/verify.md",
+      "sha256": "71a6f546537db05fc29036953e397f4c3c7fa6c0f64bf340545b9a24e77751c7"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/verify.md",
+      "sha256": "71a6f546537db05fc29036953e397f4c3c7fa6c0f64bf340545b9a24e77751c7"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "3e6ef81d232fb5660ac6e1554b86b9c74cb1cbbe61434144835d616009771121"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "6ba9bba879a6baa2598487170e417fd84fcae2e5a509a06f5370e1f230964e8b"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "2919f0859f018ae2783431ce13a64c3fce834564f0cb7a4861e4b8dd4396387d"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/SKILL.md",
+      "sha256": "c1fafa95b6af9b95e2f0174667397c69e6b70bdccd85d1ab6d80062364eed83f"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/verify.md",
+      "sha256": "f5750c57c11b5cd5fb2a740391a058d4428fb7abcd4e710e35b3fc44566134a5"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/verify.md",
+      "sha256": "f5750c57c11b5cd5fb2a740391a058d4428fb7abcd4e710e35b3fc44566134a5"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "efbf807ad4aa656dba08416662bfacffa4c5a7de0bc84236244872b1af4ce411"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "2919f0859f018ae2783431ce13a64c3fce834564f0cb7a4861e4b8dd4396387d"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "29c3717f32afb687b5dae28309b6fcdf7f3490b06caecd59b25fe617bd585dd2"
+    },
+    {
+      "path": "skills/phase/process-phase/references/verify.md",
+      "sha256": "1cf7598d8aeb97468f9ab14d7f6f82b7e80d7e52f69b9a5ef43d99a09e5805f2"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "9624aa117bd7c3a58ae9f652edff70e9d60dbd4acb41fd795b8fa06c6f95db82"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "c87a2d1cff3c37c42b82f589d00b6a36ecddb1b3bfaba3268d457f63a71104bb"
+    },
+    {
+      "path": "tests/test_review_tool.py",
+      "sha256": "c0cc47c0321ad9fd5f9cbcb9f83453fc7d2f7e15ce90e99240c1266640e02a18"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "06bcbe660a2b7b26a8e35af6a4937fa0cdfb9ef3eb65809b83c3ee1b870ffb43"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-3-spec.md",
+      "sha256": "1e4f4ade34da2b210724fd7a93bfd6844a6457885f47b50bffc3a0df5eb7af9e"
+    }
+  ],
+  "head": "7e6703fe159ef4057213d754dadf554a449b67f0",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Static review only. No executing project code, interpreter calls, tests, probes, network or writes, even if generic instructions suggest them. Use Read, Grep and Glob. Leave all reproductions to the driver on beast-3. Keep the response concise. Give each actual finding a unique F1. or F2. on its own line with impact and reproduction, and end with one explicit verdict. Review phase 3 against its approved spec and plan sections 4 and 9. Check restoration, stale and superseding assignments, retained driver evidence and explicit optional review binding. Confirm the installed phase 2 F2 regression. Workflow ordering is the manual guide responsibility, the paired hook validates journal evidence. No live delivery claim. Report concrete defects with reproduction, distinguish residual coverage limits. Driver verifies hashes on beast-3.",
+  "subject": "phase",
+  "version": 1
+}

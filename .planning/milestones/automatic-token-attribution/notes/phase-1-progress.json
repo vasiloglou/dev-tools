@@ -1,0 +1,10 @@
+{
+  "action": "amend",
+  "approval_sha256": "24c7eb06ffe39af18cd91399bff027ee7524ac5810f83055fbd3529527c21b9b",
+  "head": "301a0487bc0d8d5400c3dec2e227a15c190e8443",
+  "milestone": "automatic-token-attribution",
+  "phase": "phase-1",
+  "planning_dir": ".planning",
+  "previous": "72af30657bb998819939c3727c284e8f2c16467ea934a08083626f0c5850e712",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}

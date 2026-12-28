@@ -143,80 +143,82 @@ Recover bounded project token observations from authorized local traces.
 | `digest(value)` | function | 41 | (no docstring) |
 | `git(repo, *args)` | function | 47 | (no docstring) |
 | `worktree_roots(repo)` | function | 51 | (no docstring) |
-| `project_identity(worktree)` | function | 59 | (no docstring) |
-| `historical_map(repo, path)` | function | 64 | (no docstring) |
-| `git_owner(folder)` | function | 85 | (no docstring) |
-| `scope(cwd, roots, mappings, checksum)` | function | 92 | (no docstring) |
-| `unresolved_local_scope(cwd, roots)` | function | 106 | (no docstring) |
-| `source_paths(harness, root, roots, mappings)` | function | 113 | (no docstring) |
-| `decode(raw)` | function | 130 | (no docstring) |
-| `wanted_time(value, start, end)` | function | 137 | (no docstring) |
-| `counter(usage, key)` | function | 150 | (no docstring) |
-| `codex_observation(payload, metadata, issues, *, partial)` | function | 157 | (no docstring) |
-| `claude_observation(row, issues)` | function | 186 | (no docstring) |
-| `normalized(harness, observation, at, basis)` | function | 207 | (no docstring) |
-| `read_file(harness, path, roots, mappings, start, end, issues, *, window_fingerprint, native_session…` | function | 225 | (no docstring) |
-| `review_patterns()` | function | 362 | (no docstring) |
-| `review_inventory(repo)` | function | 370 | (no docstring) |
-| `equivalent(first, second)` | function | 398 | (no docstring) |
-| `select_evidence(files, issues)` | function | 403 | (no docstring) |
-| `summarize(events)` | function | 418 | (no docstring) |
-| `read_capture_state(path)` | function | 425 | (no docstring) |
-| `private_directory(path)` | function | 441 | (no docstring) |
-| `private_regular(info)` | function | 448 | (no docstring) |
-| `private_object(path)` | function | 454 | (no docstring) |
-| `delegated_time(value)` | function | 462 | (no docstring) |
-| `read_delegated(path, *, create)` | function | 469 | (no docstring) |
-| `read_launches(path, *, create)` | function | 493 | (no docstring) |
-| `launch_response_proof(row)` | function | 507 | (no docstring) |
-| `validate_launch_rows(attempt, scope)` | function | 511 | (no docstring) |
-| `validate_launches(state)` | function | 561 | (no docstring) |
-| `resolve_capture_bindings(captured, issues)` | function | 614 | (no docstring) |
-| `merge_capture(journal, repo, roots, observations, start, end, issues, *, state)` | function | 629 | (no docstring) |
-| `summary_tokens(harness, amounts)` | function | 681 | (no docstring) |
-| `validate_delegated(state)` | function | 697 | (no docstring) |
-| `delegated_model(row)` | function | 755 | (no docstring) |
-| `reconcile_native(rows, issues)` | function | 775 | (no docstring) |
-| `native_amount(row, bucket)` | function | 801 | (no docstring) |
-| `has_trace_gaps(problems)` | function | 812 | (no docstring) |
-| `merge_delegated(state, observations, *, project, start, end, driver_state, driver_source, issues)` | function | 816 | (no docstring) |
-| `native_families(state, project, driver_state, driver_source)` | function | 826 | (no docstring) |
-| `native_coverage(state, scopes, families, selected, rejected, start, end, *, unique_drivers)` | function | 864 | (no docstring) |
-| `reconcile_summaries(proposals)` | function | 949 | (no docstring) |
-| `combine_coverage(rows, *, by_source)` | function | 969 | (no docstring) |
-| `coverage_status(row)` | function | 991 | (no docstring) |
-| `launch_origin(row)` | function | 997 | (no docstring) |
-| `launch_inputs(scopes, native, driver, native_source, driver_source)` | function | 1001 | Select independently bound records before including any of their observations. |
-| `reconcile_launch_rows(rows, issues)` | function | 1043 | (no docstring) |
-| `launch_proposals(attempt, retained, rejected, history, in_window, gaps)` | function | 1099 | Resolve each structured total against the call IDs its adapter actually covered. |
-| `cumulative_proposals(proposals)` | function | 1152 | Reduce overlapping totals to a single maximal proven membership per bucket. |
-| `attempt_tokens(rows, adjustments)` | function | 1206 | (no docstring) |
-| `merge_launches(state, observations, *, project, start, end, native_state, driver_state, driver_sour…` | function | 1218 | (no docstring) |
-| `build_snapshot(args, *, window_fingerprints)` | function | 1364 | (no docstring) |
-| `delegated_totals(events, summaries, *, level, milestone, phase, launch)` | function | 1441 | (no docstring) |
-| `mark_summary_detail(group, rows, summaries, *, launch)` | function | 1480 | (no docstring) |
-| `report(snapshot)` | function | 1489 | (no docstring) |
-| `write_private(path, snapshot)` | function | 1530 | (no docstring) |
-| `shape(value, required, optional)` | function | 1592 | (no docstring) |
-| `count_map(value, allowed)` | function | 1598 | (no docstring) |
-| `validate_observations(rows, start, end, *, native, launch)` | function | 1604 | (no docstring) |
-| `validate_native_snapshot(snapshot)` | function | 1662 | (no docstring) |
-| `validate_launch_snapshot(snapshot)` | function | 1695 | (no docstring) |
-| `read_snapshot(path, expected)` | function | 1766 | (no docstring) |
-| `validate_snapshot(snapshot, raw)` | function | 1778 | (no docstring) |
-| `direct_model(provider, model)` | function | 1826 | (no docstring) |
-| `ttl_minutes(ttl)` | function | 1834 | (no docstring) |
-| `read_prices(path)` | function | 1838 | (no docstring) |
-| `price_event(row, rates)` | function | 1873 | (no docstring) |
-| `usd(amount)` | function | 1899 | (no docstring) |
-| `price_summary(events, rates)` | function | 1903 | (no docstring) |
-| `scope_totals(events, rates)` | function | 1925 | (no docstring) |
-| `rollup(events, rates, *, native)` | function | 1959 | (no docstring) |
-| `replay(args)` | function | 2013 | (no docstring) |
-| `backfill_settings(repo, path)` | function | 2034 | Read the owner's bounded settings outside every project worktree. |
-| `backfill_coverage(settings, verified_report)` | function | 2069 | (no docstring) |
-| `verified_backfill(settings)` | function | 2120 | Retain immutable backfill versions and replay using the saved digest. |
-| `main(argv) -> int` | function | 2137 | (no docstring) |
+| `common_directory(worktree)` | function | 59 | (no docstring) |
+| `project_identity(worktree)` | function | 64 | (no docstring) |
+| `capture_identity(worktree, *, create)` | function | 68 | Keep path-based v1 identity and distinguish generations of the same checkout. |
+| `historical_map(repo, path)` | function | 95 | (no docstring) |
+| `git_owner(folder)` | function | 116 | (no docstring) |
+| `scope(cwd, roots, mappings, checksum)` | function | 123 | (no docstring) |
+| `unresolved_local_scope(cwd, roots)` | function | 137 | (no docstring) |
+| `source_paths(harness, root, roots, mappings)` | function | 144 | (no docstring) |
+| `decode(raw)` | function | 161 | (no docstring) |
+| `wanted_time(value, start, end)` | function | 168 | (no docstring) |
+| `counter(usage, key)` | function | 181 | (no docstring) |
+| `codex_observation(payload, metadata, issues, *, partial)` | function | 188 | (no docstring) |
+| `claude_observation(row, issues)` | function | 217 | (no docstring) |
+| `normalized(harness, observation, at, basis)` | function | 238 | (no docstring) |
+| `read_file(harness, path, roots, mappings, start, end, issues, *, window_fingerprint, native_session…` | function | 256 | (no docstring) |
+| `review_patterns()` | function | 393 | (no docstring) |
+| `review_inventory(repo)` | function | 401 | (no docstring) |
+| `equivalent(first, second)` | function | 429 | (no docstring) |
+| `select_evidence(files, issues)` | function | 434 | (no docstring) |
+| `summarize(events)` | function | 449 | (no docstring) |
+| `read_capture_state(path)` | function | 456 | (no docstring) |
+| `private_directory(path)` | function | 472 | (no docstring) |
+| `private_regular(info)` | function | 479 | (no docstring) |
+| `private_object(path)` | function | 485 | (no docstring) |
+| `delegated_time(value)` | function | 493 | (no docstring) |
+| `read_delegated(path, *, create)` | function | 500 | (no docstring) |
+| `read_launches(path, *, create)` | function | 524 | (no docstring) |
+| `launch_response_proof(row)` | function | 538 | (no docstring) |
+| `validate_launch_rows(attempt, scope)` | function | 542 | (no docstring) |
+| `validate_launches(state)` | function | 592 | (no docstring) |
+| `resolve_capture_bindings(captured, issues)` | function | 645 | (no docstring) |
+| `merge_capture(journal, repo, roots, observations, start, end, issues, *, state)` | function | 660 | (no docstring) |
+| `summary_tokens(harness, amounts)` | function | 716 | (no docstring) |
+| `validate_delegated(state)` | function | 732 | (no docstring) |
+| `delegated_model(row)` | function | 790 | (no docstring) |
+| `reconcile_native(rows, issues)` | function | 810 | (no docstring) |
+| `native_amount(row, bucket)` | function | 836 | (no docstring) |
+| `has_trace_gaps(problems)` | function | 847 | (no docstring) |
+| `merge_delegated(state, observations, *, project, start, end, driver_state, driver_source, issues)` | function | 851 | (no docstring) |
+| `native_families(state, project, driver_state, driver_source)` | function | 861 | (no docstring) |
+| `native_coverage(state, scopes, families, selected, rejected, start, end, *, unique_drivers)` | function | 899 | (no docstring) |
+| `reconcile_summaries(proposals)` | function | 984 | (no docstring) |
+| `combine_coverage(rows, *, by_source)` | function | 1004 | (no docstring) |
+| `coverage_status(row)` | function | 1026 | (no docstring) |
+| `launch_origin(row)` | function | 1032 | (no docstring) |
+| `launch_inputs(scopes, native, driver, native_source, driver_source)` | function | 1036 | Select independently bound records before including any of their observations. |
+| `reconcile_launch_rows(rows, issues)` | function | 1078 | (no docstring) |
+| `launch_proposals(attempt, retained, rejected, history, in_window, gaps)` | function | 1134 | Resolve each structured total against the call IDs its adapter actually covered. |
+| `cumulative_proposals(proposals)` | function | 1187 | Reduce overlapping totals to a single maximal proven membership per bucket. |
+| `attempt_tokens(rows, adjustments)` | function | 1241 | (no docstring) |
+| `merge_launches(state, observations, *, project, start, end, native_state, driver_state, driver_sour…` | function | 1253 | (no docstring) |
+| `build_snapshot(args, *, window_fingerprints)` | function | 1399 | (no docstring) |
+| `delegated_totals(events, summaries, *, level, milestone, phase, launch)` | function | 1476 | (no docstring) |
+| `mark_summary_detail(group, rows, summaries, *, launch)` | function | 1515 | (no docstring) |
+| `report(snapshot)` | function | 1524 | (no docstring) |
+| `write_private(path, snapshot)` | function | 1565 | (no docstring) |
+| `shape(value, required, optional)` | function | 1627 | (no docstring) |
+| `count_map(value, allowed)` | function | 1633 | (no docstring) |
+| `validate_observations(rows, start, end, *, native, launch)` | function | 1639 | (no docstring) |
+| `validate_native_snapshot(snapshot)` | function | 1697 | (no docstring) |
+| `validate_launch_snapshot(snapshot)` | function | 1730 | (no docstring) |
+| `read_snapshot(path, expected)` | function | 1801 | (no docstring) |
+| `validate_snapshot(snapshot, raw)` | function | 1813 | (no docstring) |
+| `direct_model(provider, model)` | function | 1861 | (no docstring) |
+| `ttl_minutes(ttl)` | function | 1869 | (no docstring) |
+| `read_prices(path)` | function | 1873 | (no docstring) |
+| `price_event(row, rates)` | function | 1908 | (no docstring) |
+| `usd(amount)` | function | 1934 | (no docstring) |
+| `price_summary(events, rates)` | function | 1938 | (no docstring) |
+| `scope_totals(events, rates)` | function | 1960 | (no docstring) |
+| `rollup(events, rates, *, native)` | function | 1994 | (no docstring) |
+| `replay(args)` | function | 2048 | (no docstring) |
+| `backfill_settings(repo, path)` | function | 2069 | Read the owner's bounded settings outside every project worktree. |
+| `backfill_coverage(settings, verified_report)` | function | 2104 | (no docstring) |
+| `verified_backfill(settings)` | function | 2155 | Retain immutable backfill versions and replay using the saved digest. |
+| `main(argv) -> int` | function | 2172 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture
@@ -224,71 +226,97 @@ Bind and retain opt-in local usage for interactive turns and reviews.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `JournalSetupError` | class(ValueError) | 37 | A reviewer has not started because its optional journal could not be opened. |
-| `now()` | function | 41 | (no docstring) |
-| `private_path(path, worktree)` | function | 45 | (no docstring) |
-| `private_lock(path, *, delegated)` | function | 55 | Hold the exclusive lock beside a private file. |
-| `transaction(location, worktree, *, delegated, launches)` | function | 76 | (no docstring) |
-| `atomic_json(path, state, *, delegated, recoverable)` | function | 90 | (no docstring) |
-| `arm(location, repo, milestone, phase, role)` | function | 124 | (no docstring) |
-| `driver_coverage(run)` | function | 142 | (no docstring) |
-| `peers(state, run)` | function | 187 | Other sessions can take over only within the same implementation activation. |
-| `admit(state, run, scope, revision)` | function | 194 | Replace the implementation admission, even on a change of driver session. |
-| `trace_path(raw_path, root)` | function | 204 | The event's transcript path when it is canonical and under the authorized trace root. |
-| `claude_current_prompt(recorded)` | function | 214 | Read the current prompt ID from the transcript the submit hook recorded for this run. |
-| `current_driver_turn(harness, run, current_turn)` | function | 239 | (no docstring) |
-| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final, cur…` | function | 248 | (no docstring) |
-| `identifier(harness, value)` | function | 318 | (no docstring) |
-| `start_run(state, key, harness, session, turn, at, role)` | function | 322 | (no docstring) |
-| `annotate(row, run, role)` | function | 338 | (no docstring) |
-| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child, *, delegated)` | function | 343 | (no docstring) |
-| `probe_path(location, worktree)` | function | 381 | (no docstring) |
-| `read_probe(path)` | function | 386 | Read the probe state. Every unusable file is the same refusal. |
-| `probe_state(path)` | function | 406 | Read the state to update, or start empty in place of a missing or unusable file. |
-| `issue_probe(location, repo)` | function | 414 | Replace any earlier probe and return the one-use prompt that observes the next submit. |
-| `probe_result(location, repo)` | function | 428 | Describe what was observed. Name no path, identity or other checkout. |
-| `observe_probe(location, harness, event, key, turn, trace_root)` | function | 447 | Keep every probe prompt and its own stop out of the journal. Return whether the event was one. |
-| `hook(location, harness, event, trace_root)` | function | 480 | (no docstring) |
-| `delegated_label(value)` | function | 550 | (no docstring) |
-| `delegated_scope(location, repo, scope_file, trace_root)` | function | 556 | (no docstring) |
-| `member_list(values, harness)` | function | 602 | (no docstring) |
-| `close_inventory(binding, event, attempts)` | function | 611 | (no docstring) |
-| `capture_descendant(binding, attempts, event, worktree, trace_root, driver)` | function | 632 | (no docstring) |
-| `delegate(location, repo, scope, event, *, trace_root)` | function | 713 | (no docstring) |
-| `launch_path(path, worktree)` | function | 776 | (no docstring) |
-| `launch_parent(consent, driver, native)` | function | 790 | (no docstring) |
-| `review_scope_bytes(path)` | function | 831 | Read the exact private bytes bound by the review parent and the registration. |
-| `launch_consent(path, expected_sha256)` | function | 840 | (no docstring) |
-| `launch_state(repo, scope, *, register, expected_sha256)` | function | 850 | (no docstring) |
-| `launch_id(binding, key)` | function | 884 | (no docstring) |
-| `register_launch(repo, scope, source, *, attempt, at, expected_sha256)` | function | 888 | Claim one dispatch. The returned private handle binds stream evidence and settlement. |
-| `claimed_attempt(state, binding, attempt)` | function | 902 | (no docstring) |
-| `launch_close(repo, scope, inventory)` | function | 915 | (no docstring) |
-| `original_times(rows, previous)` | function | 931 | (no docstring) |
-| `launch_progress(repo, scope, attempt, observations, issues)` | function | 941 | (no docstring) |
-| `settle_receipt(repo, scope, attempt, terminal)` | function | 949 | Commit an adapter result, or recover only the durable receipt for this claim. |
-| `finish_launch(repo, scope, attempt, *, at, outcome, observations, issues)` | function | 989 | Write terminal proof before journal settlement. Recovery never calls the adapter. |
-| `LaunchStream` | class | 995 | One delivery. Only completed increments or explicitly covered totals carry counters. |
-| `LaunchStream.bind_session(self, session)` | method | 1010 | (no docstring) |
-| `LaunchStream.local_key(self, kind, key)` | method | 1020 | (no docstring) |
-| `LaunchStream.retain(self, identity, model, basis, amounts, *, inclusive, covers, confirmed_response)` | method | 1023 | (no docstring) |
-| `LaunchStream.codex_usage(self, item, identity, covers)` | method | 1051 | (no docstring) |
-| `LaunchStream.codex(self, item)` | method | 1067 | (no docstring) |
-| `LaunchStream.agy(self, item)` | method | 1137 | (no docstring) |
-| `LaunchStream.claude(self, item)` | method | 1163 | (no docstring) |
-| `read_launch_events(stream, *, source, attempt, declared_model, progress)` | function | 1182 | Read newline-terminated byte records. A progress callback receives normalized evidence only. |
-| `launch_lines(chunks)` | function | 1211 | (no docstring) |
-| `tee_launch_lines(stream, output)` | function | 1224 | (no docstring) |
-| `codex_exec_model(argv, repo)` | function | 1234 | Check the actual exec options, excluding option values and the literal prompt. |
-| `launch_codex(argv, repo, scope, *, attempt, stdout, stderr)` | function | 1268 | (no docstring) |
-| `review_argv(argv, harness)` | function | 1313 | (no docstring) |
-| `stream_events(stream)` | function | 1320 | (no docstring) |
-| `review_result(events, run, declared_model, sink)` | function | 1329 | (no docstring) |
-| `claim_review(cwd, harness, launch)` | function | 1383 | (no docstring) |
-| `finish_review(cwd, launch, claim, code, failure, rows, gaps)` | function | 1391 | (no docstring) |
-| `scoped_review(argv, cwd, harness, declared_model, sink, log, timeout, launch)` | function | 1403 | (no docstring) |
-| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout, *, launch)` | function | 1474 | Run the opted-in reviewer without passing its free-form stream into the journal. |
-| `main(argv)` | function | 1515 | (no docstring) |
+| `JournalSetupError` | class(ValueError) | 39 | A reviewer has not started because its optional journal could not be opened. |
+| `now()` | function | 43 | (no docstring) |
+| `private_path(path, worktree)` | function | 47 | (no docstring) |
+| `private_lock(path, *, delegated)` | function | 57 | Hold the exclusive lock beside a private file. |
+| `transaction(location, worktree, *, delegated, launches)` | function | 78 | (no docstring) |
+| `atomic_json(path, state, *, delegated, recoverable)` | function | 92 | (no docstring) |
+| `scope_verdicts(**facts)` | function | 236 | (no docstring) |
+| `unique_scope(candidates, *, spec)` | function | 240 | (no docstring) |
+| `request_start(prompt, offset)` | function | 283 | (no docstring) |
+| `workflow_request(prompt) -> str \| None` | function | 289 | (no docstring) |
+| `scope_bytes(path, limit, *, optional)` | function | 348 | (no docstring) |
+| `scope_object(raw)` | function | 366 | (no docstring) |
+| `scope_relative(value)` | function | 379 | (no docstring) |
+| `scope_settings(worktree)` | function | 386 | Identify the project settings and companions delivered by sync. |
+| `scope_planning_dir(worktree)` | function | 418 | (no docstring) |
+| `scope_record(home, label)` | function | 449 | (no docstring) |
+| `progress_evidence(raw, unit, approval)` | function | 456 | (no docstring) |
+| `exact_scope_path(parent, name)` | function | 468 | Reject case aliases, including a misnamed spec on case-sensitive filesystems. |
+| `scope_project(worktree)` | function | 484 | (no docstring) |
+| `scope_tree(directory, revision)` | function | 493 | Read immediate tree entries without loading unbounded or redirected blobs. |
+| `checkout_bytes(path, raw, entries)` | function | 504 | Allow only Git's LF to CRLF checkout conversion, never a different blob. |
+| `blob_state(entries, name, raw)` | function | 517 | (no docstring) |
+| `branch_scopes(home, branch, plan, planning_dir, *, request, project_root, revision, close_record)` | function | 529 | Yield open, current approvals. Unknown branch relevance invalidates the scan. |
+| `disputed_scopes(worktree, root, revision, branch, project)` | function | 596 | A locally changed committed approval can limit credit, never supply it. |
+| `automatic_scope(worktree, prompt)` | function | 638 | Freeze the named request or, for prose, the unique supported branch context. |
+| `binding_kind(binding)` | function | 715 | (no docstring) |
+| `binding_verdicts(binding, *, opted_in)` | function | 739 | (no docstring) |
+| `matches_capture_project(record, project, family, *, allow_legacy)` | function | 748 | A missing family can predate first opt-in. Never substitute a different stored family. |
+| `capture_binding(state, key, worktree)` | function | 758 | (no docstring) |
+| `saved_reporting(marker, project, family)` | function | 776 | (no docstring) |
+| `arm(location, repo, milestone, phase, role)` | function | 781 | (no docstring) |
+| `driver_coverage(run)` | function | 818 | (no docstring) |
+| `peers(state, run)` | function | 863 | Other sessions can take over only within the same implementation activation. |
+| `admit(state, run, scope, revision)` | function | 870 | Replace the implementation admission, even on a change of driver session. |
+| `trace_path(raw_path, root)` | function | 880 | The event's transcript path when it is canonical and under the authorized trace root. |
+| `claude_current_prompt(recorded)` | function | 890 | Read the current prompt ID from the transcript the submit hook recorded for this run. |
+| `current_driver_turn(harness, run, current_turn)` | function | 915 | (no docstring) |
+| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final, cur…` | function | 924 | (no docstring) |
+| `abandon_open(location, repo, milestone, phase, harness, session, run_id)` | function | 1012 | Record an operator-confirmed lost stop as interrupted. Never release or certify a run. |
+| `restore(location, repo, milestone, phase, harness, session, completed)` | function | 1043 | (no docstring) |
+| `identifier(harness, value)` | function | 1113 | (no docstring) |
+| `start_run(state, key, harness, session, turn, at, role, *, config)` | function | 1117 | (no docstring) |
+| `annotate(row, run, role)` | function | 1137 | (no docstring) |
+| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child, *, delegated)` | function | 1144 | (no docstring) |
+| `probe_path(location, worktree)` | function | 1182 | (no docstring) |
+| `read_probe(path)` | function | 1187 | Read the probe state. Every unusable file is the same refusal. |
+| `probe_state(path)` | function | 1207 | Read the state to update, or start empty in place of a missing or unusable file. |
+| `issue_probe(location, repo)` | function | 1215 | Replace any earlier probe and return the one-use prompt that observes the next submit. |
+| `probe_result(location, repo)` | function | 1229 | Describe what was observed. Name no path, identity or other checkout. |
+| `observe_probe(location, harness, event, key, turn, trace_root, worktree)` | function | 1248 | Keep every probe prompt and its own stop out of the journal. Return whether the event was one. |
+| `hook(location, harness, event, trace_root)` | function | 1281 | (no docstring) |
+| `delegated_label(value)` | function | 1365 | (no docstring) |
+| `delegated_scope(location, repo, scope_file, trace_root)` | function | 1371 | (no docstring) |
+| `member_list(values, harness)` | function | 1417 | (no docstring) |
+| `close_inventory(binding, event, attempts)` | function | 1426 | (no docstring) |
+| `capture_descendant(binding, attempts, event, worktree, trace_root, driver)` | function | 1447 | (no docstring) |
+| `delegate(location, repo, scope, event, *, trace_root)` | function | 1528 | (no docstring) |
+| `launch_path(path, worktree)` | function | 1591 | (no docstring) |
+| `launch_parent(consent, driver, native)` | function | 1605 | (no docstring) |
+| `review_scope_bytes(path)` | function | 1646 | Read the exact private bytes bound by the review parent and the registration. |
+| `launch_consent(path, expected_sha256)` | function | 1655 | (no docstring) |
+| `launch_state(repo, scope, *, register, expected_sha256)` | function | 1665 | (no docstring) |
+| `launch_id(binding, key)` | function | 1699 | (no docstring) |
+| `register_launch(repo, scope, source, *, attempt, at, expected_sha256)` | function | 1703 | Claim one dispatch. The returned private handle binds stream evidence and settlement. |
+| `claimed_attempt(state, binding, attempt)` | function | 1717 | (no docstring) |
+| `launch_close(repo, scope, inventory)` | function | 1730 | (no docstring) |
+| `original_times(rows, previous)` | function | 1746 | (no docstring) |
+| `launch_progress(repo, scope, attempt, observations, issues)` | function | 1756 | (no docstring) |
+| `settle_receipt(repo, scope, attempt, terminal)` | function | 1764 | Commit an adapter result, or recover only the durable receipt for this claim. |
+| `finish_launch(repo, scope, attempt, *, at, outcome, observations, issues)` | function | 1804 | Write terminal proof before journal settlement. Recovery never calls the adapter. |
+| `LaunchStream` | class | 1810 | One delivery. Only completed increments or explicitly covered totals carry counters. |
+| `LaunchStream.bind_session(self, session)` | method | 1825 | (no docstring) |
+| `LaunchStream.local_key(self, kind, key)` | method | 1835 | (no docstring) |
+| `LaunchStream.retain(self, identity, model, basis, amounts, *, inclusive, covers, confirmed_response)` | method | 1838 | (no docstring) |
+| `LaunchStream.codex_usage(self, item, identity, covers)` | method | 1866 | (no docstring) |
+| `LaunchStream.codex(self, item)` | method | 1882 | (no docstring) |
+| `LaunchStream.agy(self, item)` | method | 1952 | (no docstring) |
+| `LaunchStream.claude(self, item)` | method | 1978 | (no docstring) |
+| `read_launch_events(stream, *, source, attempt, declared_model, progress)` | function | 1997 | Read newline-terminated byte records. A progress callback receives normalized evidence only. |
+| `launch_lines(chunks)` | function | 2026 | (no docstring) |
+| `tee_launch_lines(stream, output)` | function | 2039 | (no docstring) |
+| `codex_exec_model(argv, repo)` | function | 2049 | Check the actual exec options, excluding option values and the literal prompt. |
+| `launch_codex(argv, repo, scope, *, attempt, stdout, stderr)` | function | 2083 | (no docstring) |
+| `review_argv(argv, harness)` | function | 2128 | (no docstring) |
+| `stream_events(stream)` | function | 2135 | (no docstring) |
+| `review_result(events, run, declared_model, sink)` | function | 2144 | (no docstring) |
+| `claim_review(cwd, harness, launch)` | function | 2198 | (no docstring) |
+| `finish_review(cwd, launch, claim, code, failure, rows, gaps)` | function | 2206 | (no docstring) |
+| `scoped_review(argv, cwd, harness, declared_model, sink, log, timeout, launch)` | function | 2218 | (no docstring) |
+| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout, *, launch)` | function | 2289 | Run the opted-in reviewer without passing its free-form stream into the journal. |
+| `main(argv)` | function | 2342 | (no docstring) |
 
 ## skills.coders.scripts.usage_controller — `skills/coders/scripts/usage_controller.py`
 Components: coders.controller
@@ -1739,11 +1767,11 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4147 | (no docstring) |
 | `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 4154 | Use the same ledger checks on a live file and its retained Git blob. |
 | `cmd_status(args, settings) -> int` | function | 4194 | (no docstring) |
-| `run_gh(args) -> str` | function | 4285 | (no docstring) |
-| `pr_view(number) -> dict` | function | 4295 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 4301 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 4347 | (no docstring) |
-| `main(argv, *, pending, launch) -> int` | function | 4377 | (no docstring) |
+| `run_gh(args) -> str` | function | 4290 | (no docstring) |
+| `pr_view(number) -> dict` | function | 4300 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 4306 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 4352 | (no docstring) |
+| `main(argv, *, pending, launch) -> int` | function | 4382 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.dispatch — `skills/milestone/process-roadmap/scripts/dispatch.py`
 Components: milestone.preview
@@ -2806,11 +2834,11 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4147 | (no docstring) |
 | `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 4154 | Use the same ledger checks on a live file and its retained Git blob. |
 | `cmd_status(args, settings) -> int` | function | 4194 | (no docstring) |
-| `run_gh(args) -> str` | function | 4285 | (no docstring) |
-| `pr_view(number) -> dict` | function | 4295 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 4301 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 4347 | (no docstring) |
-| `main(argv, *, pending, launch) -> int` | function | 4377 | (no docstring) |
+| `run_gh(args) -> str` | function | 4290 | (no docstring) |
+| `pr_view(number) -> dict` | function | 4300 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 4306 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 4352 | (no docstring) |
+| `main(argv, *, pending, launch) -> int` | function | 4382 | (no docstring) |
 
 ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
 Components: phase.test_selection
