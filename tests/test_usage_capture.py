@@ -2672,11 +2672,11 @@ def automatic_capture(request, monkeypatch):
     return case
 
 
-def automatic_replay(case, scripts, *sources):
+def automatic_replay(case, scripts, *sources, snapshot=None):
     run = case.state()["runs"][-1]
     start = datetime.fromisoformat(run["started"]).date()
     end = datetime.fromisoformat(run["ended"]).date() + timedelta(days=1)
-    snapshot = case.base / "replay/snapshot.json"
+    snapshot = snapshot or case.base / "replay/snapshot.json"
     cli = scripts / "usage_accounting.py"
     imported = json.loads(case.invoke(cli, ["import", "--repo", case.repo, "--journal", case.journal,
                                            "--start", start, "--end", end, "--snapshot", snapshot, *sources]))
@@ -2745,8 +2745,155 @@ def test_automatic_turn_routing(automatic_capture, plugin, harness):
         assert SECRET not in content and example["prompt"] not in content
 
 
+def historical_capture_pair(case, revision):
+    scripts = case.base / revision
+    scripts.mkdir()
+    for script in (CAPTURE, HISTORY):
+        blob = git(ROOT, "show", f"{revision}:{script.relative_to(ROOT).as_posix()}")
+        (scripts / script.name).write_bytes(blob)
+    return scripts
+
+
+def compatibility_report(case, scripts, harness, expected):
+    snapshot = case.base / "replay" / ("-".join(expected) + ".json")
+    report = automatic_replay(case, scripts, snapshot=snapshot)
+    digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
+    reopened = case.invoke(scripts / HISTORY.name, ["report", "--snapshot", snapshot,
+                                                    "--sha256", digest, "--rollups"])
+    assert json.loads(reopened) == report
+    rows = json.loads(snapshot.read_bytes())["observations"]
+    assert len(rows) == len(expected)
+    labels = {}
+    for turn, binding in expected.items():
+        response = turn + "-response"
+        identity = response if harness == "codex" else json.dumps([response, turn + "-message"])
+        labels[hashlib.sha256(f"{harness}:{identity}".encode()).hexdigest()] = binding
+    assert {row["id"]: (row["milestone"], row["phase"], row["role"]) for row in rows} == labels
+    count = len(expected)
+    project = report["rollups"]["project"]
+    assert project["observations"] == count
+    assert project["driver_observations"] == sum(role == "implementation" for _, _, role in expected.values())
+    for bucket, value in (("fresh_input", 30), ("cache_read", 10), ("cache_write", 0),
+                          ("output", 5), ("reasoning_output", 2)):
+        unknown = harness == "claude" and bucket in ("output", "reasoning_output")
+        assert project["tokens"][bucket] == {"known": 0 if unknown else count * value,
+                                             "unknown_rows": count if unknown else 0}
+
+
+def compatibility_review(base, plugin):
+    from test_review_tool import install_launch_clients, launch_review, prepare_launch_round
+
+    cli = DelegationCLI(base, plugin)
+    install_launch_clients(cli)
+    cli.call(CAPTURE, "arm", "--auto", "--journal", cli.driver)
+    before = cli.driver.read_bytes()
+    workflow = "process-milestone-phase"
+    run, _ = launch_review(cli, workflow, "codex", "optional", "--usage-journal", cli.driver)
+    assert run["usage_capture"] == "setup_unavailable"
+    watcher = prepare_launch_round(cli, workflow, "required")
+    cli.call(watcher, "run", "required", "--reviewer", "codex", "--wait", "--usage-journal", cli.driver,
+             "--launch-scope", cli.launch_scope, "--attempt", "required", status=1)
+    folder = cli.repo / "required"
+    refused = json.loads((folder / "run.json").read_bytes())
+    assert (refused["state"], refused["usage_capture"]) == ("failed", "setup_unavailable")
+    assert not (folder / "review.md").exists()
+    assert not cli.launch_journal.exists()
+    assert cli.driver.read_bytes() == before
+
+
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+@pytest.mark.parametrize("client,initial", [
+    *[pytest.param(client, initial, id=f"{client}-{initial}")
+      for client, initial in product(("old", "candidate"), ("manual", "null", "marker"))],
+    pytest.param("old", "raw-null", id="unmigrated-refusal"),
+])
+def test_automatic_hook_compatibility(automatic_capture, plugin, harness, client, initial, monkeypatch):
+    case = automatic_capture
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
+    candidate = shutil.copytree(ROOT / "plugins" / plugin / "skills/coders/scripts", case.base / plugin,
+                                ignore=shutil.ignore_patterns("__pycache__"))
+    old = historical_capture_pair(case, "245bee819100f2178d633a8613f32a57ddc48ecd")
+    selected = old if client == "old" else candidate
+    example = json.loads(AUTOMATIC_INPUT.read_bytes())
+    automatic_unit(case.repo, **example["named"])
+    manual = ("fixture", "phase-9", "implementation")
+    named = ("other", "phase-2", "unknown")
+    arm = ["arm", "--journal", case.journal]
+
+    def turn(scripts, identity):
+        automatic_turn(case, scripts, harness, example["prompt"], example["usage"], turn=identity)
+
+    case.invoke(old / CAPTURE.name, [*arm, "--milestone", manual[0], "--phase", manual[1], "--role", manual[2]])
+    turn(old, "prior")
+    prior, = case.state()["runs"]
+    expected = {"prior": manual}
+    compatibility_report(case, old, harness, expected)
+    key = hashlib.sha256(str(case.repo).encode()).hexdigest()
+    if initial in ("null", "raw-null"):
+        legacy = historical_capture_pair(case, "3702285b1cf5ff3ebc5819a6b93378f0f0b07bfc")
+        case.invoke(legacy / CAPTURE.name, [*arm, "--auto"])
+        binding = case.state()["worktrees"][key]
+        assert (binding["milestone"], binding["phase"], binding["role"]) == (None, None, "unknown")
+        if initial == "raw-null":
+            turn(old, "collision")
+            run = case.state()["runs"][-1]
+            start = datetime.fromisoformat(prior["started"]).date()
+            end = datetime.fromisoformat(run["ended"]).date() + timedelta(days=1)
+            snapshot = case.base / "replay" / "collision.json"
+            cli = [sys.executable, str(old / HISTORY.name)]
+            imported = subprocess.run(
+                [*cli, "import", "--repo", case.repo, "--journal", case.journal,
+                 "--start", str(start), "--end", str(end), "--snapshot", snapshot],
+                cwd=case.repo, text=True, capture_output=True)
+            assert imported.returncode == 0, imported.stderr
+            raw = snapshot.read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            assert digest == json.loads(imported.stdout)["snapshot_sha256"]
+            collision, = (row for row in json.loads(raw)["observations"] if row["run"] == run["id"])
+            assert (collision["scope"], collision["scope_basis"], collision["milestone"],
+                    collision["phase"], collision["role"]) == ("milestone", "explicit_binding", None, None, "unknown")
+            replay = subprocess.run(
+                [*cli, "report", "--snapshot", snapshot, "--sha256", digest, "--rollups"],
+                cwd=case.repo, text=True, capture_output=True)
+            assert replay.returncode == 1
+            assert replay.stderr.strip() == "usage accounting: invalid private snapshot or digest"
+            return
+
+    if initial == "marker" or (initial == "null" and client == "old"):
+        case.invoke(candidate / CAPTURE.name, [*arm, "--auto"])
+        state = case.state()
+        assert key in state["automatic"] and key not in state["worktrees"]
+        assert state["runs"] == [prior]
+        probe = ["probe", "--repo", case.repo, "--journal", case.journal]
+        challenge = case.invoke(candidate / CAPTURE.name, probe).strip()
+        automatic_turn(case, candidate, harness, challenge, example["usage"], turn="probe")
+        assert case.invoke(candidate / CAPTURE.name, [*probe, "--result"]) == PROBE_MATCH
+        assert case.state()["runs"] == [prior]
+
+    before = case.state()
+    turn(selected, "selected")
+    if initial == "manual" or client == "candidate":
+        expected["selected"] = manual if initial == "manual" else named
+    assert len(case.state()["runs"]) == len(expected)
+    assert case.state()["worktrees"] == before["worktrees"]
+    assert case.state().get("automatic") == before.get("automatic")
+    compatibility_report(case, selected, harness, expected)
+    retained = case.state()["runs"]
+    case.invoke(candidate / CAPTURE.name, [*arm, "--auto"])
+    turn(candidate, "resumed")
+    expected["resumed"] = named
+    assert case.state()["runs"][:-1] == retained
+    assert retained[0] == prior
+    compatibility_report(case, candidate, harness, expected)
+    if (client, initial, harness) == ("candidate", "marker", "codex"):
+        compatibility_review(case.base / "review", plugin)
+
+
 def automatic_install(case, plugin):
-    scripts = shutil.copytree(ROOT / "plugins" / plugin / "skills/coders/scripts", case.base / plugin)
+    scripts = shutil.copytree(ROOT / "plugins" / plugin / "skills/coders/scripts", case.base / plugin,
+                              ignore=shutil.ignore_patterns("__pycache__"))
     git(case.repo, "checkout", "-qb", "topic")
     case.invoke(scripts / "usage_capture.py", ["arm", "--auto", "--journal", case.journal])
     return scripts
@@ -3019,7 +3166,9 @@ def test_automatic_attribution_planning(automatic_capture, plugin, finding):
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
 @pytest.mark.parametrize("finding", [None, "F5", "r2-F3", "r3-F4"])
-def test_automatic_attribution_model(automatic_capture, plugin, finding):
+def test_automatic_attribution_model(automatic_capture, plugin, finding, monkeypatch):
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
     if finding and finding.startswith("r3-"):
         round_three_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
         return
@@ -3057,7 +3206,24 @@ def test_automatic_attribution_model(automatic_capture, plugin, finding):
         "attribute_milestone": ("milestones", "many", named, ()),
         "attribute_phase": ("phases", "many", named, ("other",)),
     }
-    assert rules.keys() == cases.keys()
+    assert rules.keys() == cases.keys() | {"automatic_binding"}
+    assert rules["automatic_binding"]["opt_in"] == "yes"
+    changed = {**rules, "automatic_binding": {**rules["automatic_binding"], "opt_in": "no"}}
+    script.write_text(source.replace(original, repr(changed)))
+    arm = ["arm", "--auto", "--journal", case.journal]
+    before = case.state()
+    refused = subprocess.run([sys.executable, script, *arm], cwd=case.repo, capture_output=True)
+    assert refused.returncode != 0 and b"unsupported automatic binding" in refused.stderr
+    automatic_hook(case, scripts, "UserPromptSubmit", "reversed", prompt=named)
+    assert case.state() == before
+    script.write_text(source)
+    case.invoke(script, arm)
+    automatic_expect(case, scripts, named, "other", "phase-2")
+    check = subprocess.run([sys.executable, script, "check", "--journal", case.journal,
+                            "--repo", case.repo, "--milestone", "other", "--phase", "phase-2",
+                            "--harness", "codex", "--session", "thread-a"], cwd=case.repo,
+                           env={**os.environ, "DVT_CURRENT_TURN": "scope-0"}, capture_output=True)
+    assert check.returncode != 0 and b"arm the implementation worktree" in check.stderr
     for operation, (signal, reversal, prompt, refused) in cases.items():
         assert reversal != rules[operation][signal]
         reversed_rules = {**rules, operation: {**rules[operation], signal: reversal}}

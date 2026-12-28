@@ -145064,6 +145064,176 @@
         "expect": 0,
         "stdout": ""
       }
+    },
+    "4ead118323e3091f0064306c5514eccf8b409f3bfe96f178f970cefcce6ab8f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py hook base line 889. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "146be66c02ab096ac5b2d257ae0bdd2b7f5ea37fd636772e0783cf4774750693": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py issue_probe base line 804. Keep the unarmed probe refusal. Use the same lookup as submit so an opted-in marker can be probed. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "cb16741a47dba3e387a4943879c9952e26fece4289f7880930278657e8b756f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py observe_probe base line 842. Retain the submit result for a missing binding. Observe manual and supported automatic probes with the same worktree key. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "cf0f31488b402fc260fbbcebfccb0a92398277c601db21949a927ad15d336030": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py start_run base line 707. An absent manual assignment still yields no unscoped review capture. The hook supplies the locked effective configuration for automatic turns. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "e569fd56a4c74f5ca38714e06da2551ecc95d84fd60387b2af068c2d58541773": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py arm base line 126. Still refuse invalid manual labels and roles. Allow validated automatic opt-in through automatic_binding only, stored separately from the old manual map. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "749aa696f26c4f6facef2557d8567b9bbc07470b5b34e5a572e579c21d3893ea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py hook base line 497. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "aef0ba7599feb959061ab921d98fab8184df2fac0e7b6712e664d7cf905f3f7e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py hook base line 500. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "c785ec8899af0b0fb938e06fa5e2e27504267515d1a872dfcc907cc92656cd9c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py issue_probe base line 420. Keep the unarmed probe refusal. Use the same lookup as submit so an opted-in marker can be probed. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "378513f207e1733691fa0b7bc9de29d804e9ae49a6535d307c856ef1ee04bccc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py observe_probe base line 458. Retain the submit result for a missing binding. Observe manual and supported automatic probes with the same worktree key. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
+    },
+    "4ecf4820a30b57f26060cde15a4c6e553be6ca38a0f191ff3a9556c27775ae2e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 usage_capture.py start_run base line 325. An absent manual assignment still yields no unscoped review capture. The hook supplies the locked effective configuration for automatic turns. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
     }
   },
   "version": 1

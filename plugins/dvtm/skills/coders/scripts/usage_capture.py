@@ -139,6 +139,7 @@ SCOPE_RULES = {
         "progress_action": "active_or_absent", "progress_digest_mismatches": "none", "phase_record": "absent",
         "close_record": "absent",
     },
+    "automatic_binding": {"opt_in": "yes", "binding_kind": "automatic", "journal_state": "supported"},
 }
 
 
@@ -501,6 +502,51 @@ def automatic_scope(worktree, prompt):
         return None, None
 
 
+def binding_kind(binding):
+    if not isinstance(binding, dict) or set(binding) - {"activation"} != {"project", "milestone", "phase", "role"}:
+        return None
+    project = binding["project"]
+    if not isinstance(project, str) or not history.SHA.fullmatch(project):
+        return None
+    activation = binding.get("activation")
+    if "activation" in binding and (not isinstance(activation, str) or not activation):
+        return None
+    milestone, phase = binding["milestone"], binding["phase"]
+    if activation and milestone is None and phase is None and binding["role"] == "unknown":
+        try:
+            history.delegated_time(activation)
+        except (ValueError, OverflowError):
+            return None
+        return "automatic"
+    if (binding["role"] in ROLES and isinstance(milestone, str) and SLUG.fullmatch(milestone)
+            and (phase is None or isinstance(phase, str) and PHASE.fullmatch(phase))):
+        return "manual"
+    return None
+
+
+def binding_verdicts(binding, *, opted_in):
+    kind = binding_kind(binding)
+    return scope_verdicts(
+        opt_in="yes" if opted_in else "no",
+        binding_kind=kind or "invalid",
+        journal_state="supported" if kind else "unsupported",
+    )
+
+
+def capture_binding(state, key):
+    fixed = state["worktrees"]
+    if key in fixed:
+        binding = fixed[key]
+        if binding_kind(binding) == "manual":
+            return binding
+    else:
+        entries = state.get("automatic")
+        binding = entries.get(key) if isinstance(entries, dict) else None
+    if "automatic_binding" in binding_verdicts(binding, opted_in=binding is not None):
+        return binding
+    return None
+
+
 def arm(location, repo, milestone, phase, role):
     automatic = milestone is None and phase is None and role == "unknown"
     if not automatic and (not SLUG.fullmatch(milestone or "") or
@@ -511,14 +557,26 @@ def arm(location, repo, milestone, phase, role):
         raise ValueError("arm requires a Git worktree")
     with transaction(location, worktree) as state:
         key = history.digest(str(worktree))
-        previous = state["worktrees"].get(key, {})
+        previous = capture_binding(state, key) or {}
         binding = {
             "milestone": milestone, "phase": phase, "role": role,
             "project": history.project_identity(worktree),
         }
         same_phase = all(previous.get(k) == binding[k] for k in ("project", "milestone", "phase"))
         activation = previous.get("activation") if same_phase else None
-        state["worktrees"][key] = {**binding, "activation": activation or now()}
+        binding["activation"] = activation or now()
+        migrate = key in state["worktrees"] and binding_kind(previous) == "automatic"
+        if automatic and "automatic_binding" not in binding_verdicts(binding, opted_in=automatic):
+            raise ValueError("unsupported automatic binding")
+        if automatic or migrate:
+            entries = state.setdefault("automatic", {})
+            if not isinstance(entries, dict):
+                raise ValueError("invalid automatic bindings")
+            entries[key] = binding if automatic else previous
+        if automatic:
+            state["worktrees"].pop(key, None)
+        else:
+            state["worktrees"][key] = binding
 
 
 def driver_coverage(run):
@@ -701,10 +759,11 @@ def identifier(harness, value):
     return history.digest(harness + ":" + value) if isinstance(value, str) and value else None
 
 
-def start_run(state, key, harness, session, turn, at, role=None):
-    config = state["worktrees"].get(key)
-    if not config:
-        return None
+def start_run(state, key, harness, session, turn, at, role=None, *, config=None):
+    if config is None:
+        config = state["worktrees"].get(key)
+        if binding_kind(config) != "manual":
+            return None
     run_id = history.digest(json.dumps([key, harness, session, turn, at if turn is None else None]))
     if any(row["id"] == run_id for row in state["runs"]):
         return None
@@ -800,7 +859,7 @@ def issue_probe(location, repo):
     worktree = history.git_owner(repo.resolve())
     key = worktree and history.digest(str(worktree))
     path = probe_path(location, worktree)
-    if key is None or key not in history.read_capture_state(location)["worktrees"]:
+    if key is None or capture_binding(history.read_capture_state(location), key) is None:
         raise ValueError("arm this worktree before probing it")
     challenge = "dvt-capture-probe:" + secrets.token_hex(16)
     with private_lock(path):
@@ -838,7 +897,7 @@ def observe_probe(location, harness, event, key, turn, trace_root):
     path = probe_path(location)
     if not path.is_file():
         # Without a request only an armed checkout needs the turn, to set its stop aside.
-        if not submit or key is None or key not in history.read_capture_state(location)["worktrees"]:
+        if not submit or key is None or capture_binding(history.read_capture_state(location), key) is None:
             return submit
     with private_lock(path):
         state = probe_state(path)
@@ -877,7 +936,7 @@ def hook(location, harness, event, trace_root):
         return
     if worktree is None or session is None:
         return
-    binding = history.read_capture_state(location)["worktrees"].get(key)
+    binding = capture_binding(history.read_capture_state(location), key)
     if not binding:
         return
     # Scan outside the shared journal lock. A concurrent re-arm takes precedence.
@@ -885,8 +944,11 @@ def hook(location, harness, event, trace_root):
     if name == "UserPromptSubmit" and binding["role"] == "unknown":
         scope = automatic_scope(worktree, event.get("prompt"))
     with transaction(location, worktree) as state:
-        if key not in state["worktrees"]:
+        current = capture_binding(state, key)
+        if current is None:
             return
+        if name == "UserPromptSubmit" and current["role"] == "unknown" and current != binding:
+            scope = automatic_scope(worktree, event.get("prompt"))
         open_runs = [row for row in state["runs"] if row["worktree"] == key
                      and row["harness"] == harness and row["session"] == session and row["status"] == "open"]
         if name == "UserPromptSubmit":
@@ -894,7 +956,7 @@ def hook(location, harness, event, trace_root):
                 if turn is None or row["turn"] != turn:
                     row.update(status="superseded", ended=at)
                     row["issues"] = {**row.get("issues", {}), "ambiguous_start": 1}
-            run = start_run(state, key, harness, session, turn, at)
+            run = start_run(state, key, harness, session, turn, at, config=current)
             if run is not None and run["role"] == "unknown":
                 run["milestone"], run["phase"] = scope
             if run is not None and harness == "claude":
@@ -918,7 +980,7 @@ def hook(location, harness, event, trace_root):
                 last["issues"] = dict(counts)
             else:
                 state.setdefault("orphan_events", []).append({
-                    "worktree": key, "project": state["worktrees"][key].get("project"),
+                    "worktree": key, "project": current["project"],
                     "timestamp": at, "reason": reason,
                 })
             return

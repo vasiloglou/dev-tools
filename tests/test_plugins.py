@@ -2230,5 +2230,14 @@ def test_automatic_attribution_guidance():
             "Multiple eligible phases in one milestone, or a named phase awaiting its spec, earn milestone only.",
             "Unsupported workflow requests and missing or conflicting milestone evidence earn project only.",
             "cannot supply implementation evidence",
+            "including the pair used by a fallback launcher",
+            "A stale 0.3.10 hook skips the separate automatic marker and can omit turns.",
+            "Its reader cannot safely replay a turn it recorded from the legacy null binding.",
+            "Before rollback, re-arm each such checkout with arm --auto using the supporting pair",
+            "Valid measured history remains replayable.",
+            "Migration neither repairs historical rows nor recovers omitted usage.",
+            "an optional unscoped review runs without measurement and reports setup_unavailable.",
+            "A review requiring capture refuses to launch.",
+            "Journal replay does not establish native hook delivery.",
         ):
             assert instruction in guidance, (path, instruction)
