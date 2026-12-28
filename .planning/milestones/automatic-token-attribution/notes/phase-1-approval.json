@@ -1,0 +1,73 @@
+{
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "branch": "codex/automatic-token-attribution",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "529bf8dda5faebf3353a3510054dedd67e4186223edd428df938573ba2e4faf9",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "automatic-token-attribution",
+  "phase": "phase-1",
+  "plan_sha256": "841d32942bf4fb89826e1a955cd577f7b180309fbbf78e86ddbe578239adcdba",
+  "spec_sha256": "6d1ca621407a96b7f7618570e4f0d6c00063932f085930807b83aa313742d711",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "3aaf1efaf1c3b0a0e038ebf064c95f18c67b0aa0e36c38a52ea78de46bb37f48",
+  "hook_exception": null,
+  "format": "milestone-phase/2",
+  "base_branch": "main",
+  "paths": [
+    ".devtools/automatic-usage/model.orm.yaml",
+    ".devtools/components/COMPONENTS.md",
+    ".devtools/components/modules/skills.md",
+    ".devtools/components/verification.json",
+    ".devtools/reach-evidence.json",
+    "devtools/PLUGIN_VERSION",
+    "plugins/dvtm/.claude-plugin/plugin.json",
+    "plugins/dvtm/skills/coders/SKILL.md",
+    "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+    "plugins/dvtp/.claude-plugin/plugin.json",
+    "plugins/dvtp/skills/coders/SKILL.md",
+    "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+    "skills/coders/SKILL.md",
+    "skills/coders/scripts/usage_capture.py",
+    "tests/fixtures/plugin-parity/documents.json",
+    "tests/test_usage_capture.py",
+    "docs/coders.html",
+    "docs/token-accounting.html",
+    "tests/test_plugins.py"
+  ],
+  "ruling_sha256": "facc1c0d5419c9d6f0c62b70ca278dfc3c7df11bc377f6f2ad834d627283f83c",
+  "previous": null,
+  "dependencies": {},
+  "obligations": {
+    "routing": [
+      "routing"
+    ],
+    "branch": [
+      "branch"
+    ],
+    "planning": [
+      "planning"
+    ],
+    "model": [
+      "model"
+    ],
+    "guidance": [
+      "guidance"
+    ]
+  },
+  "requirements": {
+    "routing": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_turn_routing",
+    "branch": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_attribution_branch",
+    "planning": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_attribution_planning",
+    "model": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_attribution_model",
+    "guidance": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugins.py::test_automatic_attribution_guidance"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "bash devtools/ci_local.sh parity",
+      "trigger": "after installed behavior changes and at close on beast-3",
+      "reason": "Focused offline parity for the two installed packages"
+    }
+  }
+}
