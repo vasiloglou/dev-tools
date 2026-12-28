@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from itertools import product
 import hashlib
 import json
 import os
@@ -3215,7 +3216,11 @@ def round_four_scope_case(case, scripts, finding):
     branch = ("reader", "phase-1")
     cases = {
         "r4-F1": [("_Run /review-pr_", ()), ("~~Do not run /phase-tests~~", ()),
-                  ("___/review-pr___", ()), ("___process-phase 2 other___", ())],
+                  ("___/review-pr___", ()), ("___process-phase 2 other___", ()),
+                  ("Please run _/review-pr_:", ()), ("Discuss ~~/phase-tests~~:", ()),
+                  ("_review-pr_:", ()), ("/_review-pr_:4", ()), ("/dvtm:_review-pr_:4", ()),
+                  ("~/review-pr~:", ()), ("~/review-pr 4~:", ()), ("coders: foo", ()),
+                  ("dvtm:", ()), ("Open ~/review-pr:", branch)],
         "r4-F2": [("Fix the dvtm review-pr skill wording", branch), ("- [x] dvtm review-pr", ()),
                   ("Discuss /dvtm process-phase", ()), ("Discuss $dvtp process-milestone", ())],
         "r4-F3": [("diff ~/review-pr ~/backup", branch), ("Open ~/review-pr then save a backup~", branch),
@@ -3229,6 +3234,18 @@ def round_four_scope_case(case, scripts, finding):
     for path in (ROOT / "plugins" / scripts.name / "skills").glob("*/SKILL.md"):
         name = path.parent.name
         if finding == "r4-F1":
+            for sigil, namespace, mark, suffix in product(
+                ("", "/", "@", "$"), ("", "dvtm:", "dvtp::", "foreign:"),
+                ("_", "___", "~~", "_~~_~"), (":", ".?:", ":?", "?:4", ".:4"),
+            ):
+                prefix = "Please run " if sigil or namespace else ""
+                close = mark[::-1]
+                for head in (f"{mark}{sigil}{namespace}{name}{close}",
+                             f"{sigil}{namespace}{mark}{name}{close}"):
+                    prompt = prefix + head + suffix
+                    assert parse(prompt) == name, prompt
+                control = f"Inspect src/{mark}{name}_helper{close}{suffix}"
+                assert parse(control) is None, control
             for mark in ("_", "___", "~~~~~", "_~~"):
                 for sigil in "/@$":
                     close = mark[::-1]

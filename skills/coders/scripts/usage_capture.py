@@ -186,7 +186,7 @@ _HOME_ARGS = re.compile(
     rf"[ \t]+(?:(?:phase-)?{_SCOPE_NUMBER}[ \t]+)?{_SCOPE_NAME}"
     r"(?:[ \t]+auto(?:=true|=false)?)?"
 )
-_HOME_CLOSE = re.compile(r"~[_~]*[.?]*")
+_HOME_CLOSE = re.compile(r"~[_~.?:]*")
 
 
 def request_start(prompt, offset):
@@ -200,7 +200,7 @@ def workflow_request(prompt) -> str | None:
     namespace_end = None
     for token in _REQUEST_TOKEN.finditer(prompt, start):
         raw = token.group().lower().rstrip(".?")
-        if raw.startswith("~/") and not raw.rstrip("_").endswith("~"):
+        if raw.startswith("~/") and not raw.rstrip("_.?:").endswith("~"):
             args = _HOME_ARGS.match(prompt, token.end())
             close = args and _HOME_CLOSE.match(prompt, args.end())
             if not close or _REQUEST_TOKEN.match(prompt, close.end()):
@@ -217,7 +217,8 @@ def workflow_request(prompt) -> str | None:
                 value = marked
         sigil = value.startswith(("/", "@", "$"))
         head, colon, tail = (value[1:] if sigil else value).partition(":")
-        qualified = tail.lstrip(":")
+        head = head.lstrip("_~").rstrip("._~?")
+        qualified = tail.lstrip(":").partition(":")[0].lstrip("_~").rstrip("._~?")
         if colon and re.fullmatch(r"[\w-]+", head) and qualified in _WORKFLOW_SKILLS:
             return qualified
         follows_namespace = namespace_end is not None and prompt[namespace_end:token.start()].isspace()
