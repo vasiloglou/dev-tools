@@ -6,6 +6,7 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import fcntl
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -124,15 +125,19 @@ def atomic_json(path, state, *, delegated, recoverable=False):
 # Generated from .devtools/automatic-usage/model.orm.yaml. Keep the hook self-contained.
 SCOPE_RULES = {
     "attribute_milestone": {"milestones": "one"},
-    "attribute_phase": {"milestones": "one", "phases": "one"},
-    "planning_root": {"settings_roots": "one", "absolute_paths": "none",
-                      "parent_segments": "none", "symlinks": "none"},
-    "invocation_scope": {"command": "supported", "namespace": "shipped_or_absent", "plan": "present",
-                         "close_record": "absent", "phase_record": "absent"},
-    "branch_eligible": {"request": "prose", "branch": "matching", "base_branch": "distinct",
-                        "unit": "matching", "approval_format": "supported", "decision": "approved",
-                        "plan_digest": "matching", "spec_digest": "matching", "progress_action": "active_or_absent",
-                        "progress_digest_mismatches": "none", "close_record": "absent", "phase_record": "absent"},
+    "attribute_phase": {"milestones": "one", "phases": "one", "spec": "present"},
+    "planning_root": {
+        "settings_roots": "one", "absolute_paths": "none", "parent_segments": "none", "symlinks": "none",
+    },
+    "invocation_scope": {
+        "namespace": "shipped_or_absent", "plan": "present", "close_record": "absent",
+        "phase_record": "absent",
+    },
+    "branch_eligible": {
+        "base_branch": "distinct", "unit": "matching", "approval_format": "supported", "decision": "approved",
+        "plan_digest": "matching", "spec_digest": "matching", "progress_action": "active_or_absent",
+        "progress_digest_mismatches": "none",
+    },
 }
 
 
@@ -140,12 +145,12 @@ def scope_verdicts(**facts):
     return {operation for operation, required in SCOPE_RULES.items() if required.items() <= facts.items()}
 
 
-def unique_scope(candidates):
+def unique_scope(candidates, *, spec="present"):
     names = {name for name, _ in candidates}
     phases = {phase for _, phase in candidates if phase}
     facts = {key: "one" if len(values) == 1 else "many" if values else "none"
              for key, values in (("milestones", names), ("phases", phases))}
-    verdicts = scope_verdicts(**facts)
+    verdicts = scope_verdicts(spec=spec, **facts)
     if not names or "attribute_milestone" not in verdicts:
         return None, None
     phase = next(iter(phases)) if phases and "attribute_phase" in verdicts else None
@@ -153,16 +158,20 @@ def unique_scope(candidates):
 
 
 _SCOPE_DOC_LIMIT = 4 * 1024 * 1024
+_SCOPE_NAME = r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}"
+_SCOPE_NUMBER = r"[1-9][0-9]{0,3}[a-z]?"
 _SCOPE_COMMAND = re.compile(
     r"[/@$]?(?:(?P<namespace>[A-Za-z0-9_-]+):)?process-"
-    r"(?:milestone|(?:milestone-)?phase[ \t]+(?:phase-)?(?P<number>[0-9]+[a-z]?))"
-    rf"[ \t]+(?P<name>{SLUG.pattern})(?:[ \t]+auto(?:=true|=false)?)?"
+    rf"(?:milestone|(?:milestone-)?phase[ \t]+(?:phase-)?(?P<number>{_SCOPE_NUMBER}))"
+    rf"[ \t]+(?P<name>{_SCOPE_NAME})(?:[ \t]+auto(?:=true|=false)?)?"
 )
-# A leading invocation stays a request even when its arguments cannot be parsed.
+# Ignore presentation prefixes only when detecting a malformed invocation.
 _WORKFLOW_REQUEST = re.compile(
-    r"(?:[/@$]|[a-z0-9_-]+:|dvt[mp]\b|(?:process|start|route|review|handle)[-_]"
-    r"|(?:coders|components|phase-tests|workflow-routing|commit-checks|dependency-exposure|"
-    r"dev-handoff|dev-takeover|disk-cleanup|gnd-application|gnd-existing-applications)\b)",
+    r"^(?:[\s\ufeff\u200b`'\"“‘>*_#~(\[+-]|\d+[.)](?=\s))*"
+    r"(?:[@$]|/?dvt[mp]\b|/?(?:[a-z0-9_-]+:)?(?:process|start|route|review|handle)[-_]"
+    r"|/?(?:phase-tests|workflow-routing|commit-checks|dependency-exposure|dev-handoff|"
+    r"dev-takeover|disk-cleanup|gnd-application|gnd-existing-applications)\b"
+    r"|/(?:coders|components)\b|(?:coders|components)\s*$)",
     re.IGNORECASE,
 )
 
@@ -207,7 +216,7 @@ def scope_relative(value):
 
 def scope_settings(worktree):
     """Identify the project settings and companions delivered by sync."""
-    yield worktree / ".devtools/phase_tool.settings.json", None
+    yield worktree / ".devtools/phase_tool.settings.json", None, False
     receipt = scope_bytes(worktree / ".devtools-receipt.json", optional=True)
     if receipt is None:
         # Without a sync receipt, only project settings identify the planning root.
@@ -234,14 +243,16 @@ def scope_settings(worktree):
         row = files.get(path.relative_to(worktree).as_posix())
         if row is not None and (row.get("origin") != "settings" or not isinstance(row.get("sha256"), str)):
             raise ValueError("invalid synced settings entry")
-        yield path, row and row["sha256"]
+        yield path, row and row["sha256"], True
 
 
 def scope_planning_dir(worktree):
     directories = set()
-    for path, digest in scope_settings(worktree):
+    for path, digest, synced in scope_settings(worktree):
         raw = scope_bytes(path, 65536, optional=digest is None)
         if raw is None:
+            if synced:
+                directories.add(Path(".planning"))
             continue
         if digest is not None and history.digest(raw) != digest:
             raise ValueError("changed synced settings")
@@ -286,15 +297,41 @@ def progress_evidence(path, unit, approval):
             "none" if digest == history.digest(approval) else "present")
 
 
-def branch_scopes(home, branch, plan, planning_dir=".planning"):
+def exact_scope_path(parent, name):
+    """Reject case aliases, including a misnamed spec on case-sensitive filesystems."""
+    if parent.resolve() != parent:
+        raise ValueError("redirected scope directory")
+    alias = False
+    folded = name.casefold()
+    for entry in parent.iterdir():
+        if entry.name == name:
+            return entry
+        if entry.name.casefold() == folded:
+            alias = True
+    if alias:
+        raise ValueError("scope evidence spelling differs")
+    return parent / name
+
+
+def scope_project(worktree):
+    if history.git(worktree, "rev-parse", "--is-shallow-repository").strip() != b"false":
+        raise ValueError("incomplete project history")
+    roots = history.git(worktree, "rev-list", "--max-parents=0", "--max-count=2", "HEAD").decode().splitlines()
+    if len(roots) != 1:
+        raise ValueError("ambiguous project root")
+    return roots[0]
+
+
+def branch_scopes(home, branch, plan, planning_dir=".planning", *, project_root=None):
     """Yield open, current approvals. Unknown branch relevance invalidates the scan."""
     notes = home / "notes"
+    project = None
     plan_digest = None
     for path in notes.iterdir():
         if not path.name.endswith("-approval.json"):
             continue
         phase = path.name.removesuffix("-approval.json")
-        if not PHASE.fullmatch(phase):
+        if not re.fullmatch("phase-" + _SCOPE_NUMBER, phase):
             continue
         phase_record = scope_record(home, phase)
         if phase_record == "present":
@@ -306,14 +343,20 @@ def branch_scopes(home, branch, plan, planning_dir=".planning"):
             raise ValueError("unknown approval branch")
         if owner != branch:
             continue
-        unit = dict(planning_dir=planning_dir, milestone=home.name, phase=phase)
+        if project is None:
+            project = project_root() if project_root else scope_project(home)
+        recorded_project = approval.get("project")
+        if not isinstance(recorded_project, str) or not re.fullmatch("[0-9a-f]{%d}" % len(project), recorded_project):
+            raise ValueError("unknown approval project")
+        if recorded_project != project:
+            continue
+        unit = dict(project=project, planning_dir=planning_dir, milestone=home.name, phase=phase)
         action, mismatches = progress_evidence(notes / f"{phase}-progress.json", unit, raw)
         if plan_digest is None:
             plan_digest = history.digest(scope_bytes(plan))
-        spec = scope_bytes(notes / f"{phase}-spec.md", optional=True)
+        spec = scope_bytes(exact_scope_path(notes, f"{phase}-spec.md"), optional=True)
         base = approval.get("base_branch")
         if "branch_eligible" in scope_verdicts(
-            request="prose", branch="matching" if owner == branch else "foreign",
             base_branch="distinct" if isinstance(base, str) and base.strip() and base != branch else "invalid",
             unit="matching" if unit.items() <= approval.items() else "different",
             approval_format="supported" if approval.get("format") in ("milestone-phase/1", "milestone-phase/2") else "other",
@@ -321,7 +364,6 @@ def branch_scopes(home, branch, plan, planning_dir=".planning"):
             plan_digest="matching" if plan_digest == approval.get("plan_sha256") else "different",
             spec_digest="matching" if spec is not None and history.digest(spec) == approval.get("spec_sha256") else "different",
             progress_action=action, progress_digest_mismatches=mismatches,
-            close_record=scope_record(home, "close"), phase_record=phase_record,
         ):
             yield home.name, phase
 
@@ -340,37 +382,43 @@ def automatic_scope(worktree, prompt):
         if command:
             name, number = command["name"], command["number"]
             phase = "phase-" + number if number else None
-            home = root / name
-            notes = home / "notes"
-            plan = scope_bytes(notes / f"{name}-plan.md", optional=True)
-            if not home.is_dir() or "invocation_scope" not in scope_verdicts(
-                command="supported",
+            home = exact_scope_path(root, name)
+            notes = exact_scope_path(home, "notes")
+            plan = scope_bytes(exact_scope_path(notes, f"{name}-plan.md"), optional=True)
+            if "invocation_scope" not in scope_verdicts(
                 namespace="shipped_or_absent" if command["namespace"] in (None, "dvtm", "dvtp") else "other",
                 plan="present" if plan is not None else "absent", close_record=scope_record(home, "close"),
                 phase_record=scope_record(home, phase),
             ):
                 return None, None
-            if phase and scope_bytes(notes / f"{phase}-spec.md", optional=True) is None:
-                phase = None
-            return unique_scope({(name, phase)})
+            spec = phase and scope_bytes(exact_scope_path(notes, f"{phase}-spec.md"), optional=True)
+            return unique_scope({(name, phase)}, spec="present" if spec is not None else "absent")
 
         ref = history.git(worktree, "symbolic-ref", "--quiet", "HEAD").decode().rstrip("\n")
         if not ref.startswith("refs/heads/") or ref == "refs/heads/":
             return None, None
         branch = ref.removeprefix("refs/heads/")
+
+        @cache
+        def project_root():
+            return scope_project(worktree)
+
         candidates = set()
         for home in root.iterdir():
-            if not SLUG.fullmatch(home.name):
+            if not re.fullmatch(_SCOPE_NAME, home.name):
                 continue
             if home.is_symlink():
                 raise ValueError("redirected milestone")
             if not home.is_dir() or scope_record(home, "close") == "present":
                 continue
-            plan = home / "notes" / f"{home.name}-plan.md"
+            notes = exact_scope_path(home, "notes")
+            if not notes.is_dir():
+                continue
+            plan = exact_scope_path(notes, f"{home.name}-plan.md")
             if plan.resolve() != plan:
                 raise ValueError("redirected plan")
             if plan.is_file():
-                candidates.update(branch_scopes(home, branch, plan, planning_dir))
+                candidates.update(branch_scopes(home, branch, plan, planning_dir, project_root=project_root))
         return unique_scope(candidates)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
         return None, None

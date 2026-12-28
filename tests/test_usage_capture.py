@@ -101,6 +101,7 @@ class CaptureTest(unittest.TestCase):
             spec.write_text("approved")
             (notes / f"{phase}-approval.json").write_text(json.dumps(dict(
                 format="milestone-phase/2", milestone="reader", phase=phase, branch=branch,
+                project=git(self.repo, "rev-list", "--max-parents=0", "HEAD").decode().strip(),
                 planning_dir=".planning", decision="owner approved", base_branch="other",
                 plan_sha256=hashlib.sha256(b"plan").hexdigest(),
                 spec_sha256=hashlib.sha256(spec.read_bytes()).hexdigest())))
@@ -144,7 +145,8 @@ class CaptureTest(unittest.TestCase):
         (notes / "reader-plan.md").write_bytes(b"plan")
         (notes / "phase-1-spec.md").write_bytes(b"spec")
         branch = git(self.repo, "branch", "--show-current").decode().strip()
-        unit = dict(milestone="reader", phase="phase-1", planning_dir=".planning")
+        unit = dict(project=git(self.repo, "rev-list", "--max-parents=0", "HEAD").decode().strip(),
+                    milestone="reader", phase="phase-1", planning_dir=".planning")
         approval = notes / "phase-1-approval.json"
         approval.write_text(json.dumps(dict(**unit, format="milestone-phase/2", branch=branch,
             base_branch="base", decision="delegated (auto=true) approved",
@@ -2652,6 +2654,7 @@ def automatic_unit(repo, milestone, phase, *, planning_dir=".planning", branch=N
     spec.write_text(f"Spec for {milestone}/{phase}\n")
     if branch is not None:
         approval = dict(format="milestone-phase/2", milestone=milestone, phase=phase,
+                        project=git(repo, "rev-list", "--max-parents=0", "HEAD").decode().strip(),
                         planning_dir=planning_dir, branch=branch, base_branch=base_branch,
                         decision="owner approved", plan_sha256=hashlib.sha256(plan.read_bytes()).hexdigest(),
                         spec_sha256=hashlib.sha256(spec.read_bytes()).hexdigest())
@@ -2764,7 +2767,11 @@ def automatic_expect(case, scripts, prompt, milestone=None, phase=None):
 
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
-def test_automatic_attribution_branch(automatic_capture, plugin):
+@pytest.mark.parametrize("finding", [None, "F7"])
+def test_automatic_attribution_branch(automatic_capture, plugin, finding):
+    if finding:
+        review_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
+        return
     case = automatic_capture
     scripts = automatic_install(case, plugin)
     notes = automatic_unit(case.repo, "reader", "phase-2", branch="topic")
@@ -2803,7 +2810,7 @@ def test_automatic_attribution_branch(automatic_capture, plugin):
                                    ("resume", checksum, reader), ("amend", "0" * 64, ()),
                                    ("amend", checksum, reader)):
         progress.write_text(json.dumps(dict(action=action, approval_sha256=digest, milestone="reader",
-                                            phase="phase-2", planning_dir=".planning")))
+                                            project=json.loads(approved)["project"], phase="phase-2", planning_dir=".planning")))
         expect(*labels)
     for path in (notes / "reader-plan.md", notes / "phase-2-spec.md"):
         saved = path.read_bytes()
@@ -2883,7 +2890,11 @@ def test_automatic_attribution_branch(automatic_capture, plugin):
 
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
-def test_automatic_attribution_planning(automatic_capture, plugin):
+@pytest.mark.parametrize("finding", [None, "F1", "F2", "F3", "F4", "F6"])
+def test_automatic_attribution_planning(automatic_capture, plugin, finding):
+    if finding:
+        review_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
+        return
     case = automatic_capture
     scripts = automatic_install(case, plugin)
     automatic_unit(case.repo, "reader", "phase-1", branch="topic")
@@ -2894,6 +2905,24 @@ def test_automatic_attribution_planning(automatic_capture, plugin):
 
     phase = ("other", "phase-2")
     named = "process-phase 2 other"
+    with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+        scope = runpy.run_path(str(scripts / "usage_capture.py"))["automatic_scope"]
+    iterdir = Path.iterdir
+    for directory in (notes.parent, notes):
+        target = case.base / directory.name
+        directory.rename(target)
+        directory.symlink_to(target, target_is_directory=True)
+
+        def guarded_iterdir(path):
+            assert not path.resolve().is_relative_to(target), path
+            return iterdir(path)
+
+        with mock.patch.object(Path, "iterdir", guarded_iterdir):
+            assert scope(case.repo, named) == (None, None)
+        expect(named)
+        directory.unlink()
+        target.rename(directory)
+
     for namespace in ("dvtp:", "dvtm:", ""):
         for marker, suffix in (("/", ""), ("$", " auto"), ("@", " auto=true"), ("", " auto=false")):
             prefix = marker + namespace
@@ -2978,7 +3007,11 @@ def test_automatic_attribution_planning(automatic_capture, plugin):
 
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
-def test_automatic_attribution_model(automatic_capture, plugin):
+@pytest.mark.parametrize("finding", [None, "F5"])
+def test_automatic_attribution_model(automatic_capture, plugin, finding):
+    if finding:
+        review_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
+        return
     import ast
 
     case = automatic_capture
@@ -3016,3 +3049,87 @@ def test_automatic_attribution_model(automatic_capture, plugin):
         script.write_text(source)
         restored = ("reader", "phase-1") if prompt == SECRET else ("other", "phase-2")
         automatic_expect(case, scripts, prompt, *restored)
+
+    pre_spec = "process-phase 3 other"
+    automatic_expect(case, scripts, pre_spec, "other")
+    changed = {**rules, "attribute_phase": {**rules["attribute_phase"], "spec": "absent"}}
+    script.write_text(source.replace(original, repr(changed)))
+    automatic_expect(case, scripts, pre_spec, "other", "phase-3")
+    script.write_text(source)
+    automatic_expect(case, scripts, pre_spec, "other")
+
+
+
+def review_scope_case(case, scripts, finding):
+    notes = automatic_unit(case.repo, "reader", "phase-1", branch="topic")
+    project = git(case.repo, "rev-list", "--max-parents=0", "HEAD").decode().strip()
+    approval = notes / "phase-1-approval.json"
+    data = {**json.loads(approval.read_bytes()), "project": project}
+    approval.write_text(json.dumps(data))
+    named = "process-phase 1 reader"
+
+    def expect(prompt, *labels):
+        automatic_expect(case, scripts, prompt, *labels)
+
+    if finding == "F1":
+        expect(named.replace("reader", "READER"))
+        for filename in ("reader-plan.md", "phase-1-spec.md"):
+            path = notes / filename
+            alternate = notes / filename.upper()
+            saved = path.read_bytes()
+            path.unlink()
+            alternate.write_bytes(saved)
+            expect(named)
+            alternate.unlink()
+            path.write_bytes(saved)
+    elif finding == "F2":
+        for prompt in ("\ufeff/dvtp:process-phase 2 missing", "\u200b$dvtm:unknown",
+                       "`/dvtm:process-phase 1 missing`", "- process-milestone missing",
+                       "“/dvtp:process-phase 1 missing”", "> **alien:process-phase 1 missing**"):
+            expect(prompt)
+    elif finding == "F3":
+        for prompt in ("Note: fix this", "components index is stale", "/Users/me/file.py fails",
+                       "https://example.test fails", "re: yesterday"):
+            expect(prompt, "reader", "phase-1")
+        for prompt in ("alien:process-phase 2 reader", "/dvtm:unknown", "$dvtp:unknown"):
+            expect(prompt)
+    elif finding == "F4":
+        for number in ("0", "01", "12345"):
+            expect(f"process-phase {number} reader")
+        for name in ("reader.v2", "x" * 65):
+            automatic_unit(case.repo, name, "phase-1")
+            expect(f"process-phase 1 {name}")
+    elif finding == "F5":
+        model = json.loads((ROOT / ".devtools/automatic-usage/model.orm.yaml").read_bytes())
+        rules = {op["id"]: {r["bind"]["signal"]: r["bind"]["reading"]
+                            for r in op["preconditions"][0]["require"]} for op in model["operations"]}
+        assert rules["attribute_phase"]["spec"] == "present"
+        assert "command" not in rules["invocation_scope"]
+        assert rules["branch_eligible"].keys().isdisjoint({"request", "branch", "close_record", "phase_record"})
+        expect("process-phase 2 reader", "reader")
+    elif finding == "F6":
+        tool = case.repo / "tools/phase_tool.py"
+        tool.parent.mkdir()
+        tool.write_bytes((ROOT / "skills/phase/process-phase/scripts/phase_tool.py").read_bytes())
+        origin = "skills/phase/process-phase/scripts/phase_tool.py"
+        files = {"tools/phase_tool.py": dict(origin=origin, sha256=hashlib.sha256(tool.read_bytes()).hexdigest())}
+        (case.repo / ".devtools-receipt.json").write_text(json.dumps({"files": files}))
+        automatic_unit(case.repo, "reader", "phase-1", planning_dir="custom")
+        settings = case.repo / ".devtools/phase_tool.settings.json"
+        settings.parent.mkdir(exist_ok=True)
+        settings.write_text(json.dumps({"planning_dir": "custom"}))
+        expect(named)
+    elif finding == "F7":
+        progress = notes / "phase-1-progress.json"
+        for identity in ({"project": "0" * len(project)}, {}):
+            foreign = data.copy()
+            del foreign["project"]
+            foreign.update(identity)
+            approval.write_text(json.dumps(foreign))
+            progress.write_text(json.dumps({**foreign, "action": "resume",
+                                            "approval_sha256": hashlib.sha256(approval.read_bytes()).hexdigest()}))
+            expect(SECRET)
+            approval.write_text(json.dumps(data))
+            progress.write_text(json.dumps({**foreign, "action": "resume",
+                                            "approval_sha256": hashlib.sha256(approval.read_bytes()).hexdigest()}))
+            expect(SECRET)

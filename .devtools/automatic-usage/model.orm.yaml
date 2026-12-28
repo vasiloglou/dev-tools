@@ -128,6 +128,13 @@
                 "signal": "phases",
                 "reading": "one"
               }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "spec",
+                "reading": "present"
+              }
             }
           ],
           "modality": "alethic",
@@ -244,13 +251,6 @@
             {
               "fact_type": "observed",
               "bind": {
-                "signal": "command",
-                "reading": "supported"
-              }
-            },
-            {
-              "fact_type": "observed",
-              "bind": {
                 "signal": "namespace",
                 "reading": "shipped_or_absent"
               }
@@ -321,20 +321,6 @@
             {
               "fact_type": "observed",
               "bind": {
-                "signal": "request",
-                "reading": "prose"
-              }
-            },
-            {
-              "fact_type": "observed",
-              "bind": {
-                "signal": "branch",
-                "reading": "matching"
-              }
-            },
-            {
-              "fact_type": "observed",
-              "bind": {
                 "signal": "base_branch",
                 "reading": "distinct"
               }
@@ -386,20 +372,6 @@
               "bind": {
                 "signal": "progress_digest_mismatches",
                 "reading": "none"
-              }
-            },
-            {
-              "fact_type": "observed",
-              "bind": {
-                "signal": "close_record",
-                "reading": "absent"
-              }
-            },
-            {
-              "fact_type": "observed",
-              "bind": {
-                "signal": "phase_record",
-                "reading": "absent"
               }
             }
           ],
