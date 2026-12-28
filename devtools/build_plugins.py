@@ -445,6 +445,41 @@ def claude_scope_output(reader: Path, record: dict) -> bytes:
     return (before + start + "# " + record["sha256"] + "\n" + body + end + after).encode("utf-8")
 
 
+def attribution_output(capture: Path) -> bytes:
+    """Project conjunctions of observed signal readings into the standalone hook."""
+    start, end = "# Generated attribution rules\n", "# End attribution rules\n"
+    text = capture.read_text(encoding="utf-8")
+    if text.count(start) != 1 or text.count(end) != 1 or text.index(start) >= text.index(end):
+        raise ValueError("expected one attribution rules block")
+    rules = {}
+    for name in ("model.orm.yaml", "context.orm.yaml"):
+        path = ROOT / ".devtools/automatic-usage" / name
+        if path.resolve() != path or not path.is_file():
+            raise ValueError(f"expected regular attribution model: {path}")
+        model = json_object(path.read_bytes())
+        try:
+            if model["constraints"] or not model["operations"]:
+                raise ValueError("unsupported attribution model")
+            for op in model["operations"]:
+                key = op["id"]
+                guard, = op["preconditions"]
+                if (key in rules or op["dynamic_rules"] or not guard["require"]
+                        or op["effects"] != [{"assert": {"fact_type": "allowed", "bind": {"decision": "$decision"}}}]):
+                    raise ValueError(f"unsupported attribution operation: {key}")
+                rules[key] = {}
+                for atom in guard["require"]:
+                    signal, reading = atom["bind"]["signal"], atom["bind"]["reading"]
+                    if (atom != {"fact_type": "observed", "bind": {"signal": signal, "reading": reading}}
+                            or signal in rules[key] or not isinstance(signal, str) or not isinstance(reading, str)):
+                        raise ValueError(f"unsupported attribution guard: {key}")
+                    rules[key][signal] = reading
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"invalid attribution model {name}: {exc}") from exc
+    before, _, rest = text.partition(start)
+    body = json.dumps(rules, indent=4)
+    return (before + start + "SCOPE_RULES = " + body + "\n" + end + rest.partition(end)[2]).encode()
+
+
 def toolchain_outputs() -> dict[Path, bytes]:
     declaration = ROOT / "devtools/toolchain.json"
     shipped_declaration = ROOT / "skills/commit-checks/references/toolchain.json"
@@ -480,6 +515,10 @@ def toolchain_outputs() -> dict[Path, bytes]:
     record = decision_manifest(out[RULES_CHECK], revision)
     out[ROOT / DECISIONS] = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
     out[reader] = claude_scope_output(reader, record)
+    # Source-only exports without project settings carry the generated hook.
+    if os.path.lexists(ROOT / ".devtools"):
+        capture = reader.with_name("usage_capture.py")
+        out[capture] = attribution_output(capture)
     return out
 
 

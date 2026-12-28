@@ -6,6 +6,7 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import fcntl
+import hashlib
 from functools import cache
 import json
 import os
@@ -122,31 +123,105 @@ def atomic_json(path, state, *, delegated, recoverable=False):
             pending.unlink(missing_ok=True)
 
 
-# Generated from .devtools/automatic-usage/model.orm.yaml. Keep the hook self-contained.
+# Generated attribution rules
 SCOPE_RULES = {
-    "attribute_milestone": {"milestones": "one"},
-    "attribute_phase": {"milestones": "one", "phases": "one", "spec": "present"},
+    "attribute_milestone": {
+        "milestones": "one"
+    },
+    "attribute_phase": {
+        "milestones": "one",
+        "phases": "one",
+        "spec": "present"
+    },
     "planning_root": {
-        "settings_roots": "one", "absolute_paths": "none", "parent_segments": "none", "symlinks": "none",
+        "settings_roots": "one",
+        "absolute_paths": "none",
+        "parent_segments": "none",
+        "symlinks": "none"
     },
     "invocation_scope": {
-        "namespace": "shipped_or_absent", "plan": "present", "close_record": "absent",
-        "phase_record": "absent",
+        "namespace": "shipped_or_absent",
+        "plan": "present",
+        "close_record": "absent",
+        "phase_record": "absent"
     },
     "branch_eligible": {
-        "request": "prose", "base_branch": "distinct", "unit": "matching", "approval_format": "supported",
-        "decision": "approved", "plan_digest": "matching", "spec_digest": "matching",
-        "progress_action": "active_or_absent", "progress_digest_mismatches": "none", "phase_record": "absent",
-        "close_record": "absent",
+        "request": "prose",
+        "base_branch": "distinct",
+        "unit": "matching",
+        "approval_format": "supported",
+        "decision": "approved",
+        "plan_digest": "matching",
+        "spec_digest": "matching",
+        "progress_action": "active_or_absent",
+        "progress_digest_mismatches": "none",
+        "phase_record": "absent",
+        "close_record": "absent"
     },
-    "automatic_binding": {"opt_in": "yes", "binding_kind": "automatic", "journal_state": "supported"},
+    "automatic_binding": {
+        "opt_in": "yes",
+        "binding_kind": "automatic",
+        "journal_state": "supported"
+    },
     "restore_reporting": {
-        "saved_opt_in": "matching", "assignment": "matching", "activation": "current",
-        "completion": "verified", "latest_driver": "matching", "open_drivers": "none",
+        "saved_opt_in": "matching",
+        "assignment": "matching",
+        "activation": "current",
+        "completion": "verified",
+        "latest_driver": "matching",
+        "open_drivers": "none"
     },
-    "review_binding": {"intent": "review", "review_assignment": "explicit", "review_project": "matching"},
-    "renew_activation": {"saved_reporting": "matching", "role_change": "yes"},
+    "review_binding": {
+        "intent": "review",
+        "review_assignment": "explicit",
+        "review_project": "matching"
+    },
+    "renew_activation": {
+        "saved_reporting": "matching",
+        "role_change": "yes"
+    },
+    "project_binding": {
+        "journal_project": "matching",
+        "checkout": "resolved"
+    },
+    "branch_snapshot": {
+        "approval_blob": "matching",
+        "plan_blob": "matching",
+        "spec_blob": "matching",
+        "progress_blob": "matching",
+        "terminal_record": "absent"
+    },
+    "module_reference": {
+        "separator": "double_colon",
+        "namespace_kind": "foreign",
+        "marker": "bare",
+        "identifier": "valid"
+    },
+    "ordinary_noun": {
+        "noun": "common",
+        "decoration": "plain",
+        "separator": "none",
+        "continuation": "present"
+    },
+    "governed_final": {
+        "policy": "committed"
+    },
+    "legacy_final": {
+        "policy": "absent"
+    },
+    "prior_opt_in": {
+        "reporting_marker": "matching",
+        "marker_order": "earlier"
+    },
+    "abandon_turn": {
+        "selected_run": "unique",
+        "driver_status": "open",
+        "driver_role": "implementation",
+        "saved_marker": "matching",
+        "manual_override": "matching"
+    }
 }
+# End attribution rules
 
 
 def scope_verdicts(**facts):
@@ -227,6 +302,14 @@ def workflow_request(prompt) -> str | None:
         head = head.lstrip("_~").rstrip("._~?")
         qualified = tail.lstrip(":").partition(":")[0].lstrip("_~").rstrip("._~?")
         if colon and re.fullmatch(r"[\w-]+", head) and qualified in _WORKFLOW_SKILLS:
+            if "module_reference" in scope_verdicts(
+                separator="double_colon" if tail.startswith(":") and not tail.startswith("::") else "other",
+                namespace_kind="shipped" if head in _NAMESPACES else "foreign",
+                marker="explicit" if sigil else "bare",
+                identifier="valid" if head.isidentifier() and qualified.isidentifier() else "other",
+            ):
+                namespace_end = None
+                continue
             return qualified
         follows_namespace = namespace_end is not None and prompt[namespace_end:token.start()].isspace()
         namespace_end = None
@@ -241,7 +324,12 @@ def workflow_request(prompt) -> str | None:
         if sigil or follows_namespace:
             return head
         if token.start() == start:
-            if wrapped or head not in ("coders", "components") or colon or not prompt[token.end():].strip():
+            if "ordinary_noun" not in scope_verdicts(
+                noun="common" if head in ("coders", "components") else "other",
+                decoration="wrapped" if wrapped else "plain",
+                separator="colon" if colon else "none",
+                continuation="present" if prompt[token.end():].strip() else "absent",
+            ):
                 return head
     return None
 
@@ -354,8 +442,7 @@ def scope_record(home, label):
     return "present" if any(pattern.fullmatch(path.name) for path in home.iterdir()) else "absent"
 
 
-def progress_evidence(path, unit, approval):
-    raw = scope_bytes(path, 65536, optional=True)
+def progress_evidence(raw, unit, approval):
     if raw is None:
         return "active_or_absent", "none"
     current = scope_object(raw)
@@ -392,16 +479,36 @@ def scope_project(worktree):
     return roots[0]
 
 
-def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, project_root=None, close_record=None):
+def scope_tree(directory, revision):
+    """Read immediate tree entries without loading unbounded or redirected blobs."""
+    entries = {}
+    for item in history.git(directory, "ls-tree", "-z", revision).split(b"\0"):
+        if item:
+            meta, name = item.split(b"\t", 1)
+            mode, _, oid = meta.split()
+            entries[os.fsdecode(name)] = oid if mode in (b"100644", b"100755") else None
+    return entries
+
+
+def blob_state(entries, name, raw):
+    if raw is None:
+        return "matching" if name not in entries else "different"
+    oid = entries.get(name)
+    if not oid:
+        return "different"
+    digest = hashlib.new("sha256" if len(oid) == 64 else "sha1", usedforsecurity=False)
+    digest.update(f"blob {len(raw)}\0".encode())
+    digest.update(raw)
+    return "matching" if digest.hexdigest().encode() == oid else "different"
+
+
+def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, project_root, revision, close_record):
     """Yield open, current approvals. Unknown branch relevance invalidates the scan."""
-    if close_record is None:
-        close_record = scope_record(home, "close")
     required = SCOPE_RULES.get("branch_eligible", {})
     if close_record != required.get("close_record"):
         return
     notes = home / "notes"
     project = None
-    plan_digest = None
     for path in notes.iterdir():
         if not path.name.endswith("-approval.json"):
             continue
@@ -419,17 +526,31 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, proj
         if owner != branch:
             continue
         if project is None:
-            project = project_root() if project_root else scope_project(home)
+            project = project_root()
+            committed = scope_tree(notes, revision())
+            terminal = scope_tree(home, revision())
+            plan_bytes = scope_bytes(plan)
+            plan_digest = history.digest(plan_bytes)
         recorded_project = approval.get("project")
         if not isinstance(recorded_project, str) or not re.fullmatch("[0-9a-f]{%d}" % len(project), recorded_project):
             raise ValueError("unknown approval project")
         if recorded_project != project:
             continue
         unit = dict(project=project, planning_dir=planning_dir, milestone=home.name, phase=phase)
-        action, mismatches = progress_evidence(notes / f"{phase}-progress.json", unit, raw)
-        if plan_digest is None:
-            plan_digest = history.digest(scope_bytes(plan))
-        spec = scope_bytes(exact_scope_path(notes, f"{phase}-spec.md"), optional=True)
+        progress_name = f"{phase}-progress.json"
+        progress = scope_bytes(notes / progress_name, 65536, optional=True)
+        action, mismatches = progress_evidence(progress, unit, raw)
+        spec_name = f"{phase}-spec.md"
+        spec = scope_bytes(exact_scope_path(notes, spec_name), optional=True)
+        finished = any(re.fullmatch(rf"[0-9]{{3}}-(close|{phase})\.md", name) for name in terminal)
+        if "branch_snapshot" not in scope_verdicts(
+            approval_blob=blob_state(committed, path.name, raw),
+            plan_blob=blob_state(committed, plan.name, plan_bytes),
+            spec_blob=blob_state(committed, spec_name, spec),
+            progress_blob=blob_state(committed, progress_name, progress),
+            terminal_record="present" if finished else "absent",
+        ):
+            continue
         base = approval.get("base_branch")
         if "branch_eligible" in scope_verdicts(
             request=request,
@@ -480,6 +601,10 @@ def automatic_scope(worktree, prompt):
         branch = ref.removeprefix("refs/heads/")
 
         @cache
+        def revision():
+            return history.git(worktree, "rev-parse", "--verify", "HEAD").decode().strip()
+
+        @cache
         def project_root():
             return scope_project(worktree)
 
@@ -502,7 +627,10 @@ def automatic_scope(worktree, prompt):
                 raise ValueError("redirected plan")
             if plan.is_file():
                 candidates.update(branch_scopes(home, branch, plan, planning_dir, request=request,
-                                                project_root=project_root, close_record=close_record))
+                                                project_root=project_root, revision=revision, close_record=close_record))
+        if candidates and (history.git(worktree, "rev-parse", "--verify", "HEAD").decode().strip() != revision()
+                           or history.git(worktree, "symbolic-ref", "--quiet", "HEAD").decode().strip() != ref):
+            return None, None
         return unique_scope(candidates)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
         return None, None
@@ -539,16 +667,21 @@ def binding_verdicts(binding, *, opted_in):
     )
 
 
-def capture_binding(state, key):
+def capture_binding(state, key, worktree):
     fixed = state["worktrees"]
     if key in fixed:
         binding = fixed[key]
-        if binding_kind(binding) == "manual":
-            return binding
     else:
         entries = state.get("automatic")
         binding = entries.get(key) if isinstance(entries, dict) else None
-    if "automatic_binding" in binding_verdicts(binding, opted_in=binding is not None):
+    if not (key in fixed and binding_kind(binding) == "manual"):
+        if "automatic_binding" not in binding_verdicts(binding, opted_in=binding is not None):
+            return None
+    project = history.project_identity(worktree)
+    if "project_binding" in scope_verdicts(
+        checkout="resolved" if key == history.digest(str(worktree)) else "different",
+        journal_project="matching" if binding["project"] == project else "different",
+    ):
         return binding
     return None
 
@@ -563,7 +696,7 @@ def arm(location, repo, milestone, phase, role):
         raise ValueError("arm requires a Git worktree")
     with transaction(location, worktree) as state:
         key = history.digest(str(worktree))
-        previous = capture_binding(state, key) or {}
+        previous = capture_binding(state, key, worktree) or {}
         binding = {
             "milestone": milestone, "phase": phase, "role": role,
             "project": history.project_identity(worktree),
@@ -766,6 +899,36 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
     raise ValueError("no matching driver run for this activation; use the ID printed at entry")
 
 
+def abandon_open(location, repo, milestone, phase, harness, session, run_id):
+    """Record an operator-confirmed lost stop as interrupted. Never release or certify a run."""
+    worktree = history.git_owner(repo.resolve())
+    if worktree is None:
+        raise ValueError("recovery requires a Git worktree")
+    with transaction(location, worktree) as state:
+        key = history.digest(str(worktree))
+        project = history.project_identity(worktree)
+        markers = state.get("automatic")
+        marker = markers.get(key) if isinstance(markers, dict) else None
+        binding = capture_binding(state, key, worktree)
+        expected = dict(worktree=key, project=project, id=run_id, harness=harness,
+                        session=identifier(harness, session), milestone=milestone, phase=phase)
+        matches = [row for row in state["runs"] if all(row.get(k) == v for k, v in expected.items())]
+        run = matches[0] if len(matches) == 1 and expected["session"] else {}
+        opted_in = binding_kind(marker) == "automatic" and marker["project"] == project
+        manual = binding and binding["role"] == "implementation"
+        if "abandon_turn" not in scope_verdicts(
+            selected_run="unique" if run else "missing",
+            driver_status=run.get("status"), driver_role=run.get("role"),
+            saved_marker="matching" if opted_in else "missing",
+            manual_override="matching" if manual else "missing",
+        ):
+            raise ValueError("expected one matching open implementation turn with prior reporting opt-in")
+        # Keep older v1 readers able to replay the interrupted turn.
+        issues = Counter(run.get("issues", {}))
+        issues["unmatched_lifecycle"] += 1
+        run.update(status="interrupted", ended=now(), issues=dict(issues))
+
+
 def restore(location, repo, milestone, phase, harness, session, completed):
     worktree = history.git_owner(repo.resolve())
     if worktree is None:
@@ -781,7 +944,8 @@ def restore(location, repo, milestone, phase, harness, session, completed):
         entries = state.get("automatic")
         marker = entries.get(key) if isinstance(entries, dict) else None
         drivers = [run for run in state["runs"]
-                   if run.get("worktree") == key and run.get("role") == "implementation"]
+                   if run.get("worktree") == key and run.get("project") == project
+                   and run.get("role") == "implementation"]
         run = next((row for row in reversed(drivers) if row["id"] == completed), None)
         try:
             policy = history.git(worktree, "ls-tree", "HEAD", "--", ".devtools/governed-completion.json")
@@ -796,7 +960,10 @@ def restore(location, repo, milestone, phase, harness, session, completed):
             else:
                 raise
             policy = b""
-        final = "governed" if policy else "legacy"
+        modes = scope_verdicts(policy="committed" if policy else "absent") & {"governed_final", "legacy_final"}
+        if len(modes) != 1:
+            raise ValueError("cannot establish final driver policy")
+        final = modes.pop().removesuffix("_final")
         coverage = json.loads(check_phase(location, worktree, milestone, phase, harness, session,
                                           completed, False, final=final))
         # check_phase verifies the admission and activation before evaluating restoration.
@@ -808,12 +975,12 @@ def restore(location, repo, milestone, phase, harness, session, completed):
             latest = next((row for row in reversed(drivers) if not row.get("replaced")), None)
         opted_in = binding_kind(marker) == "automatic" and marker["project"] == project
         current = binding_kind(binding) == "manual" and bool(binding.get("activation"))
-        if current:
-            activated = history.delegated_time(binding["activation"])
-            if opted_in and history.delegated_time(marker["activation"]) >= activated:
-                raise ValueError("automatic marker does not precede this assignment")
+        earlier = (opted_in and current and
+                   history.delegated_time(marker["activation"]) < history.delegated_time(binding["activation"]))
+        prior = scope_verdicts(reporting_marker="matching" if opted_in else "missing",
+                               marker_order="earlier" if earlier else "other")
         verdicts = scope_verdicts(
-            saved_opt_in="matching" if opted_in else "missing",
+            saved_opt_in="matching" if "prior_opt_in" in prior else "missing",
             assignment="matching" if binding_kind(binding) == "manual" else "invalid",
             activation="current" if current and run and run.get("activation") == binding["activation"] else "stale",
             completion="verified" if coverage["observations"] else "unobserved",
@@ -822,7 +989,9 @@ def restore(location, repo, milestone, phase, harness, session, completed):
         )
         if "restore_reporting" not in verdicts:
             if any(row["status"] == "open" for row in drivers):
-                raise ValueError("wait for every open implementation turn to stop before restoring")
+                raise ValueError("wait for every open implementation turn to stop before restoring. "
+                                 "For a confirmed lost stop, inspect check --runs and use check --abandon-open "
+                                 "RUN_ID with the original session and assignment. Never abandon a live turn")
             if latest is not run or run.get("replaced"):
                 raise ValueError("a later implementation attempt or assignment supersedes this proof")
             raise ValueError("restore requires a prior automatic marker matching this assignment and proof")
@@ -934,7 +1103,7 @@ def issue_probe(location, repo):
     worktree = history.git_owner(repo.resolve())
     key = worktree and history.digest(str(worktree))
     path = probe_path(location, worktree)
-    if key is None or capture_binding(history.read_capture_state(location), key) is None:
+    if key is None or capture_binding(history.read_capture_state(location), key, worktree) is None:
         raise ValueError("arm this worktree before probing it")
     challenge = "dvt-capture-probe:" + secrets.token_hex(16)
     with private_lock(path):
@@ -962,7 +1131,7 @@ def probe_result(location, repo):
     return 0, found
 
 
-def observe_probe(location, harness, event, key, turn, trace_root):
+def observe_probe(location, harness, event, key, turn, trace_root, worktree):
     """Keep every probe prompt and its own stop out of the journal. Return whether the event was one."""
     submit = event["hook_event_name"] == "UserPromptSubmit"
     prompt = event.get("prompt")
@@ -972,7 +1141,7 @@ def observe_probe(location, harness, event, key, turn, trace_root):
     path = probe_path(location)
     if not path.is_file():
         # Without a request only an armed checkout needs the turn, to set its stop aside.
-        if not submit or key is None or capture_binding(history.read_capture_state(location), key) is None:
+        if not submit or key is None or capture_binding(history.read_capture_state(location), key, worktree) is None:
             return submit
     with private_lock(path):
         state = probe_state(path)
@@ -1007,11 +1176,11 @@ def hook(location, harness, event, trace_root):
     # Claude Code hooks carry the prompt's ID as prompt_id rather than turn_id.
     turn = identifier(harness, event.get("turn_id") or (event.get("prompt_id") if harness == "claude" else None))
     key, at = worktree and history.digest(str(worktree)), now()
-    if observe_probe(location, harness, event, key, session and turn and history.digest(session + turn), trace_root):
+    if observe_probe(location, harness, event, key, session and turn and history.digest(session + turn), trace_root, worktree):
         return
     if worktree is None or session is None:
         return
-    binding = capture_binding(history.read_capture_state(location), key)
+    binding = capture_binding(history.read_capture_state(location), key, worktree)
     if not binding:
         return
     # Scan outside the shared journal lock. A concurrent re-arm takes precedence.
@@ -1019,13 +1188,15 @@ def hook(location, harness, event, trace_root):
     if name == "UserPromptSubmit" and binding["role"] == "unknown":
         scope = automatic_scope(worktree, event.get("prompt"))
     with transaction(location, worktree) as state:
-        current = capture_binding(state, key)
+        current = capture_binding(state, key, worktree)
         if current is None:
             return
         if name == "UserPromptSubmit" and current["role"] == "unknown" and current != binding:
             scope = automatic_scope(worktree, event.get("prompt"))
-        open_runs = [row for row in state["runs"] if row["worktree"] == key
-                     and row["harness"] == harness and row["session"] == session and row["status"] == "open"]
+        session_runs = [row for row in state["runs"] if row["worktree"] == key
+                        and row.get("project") == current["project"]
+                        and row["harness"] == harness and row["session"] == session]
+        open_runs = [row for row in session_runs if row["status"] == "open"]
         if name == "UserPromptSubmit":
             for row in open_runs:
                 if turn is None or row["turn"] != turn:
@@ -1042,9 +1213,7 @@ def hook(location, harness, event, trace_root):
         # Unnumbered events remain usable for historical accounting only.
         candidates = [row for row in open_runs if row["turn"] == turn]
         if len(candidates) != 1:
-            previous = [row for row in state["runs"] if row["worktree"] == key
-                        and row["harness"] == harness and row["session"] == session
-                        and (turn is None or row["turn"] == turn)]
+            previous = [row for row in session_runs if turn is None or row["turn"] == turn]
             last = previous[-1] if previous else None
             if last and name != "SubagentStop" and last["status"] == END_EVENTS[name]:
                 return
@@ -2077,6 +2246,8 @@ def main(argv=None):
     mode = checker.add_mutually_exclusive_group()
     mode.add_argument("--completed", metavar="RUN_ID")
     mode.add_argument("--runs", action="store_true", help="list scoped runs for recovery")
+    mode.add_argument("--abandon-open", metavar="RUN_ID",
+                      help="mark a confirmed lost stop as interrupted in an opted-in manual worktree")
     prober = sub.add_parser("probe", help="tell a submit for this checkout from another checkout or none")
     prober.add_argument("--journal", type=Path, default=default_journal)
     prober.add_argument("--repo", type=Path, default=Path.cwd())
@@ -2143,6 +2314,9 @@ def main(argv=None):
         elif args.command == "restore":
             restore(args.journal, args.repo, args.milestone, args.phase, args.harness,
                     args.session, args.completed)
+        elif args.command == "check" and args.abandon_open is not None:
+            abandon_open(args.journal, args.repo, args.milestone, args.phase, args.harness,
+                         args.session, args.abandon_open)
         elif args.command == "check":
             print(check_phase(args.journal, args.repo, args.milestone, args.phase, args.harness,
                               args.session, args.completed, args.runs))

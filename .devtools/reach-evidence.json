@@ -145540,6 +145540,431 @@
         "stdout": ""
       },
       "disposition": "Phase 3 usage_capture.py start_run base line 325. An absent manual assignment still yields no unscoped review capture. The hook supplies the locked effective configuration for automatic turns. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
+    },
+    "aa10c3c3d299164b9985dcf179c1e2e4f264334d685704ce56c00055f9cf1183": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py arm line 126. Keep invalid manual assignments out. Automatic activation is explicit. Check with test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "cf1b3b2c7606426a34174727adfcf608a5e12ad893fe438450e24e297f24be6e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py capture_review line 1480. Require an explicit project-matched review role before writing a journal. Preserve reviewer output on optional setup refusal. See test_automatic_attribution_reviews and test_delegated_launch_review_routes. Build replay covers packaging only."
+    },
+    "63033ccbb7383e590452bbf9f7268938074837101a4a88b5bd03088812d36dbd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py capture_review line 1489. Require an explicit project-matched review role before writing a journal. Preserve reviewer output on optional setup refusal. See test_automatic_attribution_reviews and test_delegated_launch_review_routes. Build replay covers packaging only."
+    },
+    "da7ad1a9d34c002b4fe0e323091544749234f5c0495c411aa231a22b7d0c7666": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py capture_review line 1495. Require an explicit project-matched review role before writing a journal. Preserve reviewer output on optional setup refusal. See test_automatic_attribution_reviews and test_delegated_launch_review_routes. Build replay covers packaging only."
+    },
+    "8340119e328a9a3744a11f6f4c8176d84eee6f7198e1a9d97f4a8862955a4049": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py capture_review line 1500. Require an explicit project-matched review role before writing a journal. Preserve reviewer output on optional setup refusal. See test_automatic_attribution_reviews and test_delegated_launch_review_routes. Build replay covers packaging only."
+    },
+    "e96437bacf6fdc975fb0c327afb7b171d47bec00955fe205738aabde5ff51a81": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py hook line 493. Keep probe handling separate and check the project on both binding reads. Scope open turns to the same project. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "9336692be929742f9ad933fcc37d77e0be15b685b304eaaea6b5f2d4d84699a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py hook line 497. Keep probe handling separate and check the project on both binding reads. Scope open turns to the same project. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "766673c6facd05d644020a429803e3f7d5597442bf6d5d416325082897311ab8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py hook line 500. Keep probe handling separate and check the project on both binding reads. Scope open turns to the same project. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "71f58241f1cf4cd9789e2461c4f7f47b396c03f78c69b4b465273e0ef6beab4f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py issue_probe line 420. Continue refusing probes without a matching assignment, including an old project's marker. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "0d0bf3267be44336820a74d6ad8d2a63f30e253f8d0a5298730ae7471b9a2a53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py main line 1596. Keep ordinary check reads observational. Only explicit --abandon-open can mark the selected lost stop interrupted. The default hook still reads stdin. See test_automatic_lost_stop. Build replay covers packaging only."
+    },
+    "ebbc05d2dc02d3835540cdbc86b4facfc6919a116f89d94c61d5b2234b2013a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py main line 1599. Keep ordinary check reads observational. Only explicit --abandon-open can mark the selected lost stop interrupted. The default hook still reads stdin. See test_automatic_lost_stop. Build replay covers packaging only."
+    },
+    "360c2240d80a8bf55c8e6634b0b81dd5735e835f877f82b6c08a681ab03795e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py observe_probe line 458. Preserve the probe submit exception and use the same project-aware binding lookup as issue_probe. See test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "656b6fbc940cd467a40d40088bcbf0ad3f4ce1db929bd88ba2909981eed902fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 245bee81, usage_capture.py start_run line 325. The hook supplies a checked configuration. Other callers still require a manual assignment. See test_automatic_attribution_reviews. Build replay covers packaging only."
+    },
+    "a280a0c15abf0268aa92228927ae4bd2da308ae720cd5b58393309c6cd82b609": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py branch_scopes line 398. Use one revision for committed approval, plan, spec, progress and terminal evidence. Read the plan once per milestone. See test_automatic_branch_snapshot. Build replay covers packaging only."
+    },
+    "06b14810fc902a2f6fd48f198f5fc1f7215437fbd55dbb6d492b4a973b50be79": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py branch_scopes line 431. Use one revision for committed approval, plan, spec, progress and terminal evidence. Read the plan once per milestone. See test_automatic_branch_snapshot. Build replay covers packaging only."
+    },
+    "17a0df4afec5eab99089aac3702beaccbd47222cd8eaaa91dc0f18e5e8f86a35": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py capture_binding line 547. Both manual and automatic bindings require a matching project before the hook can use them. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "988929dd90fbc5a16911825c431a3c78c30c271e47fd8a64f6cf31b70f7ec625": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py capture_binding line 552. Both manual and automatic bindings require a matching project before the hook can use them. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "1d18fe2a16d901b8edd2c5ba4c9db1384fb1efc658a71d29336c2285286fdacd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py hook line 1011. Keep probe handling separate and check the project on both binding reads. Scope open turns to the same project. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "61e2dfa092988fb68bb4757e98ff9bc6ffbb4f112d6b5728f6494845a828624e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py issue_probe line 938. Continue refusing probes without a matching assignment, including an old project's marker. See test_automatic_reused_worktree. Build replay covers packaging only."
+    },
+    "225b290110f26a5400497b9ab770d08b90afe14e346cfdf349f742961c627576": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py main line 2147. Keep ordinary check reads observational. Only explicit --abandon-open can mark the selected lost stop interrupted. The default hook still reads stdin. See test_automatic_lost_stop. Build replay covers packaging only."
+    },
+    "8b4572bc16d62497096b39de041accf15e69bce4eba130cb7e9a0f721b5ed9c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py main line 2150. Keep ordinary check reads observational. Only explicit --abandon-open can mark the selected lost stop interrupted. The default hook still reads stdin. See test_automatic_lost_stop. Build replay covers packaging only."
+    },
+    "f871bfc4f240a6d0dd68f5ef1e1352aeda1a665a0ef74e249623f8d9fdecc07f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py observe_probe line 976. Preserve the probe submit exception and use the same project-aware binding lookup as issue_probe. See test_automatic_hook_compatibility. Build replay covers packaging only."
+    },
+    "bb9f1dbfbea54cc862993c43ea118057c5525af32ffca2d2cb0adaa1a52225f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py restore line 812. The prior_opt_in verdict requires an earlier matching marker. Keep missing, equal or later markers ineligible. See test_automatic_reporting_restoration. Build replay covers packaging only."
+    },
+    "149fe36d08398603b8d1fe6f297ac5abc9d6daa9e07bdce219553354bda821ba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py restore line 814. The prior_opt_in verdict requires an earlier matching marker. Keep missing, equal or later markers ineligible. See test_automatic_reporting_restoration. Build replay covers packaging only."
+    },
+    "edf79d9b954a4003f24b115e189e9838308106dc5acfd0ad6483cee79fce6e8e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 322 r2 against 0fbd3697, usage_capture.py workflow_request line 245. Classify bare noun continuations and code paths using ordinary_noun and module_reference. Preserve deliberate workflow prefixes. See test_automatic_branch_snapshot. Build replay covers packaging only."
     }
   },
   "version": 1

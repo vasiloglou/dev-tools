@@ -4245,6 +4245,8 @@ def cmd_status(args, settings) -> int:
         report.append({"round": shown(root, out), "subject": brief.get("subject"), "state": state,
                        "reviewer": run.get("reviewer"), "model": run.get("model"),
                        "findings": len(rows), "problems": problems})
+        if run.get("usage_capture") == "setup_unavailable" and state == "done":
+            report[-1]["usage_capture"] = "setup_unavailable"
         own = [f for f in brief.get("files", []) if (root / f["path"]).parent.resolve() == out.resolve()]
         problems += changed_files(root, out, {"files": own})  # the round's own diff.patch
         for f in brief.get("files", []):
@@ -4272,6 +4274,9 @@ def cmd_status(args, settings) -> int:
         who = " by {} ({})".format(r["reviewer"], r["model"]) if r["reviewer"] else ""
         print(f"{r['round']}: {r['subject']} review{who}, {r['state']}, "
               f"{r['findings']:d} finding(s) in the ledger")
+        if r.get("usage_capture") == "setup_unavailable":
+            print("  Usage unavailable. For optional Codex or Claude capture, supply a separate "
+                  "journal armed with --role review and a milestone.")
         for problem in r["problems"]:
             print(f"  problem: {problem}")
     for c in coverage:
@@ -4402,7 +4407,7 @@ def main(argv=None, *, pending=b"", launch=None) -> int:
     run.add_argument("--dry-run", action="store_true", help="print the command and start nothing")
     run.add_argument("--reuse-session", action=argparse.BooleanOptionalAction,
                      help="reuse numbered Codex, Claude and agy rounds by default, disable for an independent replacement")
-    run.add_argument("--usage-journal", type=Path, help="retain normalized usage in an armed private journal")
+    run.add_argument("--usage-journal", type=Path, help="use a separate journal armed with --role review and a milestone")
     run.add_argument("--launch-scope", type=Path, help="private scope authorizing reviewer usage capture")
     run.add_argument("--attempt", help="unique reviewer attempt within the launch scope")
     status = sub.add_parser("status", help="report rounds, ledgers and unreviewed files")
