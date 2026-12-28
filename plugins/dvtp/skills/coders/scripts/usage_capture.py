@@ -121,8 +121,98 @@ def atomic_json(path, state, *, delegated, recoverable=False):
             pending.unlink(missing_ok=True)
 
 
+# Generated from .devtools/automatic-usage/model.orm.yaml. Keep the hook self-contained.
+SCOPE_RULES = {"attribute_milestone": {"milestones": "one"},
+               "attribute_phase": {"milestones": "one", "phases": "one"}}
+
+
+def unique_scope(candidates):
+    names = {name for name, _ in candidates}
+    phases = {phase for _, phase in candidates if phase}
+    facts = {key: "one" if len(values) == 1 else "many" if values else "none"
+             for key, values in (("milestones", names), ("phases", phases))}
+    allowed = {key for key, rule in SCOPE_RULES.items() if rule.items() <= facts.items()}
+    if "attribute_milestone" not in allowed:
+        return None, None
+    return next(iter(names)), next(iter(phases)) if "attribute_phase" in allowed else None
+
+
+def branch_scopes(home, branch, plan):
+    """Yield open phases with matching branch, approval and current plan and spec."""
+    name, notes = home.name, home / "notes"
+    for path in notes.glob("phase-*-approval.json"):
+        phase = path.name.removesuffix("-approval.json")
+        if not PHASE.fullmatch(phase) or any(home.glob(f"[0-9][0-9][0-9]-{phase}.md")):
+            continue
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
+            raise ValueError("unsafe phase metadata")
+        raw = path.read_bytes()
+        approval = history.decode(raw)
+        progress = notes / f"{phase}-progress.json"
+        if progress.is_symlink():
+            raise ValueError("unsafe phase metadata")
+        if progress.exists():
+            if not progress.is_file() or progress.stat().st_size > 65536:
+                raise ValueError("unsafe phase metadata")
+            current = history.decode(progress.read_bytes())
+            if (current.get("milestone") != name or current.get("phase") != phase
+                    or current.get("action") not in ("start", "resume", "amend")
+                    or current.get("approval_sha256") != history.digest(raw)):
+                continue
+        spec = notes / f"{phase}-spec.md"
+        expected = dict(planning_dir=".planning", milestone=name, phase=phase, branch=branch)
+        if (expected.items() <= approval.items()
+                and approval.get("format") in ("milestone-phase/1", "milestone-phase/2")
+                and isinstance(approval.get("base_branch"), str) and approval["base_branch"].strip()
+                and approval["base_branch"] != branch
+                and approval.get("plan_sha256") == history.digest(plan.read_bytes())
+                and approval.get("decision") in ("owner approved", "delegated (auto=true) approved")
+                and not spec.is_symlink() and spec.is_file() and spec.stat().st_size <= 4 * 1024 * 1024
+                and history.digest(spec.read_bytes()) == approval.get("spec_sha256")):
+            yield name, phase
+
+
+def automatic_scope(worktree, prompt):
+    """Match an exact workflow invocation or gather active approvals for this branch."""
+    command = re.fullmatch(
+        r"[/@$]?(?:dvtm:)?process-(?:milestone|(?:milestone-)?phase\s+(?:phase-)?([0-9]+[a-z]?))"
+        rf"\s+({SLUG.pattern})(?:\s+auto(?:=true|=false)?)?", prompt.strip() if isinstance(prompt, str) else "")
+    if not command and isinstance(prompt, str) and re.match(
+            r"[/@$]?(?:dvtm:)?process-(?:milestone|phase)\b", prompt.strip()):
+        return None, None
+    requested = command and command[2]
+    target = command and command[1] and "phase-" + command[1]
+    candidates = set()
+    try:
+        root = worktree / ".planning/milestones"
+        if root.resolve() != root or not root.is_dir():
+            return None, None
+        branch = None if command else history.git(worktree, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
+        for home in root.iterdir():
+            name, notes = home.name, home / "notes"
+            if (requested and requested != name or not SLUG.fullmatch(name) or home.is_symlink()
+                    or notes.is_symlink() or not notes.is_dir() or any(home.glob("[0-9][0-9][0-9]-close.md"))):
+                continue
+            plan = notes / f"{name}-plan.md"
+            if plan.is_symlink() or not plan.is_file() or plan.stat().st_size > 4 * 1024 * 1024:
+                continue
+            if requested:
+                if target:
+                    spec = notes / f"{target}-spec.md"
+                    if spec.is_symlink() or not spec.is_file() or any(home.glob(f"[0-9][0-9][0-9]-{target}.md")):
+                        continue
+                candidates.add((name, target))
+                continue
+            candidates.update(branch_scopes(home, branch, plan))
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
+        return None, None
+    return unique_scope(candidates)
+
+
 def arm(location, repo, milestone, phase, role):
-    if not SLUG.fullmatch(milestone) or (phase is not None and not PHASE.fullmatch(phase)) or role not in ROLES:
+    automatic = milestone is None and phase is None and role == "unknown"
+    if not automatic and (not SLUG.fullmatch(milestone or "") or
+                          phase is not None and not PHASE.fullmatch(phase) or role not in ROLES):
         raise ValueError("invalid milestone, phase or role")
     worktree = history.git_owner(repo.resolve())
     if worktree is None:
@@ -336,8 +426,10 @@ def start_run(state, key, harness, session, turn, at, role=None):
 
 
 def annotate(row, run, role=None):
-    return {**row, "milestone": run["milestone"], "phase": run["phase"],
-            "scope": "phase" if run["phase"] else "milestone", "scope_basis": "explicit_binding", "role": role or run["role"], "run": run["id"]}
+    scope = "phase" if run["phase"] else "milestone" if run["milestone"] else "project"
+    return {**row, "milestone": run["milestone"], "phase": run["phase"], "scope": scope,
+            "scope_basis": "worktree" if run["role"] == "unknown" else "explicit_binding",
+            "role": role or run["role"], "run": run["id"]}
 
 
 def measure_trace(harness, raw_path, root, worktree, run, ended, event, child=False, *, delegated=False):
@@ -493,8 +585,13 @@ def hook(location, harness, event, trace_root):
         return
     if worktree is None or session is None:
         return
-    if key not in history.read_capture_state(location)["worktrees"]:
+    binding = history.read_capture_state(location)["worktrees"].get(key)
+    if not binding:
         return
+    # Scan outside the shared journal lock. A concurrent re-arm takes precedence.
+    scope = (None, None)
+    if name == "UserPromptSubmit" and binding["role"] == "unknown":
+        scope = automatic_scope(worktree, event.get("prompt"))
     with transaction(location, worktree) as state:
         if key not in state["worktrees"]:
             return
@@ -506,6 +603,8 @@ def hook(location, harness, event, trace_root):
                     row.update(status="superseded", ended=at)
                     row["issues"] = {**row.get("issues", {}), "ambiguous_start": 1}
             run = start_run(state, key, harness, session, turn, at)
+            if run is not None and run["role"] == "unknown":
+                run["milestone"], run["phase"] = scope
             if run is not None and harness == "claude":
                 path = trace_path(event.get("transcript_path"), trace_root)
                 run["transcript"] = str(path) if path else None
@@ -1519,9 +1618,11 @@ def main(argv=None):
     default_journal = Path.home().resolve() / ".local/state/dev-tools-usage/journal.json"
     armer.add_argument("--journal", type=Path, default=default_journal)
     armer.add_argument("--repo", type=Path, default=Path.cwd())
-    armer.add_argument("--milestone", required=True)
+    mode = armer.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--milestone")
+    mode.add_argument("--auto", action="store_true", help="resolve reporting scope at each submit")
     armer.add_argument("--phase", help="omit for work spanning the milestone")
-    armer.add_argument("--role", choices=ROLES, default="implementation")
+    armer.add_argument("--role", choices=ROLES)
     checker = sub.add_parser("check")
     checker.add_argument("--journal", type=Path, default=default_journal)
     checker.add_argument("--repo", type=Path, default=Path.cwd())
@@ -1577,7 +1678,10 @@ def main(argv=None):
                 print("usage capture: launch refused or private evidence unavailable", file=sys.stderr)
                 return 1
         elif args.command == "arm":
-            arm(args.journal, args.repo, args.milestone, args.phase, args.role)
+            if args.auto and (args.phase is not None or args.role is not None):
+                parser.error("--auto cannot set --phase or --role")
+            arm(args.journal, args.repo, args.milestone, args.phase,
+                "unknown" if args.auto else args.role or "implementation")
         elif args.command == "delegate":
             try:
                 delegate(args.journal, args.repo, args.scope, history.decode(sys.stdin.buffer.read()),

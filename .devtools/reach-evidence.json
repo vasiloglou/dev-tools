@@ -1,5 +1,39 @@
 {
   "rows": {
+    "088aa96824076dd75c8c1169606d41af32d01cb65bbfe8c681b1c19e9da325d5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Automatic token attribution, usage_capture.py arm. Base line 126 rejects missing milestones. Keep rejection for manual assignments and admit only the automatic reporting binding with empty labels and unknown role. test_automatic_commands_are_per_turn_and_never_driver_evidence exercises the CLI and the implementation gate. Build replay checks packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "31fc3e9ae8af4b867491ddd9108a5743fef5a37df06fa61ca3104c1cedffd42c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Automatic token attribution, usage_capture.py hook. Base line 497 skips unarmed worktrees. Keep that early return and freeze automatic scope on submit. test_unarmed_hook_leaves_no_private_state and test_automatic_scope_follows_open_approvals_and_freezes_on_submit exercise both hook paths. Build replay checks packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "beec068cb2ff7936f752f6134565ae16be72a723a28625871f30900d46e4b8fb": {
       "base": {
         "argv": [

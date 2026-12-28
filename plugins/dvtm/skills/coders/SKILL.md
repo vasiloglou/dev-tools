@@ -69,6 +69,14 @@ The scripts below live in this skill's `scripts/` directory in either plugin var
 - `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Native command hooks and supported stream controllers supply turn evidence as described below.
 - `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
 
+### Automatic attribution for ordinary turns
+
+With the owner's approval and an existing hook pair, run `usage_capture.py arm --auto --repo DIR --journal FILE` once in the checkout. Verify the active hook release supports this mode before switching. This replaces a fixed assignment for future submits. It leaves open turns and history alone.
+
+Each submit checks for an exact `process-phase 2 reader` or `process-milestone reader` invocation, including the plugin prefix and optional auto argument. The milestone plan must exist under `.planning/milestones/reader/notes/`. A named phase also needs its spec. Otherwise ordinary prompts use open phase approvals on the current topic branch with matching plan and spec digests. A paused phase, completed phase or closed milestone drops out of branch matching. One matching milestone with multiple phases receives milestone credit only. Missing or conflicting milestones leave the turn in the unassigned project total. No prompt text is saved by this lookup.
+
+Automatic runs have role `unknown` and cannot supply implementation evidence. Explicit arming replaces automatic mode. For a required phase, follow the implementation capture procedure. After its final completion check, restore `arm --auto` if this was the owner's selected reporting mode. Do not switch modes in a supervisor journal.
+
 ### Recover observed counts after restart
 
 Choose one authorized journal per snapshot and retain its path privately. For a supervised implementation, select `implementation.json` from the retained controller state. Only the qualified supervisor writes it. Exclude the no-edit `qualification.json`. Keep all additional files out of controller state, including review journals, snapshots and digest receipts.

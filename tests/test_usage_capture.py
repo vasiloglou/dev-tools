@@ -88,6 +88,107 @@ class CaptureTest(unittest.TestCase):
         path.write_text("".join(json.dumps(item) + "\n" for item in events))
         return path
 
+    def test_automatic_scope_follows_open_approvals_and_freezes_on_submit(self):
+        self.arm("phase-9", role="verification")
+        self.invoke(CAPTURE, ["arm", "--auto", "--journal", self.journal])
+        branch = git(self.repo, "branch", "--show-current").decode().strip()
+        home = self.repo / ".planning/milestones/reader"
+        notes = home / "notes"
+        notes.mkdir(parents=True)
+        (notes / "reader-plan.md").write_text("plan")
+        def approve(phase):
+            spec = notes / f"{phase}-spec.md"
+            spec.write_text("approved")
+            (notes / f"{phase}-approval.json").write_text(json.dumps(dict(
+                format="milestone-phase/2", milestone="reader", phase=phase, branch=branch,
+                planning_dir=".planning", decision="owner approved", base_branch="other",
+                plan_sha256=hashlib.sha256(b"plan").hexdigest(),
+                spec_sha256=hashlib.sha256(spec.read_bytes()).hexdigest())))
+        def finish(turn, expected):
+            self.hook("codex", "Stop", turn=turn, path=self.codex_trace(turn, turn, 40))
+            run = self.state()["runs"][-1]
+            row, = run["observations"]
+            self.assertEqual((row["scope"], row["milestone"], row["phase"]), expected)
+            self.assertEqual((run["role"], row["role"]), ("unknown", "unknown"))
+        approve("phase-1")
+        self.hook("codex", "UserPromptSubmit")
+        approve("phase-2")
+        finish("turn-a", ("phase", "reader", "phase-1"))
+        self.hook("codex", "UserPromptSubmit", turn="both")
+        finish("both", ("milestone", "reader", None))
+        (home / "002-phase-1.md").write_text("done")
+        self.hook("codex", "UserPromptSubmit", turn="next")
+        finish("next", ("phase", "reader", "phase-2"))
+        (notes / "phase-2-spec.md").write_text("changed")
+        self.hook("codex", "UserPromptSubmit", turn="changed")
+        finish("changed", ("project", None, None))
+        (home / "004-close.md").write_text("closed")
+        approve("phase-2")
+        self.hook("codex", "UserPromptSubmit", turn="closed")
+        finish("closed", ("project", None, None))
+        self.assertNotIn(SECRET, self.journal.read_text())
+        day = datetime.now(timezone.utc).date()
+        snapshot = self.base / "replay/snapshot.json"
+        report = json.loads(self.invoke(HISTORY, ["import", "--repo", self.repo, "--journal", self.journal,
+            "--snapshot", snapshot, "--start", day.isoformat(), "--end", (day + timedelta(days=1)).isoformat()]))
+        replay = json.loads(self.invoke(HISTORY, ["report", "--snapshot", snapshot,
+            "--sha256", report["snapshot_sha256"], "--rollups"]))
+        self.assertEqual(replay["coverage"]["assigned_by_phase"], {"phase-1": 1, "phase-2": 1})
+        self.assertEqual(replay["coverage"]["observations"], 5)
+        self.assertEqual(replay["rollups"]["unassigned"]["observations"], 2)
+
+    def test_automatic_scope_checks_checkpoint_and_topic_branch(self):
+        self.invoke(CAPTURE, ["arm", "--auto", "--journal", self.journal])
+        notes = self.repo / ".planning/milestones/reader/notes"
+        notes.mkdir(parents=True)
+        (notes / "reader-plan.md").write_bytes(b"plan")
+        (notes / "phase-1-spec.md").write_bytes(b"spec")
+        branch = git(self.repo, "branch", "--show-current").decode().strip()
+        unit = dict(milestone="reader", phase="phase-1", planning_dir=".planning")
+        approval = notes / "phase-1-approval.json"
+        approval.write_text(json.dumps(dict(**unit, format="milestone-phase/2", branch=branch,
+            base_branch="base", decision="delegated (auto=true) approved",
+            spec_sha256=hashlib.sha256(b"spec").hexdigest(), plan_sha256=hashlib.sha256(b"plan").hexdigest())))
+        digest = hashlib.sha256(approval.read_bytes()).hexdigest()
+        progress = notes / "phase-1-progress.json"
+        for turn, action, checksum, expected in (
+                ("paused", "pause", digest, None), ("stale", "amend", "0" * 64, None),
+                ("resumed", "resume", digest, "phase-1"), ("switched", "resume", digest, None)):
+            if turn == "switched":
+                git(self.repo, "checkout", "-qb", "unrelated")
+            progress.write_text(json.dumps(dict(**unit, action=action, approval_sha256=checksum)))
+            self.hook("codex", "UserPromptSubmit", turn=turn)
+            self.assertEqual(self.state()["runs"][-1]["phase"], expected)
+
+    def test_automatic_commands_are_per_turn_and_never_driver_evidence(self):
+        notes = self.repo / ".planning/milestones/reader/notes"
+        notes.mkdir(parents=True)
+        (notes / "reader-plan.md").write_text("plan")
+        (notes / "phase-2-spec.md").write_text("spec")
+        self.invoke(CAPTURE, ["arm", "--auto", "--journal", self.journal])
+        for i, (prompt, milestone, phase) in enumerate((
+                ("/dvtm:process-phase 2 reader auto=true", "reader", "phase-2"),
+                ("$process-milestone reader", "reader", None),
+                ("process-phase phase-9 reader", None, None),
+                ("discuss process-phase 2 reader", None, None),
+                ("process-phase 2 ../reader", None, None),
+                ("process-milestone-phase phase-2 reader", "reader", "phase-2"))):
+            self.invoke(CAPTURE, ["hook", "--harness", "codex", "--journal", self.journal,
+                                  "--trace-root", self.traces], data=dict(
+                hook_event_name="UserPromptSubmit", cwd=str(self.repo), session_id="thread-a",
+                turn_id=str(i), prompt=prompt))
+            row = self.state()["runs"][-1]
+            self.assertEqual((row["milestone"], row["phase"], row["role"]), (milestone, phase, "unknown"))
+            self.assertNotIn(prompt, self.journal.read_text())
+        gate = subprocess.run([sys.executable, CAPTURE, "check", "--journal", self.journal,
+            "--repo", self.repo, "--milestone", "reader", "--phase", "phase-2",
+            "--harness", "codex", "--session", "thread-a"], capture_output=True,
+            env={**os.environ, "DVT_CURRENT_TURN": str(i)})
+        self.assertIn(b"arm the implementation worktree", gate.stderr)
+        self.arm("phase-7")
+        self.hook("codex", "UserPromptSubmit", turn="manual")
+        self.assertEqual(self.state()["runs"][-1]["role"], "implementation")
+
     def test_phase_gate_binds_the_exact_driver_turn_and_activation(self):
         home_alias = self.base / "home-link"
         home_alias.symlink_to(self.base, target_is_directory=True)
@@ -2516,3 +2617,24 @@ def test_probe_decision_controls(tmp_path, monkeypatch):
         case = ProbeCase(folder, script)
         case.send(case.issue())
         assert case.result() == expected, name
+
+
+def test_automatic_scope_model_controls(monkeypatch):
+    monkeypatch.syspath_prepend(str(CAPTURE.parent))
+    import usage_capture
+    model = json.loads((ROOT / ".devtools/automatic-usage/model.orm.yaml").read_bytes())
+    rules = {}
+    for operation in model["operations"]:
+        guard, = operation["preconditions"]
+        rules[operation["id"]] = {a["bind"]["signal"]: a["bind"]["reading"] for a in guard["require"]}
+    assert usage_capture.SCOPE_RULES == rules
+    one = {("reader", "phase-2")}
+    assert usage_capture.unique_scope(one) == ("reader", "phase-2")
+    assert usage_capture.unique_scope(one | {("other", "phase-2")}) == (None, None)
+    assert usage_capture.unique_scope(one | {("reader", "phase-1")}) == ("reader", None)
+    for key, answer in (("attribute_phase", ("reader", None)), ("attribute_milestone", (None, None))):
+        changed = {**rules, key: {"milestones": "many"}}
+        with monkeypatch.context() as controls:
+            controls.setattr(usage_capture, "SCOPE_RULES", changed)
+            assert usage_capture.unique_scope(one) == answer
+        assert usage_capture.unique_scope(one) == ("reader", "phase-2")
