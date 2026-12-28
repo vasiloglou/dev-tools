@@ -144742,7 +144742,7 @@
         "stdout": ""
       }
     },
-    "c4e2a5506388413dcf5286a025444fb83c0c01a8c21ee0b6cfc2820f2d754b9c": {
+    "872842a20b0497ef4514c7b9b8f197478c0b6da9267d55e30fa368bb7ed6994c": {
       "base": {
         "argv": [
           "--check"
@@ -144759,7 +144759,7 @@
       },
       "disposition": "Phase 1 usage_capture.py automatic_scope base line 182. Keep malformed workflow requests at project level. workflow_request identifies leading skill tokens for the branch_eligible request guard. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
     },
-    "ff10bc19f0955de8ddad416593d663cf90529366c69a5632491fb9975512cf95": {
+    "6be1f9616888ad9862a7471f387ccbc1e8d5ffc52972c0dd78b7b9fc5395d2a7": {
       "base": {
         "argv": [
           "--check"
@@ -144776,7 +144776,7 @@
       },
       "disposition": "Phase 1 usage_capture.py automatic_scope base line 189. Keep project-only fallback for missing and unsafe roots. scope_planning_dir now resolves project and synced settings. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
     },
-    "ca1f449395a1f7eb3752f52c7b001de75221be08c517ef5974eaa4445fe13f03": {
+    "8e3777a0d1b90ba062c749066caa4266bb3a069ba657d4defe6a309045e235b3": {
       "base": {
         "argv": [
           "--check"
@@ -144793,7 +144793,7 @@
       },
       "disposition": "Phase 1 usage_capture.py automatic_scope base line 195. Split named lookup from branch scanning. Skip terminal work and reject redirected evidence instead of following it. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
     },
-    "620dd7335be712386b92365d6ac89fd94322404816af15981c77cf550587ea70": {
+    "83883f6ff7eb9201903808bbc148127702adc00029d869d70f3eb89ccb3db0f3": {
       "base": {
         "argv": [
           "--check"
@@ -144810,7 +144810,7 @@
       },
       "disposition": "Phase 1 usage_capture.py automatic_scope base line 198. Read the plan through scope_bytes. Missing named plans give no attribution. Branch candidates still require the plan. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
     },
-    "9a0aafcb45c4193f6ee0d96e869c29cafedf50eceeb78aee1c4ab0a45bb67d4a": {
+    "b19940fcd62d3412e266a1145ea779a9e96ac3874cb104e340cb2f30b7eef8b6": {
       "base": {
         "argv": [
           "--check"
@@ -144827,7 +144827,7 @@
       },
       "disposition": "Phase 1 usage_capture.py automatic_scope base line 200. Split named requests from branch scans. Only exact phase requests consult the corresponding phase record and spec. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
     },
-    "0caad42eaec2d09e7a689b8a65f177bdb16cd12d58392c6f874af150c17ff06d": {
+    "cd06fabb2c235e82e90cfb76cd1efd78c5da29995ba1dbc8ba81ada0af01e56e": {
       "base": {
         "argv": [
           "--check"
@@ -144844,7 +144844,7 @@
       },
       "disposition": "Phase 1 usage_capture.py automatic_scope base line 201. Keep named spec lookup under notes in the selected root. The missing-spec exception grants milestone alone. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
     },
-    "96fc9f0e63533332bd4ad1af1350a7f0c0a2c5c8c49fc0f2153c577389807402": {
+    "30b0ec175b841fbb50f0b2559a418c78f44c8e189e16932b103e64a9eaeedf63": {
       "base": {
         "argv": [
           "--check"
@@ -144861,7 +144861,7 @@
       },
       "disposition": "Phase 1 usage_capture.py automatic_scope base line 203. Change the combined rejection. Completed phases still give no credit. An absent spec alone preserves an open milestone. Behavior under test_automatic_attribution_planning. Replay checks package generation only."
     },
-    "1b5f60339feee76f27394ae9a74236baca4798fe965c9bf6d10fd1bc3190993f": {
+    "37b629f759d6ce82072b5a93c3d55a31fa20c1b5aa263da023f7e18f988879e9": {
       "base": {
         "argv": [
           "--check"
@@ -144878,7 +144878,7 @@
       },
       "disposition": "Phase 1 usage_capture.py branch_scopes base line 140. Retain the eligibility generator and pass the selected planning root into the approval identity check. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
     },
-    "bb84e848ca6f803d0797ed82d853d6bd1023edf0288a9c8020b54d5b27d6ce54": {
+    "5d77653d3f97ff5e69e9a80bc04fd412517a47558cf6e8409a1260728c61d96a": {
       "base": {
         "argv": [
           "--check"
@@ -144895,7 +144895,7 @@
       },
       "disposition": "Phase 1 usage_capture.py branch_scopes base line 144. Retain the exact approval suffix and derive phase from that name. Reject invalid phase identifiers. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
     },
-    "03655a3aa4bff989e33d57afd32b562482beda4b7c8fa34dce4ad637a0284ab4": {
+    "0701c56338d5ca0a0f0ceb7373754ec96ef376367a56da709ce19a6636bb8086": {
       "base": {
         "argv": [
           "--check"
@@ -144912,7 +144912,7 @@
       },
       "disposition": "Phase 1 usage_capture.py branch_scopes base line 146. Exclude completed phases through the terminal condition from branch_eligible before reading progress. Require native phase syntax. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
     },
-    "9823d8bdbe91520de4b6088080eb38d10b7fbc558a812951a3fd00d76cfc0e17": {
+    "2cf884d2848d84f9f1cf02aa7473184be5fa25368bdbd75f2a797a9bf1ebe471": {
       "base": {
         "argv": [
           "--check"
@@ -144929,7 +144929,7 @@
       },
       "disposition": "Phase 1 usage_capture.py branch_scopes base line 148. Move the nonregular, size and symlink checks into scope_bytes before decoding the approval. Unknown relevance blocks inference. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
     },
-    "049f0b6cb8328a09efbd99d536eab44b515c612d10e031e44d7d9e7409a325f8": {
+    "c6139033248a04288869dbdcad346860c7c080518f1150576c3dae9554d7d571": {
       "base": {
         "argv": [
           "--check"
@@ -144946,7 +144946,7 @@
       },
       "disposition": "Phase 1 usage_capture.py branch_scopes base line 153. Check progress symlinks inside scope_bytes after filtering foreign branches so a foreign checkpoint cannot suppress local credit. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
     },
-    "61cd6074dd7a93fb42575a7c1d986a5f4cfc96a2c1dd4d49f27c69ebdffaac8e": {
+    "77ccc4bae60d9e88985bbac2d2f46133a6173f1a256c6fb33b4a3d8f375637fd": {
       "base": {
         "argv": [
           "--check"
@@ -144963,7 +144963,7 @@
       },
       "disposition": "Phase 1 usage_capture.py branch_scopes base line 155. Check progress type and the 65536 byte limit in scope_bytes before reading and bound the read too. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
     },
-    "1b2f52d747c74f0ac798ffc23cdba782297ef12407e5e6e0183706054292817d": {
+    "ea3bb2f93ed1b0cc6d7c02e62c72b1dd1dab56899b28751871453d68dfe3e50d": {
       "base": {
         "argv": [
           "--check"
@@ -144980,7 +144980,7 @@
       },
       "disposition": "Phase 1 usage_capture.py branch_scopes base line 156. Raise on invalid relevant checkpoint bytes. Only an absent checkpoint supports pre-start credit. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
     },
-    "9e964a1e1d45cefcf1cdbb0159d84e63c00d8ff5c0a204c9a4b8076a9d80b113": {
+    "235626b32416bbcf3acd8188b16e599b3ac61a62e30f66e50422028d41ffb0a7": {
       "base": {
         "argv": [
           "--check"
@@ -144997,7 +144997,7 @@
       },
       "disposition": "Phase 1 usage_capture.py branch_scopes base line 161. Retain active action and digest checks through progress_evidence and branch_eligible. Exclude paused and stale work. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
     },
-    "60be00c56fa3fd4d9038904f5884ce35bc63fc6d9bb098b9435c00e38d0eceb6": {
+    "9b84aa7d1edd3d88e557b8b5283998ead5e862b1b6f3d1140e2ab97a23e4edd3": {
       "base": {
         "argv": [
           "--check"
@@ -145014,7 +145014,7 @@
       },
       "disposition": "Phase 1 usage_capture.py branch_scopes base line 172. Yield only on the branch_eligible verdict for current evidence. Detect tag collisions using the full HEAD ref. Behavior under test_automatic_attribution_branch. Replay checks package generation only."
     },
-    "2f125f936e5001d88f82c262676e0a92418aeb2da3a0dfe83bd4336f6e5e54d8": {
+    "ccc146a63af759bd7b5bd4dc95d9f016154085847f3d558cd4ab61a087482af2": {
       "base": {
         "argv": [
           "--check"
@@ -145031,7 +145031,7 @@
       },
       "disposition": "Phase 1 usage_capture.py unique_scope base line 136. Retain the no-name or ambiguous-name refusal through the attribute_milestone guard. Behavior under test_automatic_attribution_model. Replay checks package generation only."
     },
-    "8ffd143ccc7291c01d65acff27ac54d20d84cefaba059ef78a31fbafdfaa1454": {
+    "24136d87ceef29d1cddaef4451763926e31436825cc91eecdda6da0b703729ea": {
       "base": {
         "argv": [
           "--check"
@@ -145048,7 +145048,7 @@
         "stdout": ""
       }
     },
-    "a92ac56bbfd642812914695e146eb9806034af4fc562a7477f5cb53d1967b91b": {
+    "a8ae45af97ad1d1ff2855ed493fe6f81dc64e544a8da243523300679a424f733": {
       "base": {
         "argv": [
           "--check"

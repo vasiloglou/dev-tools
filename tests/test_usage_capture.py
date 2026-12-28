@@ -2890,8 +2890,11 @@ def test_automatic_attribution_branch(automatic_capture, plugin, finding):
 
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
-@pytest.mark.parametrize("finding", [None, "F1", "F2", "F3", "F4", "F6", "r2-F1", "r2-F2"])
+@pytest.mark.parametrize("finding", [None, "F1", "F2", "F3", "F4", "F6", "r2-F1", "r2-F2", "r3-F1", "r3-F2"])
 def test_automatic_attribution_planning(automatic_capture, plugin, finding):
+    if finding and finding.startswith("r3-"):
+        round_three_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
+        return
     if finding and finding.startswith("r2-"):
         round_two_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
         return
@@ -3010,8 +3013,11 @@ def test_automatic_attribution_planning(automatic_capture, plugin, finding):
 
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
-@pytest.mark.parametrize("finding", [None, "F5", "r2-F3"])
+@pytest.mark.parametrize("finding", [None, "F5", "r2-F3", "r3-F4"])
 def test_automatic_attribution_model(automatic_capture, plugin, finding):
+    if finding and finding.startswith("r3-"):
+        round_three_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
+        return
     if finding and finding.startswith("r2-"):
         round_two_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
         return
@@ -3198,3 +3204,67 @@ def round_two_scope_case(case, scripts, finding):
             expect(SECRET)
             record.unlink()
             expect(SECRET, *branch)
+
+
+def round_three_scope_case(case, scripts, finding):
+    automatic_unit(case.repo, "reader", "phase-1", branch="topic")
+    script = scripts / "usage_capture.py"
+    with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+        parse = runpy.run_path(str(script))["workflow_request"]
+    if finding == "r3-F4":
+        source = script.read_text()
+        for key in ("request", "phase_record", "close_record"):
+            mutation = f'del SCOPE_RULES["branch_eligible"]["{key}"]\n\n'
+            try:
+                script.write_text(source.replace("def scope_verdicts(", mutation + "def scope_verdicts("))
+                automatic_expect(case, scripts, SECRET)
+            finally:
+                script.write_text(source)
+        automatic_expect(case, scripts, SECRET, "reader", "phase-1")
+        return
+
+    if finding == "r3-F1":
+        for prompt in ("_/dvtm:process-phase 2 reader_", "__@dvtp:process-milestone foo__",
+                       "Please run ~~$process-phase 2 missing~~", "- [x] _process-phase 1 reader_",
+                       "### ~**/process-phase 1 reader**~"):
+            automatic_expect(case, scripts, prompt)
+        for prefix in ("- [x] ", "a) ", "[1] ", "Please run "):
+            automatic_expect(case, scripts, prefix + "/dvtp:process-phase 2 other")
+        for prompt in ("phase-tests fail on beast-3, why?", "review-pr left three findings, fix them"):
+            automatic_expect(case, scripts, prompt)
+            automatic_expect(case, scripts, "Explain why " + prompt, "reader", "phase-1")
+    else:
+        assert finding == "r3-F2"
+        for prompt in ("review-pr: 4", "/process-phase:2 other", "process-milestone: other",
+                       "/dvtm process-phase 2 other", "$dvtp process-milestone other"):
+            automatic_expect(case, scripts, prompt)
+
+    skills = ROOT / "plugins" / scripts.name / "skills"
+    for path in skills.glob("*/SKILL.md"):
+        name = path.parent.name
+        for mark in ("_", "__", "~", "~~"):
+            for prefix in ("", "- [x] ", "### "):
+                prompt = f"{prefix}{mark}{name} 2 reader{mark}"
+                assert parse(prompt) == name, prompt
+            for sigil in "/@$":
+                prompt = f"Please run {mark}{sigil}dvtm:{name} 2 reader{mark}"
+                assert parse(prompt) == name, prompt
+            assert parse(f"Discuss {mark}{name} today{mark}") is None
+        for prefix in ("", "- [X] ", "a) ", "(17) ", "[1] ", "• **"):
+            assert parse(prefix + name) == name
+        for sigil in "/@$":
+            for namespace in ("", "dvtp:", "dvtm:", "codex:", "claude:"):
+                prompt = f"Please run {sigil}{namespace}{name} now"
+                assert parse(prompt) == name, prompt
+            for namespace in ("dvtm", "dvtp"):
+                assert parse(f"Please run {sigil}{namespace} {name}") is not None
+        for prompt in (f"Run foreign:{name}", f"Use dvtp::{name}", f"{name}: extra"):
+            assert parse(prompt) is not None, prompt
+        for prompt in (f"Discuss {name} today", f"Try /{name}-template", f"{name}_helper",
+                       f"Inspect src/{name}", f"https://host/{name}", f"See /{name}/guide",
+                       f"Edit {name}.py", f"Contact dev@{name}.org"):
+            assert parse(prompt) is None, prompt
+    for prompt in ("Note: fix this", "@someone mentioned it", "$HOME/.config", "coders need help",
+                   "components index is stale", "Explain review-pr: four findings", "/Users/me/review-pr",
+                   "~/review-pr", "~/code", "@file", "$HOME", "process-phase_helper"):
+        assert parse(prompt) is None, prompt

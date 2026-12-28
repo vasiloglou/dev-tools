@@ -172,37 +172,54 @@ _WORKFLOW_SKILLS = frozenset("""
     process-milestone-phase process-phase process-roadmap process-roadmap-phase review-panel
     review-pr route-roadmap-phase start-milestone workflow-routing
 """.split())
-_FIRST_WORD = re.compile(r"[^\W_]")
-_WORKFLOW_WORD = re.compile(r"[\w-]+")
-_LIST_NUMBER = re.compile(r"\d+[.)](?=\s)")
+# Skip only structural decoration when deciding where a bare command can start.
+_LIST_PREFIX = re.compile(r"\[(?:[ xX]|\d+|[A-Za-z])\]|\((?:\d+|[A-Za-z])\)|(?:\d+|[A-Za-z])[.)](?=\s)")
+_DECORATION = re.compile(r"[^\w./@$:\\~+-]|[-+](?=\s)")
+# Keep contiguous paths, variables, usernames and URLs together for whole-token matching.
+_REQUEST_TOKEN = re.compile(r"[\w./@$:\\~+?=#%&-]+")
+_NAMESPACES = {"dvtm", "dvtp"}
 
 
 def workflow_request(prompt) -> str | None:
-    offset = 0
-    while start := _FIRST_WORD.search(prompt, offset):
-        marker = _LIST_NUMBER.match(prompt, start.start())
-        if not marker:
-            break
-        offset = marker.end()
-    else:
-        return None
+    start = 0
+    while marker := _LIST_PREFIX.match(prompt, start) or _DECORATION.match(prompt, start):
+        start = marker.end()
 
-    word = _WORKFLOW_WORD.match(prompt, start.start())
-    name = word.group().lower()
-    qualified = prompt.startswith(":", word.end())
-    if qualified:
-        if name in ("dvtm", "dvtp"):
-            return name
-        word = _WORKFLOW_WORD.match(prompt, word.end() + 1)
-        if not word:
-            return None
-        name = word.group().lower()
-    name = name.rstrip("_")
-    if name in ("coders", "components"):
-        sigil = start.start() > 0 and prompt[start.start() - 1] in "/@$"
-        if not (qualified or sigil or not prompt[word.end():].strip()):
-            return None
-    return name if name in _WORKFLOW_SKILLS else None
+    # A wrapper can close on the last argument. Find its extent once per delimiter.
+    last_close = {mark: prompt.rfind(mark) for mark in ("_", "__", "~", "~~")}
+    namespace_end = None
+    for token in _REQUEST_TOKEN.finditer(prompt, start):
+        value = token.group().lower().rstrip(".?")
+        opener = re.match(r"_{1,2}|~{1,2}", value)
+        wrapped = opener is not None and last_close[opener[0]] >= token.start() + opener.end()
+        if wrapped:
+            value = value[opener.end():].removesuffix(opener[0])
+            if token.start() == start and not value:
+                start = token.end()
+                while marker := _LIST_PREFIX.match(prompt, start) or _DECORATION.match(prompt, start):
+                    start = marker.end()
+        # Heading and emphasis punctuation may touch an explicit command sigil.
+        value = re.sub(r"^[#_~]+(?=[/@$])", "", value) if wrapped or value.startswith("#") else value
+        sigil = value.startswith(("/", "@", "$"))
+        head, colon, tail = (value[1:] if sigil else value).partition(":")
+        qualified = tail.lstrip(":")
+        if colon and re.fullmatch(r"[\w-]+", head) and qualified in _WORKFLOW_SKILLS:
+            return qualified
+        follows_namespace = namespace_end is not None and prompt[namespace_end:token.start()].isspace()
+        namespace_end = None
+        if head in _NAMESPACES:
+            if sigil or colon:
+                return head
+            namespace_end = token.end()
+            continue
+        if head not in _WORKFLOW_SKILLS:
+            continue
+        if sigil or follows_namespace:
+            return head
+        if token.start() == start:
+            if wrapped or head not in ("coders", "components") or colon or not prompt[token.end():].strip():
+                return head
+    return None
 
 
 def scope_bytes(path, limit=_SCOPE_DOC_LIMIT, *, optional=False):
@@ -355,8 +372,8 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, proj
     """Yield open, current approvals. Unknown branch relevance invalidates the scan."""
     if close_record is None:
         close_record = scope_record(home, "close")
-    required = SCOPE_RULES["branch_eligible"]
-    if close_record != required["close_record"]:
+    required = SCOPE_RULES.get("branch_eligible", {})
+    if close_record != required.get("close_record"):
         return
     notes = home / "notes"
     project = None
@@ -368,7 +385,7 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, proj
         if not re.fullmatch("phase-" + _SCOPE_NUMBER, phase):
             continue
         phase_record = scope_record(home, phase)
-        if phase_record != required["phase_record"]:
+        if phase_record != required.get("phase_record"):
             continue
         raw = scope_bytes(path, 1024 * 1024)
         approval = scope_object(raw)
@@ -412,7 +429,8 @@ def automatic_scope(worktree, prompt):
     command = _SCOPE_COMMAND.fullmatch(prompt)
     if not command:
         request = "workflow" if workflow_request(prompt) is not None else "prose"
-        if request != SCOPE_RULES["branch_eligible"]["request"]:
+        required = SCOPE_RULES.get("branch_eligible", {})
+        if request != required.get("request"):
             return None, None
     try:
         planning_dir = scope_planning_dir(worktree)
@@ -450,7 +468,7 @@ def automatic_scope(worktree, prompt):
             if not home.is_dir():
                 continue
             close_record = scope_record(home, "close")
-            if close_record != SCOPE_RULES["branch_eligible"]["close_record"]:
+            if close_record != required.get("close_record"):
                 continue
             notes = exact_scope_path(home, "notes")
             if not notes.is_dir():
