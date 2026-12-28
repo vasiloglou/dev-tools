@@ -1,0 +1,35 @@
+{
+  "approval_sha256": "5f96b331050611143d5bd751d6911666c51345ea501b7d547c90f5f18bb83dbb",
+  "base": "33ee4de01c8c9e9965ed61c5ba137a8659026517",
+  "checks": {
+    "reach": 0
+  },
+  "driver": "codex",
+  "evidence": {
+    ".planning/milestones/automatic-token-attribution/evidence/phase-3/verification.json": "07bc5552e8c0031bb372baadfad672d9dbeeae33f06b00b5fef9c2eb9cbe2b31",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/BRIEF.md": "824a352f6cb82f41dd5878c2e005b21c4a13b367367a908d91346b8d38aecd9f",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/FINDINGS.md": "16951acaa0b9c0e176a6d60012f67902b241bb53b23675f9e7c29ebce77f8da5",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/brief.json": "02a15067c7e71a8474bfe4193521f178b964fda3dc64165b896cb8703a19f856",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/diff.patch": "024ce856e1dce2bd4bd1f6fdbda9f03aa7ff96b4f0196c8913470999e41cbb43",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/review.md": "46186027958f7ccdc141c2ef8457c250d80440e6c0a125812d5d73a7656a21e7",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r1/run.json": "1b40d2f371b7387c03b89ba366cdb6ae29be0b1e2bbd796764a41f95e0e32a50",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r2/BRIEF.md": "7e89f9343ff6ed41459c82e0eafac7d009f11021cad9052e2f9a6ac9c282b3a9",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r2/FINDINGS.md": "5434ac6b280b85f8b01db06e8607e5afe3c46ec384ac0dc0ff2c3fc793fa3570",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r2/brief.json": "590c0e3000021ea953df9f7f677d2c0082a08e7317c85239842ce94fa2c4af57",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r2/diff.patch": "a4f953de20402c332a8af1baade43ffc9ab53b1f085751e01bb6581f328d221a",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r2/review.md": "8c9a4721f0cbedd8c3034847878c3287dcc313d0c3916b16aceaf0663e9143f6",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-3-r2/run.json": "d7b9a744f7d3f451dd751e8de5cce3bababd24e8f0147e831633aa5b7d393f72"
+  },
+  "format": "phase-verification/1",
+  "milestone": "automatic-token-attribution",
+  "panel": false,
+  "phase": "phase-3",
+  "planning_dir": ".planning",
+  "policy_base": "245bee819100f2178d633a8613f32a57ddc48ecd",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "reviewer": "claude",
+  "revision": "f71b2c52c83842c261fbffaa1e8ed8a49548b78f",
+  "scope": "phase-3",
+  "tested": "97cc056cda4311cf28fa6482bc8e0706dd0e8c1d",
+  "usage": "observed"
+}
