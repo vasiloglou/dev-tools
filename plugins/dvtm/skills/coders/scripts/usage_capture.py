@@ -180,26 +180,41 @@ _REQUEST_TOKEN = re.compile(r"[\w./@$:\\~+?=#%&-]+")
 _NAMESPACES = {"dvtm", "dvtp"}
 
 
-def workflow_request(prompt) -> str | None:
-    start = 0
-    while marker := _LIST_PREFIX.match(prompt, start) or _DECORATION.match(prompt, start):
-        start = marker.end()
+# A home-prefixed head needs a paired tilde. Limit lookahead to command
+# arguments: a number, a name, or a numbered name, optionally followed by auto.
+_HOME_ARGS = re.compile(
+    rf"[ \t]+(?:(?:phase-)?{_SCOPE_NUMBER}[ \t]+)?{_SCOPE_NAME}"
+    r"(?:[ \t]+auto(?:=true|=false)?)?"
+)
+_HOME_CLOSE = re.compile(r"~[_~]*[.?]*")
 
-    # A wrapper can close on the last argument. Find its extent once per delimiter.
-    last_close = {mark: prompt.rfind(mark) for mark in ("_", "__", "~", "~~")}
+
+def request_start(prompt, offset):
+    while marker := _LIST_PREFIX.match(prompt, offset) or _DECORATION.match(prompt, offset):
+        offset = marker.end()
+    return offset
+
+
+def workflow_request(prompt) -> str | None:
+    start = request_start(prompt, 0)
     namespace_end = None
     for token in _REQUEST_TOKEN.finditer(prompt, start):
-        value = token.group().lower().rstrip(".?")
-        opener = re.match(r"_{1,2}|~{1,2}", value)
-        wrapped = opener is not None and last_close[opener[0]] >= token.start() + opener.end()
-        if wrapped:
-            value = value[opener.end():].removesuffix(opener[0])
-            if token.start() == start and not value:
-                start = token.end()
-                while marker := _LIST_PREFIX.match(prompt, start) or _DECORATION.match(prompt, start):
-                    start = marker.end()
-        # Heading and emphasis punctuation may touch an explicit command sigil.
-        value = re.sub(r"^[#_~]+(?=[/@$])", "", value) if wrapped or value.startswith("#") else value
+        raw = token.group().lower().rstrip(".?")
+        if raw.startswith("~/") and not raw.rstrip("_").endswith("~"):
+            args = _HOME_ARGS.match(prompt, token.end())
+            close = args and _HOME_CLOSE.match(prompt, args.end())
+            if not close or _REQUEST_TOKEN.match(prompt, close.end()):
+                continue
+
+        value = raw.lstrip("_~").rstrip("._~?")
+        wrapped = value != raw
+        if not value and token.start() == start:
+            start = request_start(prompt, token.end())
+            continue
+        if value.startswith("#"):
+            marked = value.lstrip("#_~")
+            if marked.startswith(("/", "@", "$")):
+                value = marked
         sigil = value.startswith(("/", "@", "$"))
         head, colon, tail = (value[1:] if sigil else value).partition(":")
         qualified = tail.lstrip(":")
@@ -210,7 +225,8 @@ def workflow_request(prompt) -> str | None:
         if head in _NAMESPACES:
             if sigil or colon:
                 return head
-            namespace_end = token.end()
+            if token.start() == start:
+                namespace_end = token.end()
             continue
         if head not in _WORKFLOW_SKILLS:
             continue

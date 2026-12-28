@@ -2213,8 +2213,17 @@ def test_automatic_attribution_guidance():
     paths = [ROOT / "plugins" / plugin / "skills/coders/SKILL.md" for plugin in ("dvtp", "dvtm")]
     paths.extend(ROOT / "docs" / name for name in ("coders.html", "token-accounting.html"))
     for path in paths:
-        guidance = path.read_text()
+        guidance = re.sub(r"</?code>|`", "", path.read_text())
         for instruction in (
+            "A marked workflow command anywhere in an inexact prompt earns project only, "
+            "including a slash, at-sign, dollar sign or namespace form.",
+            "A bare shipped command at the start also reserves the turn, "
+            "even after list markers or decoration and even with bad arguments.",
+            "Sentences opening with phase-tests or review-pr therefore earn project only.",
+            "For branch credit, rephrase as Explain why phase-tests fail.",
+            "Bare coders and components followed by prose are ordinary nouns.",
+            "A namespace and skill separated by whitespace reserve a leading request. "
+            "An unmarked mid-sentence mention such as the dvtm review-pr skill is ordinary prose.",
             "With the owner's approval and an existing hook pair",
             "usage_capture.py arm --auto --repo DIR --journal FILE",
             "Ordinary prompts use current approvals on the checked-out branch.",

@@ -2890,8 +2890,12 @@ def test_automatic_attribution_branch(automatic_capture, plugin, finding):
 
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
-@pytest.mark.parametrize("finding", [None, "F1", "F2", "F3", "F4", "F6", "r2-F1", "r2-F2", "r3-F1", "r3-F2"])
+@pytest.mark.parametrize("finding", [None, "F1", "F2", "F3", "F4", "F6", "r2-F1", "r2-F2", "r3-F1", "r3-F2",
+                                     "r4-F1", "r4-F2", "r4-F3"])
 def test_automatic_attribution_planning(automatic_capture, plugin, finding):
+    if finding and finding.startswith("r4-"):
+        round_four_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
+        return
     if finding and finding.startswith("r3-"):
         round_three_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
         return
@@ -3204,6 +3208,50 @@ def round_two_scope_case(case, scripts, finding):
             expect(SECRET)
             record.unlink()
             expect(SECRET, *branch)
+
+
+def round_four_scope_case(case, scripts, finding):
+    automatic_unit(case.repo, "reader", "phase-1", branch="topic")
+    branch = ("reader", "phase-1")
+    cases = {
+        "r4-F1": [("_Run /review-pr_", ()), ("~~Do not run /phase-tests~~", ()),
+                  ("___/review-pr___", ()), ("___process-phase 2 other___", ())],
+        "r4-F2": [("Fix the dvtm review-pr skill wording", branch), ("- [x] dvtm review-pr", ()),
+                  ("Discuss /dvtm process-phase", ()), ("Discuss $dvtp process-milestone", ())],
+        "r4-F3": [("diff ~/review-pr ~/backup", branch), ("Open ~/review-pr then save a backup~", branch),
+                  ("~/review-pr~", ()), ("~/dvtm:process-phase 2 other~", ())],
+    }
+    for prompt, labels in cases[finding]:
+        automatic_expect(case, scripts, prompt, *labels)
+
+    with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+        parse = runpy.run_path(str(scripts / "usage_capture.py"))["workflow_request"]
+    for path in (ROOT / "plugins" / scripts.name / "skills").glob("*/SKILL.md"):
+        name = path.parent.name
+        if finding == "r4-F1":
+            for mark in ("_", "___", "~~~~~", "_~~"):
+                for sigil in "/@$":
+                    close = mark[::-1]
+                    for prompt in (f"({mark}{sigil}{name}{close}).", f"{mark}Do not run {sigil}{name}{close}?",
+                                   f"{mark}**{sigil}{name}**{close}", f"{mark}{name} extra words{close}"):
+                        assert parse(prompt) == name, prompt
+        elif finding == "r4-F2":
+            for ns in ("dvtm", "dvtp"):
+                assert parse(f"Explain the {ns} {name} skill") is None
+                assert parse(f"- [ ] {ns} {name}") == name
+        else:
+            for prompt in (f"diff ~/{name} ~/backup", f"~/{name}", f"~/{name}/guide~",
+                           f"/{name}_helper", f"https://host/{name}", f"Edit $HOME/{name}",
+                           f"Contact user@{name}.org"):
+                assert parse(prompt) is None, prompt
+            assert parse(f"~/{name}~") == name
+            for namespace in ("dvtm:", "dvtp:", ""):
+                head = f"~/{namespace}{name}"
+                for args in ("4~", "2 reader~", "phase-2 reader auto=true~?"):
+                    assert parse(f"Please run {head} {args}") == name
+                for tail in (" 2 reader~test", " 2 reader~/guide", " 2 reader~.txt",
+                             " 2 ~/backup~", " then save a backup~", "/guide"):
+                    assert parse(head + tail) is None, head + tail
 
 
 def round_three_scope_case(case, scripts, finding):
