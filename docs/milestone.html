@@ -1043,6 +1043,7 @@ PY</pre>
     rationale and restore any missing safety or reach evidence. Commit the
     attestation with the numbered record on the verified revision.</p>
 <p>For a manual implementation in a checkout previously armed for automatic reporting, wait for all final checks, native or governed attestation and record acceptance. If a roadmap worker needs the private proof, let the worker consume it first. Then run <code>usage_capture.py restore --repo DIR --journal FILE --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID</code> with the final check’s identity and run ID. Stop on failed or stale proof. Never call restore on a controller journal.</p>
+<p>Finalize from a terminal outside hooked prompts after all administrative turns stop. Never release with an open implementation turn. In legacy work, start no new prompt after the measured driver stops. In governed work, completed unadmitted administrative prompts preserve the accepted admission and still count as manual implementation rows. A later admission, failure or interruption blocks release with the old proof. Measure reviews in a separate review journal. Never toggle roles in the implementation journal.</p>
   <p>After a refusal, preserve the prior round and verification. Commit the
     repair after the reviewed head, update its ledger and test again. Use
     the next authorized round against the same base. Replace the verification

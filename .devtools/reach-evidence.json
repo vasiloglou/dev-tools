@@ -145235,7 +145235,7 @@
       },
       "disposition": "Phase 2 usage_capture.py start_run base line 325. An absent manual assignment still yields no unscoped review capture. The hook supplies the locked effective configuration for automatic turns. Exercise in test_automatic_hook_compatibility and focused probe tests. Replay checks package generation only."
     },
-    "9fe825e53a5182d60e1f574bc4f0b38a961faf6ec0b7038d974656ef26416f5f": {
+    "a5ebb81f931e8a844e49437fcd284667414f214d1e829e63db1703fe6e8bb5ca": {
       "base": {
         "argv": [
           "--check"
@@ -145252,7 +145252,7 @@
       },
       "disposition": "Phase 3 usage_capture.py capture_review base line 1933. Retain the journal transaction and require the explicit review_binding verdict before starting a review run. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
     },
-    "61809a2c7fd58fb16b79800d477f7fcd96482f43296c61e4f0aa2051525b6c58": {
+    "b17d976770e9a07ef7c2418a6ef6afbf8ef58efd6fe91efda53126b8db0f55c9": {
       "base": {
         "argv": [
           "--check"
@@ -145269,7 +145269,7 @@
       },
       "disposition": "Phase 3 usage_capture.py capture_review base line 1942. Preserve one subprocess and its exit outcome after scope setup. The caller runs the optional plain review on refusal. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
     },
-    "15f98ac50d92ebd82ce882274eda0fc3f86debd93cb36404a98211e5c5094cab": {
+    "4fd714c20a6c2d1ccd1894f28ba7c21795efd4433ae63c5686aa5fc635a200e5": {
       "base": {
         "argv": [
           "--check"
@@ -145286,7 +145286,7 @@
       },
       "disposition": "Phase 3 usage_capture.py capture_review base line 1948. Preserve stream parsing and result delivery. Only explicitly bound optional review runs can reach measured ingestion. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
     },
-    "c36d1ed360cd515edb7c6bd09ff0dd16c6690a473a8f2f03eae84f65fd5e384f": {
+    "30e76fe9af28ce3cf67e9ebd78c950c420569e271ce21eafc80f779f51f1846c": {
       "base": {
         "argv": [
           "--check"
@@ -145303,7 +145303,7 @@
       },
       "disposition": "Phase 3 usage_capture.py capture_review base line 1953. Reopen under lock and settle by run ID. No writes on a refused optional binding. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
     },
-    "ee2fe09e48c7de3602c86e8dd8337e97536ee164dbdb2fb577530b33ba06af9a": {
+    "b4e5d281fc2da03639d15b2c2de495090bb827d07f6d25ac55bb5d5f20a09dea": {
       "base": {
         "argv": [
           "--check"
@@ -145320,7 +145320,7 @@
       },
       "disposition": "Phase 3 usage_capture.py main base line 2054. Keep check read-only and print the coverage. A separate restore command can release the assignment after final acceptance. Exercise through test_automatic_reporting_restoration. Replay checks package generation only."
     },
-    "b54eee21aee3f7da2011163928d86ffccea24bb86cc344026f47ca7343e988d6": {
+    "0b5b36d661030f749ae92a3bf661152f9cf5b540a6b7b9f45d2f8d74b3c15d12": {
       "base": {
         "argv": [
           "--check"
@@ -145337,7 +145337,7 @@
       },
       "disposition": "Phase 3 usage_capture.py main base line 2057. Decode stdin only for the hook. The new restore subcommand never consumes a hook payload. Exercise through test_automatic_reporting_restoration. Replay checks package generation only."
     },
-    "3c8f658b0d5e22d4910b8e5d91a60f759d1cdc5c269054330df0db3bac3fbbad": {
+    "4a5184a3e731c9223e7f4f08feab2afdc1ed6523a3b2eada3b5bfee30cc8b2af": {
       "base": {
         "argv": [
           "--check"
@@ -145354,7 +145354,7 @@
       },
       "disposition": "Phase 3 usage_capture.py arm base line 126. Still refuse invalid manual labels and roles. Allow validated automatic opt-in through automatic_binding only, stored separately from the old manual map. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
     },
-    "931308eea4201ceedaf9bc16aacb46c9d05a12bd54e3067455e30918aad2b89b": {
+    "8a05a72b58893b7186abad244e6a878aafa19b0b38a38a458fa86e2094fef117": {
       "base": {
         "argv": [
           "--check"
@@ -145371,7 +145371,7 @@
       },
       "disposition": "Phase 3 usage_capture.py capture_review base line 1480. Retain the journal transaction and require the explicit review_binding verdict before starting a review run. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
     },
-    "f7e3ab67590440176f08f1b774ae3c4d36ebfad21f5786b4ed88a3633b852155": {
+    "2f4ca64f26a14292c34f4b20d7fe1615adb30d27cc8f92a797c76e98db83473d": {
       "base": {
         "argv": [
           "--check"
@@ -145388,7 +145388,7 @@
       },
       "disposition": "Phase 3 usage_capture.py capture_review base line 1489. Preserve one subprocess and its exit outcome after scope setup. The caller runs the optional plain review on refusal. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
     },
-    "078e7ca1e5b2c76f4b61b23daf01ac58da8899e82c06d8e8ee72e59748d54627": {
+    "20a2249b549de2c43282881964f645b7e29ee0a283e5e75a0bdc2493c1f974f4": {
       "base": {
         "argv": [
           "--check"
@@ -145405,7 +145405,7 @@
       },
       "disposition": "Phase 3 usage_capture.py capture_review base line 1495. Preserve stream parsing and result delivery. Only explicitly bound optional review runs can reach measured ingestion. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
     },
-    "929a3b9b77bfa8b041c713766de77cf77ec5c3789e5862f6142b3c0692007911": {
+    "3ba5e4b9880ac6b971c82827cdd35614641dec28ff6193ceab08cac3602d7a17": {
       "base": {
         "argv": [
           "--check"
@@ -145422,7 +145422,7 @@
       },
       "disposition": "Phase 3 usage_capture.py capture_review base line 1500. Reopen under lock and settle by run ID. No writes on a refused optional binding. Exercise through test_automatic_attribution_reviews. Replay checks package generation only."
     },
-    "01ebb7924c617e194a9973261932a00671ac079db6131495547de839f9f5656d": {
+    "72ec92acdf2343468664fcf730b1e80b7ebe72fa4c412e6dde86228bb7c18fdc": {
       "base": {
         "argv": [
           "--check"
@@ -145439,7 +145439,7 @@
       },
       "disposition": "Phase 3 usage_capture.py hook base line 497. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
     },
-    "832842693f0d193648e7f9e6805839216ae983ff0b033e743c74c40954e09408": {
+    "905ba6e793fb43751cc73ab7695bac530c6ec433ba6fe69c100b502e52b6822c": {
       "base": {
         "argv": [
           "--check"
@@ -145456,7 +145456,7 @@
       },
       "disposition": "Phase 3 usage_capture.py hook base line 500. Retain early return for an unarmed worktree on initial read and under lock. A supported marker or legacy automatic entry also qualifies for the new hook. Old hooks ignore the marker. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
     },
-    "d145333675576deca8660effaf3e01a769f03c9b99768a97839b83bb63acb39b": {
+    "5e66d886b479f9330af6f6fbc20879f7c9282af1241fab6ef316be41295bbdb0": {
       "base": {
         "argv": [
           "--check"
@@ -145473,7 +145473,7 @@
       },
       "disposition": "Phase 3 usage_capture.py issue_probe base line 420. Keep the unarmed probe refusal. Use the same lookup as submit so an opted-in marker can be probed. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
     },
-    "3a607d040fd8a30d7f82d3814cb1b4dd579930ed1e7e8d201dc3adbcc197b24b": {
+    "4d61b971fb1b5e88efc57fac4a290ef664de73d895faf60e6bcf67d8c3d5c050": {
       "base": {
         "argv": [
           "--check"
@@ -145490,7 +145490,7 @@
       },
       "disposition": "Phase 3 usage_capture.py main base line 1596. Keep check read-only and print the coverage. A separate restore command can release the assignment after final acceptance. Exercise through test_automatic_reporting_restoration. Replay checks package generation only."
     },
-    "f3b8ffd413a792986ecaf657704b1d11290ed29e9f41b032afea72d8b6608a75": {
+    "f2d28a499fe98e9aabd511030d78d41050adbf50160cbdea5a2b5822660b94f8": {
       "base": {
         "argv": [
           "--check"
@@ -145507,7 +145507,7 @@
       },
       "disposition": "Phase 3 usage_capture.py main base line 1599. Decode stdin only for the hook. The new restore subcommand never consumes a hook payload. Exercise through test_automatic_reporting_restoration. Replay checks package generation only."
     },
-    "45fde024da4d6cf5f88bcaa373d4ae3e4d6578d589c8817740262987e3ad624f": {
+    "26cd8026108d04fb80921134315a039aca87f324e26b125f1dd97a7d0dbcd4f6": {
       "base": {
         "argv": [
           "--check"
@@ -145524,7 +145524,7 @@
       },
       "disposition": "Phase 3 usage_capture.py observe_probe base line 458. Retain the submit result for a missing binding. Observe manual and supported automatic probes with the same worktree key. Exercise through test_automatic_hook_compatibility and focused probes. Replay checks package generation only."
     },
-    "20fa164f26325f016af268078439fc76c79f4610365bb7685c796130fc7fe747": {
+    "281e4de0175473ea1b378fb2cbde52dddce48751699cc3b8b8a1befd859097ba": {
       "base": {
         "argv": [
           "--check"

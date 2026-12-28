@@ -145,6 +145,7 @@ SCOPE_RULES = {
         "completion": "verified", "latest_driver": "matching", "open_drivers": "none",
     },
     "review_binding": {"intent": "review", "review_assignment": "explicit", "review_project": "matching"},
+    "renew_activation": {"saved_reporting": "matching", "role_change": "yes"},
 }
 
 
@@ -568,10 +569,12 @@ def arm(location, repo, milestone, phase, role):
             "project": history.project_identity(worktree),
         }
         markers = state.get("automatic")
-        has_marker = isinstance(markers, dict) and key in markers
-        assignment_keys = ("project", "milestone", "phase", "role") if has_marker else ("project", "milestone", "phase")
-        same_assignment = all(previous.get(k) == binding[k] for k in assignment_keys)
-        activation = previous.get("activation") if same_assignment else None
+        marker = markers.get(key) if isinstance(markers, dict) else None
+        matching = binding_kind(marker) == "automatic" and marker["project"] == binding["project"]
+        verdicts = scope_verdicts(saved_reporting="matching" if matching else "missing",
+                                  role_change="yes" if previous and previous["role"] != role else "no")
+        same_assignment = all(previous.get(k) == binding[k] for k in ("project", "milestone", "phase"))
+        activation = previous.get("activation") if same_assignment and "renew_activation" not in verdicts else None
         binding["activation"] = activation or now()
         migrate = key in state["worktrees"] and binding_kind(previous) == "automatic"
         if automatic and "automatic_binding" not in binding_verdicts(binding, opted_in=automatic):
@@ -780,10 +783,29 @@ def restore(location, repo, milestone, phase, harness, session, completed):
         drivers = [run for run in state["runs"]
                    if run.get("worktree") == key and run.get("role") == "implementation"]
         run = next((row for row in reversed(drivers) if row["id"] == completed), None)
-        final = "governed" if run and "governed" in run else "legacy"
+        try:
+            policy = history.git(worktree, "ls-tree", "HEAD", "--", ".devtools/governed-completion.json")
+        except subprocess.CalledProcessError:
+            # An unborn branch has no committed policy. Other lookup failures must refuse.
+            branch = history.git(worktree, "symbolic-ref", "HEAD").decode().strip()
+            try:
+                history.git(worktree, "show-ref", "--exists", branch)
+            except subprocess.CalledProcessError as error:
+                if error.returncode != 2:
+                    raise
+            else:
+                raise
+            policy = b""
+        final = "governed" if policy else "legacy"
         coverage = json.loads(check_phase(location, worktree, milestone, phase, harness, session,
                                           completed, False, final=final))
-        latest = next((row for row in reversed(drivers) if not row.get("replaced")), None)
+        # check_phase verifies the admission and activation before evaluating restoration.
+        if final == "governed":
+            latest = next((row for row in reversed(drivers)
+                           if row is run or row["status"] != "completed" or "governed" in row
+                           or any(row.get(k) != value for k, value in binding.items())), None)
+        else:
+            latest = next((row for row in reversed(drivers) if not row.get("replaced")), None)
         opted_in = binding_kind(marker) == "automatic" and marker["project"] == project
         current = binding_kind(binding) == "manual" and bool(binding.get("activation"))
         if current:
@@ -799,7 +821,11 @@ def restore(location, repo, milestone, phase, harness, session, completed):
             open_drivers="present" if any(row["status"] == "open" for row in drivers) else "none",
         )
         if "restore_reporting" not in verdicts:
-            raise ValueError("cannot restore automatic reporting for this driver run")
+            if any(row["status"] == "open" for row in drivers):
+                raise ValueError("wait for every open implementation turn to stop before restoring")
+            if latest is not run or run.get("replaced"):
+                raise ValueError("a later implementation attempt or assignment supersedes this proof")
+            raise ValueError("restore requires a prior automatic marker matching this assignment and proof")
         del state["worktrees"][key]
         atomic_json(path, state, delegated=False)
 

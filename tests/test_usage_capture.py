@@ -2754,6 +2754,13 @@ def governed_restoration(base, monkeypatch):
     def opted_in(root, observer):
         governed.ok(governed.cli(root, observer, "arm", "--auto",
                                  "--journal", base / "private/driver.json"))
+        binding, event, hook, gate = submit(root, observer, turn="unadmitted")
+        prior = governed.stop(root, observer, binding, event, hook, gate)
+        journal = Path(binding["journal"])
+        before = journal.read_bytes()
+        governed.refused(governed.cli(root, observer, "restore", *gate[1:], "--completed",
+                                      prior["completed"]), "admitted")
+        assert journal.read_bytes() == before
         return submit(root, observer)
 
     with monkeypatch.context() as patch:
@@ -2762,7 +2769,7 @@ def governed_restoration(base, monkeypatch):
     governed.save(root)
     observer = ROOT / "plugins/dvtm/skills/coders/scripts/usage_capture.py"
     journal = base / "private/driver.json"
-    run, = json.loads(journal.read_bytes())["runs"]
+    run = json.loads(journal.read_bytes())["runs"][-1]
     args = ["--journal", journal, "--milestone", "reader", "--phase", "phase-1",
             "--harness", "codex", "--session", "thread-a", "--completed", run["id"]]
     for _ in range(2):
@@ -2771,7 +2778,14 @@ def governed_restoration(base, monkeypatch):
     retained = [path.read_bytes() for path in files]
     replay = ["pr", "--range", "target..HEAD"]
     governed.ok(governed.cli(root, gate, *replay))
+    admin = submit(root, observer, turn="admin")
+    before = journal.read_bytes()
+    governed.refused(governed.cli(root, observer, "restore", *args), "open")
+    assert journal.read_bytes() == before
+    governed.stop(root, observer, *admin)
+    before = json.loads(journal.read_bytes())
     governed.ok(governed.cli(root, observer, "restore", *args))
+    assert json.loads(journal.read_bytes()) == {**before, "worktrees": {}}
     assert governed.cli(root, observer, "check", *args).returncode == 1
     governed.ok(governed.cli(root, gate, *replay))
     assert [path.read_bytes() for path in files] == retained
@@ -2790,7 +2804,7 @@ def reverse_scope_reading(script, signal, expected, opposite):
 @pytest.mark.parametrize("harness", ["codex", "claude"])
 @pytest.mark.parametrize("scenario", [
     "legacy", "governed", "manual-only", "pending", "failed", "interrupted",
-    "intervening", "role-switch", "stale", "replaced",
+    "intervening", "role-switch", "stale", "replaced", "later-admission", "later-failure", "later-interrupt",
 ])
 def test_automatic_reporting_restoration(automatic_capture, plugin, harness, scenario, monkeypatch):
     if scenario == "governed" and (plugin, harness) == ("dvtm", "codex"):
@@ -2828,6 +2842,14 @@ def test_automatic_reporting_restoration(automatic_capture, plugin, harness, sce
         assert result.returncode == 1, result.stderr
         assert case.journal.read_bytes() == before
 
+    governed_policy = scenario in {"governed", "replaced", "later-admission", "later-failure", "later-interrupt"}
+    if governed_policy:
+        policy = case.repo / ".devtools/governed-completion.json"
+        policy.parent.mkdir(exist_ok=True)
+        policy.write_text('{"version":1}\n')
+        git(case.repo, "add", str(policy))
+        git(case.repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Enable governed completion")
     if scenario != "manual-only":
         case.invoke(script, ["arm", *common, "--auto"])
         turn("before")
@@ -2844,7 +2866,8 @@ def test_automatic_reporting_restoration(automatic_capture, plugin, harness, sce
         return
 
     identity = turn("measured")
-    if scenario in ("governed", "replaced"):
+    if governed_policy:
+        proof("restore", identity, refused=True)
         # Seed the receipt fields that governed.py enter retains in the private journal.
         state = case.state()
         receipt = dict(scope="a" * 64, revision=git(case.repo, "rev-parse", "HEAD").decode().strip())
@@ -2858,7 +2881,29 @@ def test_automatic_reporting_restoration(automatic_capture, plugin, harness, sce
         assert (coverage["id"], coverage["observations"]) == (identity, 1)
         assert case.journal.read_bytes() == before
 
+    if scenario.startswith("later-"):
+        hook("UserPromptSubmit", "later", "other-session")
+        if scenario == "later-admission":
+            state = case.state()
+            state["runs"][-2]["replaced"] = True
+            state["runs"][-1]["governed"] = receipt
+            case.journal.write_text(json.dumps(state))
+            hook("Stop", "later", "other-session")
+        else:
+            event = "StopFailure" if scenario == "later-failure" else "Interrupt"
+            hook(event, "later", "other-session")
+        proof("restore", identity, refused=True)
+        return
+    if scenario == "governed":
+        hook("UserPromptSubmit", "admin", "other-session")
+        proof("restore", identity, refused=True)
+        hook("Stop", "admin", "other-session")
     if scenario == "role-switch":
+        source = reverse_scope_reading(script, "role_change", "yes", "no")
+        for role in ("review", "implementation"):
+            case.invoke(script, ["arm", *common, *assignment, "--role", role])
+        proof("check", identity)
+        script.write_text(source)
         for role in ("review", "implementation"):
             case.invoke(script, ["arm", *common, *assignment, "--role", role])
         proof("check", identity, refused=True)
@@ -3421,7 +3466,8 @@ def test_automatic_attribution_model(automatic_capture, plugin, finding, monkeyp
         "attribute_milestone": ("milestones", "many", named, ()),
         "attribute_phase": ("phases", "many", named, ("other",)),
     }
-    assert rules.keys() == cases.keys() | {"automatic_binding", "restore_reporting", "review_binding"}
+    assert rules.keys() == cases.keys() | {"automatic_binding", "restore_reporting", "review_binding",
+                                          "renew_activation"}
     assert rules["automatic_binding"]["opt_in"] == "yes"
     changed = {**rules, "automatic_binding": {**rules["automatic_binding"], "opt_in": "no"}}
     script.write_text(source.replace(original, repr(changed)))
