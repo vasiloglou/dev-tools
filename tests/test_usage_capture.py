@@ -2890,8 +2890,11 @@ def test_automatic_attribution_branch(automatic_capture, plugin, finding):
 
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
-@pytest.mark.parametrize("finding", [None, "F1", "F2", "F3", "F4", "F6"])
+@pytest.mark.parametrize("finding", [None, "F1", "F2", "F3", "F4", "F6", "r2-F1", "r2-F2"])
 def test_automatic_attribution_planning(automatic_capture, plugin, finding):
+    if finding and finding.startswith("r2-"):
+        round_two_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
+        return
     if finding:
         review_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
         return
@@ -3007,8 +3010,11 @@ def test_automatic_attribution_planning(automatic_capture, plugin, finding):
 
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
-@pytest.mark.parametrize("finding", [None, "F5"])
+@pytest.mark.parametrize("finding", [None, "F5", "r2-F3"])
 def test_automatic_attribution_model(automatic_capture, plugin, finding):
+    if finding and finding.startswith("r2-"):
+        round_two_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
+        return
     if finding:
         review_scope_case(automatic_capture, automatic_install(automatic_capture, plugin), finding)
         return
@@ -3049,6 +3055,17 @@ def test_automatic_attribution_model(automatic_capture, plugin, finding):
         script.write_text(source)
         restored = ("reader", "phase-1") if prompt == SECRET else ("other", "phase-2")
         automatic_expect(case, scripts, prompt, *restored)
+
+    decorated = "> **/dvtp:process-phase 2 other**"
+    changed = {**rules, "branch_eligible": {**rules["branch_eligible"], "request": "workflow"}}
+    try:
+        script.write_text(source.replace(original, repr(changed)))
+        automatic_expect(case, scripts, decorated, "reader", "phase-1")
+        automatic_expect(case, scripts, SECRET)
+    finally:
+        script.write_text(source)
+    automatic_expect(case, scripts, decorated)
+    automatic_expect(case, scripts, SECRET, "reader", "phase-1")
 
     pre_spec = "process-phase 3 other"
     automatic_expect(case, scripts, pre_spec, "other")
@@ -3105,7 +3122,9 @@ def review_scope_case(case, scripts, finding):
                             for r in op["preconditions"][0]["require"]} for op in model["operations"]}
         assert rules["attribute_phase"]["spec"] == "present"
         assert "command" not in rules["invocation_scope"]
-        assert rules["branch_eligible"].keys().isdisjoint({"request", "branch", "close_record", "phase_record"})
+        assert rules["branch_eligible"]["request"] == "prose"
+        assert "branch" not in rules["branch_eligible"]
+        assert all(rules["branch_eligible"][signal] == "absent" for signal in ("close_record", "phase_record"))
         expect("process-phase 2 reader", "reader")
     elif finding == "F6":
         tool = case.repo / "tools/phase_tool.py"
@@ -3133,3 +3152,49 @@ def review_scope_case(case, scripts, finding):
             progress.write_text(json.dumps({**foreign, "action": "resume",
                                             "approval_sha256": hashlib.sha256(approval.read_bytes()).hexdigest()}))
             expect(SECRET)
+
+
+def round_two_scope_case(case, scripts, finding):
+    notes = automatic_unit(case.repo, "reader", "phase-1", branch="topic")
+    automatic_unit(case.repo, "other", "phase-2")
+    branch = ("reader", "phase-1")
+
+    def expect(prompt, *labels):
+        automatic_expect(case, scripts, prompt, *labels)
+
+    expect("Explain the current change", *branch)
+    named = "/dvtp:process-phase 2 other"
+    expect(named, "other", "phase-2")
+    if finding == "r2-F1":
+        for prefix in ("\u2060", "\u200c", "\u00ad", "- [ ] ", "• ", "17. > **"):
+            expect(prefix + named)
+    elif finding == "r2-F2":
+        for prompt in ("@tests/test_usage_capture.py fails, why?", "$HOME/.zshrc is broken",
+                       "/Users/me/file.py fails", "process-wide lock leaks", "start_run returns None",
+                       "review-pr-template needs edits", "components index is stale"):
+            expect(prompt, *branch)
+        for skill in (ROOT / "plugins/dvtm/skills").iterdir():
+            if skill.is_dir():
+                expect(f"/{skill.name} extra instructions")
+        for namespace in ("dvtm", "dvtp"):
+            expect(f"@{namespace}:unsupported request")
+        expect("foreign:review-pr 4")
+    else:
+        assert finding == "r2-F3"
+        script = scripts / "usage_capture.py"
+        source = script.read_text()
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            rules = runpy.run_path(str(script))["SCOPE_RULES"]
+        for label, signal in (("phase-1", "phase_record"), ("close", "close_record")):
+            record = notes.parent / f"001-{label}.md"
+            record.touch()
+            expect(SECRET)
+            changed = {**rules, "branch_eligible": {**rules["branch_eligible"], signal: "present"}}
+            try:
+                script.write_text(source.replace("def scope_verdicts(", f"SCOPE_RULES = {changed!r}\n\ndef scope_verdicts("))
+                expect(SECRET, *branch)
+            finally:
+                script.write_text(source)
+            expect(SECRET)
+            record.unlink()
+            expect(SECRET, *branch)

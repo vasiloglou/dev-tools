@@ -134,9 +134,10 @@ SCOPE_RULES = {
         "phase_record": "absent",
     },
     "branch_eligible": {
-        "base_branch": "distinct", "unit": "matching", "approval_format": "supported", "decision": "approved",
-        "plan_digest": "matching", "spec_digest": "matching", "progress_action": "active_or_absent",
-        "progress_digest_mismatches": "none",
+        "request": "prose", "base_branch": "distinct", "unit": "matching", "approval_format": "supported",
+        "decision": "approved", "plan_digest": "matching", "spec_digest": "matching",
+        "progress_action": "active_or_absent", "progress_digest_mismatches": "none", "phase_record": "absent",
+        "close_record": "absent",
     },
 }
 
@@ -165,15 +166,43 @@ _SCOPE_COMMAND = re.compile(
     rf"(?:milestone|(?:milestone-)?phase[ \t]+(?:phase-)?(?P<number>{_SCOPE_NUMBER}))"
     rf"[ \t]+(?P<name>{_SCOPE_NAME})(?:[ \t]+auto(?:=true|=false)?)?"
 )
-# Ignore presentation prefixes only when detecting a malformed invocation.
-_WORKFLOW_REQUEST = re.compile(
-    r"^(?:[\s\ufeff\u200b`'\"“‘>*_#~(\[+-]|\d+[.)](?=\s))*"
-    r"(?:[@$]|/?dvt[mp]\b|/?(?:[a-z0-9_-]+:)?(?:process|start|route|review|handle)[-_]"
-    r"|/?(?:phase-tests|workflow-routing|commit-checks|dependency-exposure|dev-handoff|"
-    r"dev-takeover|disk-cleanup|gnd-application|gnd-existing-applications)\b"
-    r"|/(?:coders|components)\b|(?:coders|components)\s*$)",
-    re.IGNORECASE,
-)
+_WORKFLOW_SKILLS = frozenset("""
+    coders commit-checks components dependency-exposure dev-handoff dev-takeover disk-cleanup
+    gnd-application gnd-existing-applications handle-issue phase-tests process-milestone
+    process-milestone-phase process-phase process-roadmap process-roadmap-phase review-panel
+    review-pr route-roadmap-phase start-milestone workflow-routing
+""".split())
+_FIRST_WORD = re.compile(r"[^\W_]")
+_WORKFLOW_WORD = re.compile(r"[\w-]+")
+_LIST_NUMBER = re.compile(r"\d+[.)](?=\s)")
+
+
+def workflow_request(prompt) -> str | None:
+    offset = 0
+    while start := _FIRST_WORD.search(prompt, offset):
+        marker = _LIST_NUMBER.match(prompt, start.start())
+        if not marker:
+            break
+        offset = marker.end()
+    else:
+        return None
+
+    word = _WORKFLOW_WORD.match(prompt, start.start())
+    name = word.group().lower()
+    qualified = prompt.startswith(":", word.end())
+    if qualified:
+        if name in ("dvtm", "dvtp"):
+            return name
+        word = _WORKFLOW_WORD.match(prompt, word.end() + 1)
+        if not word:
+            return None
+        name = word.group().lower()
+    name = name.rstrip("_")
+    if name in ("coders", "components"):
+        sigil = start.start() > 0 and prompt[start.start() - 1] in "/@$"
+        if not (qualified or sigil or not prompt[word.end():].strip()):
+            return None
+    return name if name in _WORKFLOW_SKILLS else None
 
 
 def scope_bytes(path, limit=_SCOPE_DOC_LIMIT, *, optional=False):
@@ -322,8 +351,13 @@ def scope_project(worktree):
     return roots[0]
 
 
-def branch_scopes(home, branch, plan, planning_dir=".planning", *, project_root=None):
+def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, project_root=None, close_record=None):
     """Yield open, current approvals. Unknown branch relevance invalidates the scan."""
+    if close_record is None:
+        close_record = scope_record(home, "close")
+    required = SCOPE_RULES["branch_eligible"]
+    if close_record != required["close_record"]:
+        return
     notes = home / "notes"
     project = None
     plan_digest = None
@@ -334,7 +368,7 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, project_root=
         if not re.fullmatch("phase-" + _SCOPE_NUMBER, phase):
             continue
         phase_record = scope_record(home, phase)
-        if phase_record == "present":
+        if phase_record != required["phase_record"]:
             continue
         raw = scope_bytes(path, 1024 * 1024)
         approval = scope_object(raw)
@@ -357,6 +391,7 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, project_root=
         spec = scope_bytes(exact_scope_path(notes, f"{phase}-spec.md"), optional=True)
         base = approval.get("base_branch")
         if "branch_eligible" in scope_verdicts(
+            request=request,
             base_branch="distinct" if isinstance(base, str) and base.strip() and base != branch else "invalid",
             unit="matching" if unit.items() <= approval.items() else "different",
             approval_format="supported" if approval.get("format") in ("milestone-phase/1", "milestone-phase/2") else "other",
@@ -364,6 +399,7 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, project_root=
             plan_digest="matching" if plan_digest == approval.get("plan_sha256") else "different",
             spec_digest="matching" if spec is not None and history.digest(spec) == approval.get("spec_sha256") else "different",
             progress_action=action, progress_digest_mismatches=mismatches,
+            phase_record=phase_record, close_record=close_record,
         ):
             yield home.name, phase
 
@@ -374,8 +410,10 @@ def automatic_scope(worktree, prompt):
         return None, None
     prompt = prompt.strip()
     command = _SCOPE_COMMAND.fullmatch(prompt)
-    if not command and _WORKFLOW_REQUEST.match(prompt):
-        return None, None
+    if not command:
+        request = "workflow" if workflow_request(prompt) is not None else "prose"
+        if request != SCOPE_RULES["branch_eligible"]["request"]:
+            return None, None
     try:
         planning_dir = scope_planning_dir(worktree)
         root = worktree / planning_dir / "milestones"
@@ -409,7 +447,10 @@ def automatic_scope(worktree, prompt):
                 continue
             if home.is_symlink():
                 raise ValueError("redirected milestone")
-            if not home.is_dir() or scope_record(home, "close") == "present":
+            if not home.is_dir():
+                continue
+            close_record = scope_record(home, "close")
+            if close_record != SCOPE_RULES["branch_eligible"]["close_record"]:
                 continue
             notes = exact_scope_path(home, "notes")
             if not notes.is_dir():
@@ -418,7 +459,8 @@ def automatic_scope(worktree, prompt):
             if plan.resolve() != plan:
                 raise ValueError("redirected plan")
             if plan.is_file():
-                candidates.update(branch_scopes(home, branch, plan, planning_dir, project_root=project_root))
+                candidates.update(branch_scopes(home, branch, plan, planning_dir, request=request,
+                                                project_root=project_root, close_record=close_record))
         return unique_scope(candidates)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
         return None, None

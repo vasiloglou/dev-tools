@@ -321,6 +321,13 @@
             {
               "fact_type": "observed",
               "bind": {
+                "signal": "request",
+                "reading": "prose"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
                 "signal": "base_branch",
                 "reading": "distinct"
               }
@@ -372,6 +379,20 @@
               "bind": {
                 "signal": "progress_digest_mismatches",
                 "reading": "none"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "phase_record",
+                "reading": "absent"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "close_record",
+                "reading": "absent"
               }
             }
           ],
