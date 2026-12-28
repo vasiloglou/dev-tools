@@ -10,7 +10,7 @@
 # Keep the gate commands below in step with gates.yml; tests/test_ci_local.py checks it.
 set -uo pipefail
 
-GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf'
+GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5'
 GATES='set -e
 python3 devtools/build_plugins.py --check
 bash devtools/ci_local.sh parity
@@ -33,8 +33,8 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "70a62c0adda9d89b6b2fadda79429e61525d2ff53dc2ebe8f77ba0aa8276a305",
-    "tests/fixtures/plugin-parity/cells.json": "6fbc563051477381d3e59750b21c666f4be4a79469ce0f05c0a0c923cb38d7c6",
+    "devtools/plugin_parity.py": "78e44af8949774bd452e81f5fa70353a6f27486ed49f02ee3617e430c4ed02f4",
+    "tests/fixtures/plugin-parity/cells.json": "c6ecba5071506ccd2ff91543ba6eb61e308b04bb2e377f0f55bd036a5848e8bc",
     "tests/fixtures/codex-protocol/0.179.0.json": "46316fd838fd66bafdc5c43b54834f7614743549c4c0a8a4d07551aa70828547",
 }.items():
     path = Path(name)

@@ -21,7 +21,7 @@ import tempfile
 import tomllib
 from urllib.parse import urlsplit
 
-GND_REVISION = "a3d23770ee9cff395b18614345e26040d0ffb7bf"
+GND_REVISION = "cec8cc3673df6e32307e6969930f3cd453db62a5"
 GND_URL = "https://github.com/vasiloglou/gnd-public"
 INSTALL = f'uv tool install "get-nick-done[synth] @ git+{GND_URL}@{GND_REVISION}"'
 INDEX = "skills/components/scripts/components_index.py"

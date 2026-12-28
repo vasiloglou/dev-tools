@@ -10,7 +10,7 @@ Install the commit hook once in your clone. Use the GND version used by CI so
 the search requirement can be judged locally.
 
 ```bash
-uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
 uv run --no-project --python 3.11 python skills/commit-checks/scripts/install.py
 ```
 
