@@ -1,0 +1,152 @@
+{
+  "base": "901b424b435684d9e2c6f0f1aa478eb061439419",
+  "base_commit": "901b424b435684d9e2c6f0f1aa478eb061439419",
+  "claims": [],
+  "created": "2026-12-28T08:21:50.719756+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "75f66fd163beac09e44eaa890ae4e98c2c7e45c4d90bb16b705578440d685bd6"
+    },
+    {
+      "path": ".devtools/automatic-usage/model.orm.yaml",
+      "sha256": "b0aa00ec1e2708ba4315e993056032f8fe6923d31adac7e6cc228e8c60892aa2"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "3ae3c5f32b8fcb4c70c356a416de7f185627e267d9368176d5673d68d67daf91"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "07024de45cdab3bde1a23ee68ac13da5c496910f0f52d98f5b7526fa218f9db7"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "adc03193fd114024e64c6c586ad57f9f53d49af63afe843b3c0002c4416657bf"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "20592cbdc7057d7b9d1db23e0bcc4c38e53f1841b62b5d72216a426a5cdc5731"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/auto-intake.md",
+      "sha256": "9010c0bb512061a9855330d67ebdfb02bf633058902a32b326db0954edd6f8c9"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-REACH-START.json",
+      "sha256": "0cdb3287f60c90c8cfedbc10bfdafe93b8510416a66424bcdd3dc10325d426bf"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-approval.json",
+      "sha256": "24c7eb06ffe39af18cd91399bff027ee7524ac5810f83055fbd3529527c21b9b"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-first-replay.md",
+      "sha256": "6fee8a3e6762710ba859a4f40583c2400da18047313f4b72be39273c0fa1e745"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-progress.json",
+      "sha256": "3a61144f7458847264013da1c924ea8e4c2262303cd25637c6a2dc2384c04634"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-ruling.md",
+      "sha256": "67154341c737cff00ac3840a8d12bbc98f78fc756b96f4afe4ed83cc346954f8"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-spec.md",
+      "sha256": "fd71a5d9ebda18e13549e4341bfb06c792e43ef9358c8fd4a8effceb949e03ea"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "5b202a6dd9c32a8a05696e23b62474aca5abbfcbe212c66a5a5abc5c6811ae72"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "4d9bc0dea997228fdc0d8ee37e3855dc5be6ed5e483ce323091a622b1d9560d6"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "dbe145a00be6013f844ec1e83c687b0a7144c958aac02d0f20ebe7ef48162bcf"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "327513f204ba1f3b199b69ad20f42fdd51b29f3b9daefee4f7f4a8acfb246fd6"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/review.md",
+      "sha256": "b21236c887d4cb4aaac1acdec583cbb1facb8e68189b3e40fb0c934d8d773a54"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/run.json",
+      "sha256": "1cec468b51f6a5c0f0837fb7ec2c69955bef9a3be8bcd622784bfa937ec8c1b6"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "986489ec745f6b45b3e46d0c11e947631c79c6703097e1a5d25624b11a8bec60"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "4ca0e9acb0947db013a518236f1a4b5ffb391155b593262672a346f3d12cde5e"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "cfb8014b026bd8ca1ee8f004322e43054c9ec6f0a14cb569b4247b237bee6f11"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "bac37bf8653718f346e12ff628649b51263bc44961571608a94ff7009c9aa83f"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "ca719fc1910e996527d82ba580a5e6fddc713b6de461fb0a77d91b671c593bb1"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "82b8d3b8311ede86d92420f7db231de46d137d345cc966626f67dd8a4407d2cc"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "d5e488dd517f02c532ecd54c117a9ce3b3e48c12d3cef4a5643d69495a87fe7d"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "6a9f6cee056d473ccc740f126d90930f24e9feefb161a21edc20ec59d2b980bc"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "82b8d3b8311ede86d92420f7db231de46d137d345cc966626f67dd8a4407d2cc"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "2718fd9db966fa9292238bc3802686e08931bee99ea38a1f4823c86639f1330c"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "82b8d3b8311ede86d92420f7db231de46d137d345cc966626f67dd8a4407d2cc"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "4c827df494ae9d2a6297eb1008ab5821052c51f97d313e83971bdfc6dcebd862"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "b0f0ac8ef395efefe1d01668197a85f8649f08c6fb66dfcb4d2be94bd526a315"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "82939c7d7bbd1911e60cfe2ce4a0afb5a9563b888e20b084d5567827dab726de"
+    }
+  ],
+  "head": "e8b34ba487cf3441222eeecb4cc6606cc3c12aad",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/diff.patch"
+  ],
+  "question": "Do static review only. No executing project code, tests, interpreter calls, probes, network or writing files, even if generic instructions later suggest reproductions. Use Read, Grep and Glob for code. Leave all executable reproduction to the driver on beast-3. Stay within scope. Identify concrete reproducers by inspection. Keep the answer under 700 words. Recheck phase-1-r1 F1\u2013F7 in skills/coders/scripts/usage_capture.py, tests/test_usage_capture.py and the model. Are any blockers left in phase 1? The amended spec controls Claude output. Defer compatibility, restoration and review binding to phases 2\u20133. Check actual consumers, both installed providers, GND mutations, reach evidence and regressions. Keep this review limited to the approved phase. Give each finding a unique F1. or F2. on its own line with reproduction and impact. End with a single explicit verdict.",
+  "subject": "phase",
+  "version": 1
+}
