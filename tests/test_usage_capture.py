@@ -2702,7 +2702,7 @@ def automatic_replay(case, scripts, *sources, snapshot=None):
                                        "--sha256", imported["snapshot_sha256"], "--rollups"]))
 
 
-def automatic_turn(case, scripts, harness, prompt, usage, *, turn="turn-a"):
+def automatic_turn(case, scripts, harness, prompt, usage, *, turn="turn-a", after_submit=None):
     args = ["hook", "--harness", harness, "--journal", case.journal, "--trace-root", case.traces]
     cli = scripts / "usage_capture.py"
     session = "sess-a" if harness == "claude" else "thread-a"
@@ -2713,6 +2713,8 @@ def automatic_turn(case, scripts, harness, prompt, usage, *, turn="turn-a"):
     else:
         event["turn_id"] = turn
     case.invoke(cli, args, data=dict(event, hook_event_name="UserPromptSubmit", prompt=prompt))
+    if after_submit is not None:
+        after_submit()
     if harness == "claude":
         case.claude_prompt(path, turn, session=session)
         measured = dict(input_tokens=usage["input_tokens"] - usage["cached_input_tokens"],
@@ -3183,6 +3185,64 @@ def test_automatic_hook_compatibility(automatic_capture, plugin, harness, client
     compatibility_report(case, candidate, harness, expected)
     if (client, initial, harness) == ("candidate", "marker", "codex"):
         compatibility_review(case.base / "review", plugin)
+
+
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+@pytest.mark.parametrize("initial", ["manual", "null"])
+def test_first_opt_in_preserves_turn(automatic_capture, plugin, harness, initial):
+    case = automatic_capture
+    scripts = ROOT / "plugins" / plugin / "skills/coders/scripts"
+    cli = scripts / CAPTURE.name
+    usage = json.loads(AUTOMATIC_INPUT.read_bytes())["usage"]
+    args = ["--journal", case.journal, "--milestone", "fixture", "--phase", "phase-9"]
+    session = "thread-a" if harness == "codex" else "sess-a"
+    manual = ["arm", *args, "--role", "implementation"]
+    if initial == "manual":
+        case.invoke(cli, manual)
+    else:
+        write_null_binding(case.repo, case.journal)
+
+    def opt_in():
+        before, = case.state()["runs"]
+        assert "family" not in before and before["status"] == "open"
+        case.invoke(cli, ["arm", "--journal", case.journal, "--auto"])
+        assert case.state()["runs"] == [before]
+
+    automatic_turn(case, scripts, harness, SECRET, usage, after_submit=opt_in)
+    state = case.state()
+    run, = state["runs"]
+    assert run["status"] == "completed" and len(run["observations"]) == 1
+    assert not state.get("orphan_events")
+    expected = ("fixture", "phase-9", "implementation") if initial == "manual" else (None, None, "unknown")
+    assert (run["milestone"], run["phase"], run["role"]) == expected
+    # Replayed submit and stop must not create a second run under the new family.
+    automatic_turn(case, scripts, harness, SECRET, usage)
+    assert case.state() == state
+    case.invoke(cli, manual)
+    automatic_turn(case, scripts, harness, SECRET, usage, turn="later")
+    good = case.state()["runs"][-1]["id"]
+    case.invoke(cli, ["restore", *args, "--harness", harness, "--session", session, "--completed", good])
+    assert automatic_replay(case, scripts)["rollups"]["project"]["observations"] == 2
+
+
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+def test_first_opt_in_linked_entry(automatic_capture, plugin):
+    case = automatic_capture
+    scripts = ROOT / "plugins" / plugin / "skills/coders/scripts"
+    cli = scripts / CAPTURE.name
+    args = ["--journal", case.journal, "--milestone", "fixture", "--phase", "phase-9"]
+    linked = case.base / "linked"
+    git(case.repo, "worktree", "add", "-qb", "side", str(linked))
+    case.invoke(cli, ["arm", *args])
+    case.invoke(cli, ["arm", "--journal", case.journal, "--repo", linked, "--auto"])
+    automatic_hook(case, scripts, "UserPromptSubmit", "active", prompt=SECRET)
+    run, = case.state()["runs"]
+    check = ["check", *args, "--harness", "codex", "--session", "thread-a"]
+    env = dict(os.environ, DVT_CURRENT_TURN="active")
+    assert case.invoke(cli, check, env=env).strip() == run["id"]
+    case.invoke(cli, ["arm", *args])
+    assert case.invoke(cli, check, env=env).strip() == run["id"]
 
 
 def automatic_install(case, plugin):

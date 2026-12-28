@@ -745,6 +745,16 @@ def binding_verdicts(binding, *, opted_in):
     )
 
 
+def matches_capture_project(record, project, family, *, allow_legacy):
+    """A missing family can predate first opt-in. Never substitute a different stored family."""
+    compatible = (allow_legacy if "family" not in record
+                  else family is not None and record["family"] == family)
+    return "project_binding" in scope_verdicts(
+        repository_family="matching" if compatible else "different",
+        journal_project="matching" if record.get("project") == project else "different",
+    )
+
+
 def capture_binding(state, key, worktree):
     fixed = state["worktrees"]
     if key in fixed:
@@ -758,11 +768,7 @@ def capture_binding(state, key, worktree):
     project, family = history.capture_identity(worktree)
     # Legacy manual and null bindings live in worktrees. A separate automatic
     # marker must be re-armed if it predates repository identity.
-    if "project_binding" in scope_verdicts(
-        repository_family="matching" if (binding.get("family") == family and family is not None
-                                         or key in fixed and "family" not in binding) else "different",
-        journal_project="matching" if binding["project"] == project else "different",
-    ):
+    if matches_capture_project(binding, project, family, allow_legacy=key in fixed):
         return binding
     return None
 
@@ -954,7 +960,8 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
     candidates = [run for run in state["runs"]
                   if run.get("worktree") == key and run.get("harness") == harness
                   and run.get("session") == identity
-                  and all(run.get(k) == v for k, v in binding.items())]
+                  and matches_capture_project(run, project, family, allow_legacy=True)
+                  and all(run.get(k) == v for k, v in binding.items() if k != "family")]
     if completed is None:
         active = [run for run in candidates if run["status"] == "open"]
         if len(active) == 1:
@@ -1301,10 +1308,13 @@ def hook(location, harness, event, trace_root):
         if name == "UserPromptSubmit" and current["role"] == "unknown" and current != binding:
             scope = automatic_scope(worktree, event.get("prompt"))
         session_runs = [row for row in state["runs"] if row["worktree"] == key
-                        and row.get("project") == current["project"] and row.get("family") == current.get("family")
-                        and row["harness"] == harness and row["session"] == session]
+                        and row["harness"] == harness and row["session"] == session
+                        and matches_capture_project(row, current["project"], current.get("family"), allow_legacy=True)]
         open_runs = [row for row in session_runs if row["status"] == "open"]
         if name == "UserPromptSubmit":
+            # The run ID includes the family only for submits made after opt-in.
+            if turn is not None and any(row["turn"] == turn for row in session_runs):
+                return
             for row in open_runs:
                 if turn is None or row["turn"] != turn:
                     row.update(status="superseded", ended=at)
