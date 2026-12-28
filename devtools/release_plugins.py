@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
     runner = "devtools/plugin_parity.py"
     reviewed = {
-        runner: "70a62c0adda9d89b6b2fadda79429e61525d2ff53dc2ebe8f77ba0aa8276a305",
-        "tests/fixtures/plugin-parity/cells.json": "6fbc563051477381d3e59750b21c666f4be4a79469ce0f05c0a0c923cb38d7c6",
+        runner: "78e44af8949774bd452e81f5fa70353a6f27486ed49f02ee3617e430c4ed02f4",
+        "tests/fixtures/plugin-parity/cells.json": "c6ecba5071506ccd2ff91543ba6eb61e308b04bb2e377f0f55bd036a5848e8bc",
         "tests/fixtures/codex-protocol/0.179.0.json": "46316fd838fd66bafdc5c43b54834f7614743549c4c0a8a4d07551aa70828547",
     }
     inputs = [*reviewed, "tests/fixtures/plugin-parity/documents.json",

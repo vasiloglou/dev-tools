@@ -763,7 +763,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, commits.check, phase.state, plugins.parity
 - part_of: subsystem.measured_turn
 - tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
-- reread: 2026-12-23. The generated stamp is now the digest of the decision manifest. Both tables and all accounting are unchanged (issue 290).
+- reread: 2026-12-28. The regenerated GND 0.8.0 manifest changes the stamp. Both Boolean tables retain their answers.
 
 ### coders.capture
 - does: Install stable Codex hooks after approval, check private journal placement and refresh the capture pair from the selected dvt Git installation. Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. For Claude Code, bind hooks by the event's prompt_id, record the submit event's transcript under the hook's trace root (trace_path) and read the current prompt for entry from that recorded transcript only, failing closed (claude_current_prompt), when no launcher turn is supplied. Issue a one-use probe and report whether the next submit named this checkout, another one or never arrived, outside the journal and without opening a run (issue_probe, observe_probe, probe_result, probe_state). Preserve historical queries and verify governed admission separately. The delegate command binds native descendant events to a private scope and records closure separately from driver turns. Validate the initial Codex turn and reject mismatched child traces before journal updates. Register opted-in external helpers and reviewers before dispatch, retain incremental usage and settle private launch receipts across restarts.
@@ -836,7 +836,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +15 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-23. The capture case also sends one submit probe to the armed checkout and one to another directory, and compares both results in each plugin (issue 292).
+- reread: 2026-12-28. The workflow and case digests now cover the GND 0.8.0 pin. The probes are unchanged.
 
 ### plugins.release
 - does: Check the reviewed runner and case digests before a release. Verify the frozen Codex schema input alongside the parity runner and case catalog. Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax and the reviewed workflow entry and first-search probes. Pin the catalog and runner that exercise delegated usage in both packages, including the isolated accounting preview. Verify the runner and catalog pins covering external launch accounting. Verify the paired roadmap instructions.
@@ -850,7 +850,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-23. Only the pinned digests of the parity program and catalog changed. The release checks are unchanged.
+- reread: 2026-12-28. The reviewed runner and catalog digests changed with the GND pin. Release checks remain the same.
 
 ## Taking the skills into a project
 
@@ -944,7 +944,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: commits.choices, commits.install, phase.state, plugins.build, plugins.parity, sync.copies
 - also_runs: components.index, components.rules, phase.state, routing.setup
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py, tests/test_governed_completion.py
-- reread: 2026-12-23. Observe fresh CLI outcomes and trace only watched frames, including nested calls.
+- reread: 2026-12-28. The revision probe expects the GND 0.8.0 release commit. Its matching rules are unchanged.
 
 ### commits.install
 - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Refuse a project copy of the index reader that no delivery lists when this release's reader holds it as missing_reader (held_reader). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Deliver governed completion checks and the feature inventory. Report passive consumer readiness without activating clients and direct workflow entrants to verify the component catalog. Deliver the regex reader and bind the selected integration ref and commit to the repository prefix and worktree on explicit request.
@@ -1009,7 +1009,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.index, phase.state, routing.setup
 - tests: tests/test_tools.py, tests/test_phase_branch_rules.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvtm install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
-- reread: 2026-12-17. Use the GND judge for one declared Boolean application fact and require a definite, bound verdict.
+- reread: 2026-12-28. The judge now targets GND 0.8.0. The guarded rules and verdict handling are unchanged.
 
 ## Moving work between assistants and machines
 
@@ -1126,7 +1126,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: coders.attribution, coders.capture, coders.usage, commits.check, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - tests: tests/test_tools.py, tests/test_wave_index_proof.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
-- reread: 2026-12-24. Read the wave admission path beside this diff. Only the combined candidate gains the proof exemption, and replay does not run the new check (wave-index-proof).
+- reread: 2026-12-28. The installation hints name GND 0.8.0. Phase transitions are unchanged.
 
 ### phase.coder_pool
 - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
@@ -1199,7 +1199,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: coders.controller -> coders.usage -> coders.capture
 - notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
-- reread: 2026-12-23. The usage reader's table stamp now names the decision manifest. The measured turn boundary is unchanged (issue 290).
+- reread: 2026-12-28. The GND 0.8.0 rebuild preserves the usage tables and measurement boundaries.
 
 ### subsystem.release
 - does: Include the reviewed Codex schema projection when comparing installed behavior. Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging. The installed probes cover both approval and refusal when a decision relies on existing behavior. Check the installed Prove workflow and its case inventory in both release and CI gates. The paired checks include native child usage and refusal cases. Paired probes check single-writer review dispatch and helper recovery boundaries.
@@ -1209,7 +1209,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-23. The builder reads the decision manifest, which stays out of both plugins, and refuses irregular policy paths. The release path is unchanged (issue 290).
+- reread: 2026-12-28. CI and release checks use the same updated parity digests for the GND upgrade.
 
 ### subsystem.rule_check
 - does: Reject mismatched explicit phase advances before running gates. For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
@@ -1219,7 +1219,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: components.rules -> phase.state -> components.index
 - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
-- reread: 2026-12-24. The rule flow is unchanged by the wave index proof.
+- reread: 2026-12-28. GND 0.8.0 judges the same rules. The phase tool names that version in its installation hints.
 
 ### subsystem.phase_status
 - does: Keep unrelated active steps and blockers out of phase status. Check selected prerequisites before approval and on entry to an addition alongside the existing prototype proof. Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status. Keep passive roadmap usage guidance separate from managed Git readiness and live usage evidence.
@@ -1229,4 +1229,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
 - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-12-24. Status and its coder pool call are unchanged by the wave index proof.
+- reread: 2026-12-28. The updated GND installation hints leave phase status and its callers unchanged.

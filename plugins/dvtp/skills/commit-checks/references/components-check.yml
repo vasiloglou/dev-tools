@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install GND 0.7.4 for required rule judgments
-        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
+      - name: Install GND 0.8.0 for required rule judgments
+        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
       - name: Install pytest when Python safety replay is enabled
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -85,7 +85,7 @@ jobs:
           import sys
 
           pins = {
-              "check.py": "a5782654c834028d8010668b0479d4e5eb45c655eb21fab00cc15a7e987e2f7f",
+              "check.py": "4735770104e6fdda9d03518bd4bd8b7a174bf891534de894586dd8467c30d75f",
               "regex_review.py": "6fdf3e21fdd36cfa55c5ade4221bd583275c51766eab0ac3e5aa9413897ab95d",
           }
           for name, digest in pins.items():

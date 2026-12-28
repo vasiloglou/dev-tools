@@ -95,9 +95,9 @@
     {
       "root": "devtools/ci_local.sh",
       "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
-      "inventory_sha256": "8ab712c40a9680bc1891b35fbfbba799c887c572b02745193b9835aaf31e36fb",
+      "inventory_sha256": "11375a0724000be15ed724111270ea77dbfda301a36cf556423fb91ab4bbf7c2",
       "ruling": ".devtools/components/scope-rulings/ci-local.json",
-      "ruling_sha256": "75da04fe8bd6e7c49867a71703eaa8d2370ffa9dbdba3ed2b0d4385a1184b064"
+      "ruling_sha256": "98f707e3b087ecce2f8047c7f33c4b53b44dcc129be70dbe06013ecf951708f0"
     },
     {
       "root": "examples/dependency-exposure",
@@ -123,9 +123,9 @@
     {
       "root": "examples/prove-lending",
       "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
-      "inventory_sha256": "4d186b3c4134a7bafcc86754f4b00abce640edca76661396767e9be5efc64d77",
+      "inventory_sha256": "cd3fbdd3494b38c0ca3c842be5d5717f3015b1264c8c98727868e1da6bc70629",
       "ruling": ".devtools/components/scope-rulings/examples-prove-lending.json",
-      "ruling_sha256": "257a2aaade8b2379481555fb27fe98147100c08e4f42e204f4b935e581374517"
+      "ruling_sha256": "1088b34196186a440298432216f45d4348f7407521862268436908ce98d61515"
     },
     {
       "root": "examples/python-safety",

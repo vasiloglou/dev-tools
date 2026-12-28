@@ -3,7 +3,7 @@
 Run this command from the directory containing this README. Replace `17` with the integer to check. The command uses Python’s decimal `int()` syntax, so `+17` and `1_7` also select 17.
 
 ```sh
-uv run --no-project --python 3.11 --with 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' python select_number.py 17
+uv run --no-project --python 3.11 --with 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' python select_number.py 17
 ```
 
 | Input or condition | Exit | Output |
