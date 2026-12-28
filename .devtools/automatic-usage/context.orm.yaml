@@ -76,8 +76,8 @@
             {
               "fact_type": "observed",
               "bind": {
-                "signal": "checkout",
-                "reading": "resolved"
+                "signal": "repository_family",
+                "reading": "matching"
               }
             }
           ],
@@ -217,7 +217,7 @@
               "fact_type": "observed",
               "bind": {
                 "signal": "marker",
-                "reading": "bare"
+                "reading": "code"
               }
             },
             {
@@ -525,6 +525,83 @@
               "fact_type": "observed",
               "bind": {
                 "signal": "manual_override",
+                "reading": "matching"
+              }
+            }
+          ],
+          "modality": "alethic",
+          "source": "user-supplied",
+          "status": "confirmed",
+          "provenance": {
+            "added_at_step": "7d"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "assert": {
+            "fact_type": "allowed",
+            "bind": {
+              "decision": "$decision"
+            }
+          }
+        }
+      ],
+      "frame": {
+        "modality": "alethic"
+      },
+      "dynamic_rules": [],
+      "source": "user-supplied",
+      "status": "confirmed",
+      "provenance": {
+        "added_at_step": "7d"
+      }
+    },
+    {
+      "id": "recover_open",
+      "reading": "{Decision} is allowed",
+      "parameters": [
+        {
+          "name": "decision",
+          "object_type": "decision"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "recover_open_conditions",
+          "require": [
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "recovery_status",
+                "reading": "open"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "driver_role",
+                "reading": "implementation"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "requested_scope",
+                "reading": "matching"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "manual_override",
+                "reading": "matching"
+              }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "saved_marker",
                 "reading": "matching"
               }
             }

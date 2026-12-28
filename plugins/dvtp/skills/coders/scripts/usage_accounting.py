@@ -56,9 +56,40 @@ def worktree_roots(repo):
     }
 
 
-def project_identity(worktree):
+def common_directory(worktree):
     common = git(worktree, "rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip()
-    return digest(str(Path(common).resolve()))
+    return Path(common).resolve()
+
+
+def project_identity(worktree):
+    return digest(str(common_directory(worktree)))
+
+
+def capture_identity(worktree, *, create=False):
+    """Keep path-based v1 identity and distinguish generations of the same checkout."""
+    common = common_directory(worktree)
+    path = common / "dvt-usage-family"
+    if create and not path.exists():
+        # Publish a complete ID once, even when linked checkouts arm concurrently.
+        with tempfile.NamedTemporaryFile(dir=common) as pending:
+            pending.write(os.urandom(32))
+            pending.flush()
+            try:
+                os.link(pending.name, path)
+            except FileExistsError:
+                pass
+    try:
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise ValueError("invalid checkout family")
+            data = stream.read(33)
+    except FileNotFoundError:
+        if create:
+            raise
+        return digest(str(common)), None
+    if len(data) != 32:
+        raise ValueError("invalid checkout family")
+    return digest(str(common)), digest(data)
 
 
 def historical_map(repo, path):
@@ -630,14 +661,19 @@ def merge_capture(journal, repo, roots, observations, start, end, issues, *, sta
     if state is None:
         state = read_capture_state(journal)
     authorized = {digest(str(root)) for root in roots}
-    project = project_identity(repo)
+    project, family = capture_identity(repo)
+
+    def belongs(row):
+        # v1 history predates the family field and retains the original path semantics.
+        return (row.get("family", family) == family and
+                (row.get("project") == project or row.get("project") is None and row["worktree"] in authorized))
+
     dated = [
         run for run in state["runs"]
         if wanted_time(run["started"], start, end)
         or any(wanted_time(row["timestamp"], start, end) for row in run["observations"])
     ]
-    runs = [run for run in dated if run.get("project") == project
-            or (run.get("project") is None and run["worktree"] in authorized)]
+    runs = [run for run in dated if belongs(run)]
     retired = sum(run["worktree"] not in authorized for run in runs)
     captured = [row for run in runs for row in run["observations"]
                 if wanted_time(row["timestamp"], start, end)]
@@ -665,8 +701,7 @@ def merge_capture(journal, repo, roots, observations, start, end, issues, *, sta
     for run in runs:
         reasons.update(run.get("issues", {}))
     for event in state.get("orphan_events", []):
-        if wanted_time(event["timestamp"], start, end) and (event.get("project") == project
-                or event.get("project") is None and event["worktree"] in authorized):
+        if wanted_time(event["timestamp"], start, end) and belongs(event):
             reasons[event["reason"]] += 1
     return selection, {"statuses": dict(statuses), "unavailable": missing,
                        "retired_worktree_runs": retired, "issues": dict(reasons)}

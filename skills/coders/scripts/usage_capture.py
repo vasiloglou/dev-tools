@@ -124,6 +124,7 @@ def atomic_json(path, state, *, delegated, recoverable=False):
 
 
 # Generated attribution rules
+# Generated from .devtools/automatic-usage/{model,context}.orm.yaml.
 SCOPE_RULES = {
     "attribute_milestone": {
         "milestones": "one"
@@ -143,7 +144,8 @@ SCOPE_RULES = {
         "namespace": "shipped_or_absent",
         "plan": "present",
         "close_record": "absent",
-        "phase_record": "absent"
+        "phase_record": "absent",
+        "committed_completion": "absent"
     },
     "branch_eligible": {
         "request": "prose",
@@ -182,7 +184,7 @@ SCOPE_RULES = {
     },
     "project_binding": {
         "journal_project": "matching",
-        "checkout": "resolved"
+        "repository_family": "matching"
     },
     "branch_snapshot": {
         "approval_blob": "matching",
@@ -194,7 +196,7 @@ SCOPE_RULES = {
     "module_reference": {
         "separator": "double_colon",
         "namespace_kind": "foreign",
-        "marker": "bare",
+        "marker": "code",
         "identifier": "valid"
     },
     "ordinary_noun": {
@@ -219,6 +221,13 @@ SCOPE_RULES = {
         "driver_role": "implementation",
         "saved_marker": "matching",
         "manual_override": "matching"
+    },
+    "recover_open": {
+        "recovery_status": "open",
+        "driver_role": "implementation",
+        "requested_scope": "matching",
+        "manual_override": "matching",
+        "saved_marker": "matching"
     }
 }
 # End attribution rules
@@ -301,16 +310,18 @@ def workflow_request(prompt) -> str | None:
         head, colon, tail = (value[1:] if sigil else value).partition(":")
         head = head.lstrip("_~").rstrip("._~?")
         qualified = tail.lstrip(":").partition(":")[0].lstrip("_~").rstrip("._~?")
-        if colon and re.fullmatch(r"[\w-]+", head) and qualified in _WORKFLOW_SKILLS:
+        if colon and re.fullmatch(r"[\w-]+", head) and (qualified in _WORKFLOW_SKILLS or head in _WORKFLOW_SKILLS):
+            # Rust's $crate is a macro path root. Other command sigils still reserve the turn.
             if "module_reference" in scope_verdicts(
                 separator="double_colon" if tail.startswith(":") and not tail.startswith("::") else "other",
                 namespace_kind="shipped" if head in _NAMESPACES else "foreign",
-                marker="explicit" if sigil else "bare",
+                marker="code" if not sigil or (value.startswith("$") and head == "crate") else "explicit",
                 identifier="valid" if head.isidentifier() and qualified.isidentifier() else "other",
             ):
                 namespace_end = None
                 continue
-            return qualified
+            if qualified in _WORKFLOW_SKILLS:
+                return qualified
         follows_namespace = namespace_end is not None and prompt[namespace_end:token.start()].isspace()
         namespace_end = None
         if head in _NAMESPACES:
@@ -490,6 +501,19 @@ def scope_tree(directory, revision):
     return entries
 
 
+def checkout_bytes(path, raw, entries):
+    """Allow only Git's LF to CRLF checkout conversion, never a different blob."""
+    if raw and b"\r\n" in raw and blob_state(entries, path.name, raw) != "matching":
+        canonical = raw.replace(b"\r\n", b"\n")
+        if blob_state(entries, path.name, canonical) == "matching":
+            eol = history.git(path.parent, "ls-files", "--eol", "-z", "--", path.name).partition(b"\t")[0]
+            if eol.startswith(b"i/lf") and b"w/crlf" in eol and (
+                    b"eol=crlf" in eol or not history.git(
+                        path.parent, "diff", "--no-ext-diff", "--no-textconv", "--name-only", "HEAD", "--", path.name)):
+                return canonical
+    return raw
+
+
 def blob_state(entries, name, raw):
     if raw is None:
         return "matching" if name not in entries else "different"
@@ -529,7 +553,7 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, proj
             project = project_root()
             committed = scope_tree(notes, revision())
             terminal = scope_tree(home, revision())
-            plan_bytes = scope_bytes(plan)
+            plan_bytes = checkout_bytes(plan, scope_bytes(plan), committed)
             plan_digest = history.digest(plan_bytes)
         recorded_project = approval.get("project")
         if not isinstance(recorded_project, str) or not re.fullmatch("[0-9a-f]{%d}" % len(project), recorded_project):
@@ -539,9 +563,12 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, proj
         unit = dict(project=project, planning_dir=planning_dir, milestone=home.name, phase=phase)
         progress_name = f"{phase}-progress.json"
         progress = scope_bytes(notes / progress_name, 65536, optional=True)
+        progress = checkout_bytes(notes / progress_name, progress, committed)
+        raw = checkout_bytes(path, raw, committed)
         action, mismatches = progress_evidence(progress, unit, raw)
         spec_name = f"{phase}-spec.md"
         spec = scope_bytes(exact_scope_path(notes, spec_name), optional=True)
+        spec = checkout_bytes(notes / spec_name, spec, committed)
         finished = any(re.fullmatch(rf"[0-9]{{3}}-(close|{phase})\.md", name) for name in terminal)
         if "branch_snapshot" not in scope_verdicts(
             approval_blob=blob_state(committed, path.name, raw),
@@ -566,6 +593,48 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, proj
             yield home.name, phase
 
 
+def disputed_scopes(worktree, root, revision, branch, project):
+    """A locally changed committed approval can limit credit, never supply it."""
+    prefix = root.relative_to(worktree).as_posix() + "/"
+    changed = history.git(worktree, "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+                          "--name-only", "-z", revision, "--", prefix)
+    disputed = set()
+    for item in changed.split(b"\0"):
+        parts = os.fsdecode(item).removeprefix(prefix).split("/")
+        if len(parts) != 3 or parts[1] != "notes" or not re.fullmatch(_SCOPE_NAME, parts[0]):
+            continue
+        name, _, filename = parts
+        match = re.fullmatch(rf"(phase-{_SCOPE_NUMBER})-(?:approval\.json|spec\.md|progress\.json)", filename)
+        if match or filename == name + "-plan.md":
+            disputed.add((name, match[1] if match else None))
+
+    for name, requested in disputed:
+        home = root / name
+        if home.is_dir() and scope_record(home, "close") == "present":
+            continue
+        location = prefix + name
+        tree = history.git(worktree, "ls-tree", "-r", "-z", revision, "--", location + "/")
+        entries = {}
+        for item in tree.split(b"\0"):
+            if item:
+                meta, path = item.split(b"\t", 1)
+                entries[os.fsdecode(path).removeprefix(location + "/")] = meta.split()[-1]
+        for path, oid in entries.items():
+            match = re.fullmatch(rf"notes/(phase-{_SCOPE_NUMBER})-approval\.json", path)
+            if not match or requested and match[1] != requested:
+                continue
+            phase = match[1]
+            if any(re.fullmatch(rf"[0-9]{{3}}-(close|{phase})\.md", label) for label in entries):
+                continue
+            if home.is_dir() and scope_record(home, phase) == "present":
+                continue
+            if int(history.git(worktree, "cat-file", "-s", oid)) > 1024 * 1024:
+                raise ValueError("oversized committed approval")
+            approval = scope_object(history.git(worktree, "cat-file", "blob", oid))
+            if approval.get("branch") == branch and approval.get("project") == project:
+                yield name, phase
+
+
 def automatic_scope(worktree, prompt):
     """Freeze the named request or, for prose, the unique supported branch context."""
     if not isinstance(prompt, str) or not prompt.strip():
@@ -586,7 +655,10 @@ def automatic_scope(worktree, prompt):
             home = exact_scope_path(root, name)
             notes = exact_scope_path(home, "notes")
             plan = scope_bytes(exact_scope_path(notes, f"{name}-plan.md"), optional=True)
+            terminal = scope_tree(home, "HEAD")
+            finished = any(re.fullmatch(rf"[0-9]{{3}}-(close|{phase or 'close'})\.md", entry) for entry in terminal)
             if "invocation_scope" not in scope_verdicts(
+                committed_completion="present" if finished else "absent",
                 namespace="shipped_or_absent" if command["namespace"] in (None, "dvtm", "dvtp") else "other",
                 plan="present" if plan is not None else "absent", close_record=scope_record(home, "close"),
                 phase_record=scope_record(home, phase),
@@ -628,6 +700,10 @@ def automatic_scope(worktree, prompt):
             if plan.is_file():
                 candidates.update(branch_scopes(home, branch, plan, planning_dir, request=request,
                                                 project_root=project_root, revision=revision, close_record=close_record))
+        # A disputed approval only participates in the uniqueness counts after
+        # at least one unchanged, eligible approval has supplied positive evidence.
+        if candidates:
+            candidates.update(disputed_scopes(worktree, root, revision(), branch, project_root()))
         if candidates and (history.git(worktree, "rev-parse", "--verify", "HEAD").decode().strip() != revision()
                            or history.git(worktree, "symbolic-ref", "--quiet", "HEAD").decode().strip() != ref):
             return None, None
@@ -637,9 +713,11 @@ def automatic_scope(worktree, prompt):
 
 
 def binding_kind(binding):
-    if not isinstance(binding, dict) or set(binding) - {"activation"} != {"project", "milestone", "phase", "role"}:
+    if not isinstance(binding, dict) or set(binding) - {"activation", "family"} != {"project", "milestone", "phase", "role"}:
         return None
     project = binding["project"]
+    if "family" in binding and (not isinstance(binding["family"], str) or not history.SHA.fullmatch(binding["family"])):
+        return None
     if not isinstance(project, str) or not history.SHA.fullmatch(project):
         return None
     activation = binding.get("activation")
@@ -677,13 +755,21 @@ def capture_binding(state, key, worktree):
     if not (key in fixed and binding_kind(binding) == "manual"):
         if "automatic_binding" not in binding_verdicts(binding, opted_in=binding is not None):
             return None
-    project = history.project_identity(worktree)
+    project, family = history.capture_identity(worktree)
+    # Legacy manual and null bindings live in worktrees. A separate automatic
+    # marker must be re-armed if it predates repository identity.
     if "project_binding" in scope_verdicts(
-        checkout="resolved" if key == history.digest(str(worktree)) else "different",
+        repository_family="matching" if (binding.get("family") == family and family is not None
+                                         or key in fixed and "family" not in binding) else "different",
         journal_project="matching" if binding["project"] == project else "different",
     ):
         return binding
     return None
+
+
+def saved_reporting(marker, project, family):
+    return (binding_kind(marker) == "automatic" and family is not None
+            and marker.get("family") == family and marker["project"] == project)
 
 
 def arm(location, repo, milestone, phase, role):
@@ -697,26 +783,26 @@ def arm(location, repo, milestone, phase, role):
     with transaction(location, worktree) as state:
         key = history.digest(str(worktree))
         previous = capture_binding(state, key, worktree) or {}
-        binding = {
-            "milestone": milestone, "phase": phase, "role": role,
-            "project": history.project_identity(worktree),
-        }
+        migrate = key in state["worktrees"] and binding_kind(previous) == "automatic"
+        project, family = history.capture_identity(worktree, create=automatic or migrate)
+        binding = {"milestone": milestone, "phase": phase, "role": role, "project": project}
+        if family:
+            binding["family"] = family
         markers = state.get("automatic")
         marker = markers.get(key) if isinstance(markers, dict) else None
-        matching = binding_kind(marker) == "automatic" and marker["project"] == binding["project"]
+        matching = saved_reporting(marker, project, family)
         verdicts = scope_verdicts(saved_reporting="matching" if matching else "missing",
                                   role_change="yes" if previous and previous["role"] != role else "no")
         same_assignment = all(previous.get(k) == binding[k] for k in ("project", "milestone", "phase"))
         activation = previous.get("activation") if same_assignment and "renew_activation" not in verdicts else None
         binding["activation"] = activation or now()
-        migrate = key in state["worktrees"] and binding_kind(previous) == "automatic"
         if automatic and "automatic_binding" not in binding_verdicts(binding, opted_in=automatic):
             raise ValueError("unsupported automatic binding")
         if automatic or migrate:
             entries = state.setdefault("automatic", {})
             if not isinstance(entries, dict):
                 raise ValueError("invalid automatic bindings")
-            entries[key] = binding if automatic else previous
+            entries[key] = binding if automatic else {**previous, "family": family}
         if automatic:
             state["worktrees"].pop(key, None)
         else:
@@ -839,19 +925,36 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
     state = history.read_capture_state(path)
     key = history.digest(str(worktree))
     binding = state["worktrees"].get(key, {})
-    expected = {"project": history.project_identity(worktree), "milestone": milestone,
-                "phase": phase, "role": "implementation"}
-    if not binding.get("activation") or any(binding.get(k) != v for k, v in expected.items()):
-        raise ValueError("arm the implementation worktree for this milestone and phase before its next prompt")
+    project, family = history.capture_identity(worktree)
+    expected = {"project": project, "milestone": milestone, "phase": phase, "role": "implementation"}
     identity = identifier(harness, session)
     if identity is None:
         raise ValueError("supply the implementation driver's session ID")
+    current = (binding.get("activation") and binding.get("family", family) == family
+               and all(binding.get(k) == v for k, v in expected.items()))
+    if list_runs:
+        markers = state.get("automatic", {})
+        marker = markers.get(key) if isinstance(markers, dict) else None
+        opted_in = saved_reporting(marker, project, family)
+        manual = binding.get("role") == "implementation" and binding.get("project") == project
+        requested = dict(expected, worktree=key, harness=harness, session=identity)
+        rows = []
+        for run in state["runs"]:
+            scoped = (run.get("family", family) == family and all(run.get(k) == v for k, v in requested.items()))
+            if (scoped and current and run.get("activation") == binding["activation"]) or "recover_open" in scope_verdicts(
+                recovery_status=run.get("status"), driver_role=run.get("role"),
+                requested_scope="matching" if scoped else "different", saved_marker="matching" if opted_in else "missing",
+                manual_override="matching" if manual and binding.get("family") == family else "missing",
+            ):
+                rows.append(driver_coverage(run))
+        if current or rows:
+            return json.dumps(rows)
+    if not current:
+        raise ValueError("arm the implementation worktree for this milestone and phase before its next prompt")
     candidates = [run for run in state["runs"]
                   if run.get("worktree") == key and run.get("harness") == harness
                   and run.get("session") == identity
                   and all(run.get(k) == v for k, v in binding.items())]
-    if list_runs:
-        return json.dumps([driver_coverage(run) for run in candidates])
     if completed is None:
         active = [run for run in candidates if run["status"] == "open"]
         if len(active) == 1:
@@ -906,15 +1009,16 @@ def abandon_open(location, repo, milestone, phase, harness, session, run_id):
         raise ValueError("recovery requires a Git worktree")
     with transaction(location, worktree) as state:
         key = history.digest(str(worktree))
-        project = history.project_identity(worktree)
+        project, family = history.capture_identity(worktree)
         markers = state.get("automatic")
         marker = markers.get(key) if isinstance(markers, dict) else None
         binding = capture_binding(state, key, worktree)
         expected = dict(worktree=key, project=project, id=run_id, harness=harness,
                         session=identifier(harness, session), milestone=milestone, phase=phase)
-        matches = [row for row in state["runs"] if all(row.get(k) == v for k, v in expected.items())]
+        matches = [row for row in state["runs"] if row.get("family", family) == family
+                   and all(row.get(k) == v for k, v in expected.items())]
         run = matches[0] if len(matches) == 1 and expected["session"] else {}
-        opted_in = binding_kind(marker) == "automatic" and marker["project"] == project
+        opted_in = saved_reporting(marker, project, family)
         manual = binding and binding["role"] == "implementation"
         if "abandon_turn" not in scope_verdicts(
             selected_run="unique" if run else "missing",
@@ -937,7 +1041,7 @@ def restore(location, repo, milestone, phase, harness, session, completed):
     if not path.is_file():
         raise ValueError("missing usage journal")
     key = history.digest(str(worktree))
-    project = history.project_identity(worktree)
+    project, family = history.capture_identity(worktree)
     with private_lock(path):
         state = history.read_capture_state(path)
         binding = state["worktrees"].get(key)
@@ -945,7 +1049,7 @@ def restore(location, repo, milestone, phase, harness, session, completed):
         marker = entries.get(key) if isinstance(entries, dict) else None
         drivers = [run for run in state["runs"]
                    if run.get("worktree") == key and run.get("project") == project
-                   and run.get("role") == "implementation"]
+                   and run.get("family", family) == family and run.get("role") == "implementation"]
         run = next((row for row in reversed(drivers) if row["id"] == completed), None)
         try:
             policy = history.git(worktree, "ls-tree", "HEAD", "--", ".devtools/governed-completion.json")
@@ -973,7 +1077,7 @@ def restore(location, repo, milestone, phase, harness, session, completed):
                            or any(row.get(k) != value for k, value in binding.items())), None)
         else:
             latest = next((row for row in reversed(drivers) if not row.get("replaced")), None)
-        opted_in = binding_kind(marker) == "automatic" and marker["project"] == project
+        opted_in = saved_reporting(marker, project, family)
         current = binding_kind(binding) == "manual" and bool(binding.get("activation"))
         earlier = (opted_in and current and
                    history.delegated_time(marker["activation"]) < history.delegated_time(binding["activation"]))
@@ -990,7 +1094,7 @@ def restore(location, repo, milestone, phase, harness, session, completed):
         if "restore_reporting" not in verdicts:
             if any(row["status"] == "open" for row in drivers):
                 raise ValueError("wait for every open implementation turn to stop before restoring. "
-                                 "For a confirmed lost stop, inspect check --runs and use check --abandon-open "
+                                 "For a confirmed lost stop, inspect check --runs and use restore --abandon-open "
                                  "RUN_ID with the original session and assignment. Never abandon a live turn")
             if latest is not run or run.get("replaced"):
                 raise ValueError("a later implementation attempt or assignment supersedes this proof")
@@ -1008,7 +1112,10 @@ def start_run(state, key, harness, session, turn, at, role=None, *, config=None)
         config = state["worktrees"].get(key)
         if binding_kind(config) != "manual":
             return None
-    run_id = history.digest(json.dumps([key, harness, session, turn, at if turn is None else None]))
+    identity = [key, harness, session, turn, at if turn is None else None]
+    if "family" in config:
+        identity.append(config["family"])
+    run_id = history.digest(json.dumps(identity))
     if any(row["id"] == run_id for row in state["runs"]):
         return None
     run = {"id": run_id, "worktree": key, **config, "harness": harness,
@@ -1194,7 +1301,7 @@ def hook(location, harness, event, trace_root):
         if name == "UserPromptSubmit" and current["role"] == "unknown" and current != binding:
             scope = automatic_scope(worktree, event.get("prompt"))
         session_runs = [row for row in state["runs"] if row["worktree"] == key
-                        and row.get("project") == current["project"]
+                        and row.get("project") == current["project"] and row.get("family") == current.get("family")
                         and row["harness"] == harness and row["session"] == session]
         open_runs = [row for row in session_runs if row["status"] == "open"]
         if name == "UserPromptSubmit":
@@ -1225,6 +1332,7 @@ def hook(location, harness, event, trace_root):
             else:
                 state.setdefault("orphan_events", []).append({
                     "worktree": key, "project": current["project"],
+                    **({"family": current["family"]} if "family" in current else {}),
                     "timestamp": at, "reason": reason,
                 })
             return
@@ -2177,7 +2285,7 @@ def capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeo
         if not private_path(journal, cwd).is_file():
             raise ValueError("missing review journal")
         with transaction(journal, cwd) as state:
-            binding = state["worktrees"].get(key)
+            binding = capture_binding(state, key, cwd)
             manual = binding_kind(binding) == "manual"
             verdicts = scope_verdicts(
                 intent="review",
@@ -2242,12 +2350,14 @@ def main(argv=None):
         command.add_argument("--phase", required=True)
         command.add_argument("--harness", choices=history.HARNESSES, required=True)
         command.add_argument("--session", required=True)
-    restorer.add_argument("--completed", metavar="RUN_ID", required=True)
+    recovery = restorer.add_mutually_exclusive_group(required=True)
+    recovery.add_argument("--completed", metavar="RUN_ID", help="release a verified implementation assignment")
+    recovery.add_argument("--abandon-open", metavar="RUN_ID",
+                          help="record an owner-confirmed lost stop as interrupted without releasing the assignment")
     mode = checker.add_mutually_exclusive_group()
     mode.add_argument("--completed", metavar="RUN_ID")
-    mode.add_argument("--runs", action="store_true", help="list scoped runs for recovery")
-    mode.add_argument("--abandon-open", metavar="RUN_ID",
-                      help="mark a confirmed lost stop as interrupted in an opted-in manual worktree")
+    mode.add_argument("--runs", action="store_true",
+                      help="read current runs and older open turns for the original assignment and session")
     prober = sub.add_parser("probe", help="tell a submit for this checkout from another checkout or none")
     prober.add_argument("--journal", type=Path, default=default_journal)
     prober.add_argument("--repo", type=Path, default=Path.cwd())
@@ -2311,12 +2421,12 @@ def main(argv=None):
                 print(found)
                 return code
             print(issue_probe(args.journal, args.repo))
+        elif args.command == "restore" and args.abandon_open is not None:
+            abandon_open(args.journal, args.repo, args.milestone, args.phase, args.harness,
+                         args.session, args.abandon_open)
         elif args.command == "restore":
             restore(args.journal, args.repo, args.milestone, args.phase, args.harness,
                     args.session, args.completed)
-        elif args.command == "check" and args.abandon_open is not None:
-            abandon_open(args.journal, args.repo, args.milestone, args.phase, args.harness,
-                         args.session, args.abandon_open)
         elif args.command == "check":
             print(check_phase(args.journal, args.repo, args.milestone, args.phase, args.harness,
                               args.session, args.completed, args.runs))

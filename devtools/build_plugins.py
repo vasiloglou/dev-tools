@@ -477,7 +477,8 @@ def attribution_output(capture: Path) -> bytes:
             raise ValueError(f"invalid attribution model {name}: {exc}") from exc
     before, _, rest = text.partition(start)
     body = json.dumps(rules, indent=4)
-    return (before + start + "SCOPE_RULES = " + body + "\n" + end + rest.partition(end)[2]).encode()
+    sources = "# Generated from .devtools/automatic-usage/{model,context}.orm.yaml.\n"
+    return (before + start + sources + "SCOPE_RULES = " + body + "\n" + end + rest.partition(end)[2]).encode()
 
 
 def toolchain_outputs() -> dict[Path, bytes]:

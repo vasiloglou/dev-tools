@@ -3479,8 +3479,9 @@ def test_automatic_attribution_model(automatic_capture, plugin, finding, monkeyp
     scripts = automatic_install(case, plugin)
     automatic_unit(case.repo, "reader", "phase-1", branch="topic")
     automatic_unit(case.repo, "other", "phase-2")
-    path = ROOT / ".devtools/automatic-usage/model.orm.yaml"
-    subprocess.run(["gnd", "validate", str(path)], cwd=case.base, check=True)
+    for name in ("model.orm.yaml", "context.orm.yaml"):
+        path = ROOT / ".devtools/automatic-usage" / name
+        subprocess.run(["gnd", "validate", str(path)], cwd=case.base, check=True)
     model = automatic_model()
     rules = {}
     for operation in model["operations"]:
@@ -3504,7 +3505,7 @@ def test_automatic_attribution_model(automatic_capture, plugin, finding, monkeyp
     assert rules.keys() == cases.keys() | {"automatic_binding", "restore_reporting", "review_binding",
                                           "renew_activation", "project_binding", "branch_snapshot",
                                           "module_reference", "ordinary_noun", "prior_opt_in",
-                                          "legacy_final", "governed_final", "abandon_turn"}
+                                          "legacy_final", "governed_final", "abandon_turn", "recover_open"}
     assert rules["automatic_binding"]["opt_in"] == "yes"
     changed = {**rules, "automatic_binding": {**rules["automatic_binding"], "opt_in": "no"}}
     script.write_text(source.replace(original, repr(changed)))
@@ -3849,7 +3850,8 @@ def test_automatic_branch_snapshot(automatic_capture, plugin):
     automatic_expect(case, scripts, SECRET)
     commit_evidence(case.repo, notes)
     for prompt in ("Refactor crate::components to drop the cache", "Fix the import of ui::components::Button",
-                   "components are stale", "coders need help"):
+                   "components are stale", "coders need help", "components::Button is broken",
+                   "Why does $crate::components::Button fail in the macro?"):
         automatic_expect(case, scripts, prompt, *phase)
     for prompt in ("dvtp::components", "/foreign::coders", "Please run dvtm::components"):
         automatic_expect(case, scripts, prompt)
@@ -3894,7 +3896,7 @@ def test_automatic_lost_stop(automatic_capture, plugin, harness):
     owner = "thread-a" if harness == "codex" else "sess-a"
     args = [*common, "--harness", harness, "--session"]
     restore = ["restore", *args, owner, "--completed", good]
-    abandon = ["check", *args, "lost", "--abandon-open", lost]
+    abandon = ["restore", *args, "lost", "--abandon-open", lost]
 
     def refuse(command):
         before = case.journal.read_bytes()
@@ -3903,8 +3905,8 @@ def test_automatic_lost_stop(automatic_capture, plugin, harness):
         return result.stderr
 
     assert b"--abandon-open" in refuse(restore)
-    refuse(["check", *args, owner, "--abandon-open", lost])
-    refuse(["check", *args, owner, "--abandon-open", good])
+    refuse(["restore", *args, owner, "--abandon-open", lost])
+    refuse(["restore", *args, owner, "--abandon-open", good])
     source = reverse_scope_reading(script, "driver_status", "open", "invalid")
     refuse(abandon)
     script.write_text(source)
@@ -3924,3 +3926,145 @@ def test_automatic_lost_stop(automatic_capture, plugin, harness):
         capture = json.loads(snapshot.read_bytes())["capture"]
         assert capture["statuses"] == {"completed": 1, "interrupted": 1}
         assert capture["issues"]["unmatched_lifecycle"] == sum(capture["issues"].values()) == 1
+
+
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+def test_automatic_committed_competitors(automatic_capture, plugin):
+    case = automatic_capture
+    scripts = automatic_install(case, plugin)
+    notes = automatic_unit(case.repo, "reader", "phase-1", branch="topic")
+    second = automatic_unit(case.repo, "reader", "phase-2", branch="topic")
+    target = second / "phase-2-approval.json"
+    original = target.read_bytes()
+    for edit in (original + b" ", None):
+        if edit is None:
+            target.unlink()
+        else:
+            target.write_bytes(edit)
+        automatic_expect(case, scripts, SECRET, "reader")
+        target.write_bytes(original)
+    terminal = notes.parent / "001-phase-2.md"
+    terminal.touch()
+    commit_evidence(case.repo, terminal)
+    automatic_expect(case, scripts, SECRET, "reader", "phase-1")
+    terminal.unlink()
+    named = "/dvtp:process-milestone-phase 2 reader"
+    automatic_expect(case, scripts, named)
+    script = scripts / CAPTURE.name
+    source = reverse_scope_reading(script, "committed_completion", "absent", "present")
+    automatic_expect(case, scripts, named, "reader", "phase-2")
+    script.write_text(source)
+    automatic_expect(case, scripts, named)
+    git(case.repo, "restore", "--", str(terminal))
+
+    other = automatic_unit(case.repo, "other", "phase-2", branch="topic")
+    automatic_expect(case, scripts, SECRET)
+    for path in (other / target.name, other / "other-plan.md", other / "phase-2-spec.md"):
+        saved = path.read_bytes()
+        path.write_bytes(saved + b"\n")
+        automatic_expect(case, scripts, SECRET)
+        path.unlink()
+        automatic_expect(case, scripts, SECRET)
+        path.write_bytes(saved)
+    close = other.parent / "002-close.md"
+    close.touch()
+    commit_evidence(case.repo, close)
+    close.unlink()
+    automatic_expect(case, scripts, "@dvtm:process-milestone other")
+    automatic_expect(case, scripts, SECRET, "reader", "phase-1")
+
+
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+def test_automatic_checkout_eol(automatic_capture, plugin):
+    case = automatic_capture
+    scripts = automatic_install(case, plugin)
+    notes = automatic_unit(case.repo, "reader", "phase-1", branch="topic")
+    approval = notes / "phase-1-approval.json"
+    approval.write_bytes(approval.read_bytes() + b"\n")
+    attributes = case.repo / ".gitattributes"
+    for eol in ("lf", "crlf", "lf"):
+        attributes.write_text(f"*-approval.json text eol={eol}\n")
+        commit_evidence(case.repo, attributes, approval)
+        approval.unlink()
+        git(case.repo, "restore", "--", str(approval))
+        assert not git(case.repo, "status", "--porcelain")
+        assert approval.read_bytes().endswith(b"\r\n") == (eol == "crlf")
+        automatic_expect(case, scripts, SECRET, "reader", "phase-1")
+        raw = approval.read_bytes()
+        approval.write_bytes(raw + b" ")
+        automatic_expect(case, scripts, SECRET)
+        approval.write_bytes(raw)
+
+
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+def test_automatic_replaced_checkout(automatic_capture, plugin, harness):
+    case = automatic_capture
+    scripts = automatic_install(case, plugin)
+    script = scripts / CAPTURE.name
+    usage = json.loads(AUTOMATIC_INPUT.read_bytes())["usage"]
+    automatic_unit(case.repo, "reader", "phase-1", branch="topic")
+    automatic_turn(case, scripts, harness, SECRET, usage, turn="original")
+    original = case.journal.read_bytes()
+    case.repo.rename(case.base / "retired")
+    case.repo.mkdir()
+    git(case.repo, "init", "-q")
+    git(case.repo, "checkout", "-qb", "topic")
+    commit_evidence(case.repo, ".")
+    automatic_unit(case.repo, "other", "phase-2", branch="topic")
+
+    def report(label):
+        return automatic_replay(case, scripts, snapshot=case.base / "replay" / (label + ".json"))["rollups"]
+
+    assert report("new")["project"]["observations"] == 0
+    automatic_turn(case, scripts, harness, SECRET, usage, turn="unarmed")
+    assert case.journal.read_bytes() == original
+    source = reverse_scope_reading(script, "repository_family", "matching", "different")
+    automatic_hook(case, scripts, "UserPromptSubmit", "reverse", prompt=SECRET)
+    assert len(case.state()["runs"]) == 2
+    script.write_text(source)
+    case.invoke(script, ["arm", "--auto", "--journal", case.journal])
+    automatic_turn(case, scripts, harness, SECRET, usage, turn="replacement")
+    rollups = report("rearmed")
+    assert rollups["project"]["observations"] == 1
+    assert [(p["milestone"], p["phase"]) for p in rollups["phases"]] == [("other", "phase-2")]
+    case.repo.rename(case.base / "replacement")
+    (case.base / "retired").rename(case.repo)
+    assert [p["milestone"] for p in report("returned")["phases"]] == ["reader"]
+
+
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+def test_automatic_old_activation_recovery(automatic_capture, plugin, harness):
+    case = automatic_capture
+    scripts = automatic_install(case, plugin)
+    script = scripts / CAPTURE.name
+    common = ["--journal", case.journal, "--milestone", "reader", "--phase"]
+    case.invoke(script, ["arm", *common, "phase-1"])
+    case.invoke(script, ["hook", "--journal", case.journal, "--harness", harness], data=dict(
+        cwd=str(case.repo), hook_event_name="UserPromptSubmit", turn_id="missing", session_id="lost", prompt=SECRET))
+    lost = case.state()["runs"][-1]["id"]
+    case.invoke(script, ["arm", *common, "phase-2"])
+    automatic_turn(case, scripts, harness, SECRET, json.loads(AUTOMATIC_INPUT.read_bytes())["usage"], turn="good")
+    good = case.state()["runs"][-1]["id"]
+    owner = "thread-a" if harness == "codex" else "sess-a"
+    args = ["--harness", harness, "--session"]
+    restore = ["restore", *common, "phase-2", *args, owner, "--completed", good]
+    before = case.journal.read_bytes()
+    result = subprocess.run([sys.executable, script, *restore], cwd=case.repo, capture_output=True)
+    assert result.returncode == 1 and b"--abandon-open" in result.stderr
+    lookup = ["check", *common, "phase-1", *args, "lost"]
+    assert json.loads(case.invoke(script, ["check", *common, "phase-2", *args, "lost", "--runs"])) == []
+    assert [r["id"] for r in json.loads(case.invoke(script, [*lookup, "--runs"]))] == [lost]
+    source = reverse_scope_reading(script, "requested_scope", "matching", "different")
+    refused = subprocess.run([sys.executable, script, *lookup, "--runs"], cwd=case.repo, capture_output=True)
+    assert refused.returncode == 1
+    script.write_text(source)
+    assert case.journal.read_bytes() == before
+    for invalid in ([*lookup, "--abandon-open", lost], [*restore, "--abandon-open", lost]):
+        refusal = subprocess.run([sys.executable, script, *invalid], cwd=case.repo, capture_output=True)
+        assert refusal.returncode == 2 and case.journal.read_bytes() == before
+    case.invoke(script, ["restore", *lookup[1:], "--abandon-open", lost])
+    assert case.state()["runs"][0]["status"] == "interrupted"
+    case.invoke(script, restore)
+    assert not case.state()["worktrees"]

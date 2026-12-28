@@ -275,6 +275,13 @@
                 "signal": "phase_record",
                 "reading": "absent"
               }
+            },
+            {
+              "fact_type": "observed",
+              "bind": {
+                "signal": "committed_completion",
+                "reading": "absent"
+              }
             }
           ],
           "modality": "alethic",
