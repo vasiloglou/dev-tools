@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-28T07:31:46.803169+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/automatic-token-attribution-plan.md",
+      "sha256": "c97caaa0d36c5bf84accb6c8f161bdf2d5a22dd51e80df0be71ddff3fd3eeb80"
+    }
+  ],
+  "head": "801c7384abc64ae41b0cceab397afe2ab45b0b36",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the three proposed phases deliver the stated public outcome and address each finding against the pinned baseline? Assess first-result feasibility, decision coverage, upgrade and lifecycle safety, acceptance criteria and plan gate readiness. Separate actual blockers from spec-level or wording suggestions. Give each finding a unique explicit F-number, cite evidence and finish with one verdict. This is read-only planning review. Do not run project code or tests on this Mac or elsewhere.",
+  "subject": "plan",
+  "version": 1
+}
