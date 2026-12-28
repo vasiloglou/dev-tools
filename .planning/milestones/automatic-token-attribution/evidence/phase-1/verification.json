@@ -1,0 +1,41 @@
+{
+  "head": "bc307d3d343841e1547aa026cd5977e473f2eb5b",
+  "approval_sha256": "24c7eb06ffe39af18cd91399bff027ee7524ac5810f83055fbd3529527c21b9b",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_turn_routing",
+      "exit": 0,
+      "output": "4 passed in 1.54s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_attribution_branch",
+      "exit": 0,
+      "output": "4 passed in 5.70s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_attribution_planning",
+      "exit": 0,
+      "output": "26 passed in 21.03s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_attribution_model",
+      "exit": 0,
+      "output": "8 passed in 5.20s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugins.py::test_automatic_attribution_guidance",
+      "exit": 0,
+      "output": "1 passed in 0.04s"
+    }
+  ],
+  "slow": {
+    "command": "bash devtools/ci_local.sh parity",
+    "trigger": "after installed behavior changes and at close on beast-3",
+    "reason": "Focused offline parity for the two installed packages"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "The original lookup mixed parsing, evidence reads and rule selection. Shared bounded readers and a single rule projection now separate those concerns. Both installed copies use the same source. Reversal controls show the projected facts change the frozen assignment."
+  },
+  "round": 6
+}

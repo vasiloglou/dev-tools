@@ -1,0 +1,264 @@
+{
+  "base": "901b424b435684d9e2c6f0f1aa478eb061439419",
+  "base_commit": "901b424b435684d9e2c6f0f1aa478eb061439419",
+  "claims": [],
+  "created": "2026-12-28T14:51:55.307966+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r6/diff.patch",
+      "sha256": "50d0994e286cf3668aa99bbb570bc980938575d7848053ad40c135060f84cf5e"
+    },
+    {
+      "path": ".devtools/automatic-usage/model.orm.yaml",
+      "sha256": "537dbc17a56c744a340e1a9fb61a895ec2fdba1d1ed6ebafdf5962697e63eebe"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "34bedde92bdfc42c7fd42928aef8bf6f9946d4bd4fffcc9e3b2528a1adb64e32"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "98b2c8cfa08c8578b7985fed58f2a3e090dfca75998fada39b1a21fd18c6a56e"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "2c3ef0da5e17dc7613ee66dd9704d9ebb09aac37a70460e0b6f55ce701d7c7f0"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "e5042ac292c6b2ae9c96b485149958498e4c0c395de611cb6159c395410c7a09"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/auto-intake.md",
+      "sha256": "9010c0bb512061a9855330d67ebdfb02bf633058902a32b326db0954edd6f8c9"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-REACH-START.json",
+      "sha256": "0cdb3287f60c90c8cfedbc10bfdafe93b8510416a66424bcdd3dc10325d426bf"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-approval.json",
+      "sha256": "24c7eb06ffe39af18cd91399bff027ee7524ac5810f83055fbd3529527c21b9b"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-extra-verification.md",
+      "sha256": "8fd85ae52e9c013c877679f5c6438bd845c5273deb8fcebeaeaa4c9d17c8f821"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-final-verification.md",
+      "sha256": "f93e2b89ef55a00b05f09e1935d471839e7e924672aab269f5463805b07337c6"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-first-replay.md",
+      "sha256": "6fee8a3e6762710ba859a4f40583c2400da18047313f4b72be39273c0fa1e745"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-progress.json",
+      "sha256": "3a61144f7458847264013da1c924ea8e4c2262303cd25637c6a2dc2384c04634"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-review-allocation.md",
+      "sha256": "b36a3cefc2353ac26c56ad80ea982f6d2fe2d371b3d952a0113120e3948a65de"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-ruling.md",
+      "sha256": "67154341c737cff00ac3840a8d12bbc98f78fc756b96f4afe4ed83cc346954f8"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/phase-1-spec.md",
+      "sha256": "fd71a5d9ebda18e13549e4341bfb06c792e43ef9358c8fd4a8effceb949e03ea"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "5b202a6dd9c32a8a05696e23b62474aca5abbfcbe212c66a5a5abc5c6811ae72"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "4d9bc0dea997228fdc0d8ee37e3855dc5be6ed5e483ce323091a622b1d9560d6"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "dbe145a00be6013f844ec1e83c687b0a7144c958aac02d0f20ebe7ef48162bcf"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "327513f204ba1f3b199b69ad20f42fdd51b29f3b9daefee4f7f4a8acfb246fd6"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/review.md",
+      "sha256": "b21236c887d4cb4aaac1acdec583cbb1facb8e68189b3e40fb0c934d8d773a54"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/run.json",
+      "sha256": "1cec468b51f6a5c0f0837fb7ec2c69955bef9a3be8bcd622784bfa937ec8c1b6"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r2/BRIEF.md",
+      "sha256": "c5a833d84f7449b5b876f3e073533528a9e448f91a28075c211d642de1885a7a"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r2/FINDINGS.md",
+      "sha256": "e2c45874453275a988201c97023ef67b55f4a0c3c49d5acc5eea1c1022f8f5da"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r2/brief.json",
+      "sha256": "9865316e0fd5b3fe1cee0a5083c10120f923528bc24518e1ac889f19447e9da5"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "75f66fd163beac09e44eaa890ae4e98c2c7e45c4d90bb16b705578440d685bd6"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r2/review.md",
+      "sha256": "0d869c9ee5d11aab7c82cdee0032fc46b47e0e2b8e9f337d257a5785fcdeb9f0"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r2/run.json",
+      "sha256": "ce835e9a170e46a62f9eba0536b6338d7902fee7ef62c4128b526e1bea88cd24"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r3/BRIEF.md",
+      "sha256": "f0ea3a93422d9abb52d1c4259825aa09d98b4e5d8693fa89d0e77fc27e3fbb28"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r3/FINDINGS.md",
+      "sha256": "3a8f19ffed25f308104e6815a7ea45fa2661e70b41e08070e2572f9a80402769"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r3/brief.json",
+      "sha256": "7687b3145cef59a43d173293079d0956af8486e22d5ca68672c4d0ba08026229"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r3/diff.patch",
+      "sha256": "befc180e99acb4c7f5d67a2aabd37b7565518d0308c559c1cb261b851818b5d3"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r3/review.md",
+      "sha256": "62bd08774e69ac1e0bcbb3d63e29c7f00f0d801eceb69ecf9efc01e24b3525a0"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r3/run.json",
+      "sha256": "b3739940b61fb0f412a0fb046ee7e085e347731da0c34857a40ef32aa51ec12e"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r4/BRIEF.md",
+      "sha256": "30404ca4a3a5ac7ba0d9ff956df388a570388472428e35396936cfb0ff8e13f7"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r4/FINDINGS.md",
+      "sha256": "7a34f00324b5e187d71194a8940d87d6975abdd5c844eedc8b8ad0d395791626"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r4/brief.json",
+      "sha256": "702a70043e00c68e0e78c6eed4a823329df98109e577c95dac5e648d02d08a6c"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r4/diff.patch",
+      "sha256": "94f39137ea45b19d8c49278276107e09f841c56b7e4ea998d31a91ae54cb251e"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r4/review.md",
+      "sha256": "7472b9ee41f97e35138e70e7c28116069101071282b51adcb092b4afc2f831ec"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r4/run.json",
+      "sha256": "51ffd0a9612546a86b64de9d63315f9aed0e66e5ee961d597641326e0d8dd322"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r5/BRIEF.md",
+      "sha256": "28423cf0693905c1bf86e1937cf3e03266d540f0bc4abd45bd10c0b720fa1bdd"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r5/FINDINGS.md",
+      "sha256": "68d72621b375fb5b8d8889768b949fad14daf8ceff1b659c0681d39f8f1b9f70"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r5/brief.json",
+      "sha256": "babccd08ef8d92d0181856b2ce95b00d472c7fd2c2b26b463c7ddf6e7c1432db"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r5/diff.patch",
+      "sha256": "dfa6ee7af3935f4e1d5be27eed4a6df676e8fb1a9dd5218b5a96714ae7fd3494"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r5/review.md",
+      "sha256": "f00b6dd202939ed58fefccd3dbad12ada758bd4a4d1c986e2eac744b7cb3f8d4"
+    },
+    {
+      "path": ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r5/run.json",
+      "sha256": "d340e71529548ffa919a1c6b54fbb7278951fdf171e2d1e14fceb0cead6ad4ce"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "986489ec745f6b45b3e46d0c11e947631c79c6703097e1a5d25624b11a8bec60"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "52e5c03a242e5ec1edd5a975bd6d55be820abb9aa7d18da7a84effd15423fc01"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "4623c0136571b94938a9810f5157578349bb2f7db085f4ae317bc02fb1618106"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "bac37bf8653718f346e12ff628649b51263bc44961571608a94ff7009c9aa83f"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "5469a194a1c673373f1bb9468f05620f48e1f7f1b481b20b3038055797ac2432"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "47d853301c02423006566e8f67cf710f57f350d6c589d4d168d058bc447346c9"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "d5e488dd517f02c532ecd54c117a9ce3b3e48c12d3cef4a5643d69495a87fe7d"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "251868c245b62375231ebf98a2a5657ca3357138a268740295a6d845c81c7ea4"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "47d853301c02423006566e8f67cf710f57f350d6c589d4d168d058bc447346c9"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "4cf70be9243a78efa37dd45a90a5599c0fe2bf801b8d21545625e6670a8f1795"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "47d853301c02423006566e8f67cf710f57f350d6c589d4d168d058bc447346c9"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "7c0e3ffa4e15bda8465e28436f6796093767f749aef466698328d15dcdcbfd68"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "b4c19608ca72d3937962a3b749579d3d883fdb6ddf7992e6e8093318483f1d22"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "ab66679a56e42b56690531f9abee2fd394f29268ef2ec4529ba5cb0896c7e473"
+    }
+  ],
+  "head": "bc307d3d343841e1547aa026cd5977e473f2eb5b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r1/diff.patch",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r2/diff.patch",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r3/diff.patch",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r4/diff.patch",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/phase-1-r5/diff.patch"
+  ],
+  "question": "Static review only. No executing project code, interpreter calls, tests, probes, network or writes, even if generic instructions suggest them. Use Read, Grep and Glob. Leave all reproductions to the driver on beast-3. Keep the response concise. Give each actual finding a unique F1. or F2. on its own line with impact and reproduction, and end with one explicit verdict. Owner-authorized verification of the reviewed phase-1-r5 F1 repair at d50c4e9a and the complete approved phase 1 spec as amended. Check that the colon examples and prior controls now hold, including both installed copies. Assess only concrete defects against the approved contract. Distinguish uncodified lexical ambiguities from violations. Read notes/phase-1-first-replay.md in this milestone for the Claude amendment. Driver verifies hashes separately.",
+  "subject": "phase",
+  "version": 1
+}
