@@ -1,0 +1,79 @@
+{
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "branch": "codex/automatic-token-attribution",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "529bf8dda5faebf3353a3510054dedd67e4186223edd428df938573ba2e4faf9",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "automatic-token-attribution",
+  "phase": "phase-3",
+  "plan_sha256": "841d32942bf4fb89826e1a955cd577f7b180309fbbf78e86ddbe578239adcdba",
+  "spec_sha256": "1e4f4ade34da2b210724fd7a93bfd6844a6457885f47b50bffc3a0df5eb7af9e",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "13553009530e98004b592c27956bef977fbc75749750dfa23e9506e68b5c21d2",
+  "hook_exception": null,
+  "format": "milestone-phase/2",
+  "base_branch": "main",
+  "paths": [
+    ".devtools/automatic-usage/model.orm.yaml",
+    ".devtools/components/COMPONENTS.md",
+    ".devtools/components/modules/skills.md",
+    ".devtools/components/verification.json",
+    ".devtools/reach-evidence.json",
+    "devtools/PLUGIN_VERSION",
+    "plugins/dvtm/.claude-plugin/plugin.json",
+    "plugins/dvtm/skills/coders/SKILL.md",
+    "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+    "plugins/dvtp/.claude-plugin/plugin.json",
+    "plugins/dvtp/skills/coders/SKILL.md",
+    "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+    "skills/coders/SKILL.md",
+    "skills/coders/scripts/usage_capture.py",
+    "tests/fixtures/plugin-parity/documents.json",
+    "tests/test_usage_capture.py",
+    "docs/coders.html",
+    "docs/token-accounting.html",
+    "tests/test_plugins.py",
+    "skills/phase/process-phase/references/verify.md",
+    "skills/milestone/process-phase/SKILL.md",
+    "skills/phase/process-phase/SKILL.md",
+    "docs/milestone.html",
+    "docs/phase.html",
+    "tests/test_review_tool.py",
+    "plugins/dvtm/skills/process-milestone-phase/SKILL.md",
+    "plugins/dvtm/skills/process-phase/SKILL.md",
+    "plugins/dvtm/skills/process-phase/references/verify.md",
+    "plugins/dvtm/skills/process-roadmap-phase/SKILL.md",
+    "plugins/dvtm/skills/process-roadmap-phase/references/verify.md",
+    "plugins/dvtp/skills/process-milestone-phase/SKILL.md",
+    "plugins/dvtp/skills/process-phase/SKILL.md",
+    "plugins/dvtp/skills/process-phase/references/verify.md",
+    "plugins/dvtp/skills/process-roadmap-phase/SKILL.md",
+    "plugins/dvtp/skills/process-roadmap-phase/references/verify.md"
+  ],
+  "ruling_sha256": "e00d6347e31b649261137cb82fa896cb8fc030dc0258e25018bd0ecfb5153e06",
+  "previous": null,
+  "dependencies": {
+    "phase-2": "e12a1158c827b654a19c99745b8eb6e506555e54877a62792ed3aba2893a57bc"
+  },
+  "obligations": {
+    "restoration": [
+      "restoration"
+    ],
+    "reviews": [
+      "reviews"
+    ]
+  },
+  "requirements": {
+    "restoration": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_reporting_restoration",
+    "reviews": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_attribution_reviews"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "bash devtools/ci_local.sh parity",
+      "trigger": "after installed behavior changes and at close on beast-3",
+      "reason": "Focused offline parity for the two installed packages"
+    }
+  }
+}
