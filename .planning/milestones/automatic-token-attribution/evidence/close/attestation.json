@@ -1,0 +1,26 @@
+{
+  "approval_sha256": "841d32942bf4fb89826e1a955cd577f7b180309fbbf78e86ddbe578239adcdba",
+  "base": "33ee4de01c8c9e9965ed61c5ba137a8659026517",
+  "checks": {
+    "reach": 0
+  },
+  "driver": "codex",
+  "evidence": {
+    ".planning/milestones/automatic-token-attribution/evidence/close/verification.json": "384da81977537b5f43d47a635ba2d5de7553b26361adf10565e05a52429ca8c5",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/close-r1/BRIEF.md": "ac7003871795c6a186b8cb41b96aad27852a2fab072613fcc8fbc6c260dc3fda",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/close-r1/FINDINGS.md": "b5fd4727344ed2d9ad64473cf88cecc3062b720b15ffba5f017fbefda8c86e46",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/close-r1/brief.json": "f4ed6445f3dc5c6bdb96f2e8a5d3932faddea6da0a9522457cbba87c8c3fcbe7",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/close-r1/review.md": "400aaddf23a551d979236e405795236c503a65b86cfc6401f2e0b7cc52a2bd9a",
+    ".planning/milestones/automatic-token-attribution/notes/reviews/close-r1/run.json": "86eb9f3770d541bafc112a09ce94388b2403b307bee1b376c0fc1bec15ca75b0"
+  },
+  "format": "phase-verification/1",
+  "milestone": "automatic-token-attribution",
+  "panel": false,
+  "planning_dir": ".planning",
+  "policy_base": "245bee819100f2178d633a8613f32a57ddc48ecd",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "reviewer": "claude",
+  "revision": "4d0bd096cf8a7b032dd4c1ad64d295c9ba6ac9c3",
+  "scope": "close",
+  "tested": "b3a56bb4b8cc503abd5a4192d27dcc7acbc88023"
+}
