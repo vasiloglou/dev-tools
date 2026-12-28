@@ -8,9 +8,9 @@
   "milestone": "automatic-token-attribution",
   "phase": "phase-1",
   "plan_sha256": "841d32942bf4fb89826e1a955cd577f7b180309fbbf78e86ddbe578239adcdba",
-  "spec_sha256": "6d1ca621407a96b7f7618570e4f0d6c00063932f085930807b83aa313742d711",
+  "spec_sha256": "fd71a5d9ebda18e13549e4341bfb06c792e43ef9358c8fd4a8effceb949e03ea",
   "decision": "delegated (auto=true) approved",
-  "delegation_sha256": "3aaf1efaf1c3b0a0e038ebf064c95f18c67b0aa0e36c38a52ea78de46bb37f48",
+  "delegation_sha256": "9010c0bb512061a9855330d67ebdfb02bf633058902a32b326db0954edd6f8c9",
   "hook_exception": null,
   "format": "milestone-phase/2",
   "base_branch": "main",
@@ -35,8 +35,8 @@
     "docs/token-accounting.html",
     "tests/test_plugins.py"
   ],
-  "ruling_sha256": "facc1c0d5419c9d6f0c62b70ca278dfc3c7df11bc377f6f2ad834d627283f83c",
-  "previous": null,
+  "ruling_sha256": "67154341c737cff00ac3840a8d12bbc98f78fc756b96f4afe4ed83cc346954f8",
+  "previous": "0915451e27011e163597a90bdf82ea91704d448c2fa86bfe931ac4e2692bb585",
   "dependencies": {},
   "obligations": {
     "routing": [

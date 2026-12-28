@@ -13,3 +13,7 @@ The owner requested @dvtm:process-milestone automatic-token-attribution auto=tru
 2026-12-28 — Delegation remains current for phase-1. No scope expansion.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"automatic-token-attribution","phase":"phase-1","plan_sha256":"841d32942bf4fb89826e1a955cd577f7b180309fbbf78e86ddbe578239adcdba","scope":"spec","spec_sha256":"6d1ca621407a96b7f7618570e4f0d6c00063932f085930807b83aa313742d711","decision":"owner delegated (auto=true)"}
+
+2026-12-28 — Owner response to the first replay, “Yes, preserve unknown Claude output and amend the expectation”. Retain every attribution check and the original budget. Delegation remains in force for the amended spec.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"automatic-token-attribution","phase":"phase-1","plan_sha256":"841d32942bf4fb89826e1a955cd577f7b180309fbbf78e86ddbe578239adcdba","scope":"spec","spec_sha256":"fd71a5d9ebda18e13549e4341bfb06c792e43ef9358c8fd4a8effceb949e03ea","decision":"owner delegated (auto=true)"}
