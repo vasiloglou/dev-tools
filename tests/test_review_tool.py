@@ -4615,7 +4615,8 @@ def test_delegated_launch_review_routes(delegation, workflow, reviewer, with_dri
     before = cli.launch_journal.read_bytes()
     legacy, actual = launch_review(cli, workflow, reviewer, "legacy", "--usage-journal", cli.driver)
     assert actual == answer and legacy["review_sha256"] == plain["review_sha256"]
-    assert legacy["usage_capture"] == ("observed" if with_driver and reviewer != "agy" else "setup_unavailable")
+    assert legacy["usage_capture"] == "setup_unavailable"
+    assert (cli.driver.read_bytes() if cli.driver.exists() else None) == original
     assert cli.launch_journal.read_bytes() == before
     assert (cli.bin / "dispatches").read_text().splitlines() == [reviewer] * 4
 

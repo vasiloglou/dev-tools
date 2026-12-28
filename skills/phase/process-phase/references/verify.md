@@ -204,3 +204,5 @@ padded numeric segment as MAJOR. Retain the full phase in NN, including
 insertions. A DEC does not authorize setup, paid work or a reviewer launch.
 Restore missing evidence before retrying. Preserve
 `NN-EVIDENCE/attestation.json` with the completion commit.
+
+For a manual implementation in a checkout previously armed for automatic reporting, wait for all final checks, native or governed attestation and record acceptance. If a roadmap worker needs the private proof, let the worker consume it first. Then run `usage_capture.py restore --repo DIR --journal FILE --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID` with the final check’s identity and run ID. Stop on failed or stale proof. Never call restore on a controller journal.

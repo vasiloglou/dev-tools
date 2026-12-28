@@ -2239,5 +2239,27 @@ def test_automatic_attribution_guidance():
             "an optional unscoped review runs without measurement and reports setup_unavailable.",
             "A review requiring capture refuses to launch.",
             "Journal replay does not establish native hook delivery.",
+            "Optional --usage-journal capture needs a separate arm --role review assignment "
+            "for the matching project and review worktree with an explicit milestone.",
+            "Include a phase for phase credit.",
+            "An implementation assignment also yields setup_unavailable and preserves the optional reviewer’s answer.",
+            "native or governed attestation and record acceptance",
+            "let the worker consume it first. Then run usage_capture.py restore",
+            "Never call restore on a controller journal.",
         ):
             assert instruction in guidance, (path, instruction)
+
+    for plugin in ("dvtp", "dvtm"):
+        skills = ROOT / "plugins" / plugin / "skills"
+        for path, evidence in (
+            (skills / "process-roadmap-phase/references/verify.md", "NN-EVIDENCE/attestation.json"),
+            (skills / "process-milestone-phase/SKILL.md", "evidence/phase-N/attestation.json"),
+        ):
+            guide = path.read_text().replace("`", "")
+            order = [guide.index(phrase) for phrase in (
+                evidence, "wait for all final checks, native or governed attestation and record acceptance",
+                "let the worker consume it first", "Then run usage_capture.py restore --repo DIR --journal FILE "
+                "--milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID",
+                "Never call restore on a controller journal.",
+            )]
+            assert order == sorted(order), path

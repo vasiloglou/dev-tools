@@ -152,6 +152,7 @@ files under `notes/` with the checkpoint. Keep their original Git refs.
    Run `complete`. A later status or dependency check replays the public
    evidence without the journal. Inspect an interrupted write before retrying.
    Changed inputs need new evidence and any required new authorization.
+   For a manual implementation in a checkout previously armed for automatic reporting, wait for all final checks, native or governed attestation and record acceptance. If a roadmap worker needs the private proof, let the worker consume it first. Then run `usage_capture.py restore --repo DIR --journal FILE --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID` with the final check’s identity and run ID. Stop on failed or stale proof. Never call restore on a controller journal.
 
 **Decisions.** A refusal can mention the right hash or quote `auto=true`.
 Keep the normal dated ruling and authorization evidence. End

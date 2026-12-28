@@ -140,6 +140,11 @@ SCOPE_RULES = {
         "close_record": "absent",
     },
     "automatic_binding": {"opt_in": "yes", "binding_kind": "automatic", "journal_state": "supported"},
+    "restore_reporting": {
+        "saved_opt_in": "matching", "assignment": "matching", "activation": "current",
+        "completion": "verified", "latest_driver": "matching", "open_drivers": "none",
+    },
+    "review_binding": {"intent": "review", "review_assignment": "explicit", "review_project": "matching"},
 }
 
 
@@ -562,8 +567,11 @@ def arm(location, repo, milestone, phase, role):
             "milestone": milestone, "phase": phase, "role": role,
             "project": history.project_identity(worktree),
         }
-        same_phase = all(previous.get(k) == binding[k] for k in ("project", "milestone", "phase"))
-        activation = previous.get("activation") if same_phase else None
+        markers = state.get("automatic")
+        has_marker = isinstance(markers, dict) and key in markers
+        assignment_keys = ("project", "milestone", "phase", "role") if has_marker else ("project", "milestone", "phase")
+        same_assignment = all(previous.get(k) == binding[k] for k in assignment_keys)
+        activation = previous.get("activation") if same_assignment else None
         binding["activation"] = activation or now()
         migrate = key in state["worktrees"] and binding_kind(previous) == "automatic"
         if automatic and "automatic_binding" not in binding_verdicts(binding, opted_in=automatic):
@@ -753,6 +761,47 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
                 "Verify the stop hook, trace root and supported writer version."
             )
     raise ValueError("no matching driver run for this activation; use the ID printed at entry")
+
+
+def restore(location, repo, milestone, phase, harness, session, completed):
+    worktree = history.git_owner(repo.resolve())
+    if worktree is None:
+        raise ValueError("restore requires a Git worktree")
+    path = private_path(location, worktree)
+    if not path.is_file():
+        raise ValueError("missing usage journal")
+    key = history.digest(str(worktree))
+    project = history.project_identity(worktree)
+    with private_lock(path):
+        state = history.read_capture_state(path)
+        binding = state["worktrees"].get(key)
+        entries = state.get("automatic")
+        marker = entries.get(key) if isinstance(entries, dict) else None
+        drivers = [run for run in state["runs"]
+                   if run.get("worktree") == key and run.get("role") == "implementation"]
+        run = next((row for row in reversed(drivers) if row["id"] == completed), None)
+        final = "governed" if run and "governed" in run else "legacy"
+        coverage = json.loads(check_phase(location, worktree, milestone, phase, harness, session,
+                                          completed, False, final=final))
+        latest = next((row for row in reversed(drivers) if not row.get("replaced")), None)
+        opted_in = binding_kind(marker) == "automatic" and marker["project"] == project
+        current = binding_kind(binding) == "manual" and bool(binding.get("activation"))
+        if current:
+            activated = history.delegated_time(binding["activation"])
+            if opted_in and history.delegated_time(marker["activation"]) >= activated:
+                raise ValueError("automatic marker does not precede this assignment")
+        verdicts = scope_verdicts(
+            saved_opt_in="matching" if opted_in else "missing",
+            assignment="matching" if binding_kind(binding) == "manual" else "invalid",
+            activation="current" if current and run and run.get("activation") == binding["activation"] else "stale",
+            completion="verified" if coverage["observations"] else "unobserved",
+            latest_driver="matching" if run and not run.get("replaced") and latest is run else "stale",
+            open_drivers="present" if any(row["status"] == "open" for row in drivers) else "none",
+        )
+        if "restore_reporting" not in verdicts:
+            raise ValueError("cannot restore automatic reporting for this driver run")
+        del state["worktrees"][key]
+        atomic_json(path, state, delegated=False)
 
 
 def identifier(harness, value):
@@ -1930,7 +1979,19 @@ def capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeo
         return scoped_review(argv, cwd, harness, declared_model, sink, log, timeout, launch)
     key = history.digest(str(cwd.resolve()))
     try:
+        if not private_path(journal, cwd).is_file():
+            raise ValueError("missing review journal")
         with transaction(journal, cwd) as state:
+            binding = state["worktrees"].get(key)
+            manual = binding_kind(binding) == "manual"
+            verdicts = scope_verdicts(
+                intent="review",
+                review_assignment="explicit" if manual and binding["role"] == "review" else "absent",
+                review_project="matching" if manual and binding["project"] == history.project_identity(cwd)
+                else "absent",
+            )
+            if "review_binding" not in verdicts:
+                raise ValueError("arm the review worktree with --role review and a milestone")
             run = start_run(state, key, harness, None, None, now(), "review")
             if run is None:
                 raise ValueError("review worktree is unarmed")
@@ -1978,12 +2039,15 @@ def main(argv=None):
     armer.add_argument("--phase", help="omit for work spanning the milestone")
     armer.add_argument("--role", choices=ROLES)
     checker = sub.add_parser("check")
-    checker.add_argument("--journal", type=Path, default=default_journal)
-    checker.add_argument("--repo", type=Path, default=Path.cwd())
-    checker.add_argument("--milestone", required=True)
-    checker.add_argument("--phase", required=True)
-    checker.add_argument("--harness", choices=history.HARNESSES, required=True)
-    checker.add_argument("--session", required=True)
+    restorer = sub.add_parser("restore")
+    for command in (checker, restorer):
+        command.add_argument("--journal", type=Path, default=default_journal)
+        command.add_argument("--repo", type=Path, default=Path.cwd())
+        command.add_argument("--milestone", required=True)
+        command.add_argument("--phase", required=True)
+        command.add_argument("--harness", choices=history.HARNESSES, required=True)
+        command.add_argument("--session", required=True)
+    restorer.add_argument("--completed", metavar="RUN_ID", required=True)
     mode = checker.add_mutually_exclusive_group()
     mode.add_argument("--completed", metavar="RUN_ID")
     mode.add_argument("--runs", action="store_true", help="list scoped runs for recovery")
@@ -2050,6 +2114,9 @@ def main(argv=None):
                 print(found)
                 return code
             print(issue_probe(args.journal, args.repo))
+        elif args.command == "restore":
+            restore(args.journal, args.repo, args.milestone, args.phase, args.harness,
+                    args.session, args.completed)
         elif args.command == "check":
             print(check_phase(args.journal, args.repo, args.milestone, args.phase, args.harness,
                               args.session, args.completed, args.runs))
