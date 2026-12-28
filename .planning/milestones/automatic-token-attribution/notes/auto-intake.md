@@ -17,3 +17,7 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 2026-12-28 — Owner response to the first replay, “Yes, preserve unknown Claude output and amend the expectation”. Retain every attribution check and the original budget. Delegation remains in force for the amended spec.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"automatic-token-attribution","phase":"phase-1","plan_sha256":"841d32942bf4fb89826e1a955cd577f7b180309fbbf78e86ddbe578239adcdba","scope":"spec","spec_sha256":"fd71a5d9ebda18e13549e4341bfb06c792e43ef9358c8fd4a8effceb949e03ea","decision":"owner delegated (auto=true)"}
+
+2026-12-28 — Delegation remains current for phase-2. No scope expansion.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"automatic-token-attribution","phase":"phase-2","plan_sha256":"841d32942bf4fb89826e1a955cd577f7b180309fbbf78e86ddbe578239adcdba","scope":"spec","spec_sha256":"1b6d56218ca7551030d01973bd741b4e03eafad38adf8402e2b10b43748c26ba","decision":"owner delegated (auto=true)"}

@@ -1,0 +1,59 @@
+{
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "branch": "codex/automatic-token-attribution",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "529bf8dda5faebf3353a3510054dedd67e4186223edd428df938573ba2e4faf9",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "automatic-token-attribution",
+  "phase": "phase-2",
+  "plan_sha256": "841d32942bf4fb89826e1a955cd577f7b180309fbbf78e86ddbe578239adcdba",
+  "spec_sha256": "1b6d56218ca7551030d01973bd741b4e03eafad38adf8402e2b10b43748c26ba",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "1c755a16d43605f000bcb91e4f8a0071d451892c06e901cabc2129629f61daf5",
+  "hook_exception": null,
+  "format": "milestone-phase/2",
+  "base_branch": "main",
+  "paths": [
+    ".devtools/automatic-usage/model.orm.yaml",
+    ".devtools/components/COMPONENTS.md",
+    ".devtools/components/modules/skills.md",
+    ".devtools/components/verification.json",
+    ".devtools/reach-evidence.json",
+    "devtools/PLUGIN_VERSION",
+    "plugins/dvtm/.claude-plugin/plugin.json",
+    "plugins/dvtm/skills/coders/SKILL.md",
+    "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+    "plugins/dvtp/.claude-plugin/plugin.json",
+    "plugins/dvtp/skills/coders/SKILL.md",
+    "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+    "skills/coders/SKILL.md",
+    "skills/coders/scripts/usage_capture.py",
+    "tests/fixtures/plugin-parity/documents.json",
+    "tests/test_usage_capture.py",
+    "docs/coders.html",
+    "docs/token-accounting.html",
+    "tests/test_plugins.py"
+  ],
+  "ruling_sha256": "4bb38971a2d2d6334e6543fc899bbb69c491f491e5200955e49940cf9b8753d6",
+  "previous": null,
+  "dependencies": {
+    "phase-1": "6e055dab8d13ab6bb36d1407d31b6612cbd6edeb0e674def3a9e90ec756047fb"
+  },
+  "obligations": {
+    "compatibility": [
+      "compatibility"
+    ]
+  },
+  "requirements": {
+    "compatibility": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_usage_capture.py::test_automatic_hook_compatibility"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "bash devtools/ci_local.sh parity",
+      "trigger": "after installed behavior changes and at close on beast-3",
+      "reason": "Focused offline parity for the two installed packages"
+    }
+  }
+}
