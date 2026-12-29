@@ -867,6 +867,16 @@ class Milestone:
                 if record != latest:
                     _, path = self.plan_ruling(rev, record, original)
                     self.plan_review(gate, path, False)
+                # Freeze eligibility at the first declaration. Later v3 checkpoints
+                # belong to the work assigned here and must survive replay.
+                records = self.inventory(gate)
+                for key, row in current[1].items():
+                    phase = row["phase"]
+                    progress = f"{self.notes}/{phase}-progress.json"
+                    require(not any(name[4:] == phase + ".md" for name in records)
+                            and not db.history(gate, progress), "COVERAGE",
+                            f"{key}: {phase} is complete or historically started. "
+                            "Assign the objective to an unstarted phase and review the plan.")
                 break
             else:
                 raise Refusal("COVERAGE", "obtain a reviewed objective migration before phase entry")
@@ -1059,11 +1069,17 @@ class Milestone:
         require(self.spec in digests, "COVERAGE", "bind one dvt-proof in the phase spec")
         for field, expected in (("objectives_sha256", source), ("proof_sha256", digests[self.spec])):
             require(receipt[field] == expected, "COVERAGE", f"bind the exact {field} declaration digest")
+        # Receipts use literal Git paths. Express descendants with inside's
+        # directory boundary without turning a literal star into a plan glob.
+        paths = receipt["paths"]
+        require(isinstance(paths, list) and all(isinstance(p, str) for p in paths),
+                "COVERAGE", "declare the phase's affected paths")
+        scopes = [entry for path in paths if "*" not in path for entry in (path, path + "/")]
         for key, (_, row) in proofs.items():
             ids = receipt["obligations"].get(key)
             require(isinstance(ids, list) and row["requirement"] in ids, "COVERAGE",
                     f"{key}: map the proof requirement to this obligation")
-            require(isinstance(receipt["paths"], list) and row["path"] in receipt["paths"], "COVERAGE",
+            require(tool.inside(row["path"], scopes), "COVERAGE",
                     f"{key}: include the implementation path in the approved paths")
         self.judged_objectives.add(identity)
 
@@ -1241,6 +1257,8 @@ class Milestone:
     def state(self, revision):
         binding, receipt, latest, versions, clarified = self.approval_history(revision)
         status, checkpoint, start, activation = self.checkpoint(revision, versions, latest)
+        # Protocol selection is syntax. Only a verified historical start can
+        # replay a receipt without v3 bindings. GND judges their scope in coverage.
         require(activation is not None or receipt["format"] == "milestone-phase/3", "COVERAGE",
                 "new starts require a reviewed objective migration and milestone-phase/3")
         return State(binding, receipt, latest, status, checkpoint, start, activation, frozenset(clarified))
@@ -1352,7 +1370,13 @@ def observe(pl, args, tool):
     records = milestone.inventory(checkout.head)
     result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
     if args.action == "setup":
-        return dict(result, **milestone.binding(checkout.head, objectives=True), status="plan_approved",
+        binding = milestone.binding(checkout.head, objectives=True)
+        _, outcomes = milestone.objectives[checkout.head]
+        try:
+            tool.check_objectives(pl, outcomes, {}, None, {})
+        except ValueError as exc:
+            raise Refusal("COVERAGE", f"{milestone.plan}: {exc}") from exc
+        return dict(result, **binding, status="plan_approved",
                     legacy=milestone.contracts[checkout.head] is None,
                     legacy_plan_review=checkout.head in milestone.legacy_reviews,
                     plan_review=milestone.review_report or None)

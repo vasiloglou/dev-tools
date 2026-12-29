@@ -18,7 +18,7 @@ import pytest
 
 from test_commit_checks import CHECK, INSTALL, ROOT, put
 from test_feature_choices import ack, choices, copies, deliver, hook_row, w
-from test_consumer_audit import git, isolated
+from test_consumer_audit import archived_plugin, git, isolated
 from test_tools import ProgressProject, VERIFICATION, git_in
 from test_ontology_admission import verify_entry_fixture
 from test_usage_capture import CAPTURE
@@ -95,6 +95,15 @@ class HookedProject(ProgressProject):
         super().decide(notes, receipt)
 
 
+def native_project(home, workflow="milestone", *, exception=False):
+    project_type = ProgressProject if exception else HookedProject
+    project = project_type(home, "dvtm", workflow, objectives=True)
+    # The isolated hook and phase environments cannot discover GND on the caller's PATH.
+    if native.REAL_GND:
+        put(project.root, ".devtools/rules_check.settings.json", {"gnd_command": native.REAL_GND})
+    return project
+
+
 @pytest.fixture(scope="module", params=[False, True], ids=["legacy", "governed"])
 def handwritten(tmp_path_factory, request):
     """One record, judged by the staged hook, independent range reader and native verifier."""
@@ -103,7 +112,7 @@ def handwritten(tmp_path_factory, request):
     governed = request.param
     # ProgressProject's Git helpers inherit the process environment.
     with patch.dict(os.environ, env, clear=True):
-        project = HookedProject(home, "dvtm", "milestone")
+        project = native_project(home)
         repo = project.root
         subprocess.run([sys.executable, "-B", project.plugin / "skills/commit-checks/scripts/install.py", "--root", repo], cwd=repo,
                        check=True, capture_output=True)
@@ -435,7 +444,7 @@ def test_protected_target_and_coded_by(tmp_path):
 def test_governed_native_start_and_resume(tmp_path):
     home = tmp_path.resolve()
     with patch.dict(os.environ, dict(isolated(home), TMPDIR=str(home)), clear=True):
-        p = HookedProject(home, "dvtm", "milestone")
+        p = native_project(home)
         root = p.root
         ok(cli(root, p.plugin / "skills/commit-checks/scripts/install.py", "--root", root))
         verify_entry_fixture(root, p.plugin / "skills/components/scripts", workflow="milestone")
@@ -464,7 +473,7 @@ def test_native_companion_replay(tmp_path, workflow):
 
     home = tmp_path.resolve()
     with patch.dict(os.environ, dict(isolated(home), TMPDIR=str(home)), clear=True):
-        p = HookedProject(home, "dvtm", workflow)
+        p = native_project(home, workflow)
         root = p.root
         ok(cli(root, p.plugin / "skills/commit-checks/scripts/install.py", "--root", root))
         governance(root, p.plugin, workflow)
@@ -812,7 +821,7 @@ def review_project(tmp_path):
     home = tmp_path.resolve()
 
     def create(workflow="milestone", *, governed=True, exception=False, capture=False):
-        project = (ProgressProject if exception else HookedProject)(home, "dvtm", workflow)
+        project = native_project(home, workflow, exception=exception)
         root = project.root
         ok(cli(root, review_gate(project.plugin).with_name("install.py"), "--root", root))
         if exception:
@@ -869,14 +878,23 @@ def test_r1_native_checkpoint_order(review_project):
     refused(cli(p.root, review_gate(p.plugin), *args, data=private), "governed completion")
 
 
-def test_r1_retain_ruling_and_phase_base(review_project):
+@pytest.mark.parametrize("version", [2, 3])
+def test_r1_retain_ruling_and_phase_base(review_project, version, tmp_path_factory):
     """F3, F4, F9. Keep the original base and ruling of an approved hook exception."""
     from test_review_tool import fixture_round
 
-    p = review_project(exception=True)
-    notes, base, observer, binding, events = review_milestone(p)
+    if version == 2:
+        # ProgressProject copies its plugin before installing the checker and proving the index.
+        writer = archived_plugin(tmp_path_factory, "1f642e2388545b50f29119994085cab6fec36908", "0.3.19")
+        with patch.object(native, "ROOT", writer.parents[1]):
+            p = review_project(exception=True)
+        p.objectives = False
+    else:
+        p = review_project(exception=True)
     root = p.root
+    notes, base, observer, binding, events = review_milestone(p)
     save(root)
+    assert json.loads((notes / "phase-1-approval.json").read_bytes())["format"] == f"milestone-phase/{version}"
     put(root, "README.md", "Reviewed work\n")
     save(root)
     assert p.unit("status")["review_base"] == base

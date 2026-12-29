@@ -583,7 +583,8 @@ def branch_scopes(home, branch, plan, planning_dir=".planning", *, request, proj
             request=request,
             base_branch="distinct" if isinstance(base, str) and base.strip() and base != branch else "invalid",
             unit="matching" if unit.items() <= approval.items() else "different",
-            approval_format="supported" if approval.get("format") in ("milestone-phase/1", "milestone-phase/2") else "other",
+            approval_format="supported" if approval.get("format") in (
+                "milestone-phase/1", "milestone-phase/2", "milestone-phase/3") else "other",
             decision="approved" if approval.get("decision") in ("owner approved", "delegated (auto=true) approved") else "other",
             plan_digest="matching" if plan_digest == approval.get("plan_sha256") else "different",
             spec_digest="matching" if spec is not None and history.digest(spec) == approval.get("spec_sha256") else "different",

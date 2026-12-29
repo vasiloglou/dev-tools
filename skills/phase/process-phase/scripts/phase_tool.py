@@ -409,6 +409,7 @@ class Planning:
         self.root = root
         self.history = history or (root, "HEAD")
         self.dir = root / PLANNING
+        self.objective_bindings = None
         self.prove_documents = {}
         self.gnd_command = None
         self.gnd_python = None
@@ -2019,8 +2020,8 @@ OBJECTIVE_OBSERVATIONS = {
 
 
 def objective_lines(text, label):
-    marker = re.compile(r"^\s*" + re.escape(label) + r"(?=$|[\s:={\[])")
-    return [line for line in unfenced_lines(text) if line and marker.match(line)]
+    visible = "\n".join(line for line in unfenced_lines(text) if line is not None)
+    return _declaration_lines(visible.encode(), label)
 
 
 def objective_declaration(text, label, *, optional=False):
@@ -2053,15 +2054,20 @@ def parse_objective_text(value, field):
     return value
 
 
+def objective_id(value, field):
+    key = parse_objective_text(value, field)
+    dedup_require(re.fullmatch(r"[a-zA-Z0-9]+(?:[_.-][a-zA-Z0-9]+)*", key),
+                  f"{field}: supply a stable id in place of {key!r}")
+    return key
+
+
 def objective_rows(rows, label, fields):
     dedup_require(isinstance(rows, list), f"{label}: expected a list")
     seen = set()
     for row in rows:
         dedup_require(isinstance(row, dict), f"{label}: expected an object")
-        key = parse_objective_text(row.get("id"), f"{label} id")
+        key = objective_id(row.get("id"), f"{label} id")
         where = f"{label} {key}"
-        dedup_require(re.fullmatch(r"[a-zA-Z0-9]+(?:[_.-][a-zA-Z0-9]+)*", key),
-                      f"{where}: supply a stable id")
         dedup_require(key not in seen, f"{where}: duplicate id")
         seen.add(key)
         objective_fields(row, fields | {"id", "phase", "kind", "observations"}, where)
@@ -2078,11 +2084,12 @@ def objective_rows(rows, label, fields):
 def objective_source(text, phases):
     digest, source = objective_declaration(text, "dvt-objectives")
     objective_fields(source, {"version", "revision", "clauses", "outcomes"}, "dvt-objectives")
-    parse_objective_text(source["revision"], "objective source revision")
+    revision = parse_objective_text(source["revision"], "objective source revision")
+    dedup_require(revision.isprintable(), "supply a printable single-line objective source revision")
     clauses = source["clauses"]
     dedup_require(isinstance(clauses, dict) and clauses, "supply the original objective clauses")
     for key, excerpt in clauses.items():
-        parse_objective_text(key, "objective clause id")
+        objective_id(key, "objective clause id")
         parse_objective_text(excerpt, f"objective clause {key}")
     outcomes = {}
     for key, row in objective_rows(source["outcomes"], "objective", {"clause", "behavior"}):
@@ -2090,8 +2097,6 @@ def objective_source(text, phases):
         dedup_require(row["phase"] in phases, f"{key}: unknown phase {row['phase']}")
         kind = row["kind"]
         dedup_require(kind in OBJECTIVE_OBSERVATIONS, f"{key}: clarify unresolved proof kind {kind} with the owner")
-        missing = OBJECTIVE_OBSERVATIONS[kind] - set(row["observations"])
-        dedup_require(not missing, f"{key}: {kind} needs observations {sorted(missing)}")
         outcomes[key] = row
     unmapped = clauses.keys() - {row["clause"] for row in outcomes.values()}
     dedup_require(not unmapped, f"map or clarify objective clauses with the owner: {sorted(unmapped)}")
@@ -2125,6 +2130,15 @@ def objective_facts(plan, spec, phase, requirements):
     selected = [dict(outcome=key) for key in plan]
     facts = dict(selected_outcome=selected, edge_scan=selected, proposed_edge=[], failed_omission=[],
                  approved_constraint=[], required_evidence=[], planned_evidence=[])
+    # Setup supplies no phase. At spec entry judge both inventories together,
+    # keeping plan minima distinct from assertions for the entering phase.
+    for key, outcome in plan.items():
+        kind = outcome["kind"]
+        for observation in sorted(OBJECTIVE_OBSERVATIONS[kind]):
+            binding = dict(outcome=key, evidence=f"dvt-objectives {kind} observation {observation}")
+            facts["required_evidence"].append(binding)
+            if observation in outcome["observations"]:
+                facts["planned_evidence"].append(binding)
     for key, outcome in assigned.items():
         name, row = spec.get(key, (None, {}))
         commands = requirements.get(name, {})
@@ -2148,17 +2162,29 @@ def objective_facts(plan, spec, phase, requirements):
 
 def check_objectives(pl, plan, spec, phase, requirements):
     facts = objective_facts(plan, spec, phase, requirements)
+    scope = phase or "plan"
     try:
         findings = judge_phase_facts(pl, facts, family="prerequisites")
     except ToolError as exc:
-        raise ValueError(f"{phase}: objective coverage unavailable: {exc.message}") from exc
+        raise ValueError(f"{scope}: objective coverage unavailable: {exc.message}") from exc
     if findings:
         details = " ".join(f"{row['rule']}: {row['message']}" for row in findings)
         # A judge may report only the first offending binding. Explain all missing items.
         planned = {(row["outcome"], row["evidence"]) for row in facts["planned_evidence"]}
-        missing = [f"{row['outcome']} needs {row['evidence']}" for row in facts["required_evidence"]
-                   if (row["outcome"], row["evidence"]) not in planned]
-        raise ValueError(f"{phase}: objective coverage: {details} " + ", ".join(missing))
+        missing = []
+        for row in facts["required_evidence"]:
+            key, item = row["outcome"], row["evidence"]
+            if (key, item) not in planned:
+                if item.startswith("dvt-objectives "):
+                    missing.append(f"{key}: add the missing {item} to the plan")
+                else:
+                    missing.append(f"{plan[key]['kind']}: {key} needs {item}")
+        raise ValueError(f"{scope}: objective coverage: {details} " + ", ".join(missing))
+
+
+def spec_commands(spec):
+    """Standalone command lines can appear in fenced code as well as plain text."""
+    return {line.strip(" \t") for line in spec.replace("\r\n", "\n").split("\n")}
 
 
 def draft_objectives(pl, folder, phase, milestone, files):
@@ -2187,8 +2213,7 @@ def draft_objectives(pl, folder, phase, milestone, files):
                       "bind approval requirements")
         commands = {key: [value] for key, value in approval["requirements"].items()}
     else:
-        # Before the ruling, check proposed commands against standalone spec lines.
-        lines = {line.strip() for line in unfenced_lines(spec) if line}
+        lines = spec_commands(spec)
         commands = {row["requirement"]: lines for _, row in proofs.values()}
     check_objectives(pl, outcomes, proofs, phase, {name: commands})
 
@@ -8110,7 +8135,7 @@ def roadmap_objective_history(pl, nn):
         sets = json.loads(state.get("dedup_plan_sets", "{}"), object_pairs_hook=planning_fields)
         dedup_require(isinstance(sets, dict), "invalid approved plan sets")
         active = (state.get("phase_status") in ("plan_approved", "implemented", "verified", "gaps_found")
-                  and state.get("current_phase") == nn)
+                  and norm_phase(state.get("current_phase", "00")) == nn)
         if nn not in sets and not active:
             continue
         saved = objective_bindings(state).get(nn)
@@ -8144,10 +8169,8 @@ def roadmap_objectives(pl, nn, folder):
         plan = parse_plan(text, unique=planning_fields)
         commands = set()
         for task in plan["tasks"]:
-            command = task["verify"]
-            if command.startswith("`") and command.endswith("`"):
-                command = command[1:-1]
-            commands.add(command)
+            verify = task["verify"]
+            commands.update(listed(verify) if "`" in verify else [verify.strip()])
         requirements[path.name] = {key: commands for key in plan["requirements"]}
         scopes[path.name] = [entry for task in plan["tasks"] for entry in task["files"]]
     _, proofs = objective_proofs(documents)

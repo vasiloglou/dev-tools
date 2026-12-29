@@ -347,7 +347,8 @@ class Unit:
                  and data["spec_sha256"] == spec, "restore the approved procedural spec")
             base, client = data["base"], data["driver"]
         elif self.milestone:
-            need(data["format"] == "milestone-phase/2" and data["spec_sha256"] == spec)
+            need(data["format"] in ("milestone-phase/2", "milestone-phase/3")
+                 and data["spec_sha256"] == spec)
             client = data["verification"]["driver"]
             self.inputs.append(self.ruling)
             decision = tree.read(self.ruling)
@@ -499,7 +500,7 @@ def retain(before, after, folder):
         scope = before.doc(name)["scope"]
         unit = Unit(before, scope["milestone"], scope["phase"])
         need(name == unit.companion, "wrong completion scope")
-        if unit.milestone and before.doc(unit.approval)["format"] == "milestone-phase/2":
+        if unit.milestone and before.doc(unit.approval)["format"] in ("milestone-phase/2", "milestone-phase/3"):
             unit.inputs.append(unit.ruling)
         if not unit.milestone and scope["exception"]:
             key = scope["exception"]

@@ -146884,7 +146884,7 @@
       },
       "disposition": "PR 322 r4 against ff72d067, usage_capture.py capture_binding line 766. Share the project_binding decision for existing runs and opt-in markers. Only an untagged v1 turn or fixed entry can predate family creation. See test_first_opt_in_preserves_turn and test_automatic_replaced_checkout. Build replay covers packaging only."
     },
-    "3616350b49b4e38d3251c6cde45b5eef768672eebb4cd3154de15295bc383940": {
+    "54ae378f4b4b1c68e784d9e9e02f722b186c9d11cbca0d4310f5abb02b0f2ef1": {
       "base": {
         "argv": [
           "--check"
@@ -146901,7 +146901,7 @@
         "stdout": ""
       }
     },
-    "acea58abd4343c4c9424ad3838cee23588f3253bb8ec306431765c9f26248dcc": {
+    "3a47917e7944515af30e1f023b1cc6614086d854d83655406a79f23b586e0550": {
       "base": {
         "argv": [
           "--check"
@@ -146918,7 +146918,7 @@
         "stdout": ""
       }
     },
-    "27ec2f393deab072cd6b2ebc0eaf38202f8b01333ec741b92ec55f0b97690aa6": {
+    "ffb865942456ce8ac5018862b1d418a919e2eb24d5aff22cec6081a02a309ad9": {
       "base": {
         "argv": [
           "--check"
@@ -146935,7 +146935,7 @@
         "stdout": ""
       }
     },
-    "3eaa88439c4c775c577ba9c34bf58f41cc16306c262731e3d83b48c3ea6233fd": {
+    "c903a3b715cd41fa8cc36cd452bf7d92e7394e72cf1f9531090d530f8aa47896": {
       "base": {
         "argv": [
           "--check"
@@ -146952,7 +146952,41 @@
         "stdout": ""
       }
     },
-    "bfc870e0d5b72b2df30574657a5daddb63f9f18d533ae28c9765dcec74b3b98b": {
+    "9936cd840a504ab752afcad18057ab2cd22f6c33fafa50dd04c388e5447b60de": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/coders/scripts/usage_capture.py branch_scopes base lines 593\u2013593. Recognize milestone-phase/3 alongside historical approval formats when attributing open branches. The mixed-version CaptureTest checks ambiguity. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ca37e9bbf40ffd5529beb8acdefc8b88dfd357a2b5ec18c89d7ab13d7a5382dc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/commit-checks/scripts/governed.py retain base lines 503\u2013503. Protect v3 rulings in addition to v2 on subsequent changes. Both retention cases reject removal and replacement. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ea07705d8ff2ac968536af0f426d1d84456842de49fe0c8ae753810d6121629d": {
       "base": {
         "argv": [
           "--check"
@@ -146969,7 +147003,7 @@
         "stdout": ""
       }
     },
-    "86bb52edba4bcff5533c880f2755e130b1f17047da00a8bcd5a8fb0bb6c58cf2": {
+    "b8e1bb8d3b8ef910cfdb5cfdf12ae66f7ffb9f37780f0192b893c6971588753a": {
       "base": {
         "argv": [
           "--check"
@@ -146986,7 +147020,7 @@
         "stdout": ""
       }
     },
-    "861e7920f0c15c91ecb8fe1a137c2a1ff6fb4b67982f27353bd6a770506951e6": {
+    "228d9ef6d0bd70be83f7f1f06e711173612330b19f8f2a286834ff96f2a86612": {
       "base": {
         "argv": [
           "--check"
@@ -147003,7 +147037,7 @@
         "stdout": ""
       }
     },
-    "1d2189e88b098c428271bb595e36114d9a7c06aff6d1c6774370f29925190c3b": {
+    "53f14615c9417ce748e4f75dbd07ae276f4f2f4699f2006d99b006b1d5065ae7": {
       "base": {
         "argv": [
           "--check"
@@ -147020,7 +147054,7 @@
         "stdout": ""
       }
     },
-    "ed6a90e771905fb2b8df6c6493712c479263aa8d2525740413c2a78cb58a73f6": {
+    "49a550d50fb97d1da014f67714ef5c194e7ae0dcce3827461d354854b8f78882": {
       "base": {
         "argv": [
           "--check"
@@ -147037,7 +147071,7 @@
         "stdout": ""
       }
     },
-    "feffddbd552eba81a0c38092f9564278c97bbce08bbf88392c5f6e4f139a9b7b": {
+    "00ab8076339e42ce13035a822351428ec0f02ebc886de42c5ace44169a0bfe11": {
       "base": {
         "argv": [
           "--check"
@@ -147054,7 +147088,7 @@
         "stdout": ""
       }
     },
-    "6354ed33b05be319e44b5547d5874c52427792aee40514d9508c5ffcd8bdcad0": {
+    "5a8fc3d85a47613470ec82774ab5b87a44c5a64be83b81261f12f52a1dac1ba3": {
       "base": {
         "argv": [
           "--check"
@@ -147071,7 +147105,7 @@
         "stdout": ""
       }
     },
-    "841eb81ef768a6272507507571b05d8d734747cfee3b04a849ee03304f9a4f72": {
+    "30610c8609d3861ce95f2d5c096432dcaf301256400388cac24ce4bfc798d750": {
       "base": {
         "argv": [
           "--check"
@@ -147088,7 +147122,7 @@
         "stdout": ""
       }
     },
-    "b615358201c2fac42d7f7edd234463634b7b734ddd6592752e20d2d4dfd965b4": {
+    "f08a80ae80dceba2ff15933cf229fbf1a279a13b086445a12e423d1a7d70cc2c": {
       "base": {
         "argv": [
           "--check"
@@ -147105,7 +147139,7 @@
         "stdout": ""
       }
     },
-    "fe1a910026b34e73e4e6418cc1bde4b6dce0ddb923c35c8708b58d5c0a6350c9": {
+    "f14671480a4fd498dcb904786cecce7e06732173e36fbf3f569598b711dcc05f": {
       "base": {
         "argv": [
           "--check"
@@ -147122,7 +147156,7 @@
         "stdout": ""
       }
     },
-    "7dab93cb1b9f1830b389e8f43b7ac232259c3d1f732ec9830bc93e9ef876f003": {
+    "fae3f51a504d068f192e59532a7d4447d6307ae6d482d78571969f20bd333376": {
       "base": {
         "argv": [
           "--check"
@@ -147139,7 +147173,7 @@
         "stdout": ""
       }
     },
-    "9efecde00ea974a97a1418586737f840351508ab8e32ea933e5f3bdab3b7b967": {
+    "512299dcdc7057e168d7fd48f7a89f0a77efe77b4a5db13b3f8ec88873348a4f": {
       "base": {
         "argv": [
           "--check"
@@ -147156,7 +147190,7 @@
         "stdout": ""
       }
     },
-    "8e81d70fd80e29167109866cfae5c1195e594491a9fd0fd3937c4c59364c0742": {
+    "a57d5baf2201ae6c014c92b89c08b4af8291693f9058dae651815a8e0238929a": {
       "base": {
         "argv": [
           "--check"
@@ -147173,7 +147207,7 @@
         "stdout": ""
       }
     },
-    "aa8db08876d20fffeb84ee7b249852cfd24128cc5cd47c91b21fb79aaf25eba8": {
+    "8ab5d9bcd7109e8b69bdedc4a5f95eaf6d3edf0954924f48d95938c62a738ef3": {
       "base": {
         "argv": [
           "--check"
@@ -147190,7 +147224,7 @@
         "stdout": ""
       }
     },
-    "6a3a0bb015cee076142677c3cdc3c869ac282b8cab0fb79209eb7cf5ec8620d7": {
+    "81f601e0df8688a00e48a57c90e6ba8124bd6de2702ab7aecfc1400d105f302c": {
       "base": {
         "argv": [
           "--check"
@@ -147207,7 +147241,7 @@
         "stdout": ""
       }
     },
-    "dd73812d62cfac435ee6293158dd6a6738b54ecf1fbc3e88b136537e43b803b6": {
+    "2232520cff358f57e3404612ec7d5770bee0bb8df42e532d47c3b1b91f7d78ab": {
       "base": {
         "argv": [
           "--check"
@@ -147224,7 +147258,7 @@
         "stdout": ""
       }
     },
-    "2fb8b3f032a2165d3a5819acc3b1dc25343ba45c6d8f05acef8ad26972c5aed4": {
+    "a4d47f52ff01e25966397b4f4ae66428846ba8c7a170f9886368faab49b905eb": {
       "base": {
         "argv": [
           "--check"
@@ -147241,7 +147275,7 @@
         "stdout": ""
       }
     },
-    "dc80049144bab291d41195c846b173a1a72291ab56eca697bd7c355235db8e32": {
+    "5c5ea46d10bc8d636408d5214adc2702d81c0286510e08a3c69447b2c50d3e22": {
       "base": {
         "argv": [
           "--check"
@@ -147258,7 +147292,7 @@
         "stdout": ""
       }
     },
-    "e5ab5fb7bc788757a74e0df714e35b72f448da40b92805d21173ac3e15a35acb": {
+    "07e55a234eede5e0174ddbcc57a1860d392be67150508e85bda73382e6e40fcb": {
       "base": {
         "argv": [
           "--check"
@@ -147275,7 +147309,7 @@
         "stdout": ""
       }
     },
-    "95e919cb32876708f6d5bfb4c0e7034226f044a314734f376ac0dd3bebf0149c": {
+    "0f91dd1d147bb0db8a62fc895463471790dc53624acf216ebc401f9e598b7e29": {
       "base": {
         "argv": [
           "--check"
@@ -147292,7 +147326,7 @@
         "stdout": ""
       }
     },
-    "c4b36f23a037aa2f0bdc4330ecd53f79c3c44d149ef1c5d7b7000f490fec9548": {
+    "46572ebb475b36284b7c96f922f98b82c7a3bad46300c02b74f0ccd5b2483814": {
       "base": {
         "argv": [
           "--check"
@@ -147309,7 +147343,7 @@
         "stdout": ""
       }
     },
-    "adb58ddb4ed500aec85cfcb59d5f1298159cc5443fc005d4e1aefb1d646d058c": {
+    "e3878912ad4a0c1f25b6674934a3b644560b27c84df64f754b1ec79be4b4d731": {
       "base": {
         "argv": [
           "--check"
@@ -147326,7 +147360,7 @@
         "stdout": ""
       }
     },
-    "90effa3d43171140c7e966bc5e3198af5e8cce23098cc3ade8d53be029c2adc7": {
+    "b154c93cf9fb8d51e46eb914b6c4cc8a9553280cc2302f106770956cee9cfc3e": {
       "base": {
         "argv": [
           "--check"
@@ -147343,7 +147377,7 @@
         "stdout": ""
       }
     },
-    "90c9ff7d2213ad237e4e976c0e9dce55b1273c4d6410a948e400a8fbb20bdbc9": {
+    "30681afaa671aff6b0ec90c1dfec3157f1fe78dc91387d2cdc282df4e3da55f0": {
       "base": {
         "argv": [
           "--check"
@@ -147360,7 +147394,7 @@
         "stdout": ""
       }
     },
-    "101fdcf424bffcbb301333ae3f84e0da92d8297928f849f315daed00fdf703d5": {
+    "13c938772d1f98a72da4ed4037f9bdb0ee319f22a0ecb9d3cd0c70d7d45dd282": {
       "base": {
         "argv": [
           "--check"

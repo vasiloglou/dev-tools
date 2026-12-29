@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from functools import cache
 from pathlib import Path
 
@@ -7092,10 +7092,11 @@ class ProgressProject:
         return reply
 
     def legacy_start(self, name="reader", phase="phase-1"):
-        """Seed a historical /1 checkpoint for tests of its consumers. New starts require /2."""
-        status = self.unit("status", name, phase)
-        assert status["status"] == "ready" and "verification" not in status
-        self.seed_start(status)
+        """Seed a historical /1 checkpoint, then replay it with the caller's installation."""
+        with prior_progress_writer(self):
+            status = self.unit("status", name, phase)
+            assert status["status"] == "ready" and "verification" not in status
+            self.seed_start(status)
         return self.unit("status", name, phase)
 
     def seed_start(self, status):
@@ -7176,6 +7177,12 @@ None needed for a Git observation.
 
     def prepare(self, name="reader", delegated=False, acceptance=None, execution=None, verification=None, close=None,
                 *, unmarked=False, handoff=False):
+        # Without verification this fixture writes a historical milestone-phase/1 approval.
+        with prior_progress_writer(self) if verification is None else nullcontext():
+            return self._prepare(name, delegated, acceptance, execution, verification, close,
+                                 unmarked=unmarked, handoff=handoff)
+
+    def _prepare(self, name, delegated, acceptance, execution, verification, close, *, unmarked, handoff):
         notes = self.planning / "milestones" / name / "notes"
         notes.mkdir(parents=True)
         plan = notes / f"{name}-plan.md"
@@ -7239,8 +7246,12 @@ None needed for a Git observation.
             notes / f"{phase}-spec.md", notes / f"{phase}-approval.json", notes / f"{phase}-progress.json", evidence])
 
     def successor(self, notes, record, number=2, template=None):
-        phase = f"phase-{number}"
         prior = template or json.loads((notes / "phase-1-approval.json").read_bytes())
+        with prior_progress_writer(self) if prior["format"] == "milestone-phase/1" else nullcontext():
+            return self._successor(notes, record, number, prior)
+
+    def _successor(self, notes, record, number, prior):
+        phase = f"phase-{number}"
         spec = notes / f"{phase}-spec.md"
         spec.write_text(f"# {phase}\nO2 REQ-2\ngit rev-parse --is-bare-repository\n")
         plan_record = sorted(notes.parent.glob("???-plan.md"))[-1]
@@ -7701,8 +7712,10 @@ def test_progress_dependency_evidence(native_progress):
     commit(p.root)
     # An independently ruled successor cites the predecessor by its record bytes.
     successor = p.successor(notes, record)
-    ready = p.unit("check", phase="phase-2")
-    assert ready["dependencies"] == successor["dependencies"]
+    p.unit("check", phase="phase-2", error="COVERAGE")
+    p.legacy_start(phase="phase-2")
+    active = p.unit("check", phase="phase-2")
+    assert active["dependencies"] == successor["dependencies"]
     result = notes.parent / "evidence/phase-1/git.txt"
     result.write_text("stale\n")
     commit(p.root)
@@ -8099,7 +8112,9 @@ def test_progress_r1_transitive(native_progress):
     second = p.finish(notes, 3, "phase-2")
     commit(p.root)
     p.successor(notes, second, number=3)
-    assert p.unit("check", phase="phase-3")["status"] == "ready"
+    p.unit("check", phase="phase-3", error="COVERAGE")
+    p.legacy_start(phase="phase-3")
+    assert p.unit("check", phase="phase-3")["status"] == "active"
     output = notes.parent / "evidence/phase-1/git.txt"
     output.write_text("substituted\n")
     p.unit("check", phase="phase-3", error="UNCOMMITTED")
@@ -8200,6 +8215,8 @@ def test_progress_r1_amended_plan(native_progress):
     commit(p.root)
     assert p.unit("status")["project_sha256"] == original["project_sha256"]
     p.successor(notes, record)
+    p.unit("check", phase="phase-2", error="COVERAGE")
+    p.legacy_start(phase="phase-2")
     assert p.unit("check", phase="phase-2")["plan_record"] == "003-plan.md"
     for suffix in ("ruling.md", "approval.json", "spec.md", "progress.json"):
         path = notes / ("phase-1-" + suffix)
@@ -8239,9 +8256,9 @@ def test_progress_r1_merge(native_progress, merge):
             git_in(p.root, "reset", "--soft", "HEAD~")
         pin.write_text(json.dumps(origin))
         commit(p.root)
-    ready = p.unit("check", phase="phase-2")
-    assert ready["status"] == "ready"
+    p.unit("check", phase="phase-2", error="COVERAGE")
     assert p.legacy_start(phase="phase-2")["status"] == "active"
+    assert p.unit("check", phase="phase-2")["status"] == "active"
     assert p.unit("complete")["record_sha256"] == progress_digest(record)
     p.unit("branch", error="BAD_BRANCH")
     output = notes.parent / "evidence/phase-1/git.txt"
