@@ -1,0 +1,58 @@
+{
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "objective-coverage",
+  "phase": "phase-1",
+  "plan_sha256": "d8094a8693a799a182228a695edb780f949a41dabc96f29ddf01c370f4c0403a",
+  "spec_sha256": "c75279560fb808364713e997e4fc5ff35347600bbe7b66bd7e1b4963877d2bb2",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "dc2aa47c6f27e129210d53a23b86a9c3c002777d3a9c2832c2230ca905404d3b",
+  "hook_exception": null,
+  "format": "milestone-phase/2",
+  "branch": "codex/objective-coverage",
+  "base_branch": "main",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "002-plan.md",
+  "plan_record_sha256": "80fccc1a894c696ffca4edabd59b508d8cd92e8342ccb0dc8f0362810464b6a3",
+  "ruling_sha256": "94338992fd61a1a3b459c8a7f6bd6abe02f6a200c47e143cb33cb926689fd62c",
+  "previous": null,
+  "dependencies": {},
+  "paths": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/components/references/phase-prerequisite-rules.json",
+    "skills/milestone/start-milestone/SKILL.md",
+    "skills/milestone/process-phase/SKILL.md",
+    "skills/phase/process-phase/SKILL.md",
+    "tests/test_objective_coverage.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/fixtures/plugin-parity/documents.json",
+    "devtools/plugin_inventory.json",
+    "devtools/PLUGIN_VERSION",
+    "docs/phase.html",
+    "docs/milestone.html",
+    ".devtools/components",
+    ".devtools/reach-evidence.json",
+    "plugins/dvtm",
+    "plugins/dvtp"
+  ],
+  "obligations": {
+    "coverage": [
+      "coverage"
+    ]
+  },
+  "requirements": {
+    "coverage": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_spec_coverage"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "trigger": "After regeneration and at close on beast-3",
+      "reason": "Verify generated plugin contents against shared source"
+    }
+  }
+}
