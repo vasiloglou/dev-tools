@@ -1235,9 +1235,11 @@ def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now
 
     if peer.early_start is not None:
         started(peer.early_start)
-    key = history.digest(json.dumps([history.digest(str(repo)), "codex", capture.identifier("codex", session),
-                                    capture.identifier("codex", turn["id"]), None]))
-    require(all(run["id"] != key for run in history.read_capture_state(journal)["runs"]), "Reused turn.")
+    state = history.read_capture_state(journal)
+    checkout = history.digest(str(repo))
+    key = capture.capture_run_id(checkout, "codex", capture.identifier("codex", session),
+                                 capture.identifier("codex", turn["id"]), None, state["worktrees"][checkout])
+    require(all(run["id"] != key for run in state["runs"]), "Reused turn.")
     event = dict(session_id=session, turn_id=turn["id"], cwd=str(repo), transcript_path=str(trace))
     row.update(run=key, trace=str(trace), turn=turn["id"], entering=True)
     persist()
