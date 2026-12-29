@@ -1,0 +1,26 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-06T14:37:17.412533+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-82-r3/diff.patch",
+      "sha256": "819db10b610ad2dbf2041a2177f1c67ade2d2ed62ac2c02e0ca44991545c2b59"
+    }
+  ],
+  "head": "7e73a40fc258eb27e9a0064303403a2dfdfc5b67",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "ad0331a6b3254afea55625bb625344955510f0f4",
+    "head": "7e73a40fc258eb27e9a0064303403a2dfdfc5b67",
+    "number": 82,
+    "title": "Add project reachability adoption to dev-tools upgrades (0.1.50)",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/82"
+  },
+  "question": "Review the updated public PR diff and issue a final VERDICT. Focus on whether 7e73a40 corrects V1 (existing roots outside the growth classification scope) and F4 (sync must compare the resolved delivery release), including explicit sources and transient upstream snapshots. Identify any new blocking regressions. F1-F3 and F5-F7 were verified and deferred by the owner. Driver verification: both new regressions failed on 4784c1a; 160 focused tests exited 0 on this head; two fresh witness runs matched the new capture and the historical result apart from the proposed commit and tree IDs. You can issue a final read-only judgment without creating any fixtures; distinguish driver observations from your own. Return your verdict now, not a plan.",
+  "subject": "pr",
+  "version": 1
+}

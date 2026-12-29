@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "claims": [
+    "The shipped CLI accounts for callback reassignments in if branches and literal for loops, and candidate findings remain advisory.",
+    "The focused suites pass 48 cases and the five published witness rows across four queries are unchanged."
+  ],
+  "created": "2026-12-05T16:03:12.275203+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-78-r2/diff.patch",
+      "sha256": "8e39ba1ed2a8f16728d9b90711792cd0e090c61cc84db6a208beba11938a8675"
+    }
+  ],
+  "head": "9a2195a9bbec85522b700a185cf65422d64f33fb",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "f9453180bb4a1fee4095b4b74cd82114b22851ea",
+    "head": "9a2195a9bbec85522b700a185cf65422d64f33fb",
+    "number": 78,
+    "title": "Python reachability queries for dev-tools 0.1.41",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/78"
+  },
+  "question": "Does the updated public diff resolve the first round's stale callback finding F1 in conditional branches and literal loops? Examine the repair and its regression cases for remaining incorrect witnesses or regressions. Distinguish merge blockers from bounded behavior. The owner deferred round one's F2 through F5.",
+  "subject": "pr",
+  "version": 1
+}

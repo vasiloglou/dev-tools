@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "claims": [
+    "The 11-module acyclic import graph completes. The deterministic ten-sibling package completes with zero gaps and 13 reachable entries. Genuine alternatives in circular import order are qualified.",
+    "tests/test_reachability.py and tests/test_own_index.py pass 76 cases. All five published witness rows across four queries are unchanged. All seven published commands were replayed against /private/tmp/dvt-reach-p3/dev and /private/tmp/dvt-reach-p3/packaging."
+  ],
+  "created": "2026-12-05T20:18:58.855419+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-78-r6/diff.patch",
+      "sha256": "0171ff501ef95b9c465715b781902392d7af1afa925d6a15c544f932c71a4aec"
+    }
+  ],
+  "head": "3660b2deedf791dc7872cb4047420a8ae25e1b1a",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "f9453180bb4a1fee4095b4b74cd82114b22851ea",
+    "head": "3660b2deedf791dc7872cb4047420a8ae25e1b1a",
+    "number": 78,
+    "title": "Python reachability queries for dev-tools 0.1.41",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/78"
+  },
+  "question": "Does this public head repair round five's import regressions and preserve the earlier callback proofs? Reproduce material regressions against the parent and runtime where applicable. Distinguish blockers from bounded precision or minor findings and give a merge recommendation. Earlier hardening is deferred.",
+  "subject": "pr",
+  "version": 1
+}
