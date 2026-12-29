@@ -65,6 +65,17 @@ A milestone is named for what it delivers (`component-index`), not for a plugin 
 A plugin version (`0.1.3`, tagged `plugins-v0.1.3`) is a release, and one milestone can
 ship in several.
 
+## Continuing measured implementation
+
+The owner wants no repeated controller approvals for authorized implementation.
+On an already approved controller route, continue qualification, implementation
+and corrections through completion in the approved scope. This includes fresh
+private state under the same approved private parent after a fully reconciled
+batch. Preserve every ledger and enforce cumulative limits. A supervisor’s
+estimate of corrective turns creates no owner limit. Honor explicit caps,
+revocation and narrower instructions. This does not authorize new accounts,
+wider trace access, settings changes, reviews, trials or publication.
+
 ## Sample coding jobs for comparison
 
 The owner selected automatic sampling on 2026-12-17. For new native milestone

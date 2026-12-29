@@ -928,6 +928,33 @@ def test_preflight_limits_survive_restart(case, startups):
     assert review_attempts(case) == before and len(case.events("turn/start")) == 1
 
 
+def test_completed_batch_retained_under_continuing_authority(case):
+    case.route["max_turns"] = 2
+    parent = case.state.parent
+    approved = case.route.copy()
+
+    def covered(route, work):
+        return (Path(route["state"]).parent == parent and route == approved | {"state": route["state"]}
+                and work["milestone"] == "fixture" and work["phase"] == "phase-2")
+
+    assert case.drive(authorize=covered)["status"] == "qualified"
+    assert case.drive("implementation", authorize=covered)["status"] == "completed"
+    original = case.state
+    retained = {p: p.read_bytes() for p in original.glob("*.json")}
+    with pytest.raises(case.controller.Blocked, match="cap"):
+        case.drive("implementation", authorize=covered)
+
+    case.state = parent / "correction"
+    case.state.mkdir(mode=0o700)
+    case.route["state"] = str(case.state)
+    with pytest.raises(case.controller.Blocked):
+        case.drive(authorize=covered, phase="phase-3")
+    assert case.drive(authorize=covered)["status"] == "qualified"
+    assert case.drive("implementation", authorize=covered)["status"] == "completed"
+    assert len(case.events("turn/start")) == 4
+    assert retained == {p: p.read_bytes() for p in original.glob("*.json")}
+
+
 def test_preflight_uncertain_still_charged(case):
     case.route.update(max_turns=2, max_startups=8)
     case.drive()

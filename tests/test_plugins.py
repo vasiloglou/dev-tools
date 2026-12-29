@@ -1832,6 +1832,11 @@ def test_paired_invocation(installed, side):
             assert capture.index(b"Check existing permission") < capture.index(b"offer one bounded capture choice")
             assert b"shared budget across covered phases, resumes and repairs" in capture
             assert b"Re-arm for each phase and verify each turn" in capture
+            assert b"Do not ask again for a replacement ledger" in capture
+            assert b"Stop on expiry, revocation or exhaustion of an explicit limit" in capture
+            coders = (plugin / "skills/coders/SKILL.md").read_text()
+            assert "Continue without asking when only the supervisor’s batch is full" in coders
+            assert "Never rotate state to bypass a limit or an unresolved attempt" in coders
             ordinary = b"For a fresh scope, take intake once."
             intake = body[body.index(b"\n**Installed milestone permission."):body.index(ordinary)]
             assert intake.index(b"**Limits on reuse.**") < intake.index(b"**Ordinary intake.**")
