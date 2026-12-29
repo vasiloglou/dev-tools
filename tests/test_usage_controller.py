@@ -550,8 +550,15 @@ def test_t06_write_barrier(case, fault):
     assert (case.b / ".git").read_bytes() == gitfile
 
 
-def test_t07_measured_edit(case):
+@pytest.mark.parametrize("with_family", [False, True])
+def test_t07_measured_edit(case, with_family):
     import usage_capture as capture
+
+    suffix = []
+    if with_family:
+        _, family = capture.history.capture_identity(case.a, create=True)
+        assert family
+        suffix.append(family)
 
     qualified = case.drive()
     assert qualified["status"] == "qualified" and qualified["observed"] == 1
@@ -589,7 +596,7 @@ def test_t07_measured_edit(case):
     key = capture.history.digest(str(case.b))
     identity = capture.identifier("codex", case.session)
     turn = capture.identifier("codex", case.turn)
-    expected = capture.history.digest(json.dumps([key, "codex", identity, turn, None]))
+    expected = capture.history.digest(json.dumps([key, "codex", identity, turn, None] + suffix))
     proof = capture.check_phase(journal, case.b, "fixture", "phase-2", "codex", case.session,
                                 expected, False)
     assert json.loads(proof)["observations"] == 1

@@ -775,7 +775,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: commits.check, milestone.grants, phase.state, plugins.parity
 - part_of: subsystem.measured_turn
 - tests: tests/test_codex_hooks.py, tests/test_usage_capture.py, tests/test_governed_completion.py
-- reread: 2026-12-28. Restore an opted-in reporting assignment from the final driver under committed policy. Bind optional reviews only by explicit review role.
+- reread: 2026-12-29. Adapt start_run’s identity calculation as capture_run_id for both callers. capture_review records review usage and does not compute a driver reservation ID.
 - notes: Adapt the ls-tree approach from commits.choices for literal milestone blobs. Reuse capture_binding for issuing and observing probes. The phase.state check_scope compares planned paths, while automatic_scope selects token labels. The components.index git_paths reader has no driver lifecycle role.
 
 ### coders.controller
@@ -790,7 +790,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.measured_turn
 - tests: tests/test_usage_controller.py, tests/test_usage_progress.py
 - notes: Uses the sibling usage_capture and usage_accounting scripts for phase entry, completion and private native observations.
-- reread: 2026-12-22. The pending producer retains the last successful binding. A verified replacement advances its generation. Refused discoveries preserve the producer's position for settlement.
+- reread: 2026-12-29. The controller now reads the armed binding and reuses capture_run_id before requiring an exact journal match.
 
 ### coders.dashboard
 - does: Run the installed wave report, deduplicate private scores and show test results, average token usage, execution time and estimated API cost per job in disjoint batches of ten jobs per model pair. Withhold incomplete averages.
@@ -1200,7 +1200,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: coders.controller -> coders.usage -> coders.capture
 - notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
-- reread: 2026-12-28. Distinguish administrative stops from governed admissions. Release manual overrides after acceptance and proof consumption.
+- reread: 2026-12-29. The controller and journal include the same optional checkout family in the run ID. Legacy checkouts retain their existing IDs.
 
 ### subsystem.release
 - does: Rebuild the embedded attribution table with its source annotation before checking generated packages. Include the reviewed Codex schema projection when comparing installed behavior. Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging. The installed probes cover both approval and refusal when a decision relies on existing behavior. Check the installed Prove workflow and its case inventory in both release and CI gates. The paired checks include native child usage and refusal cases. Paired probes check single-writer review dispatch and helper recovery boundaries.

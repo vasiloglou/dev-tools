@@ -1114,15 +1114,20 @@ def identifier(harness, value):
     return history.digest(harness + ":" + value) if isinstance(value, str) and value else None
 
 
+def capture_run_id(key, harness, session, turn, at, config):
+    """Bind the controller reservation and journal to the same armed checkout."""
+    identity = [key, harness, session, turn, at if turn is None else None]
+    if "family" in config:
+        identity.append(config["family"])
+    return history.digest(json.dumps(identity))
+
+
 def start_run(state, key, harness, session, turn, at, role=None, *, config=None):
     if config is None:
         config = state["worktrees"].get(key)
         if binding_kind(config) != "manual":
             return None
-    identity = [key, harness, session, turn, at if turn is None else None]
-    if "family" in config:
-        identity.append(config["family"])
-    run_id = history.digest(json.dumps(identity))
+    run_id = capture_run_id(key, harness, session, turn, at, config)
     if any(row["id"] == run_id for row in state["runs"]):
         return None
     run = {"id": run_id, "worktree": key, **config, "harness": harness,
