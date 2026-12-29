@@ -1,0 +1,5 @@
+# Objective coverage authorization
+
+On 2026-12-29 the owner instructed Codex in this conversation to commit the plan, run the independent review and continue objective-coverage with auto=true. The owner then selected “Local milestone commits and required Claude Code reviews on the existing account, including in-scope repairs. No publication.”
+
+Use dvtm 0.3.19 on codex/objective-coverage for the plan, phases 1 through 3 and close. Delegate only the named milestone rulings. Keep explicit owner authority for any reduction in the objective. Use the configured Claude Code reviewer and existing account for one plan round and required independent phase and close reviews. Limit review material to relevant artifacts and preserve review evidence. Use the standing measured controller authorization for implementation and recovery. Retain private usage evidence outside Git. Focused tests run only on beast-3. No publication, additional plan rounds, optional trials, settings changes, merge, tag or GitHub writes.
