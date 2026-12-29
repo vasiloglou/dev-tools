@@ -409,8 +409,10 @@ def model(types: dict, rules: list[dict], facts: dict | None = None) -> dict:
     for rule in rules:
         body = {key: value for key, value in rule.items()
                 if key not in ('level', 'about', 'examples') and (key != 'remedy' or value)}
-        body.update(modality='alethic' if rule.get('level', 'must') == 'must' else 'deontic', source='explicit',
-                    status='confirmed', provenance={'user_quote': rule.get('remedy') or rule['id']})
+        quote = body.pop('owner_quote', None)
+        body.update(modality='alethic' if rule.get('level', 'must') == 'must' else 'deontic',
+                    source='user-supplied' if quote is not None else 'explicit', status='confirmed',
+                    provenance={'user_quote': quote if quote is not None else rule.get('remedy') or rule['id']})
         constraints.append(body)
     return {
         'version': 4, 'model_id': MODEL_ID, 'rejected_proposals': [],
@@ -1178,6 +1180,8 @@ def prerequisite_counts(facts, types):
         facts.update(selected_decision=[], application_route=[])
     if isinstance(facts, dict) and not facts.keys() & {'implemented_decision', 'modeled_decision'}:
         facts.update(implemented_decision=[], modeled_decision=[])
+    if isinstance(facts, dict) and not facts.keys() & {'required_evidence', 'planned_evidence'}:
+        facts.update(required_evidence=[], planned_evidence=[])
     if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
         raise Problem('incomplete prerequisite population')
     inventories = {}
@@ -1193,9 +1197,12 @@ def prerequisite_counts(facts, types):
     outcomes = inventories['selected_outcome']
     if not outcomes or any((row['outcome'],) not in outcomes for rows in facts.values() for row in rows):
         raise Problem('missing selected outcome')
+    if not inventories['planned_evidence'] <= inventories['required_evidence']:
+        raise Problem('unexpected objective evidence binding')
     return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge']),
             'decision_has_application': len(facts['selected_decision']),
-            'decision_uses_model': len(facts['implemented_decision'])}
+            'decision_uses_model': len(facts['implemented_decision']),
+            'objective_covered': len(facts['required_evidence'])}
 
 
 def prerequisite_rules(pop_path, *, as_json):

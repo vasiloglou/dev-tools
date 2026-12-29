@@ -676,6 +676,8 @@ class Milestone:
         self.legacy_base = None
         self.legacy_reviews = set()
         self.review_report = {}
+        self.objectives = {}
+        self.judged_objectives = set()
         self._tests = None
         self._execution = None
 
@@ -828,10 +830,8 @@ class Milestone:
                 raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
             db.prerequisite_snapshots.add(key)
 
-    def binding(self, rev, *, replay=False):
-        project = self.read(rev, self.project, "NO_PROJECT")
-        plan = self.read(rev, self.plan, "NO_PLAN")
-        record = self.latest(rev, "plan", "MISSING_PLAN_GATE")
+    def plan_ruling(self, rev, record, plan):
+        """Check the exact plan bytes and authority at a numbered ruling."""
         path = f"{self.home}/{record}"
         revision = self.introduction(rev, path)
         gates, citations = self.record(revision, path, "plan")
@@ -845,11 +845,50 @@ class Milestone:
             decision_note(self.read(revision, self.intake, "BAD_APPROVAL"),
                           dict(project=self.git.project, planning_dir=self.unit["planning_dir"], milestone=self.name,
                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
+        return revision, path
+
+    def objective_binding(self, rev, plan, latest):
+        """Anchor to the first approved declaration, skipping pre-migration rulings only."""
+        if rev in self.objectives:
+            return self.objectives[rev]
+        db = self.git
+        phases = close_selection(plan, "BAD_PLAN")["phases"]
+        try:
+            current = db.tool.objective_source(plan.decode(), phases)
+            for record in self.inventory(rev):
+                if record[4:] != "plan.md":
+                    continue
+                gate = self.introduction(rev, f"{self.home}/{record}")
+                original = db.historical(gate, self.plan, "NO_PLAN")
+                anchor, _ = db.tool.objective_declaration(original.decode(), "dvt-objectives", optional=True)
+                if anchor is None:
+                    continue
+                require(anchor == current[0], "COVERAGE", "restore the original approved objective declaration")
+                if record != latest:
+                    _, path = self.plan_ruling(rev, record, original)
+                    self.plan_review(gate, path, False)
+                break
+            else:
+                raise Refusal("COVERAGE", "obtain a reviewed objective migration before phase entry")
+        except Refusal:
+            raise
+        except ValueError as exc:
+            raise Refusal("COVERAGE", f"{self.plan}: {exc}") from exc
+        self.objectives[rev] = current
+        return current
+
+    def binding(self, rev, *, replay=False, objectives=False):
+        project = self.read(rev, self.project, "NO_PROJECT")
+        plan = self.read(rev, self.plan, "NO_PLAN")
+        record = self.latest(rev, "plan", "MISSING_PLAN_GATE")
+        revision, path = self.plan_ruling(rev, record, plan)
+        if objectives:
+            self.objective_binding(rev, plan, record)
         self.plan_prerequisites(plan, revision, rev)
         self.contracts[rev] = core_contract(plan, None if replay else self.phase)
         if self.legacy(rev, record, optional=self.contracts[rev] is not None):
             self.legacy_reviews.add(rev)
-        else:
+        if objectives or rev not in self.legacy_reviews:
             self.plan_review(revision, path, self.git.live and rev == self.git.head)
         return dict(**self.unit, project_sha256=digest(project), plan_sha256=digest(plan),
                     plan_record=record, plan_record_sha256=digest(self.read(rev, path, "BAD_RECORD")))
@@ -1004,10 +1043,36 @@ class Milestone:
                                                      self.prerequisites, self.contracts[rev])
         return self.git.completed[self.target]
 
+    def objective_coverage(self, rev, receipt, spec):
+        tool = self.git.tool
+        source, outcomes = self.objectives[rev]
+        # Replay can visit the same immutable approval at several checkpoints.
+        identity = digest(encode(receipt))
+        if identity in self.judged_objectives:
+            return
+        try:
+            digests, proofs = tool.objective_proofs({self.spec: spec})
+            commands = {key: [value] for key, value in receipt["requirements"].items()}
+            tool.check_objectives(tool.Planning(self.git.root), outcomes, proofs, self.phase, {self.spec: commands})
+        except ValueError as exc:
+            raise Refusal("COVERAGE", f"{self.spec}: {exc}") from exc
+        require(self.spec in digests, "COVERAGE", "bind one dvt-proof in the phase spec")
+        for field, expected in (("objectives_sha256", source), ("proof_sha256", digests[self.spec])):
+            require(receipt[field] == expected, "COVERAGE", f"bind the exact {field} declaration digest")
+        for key, (_, row) in proofs.items():
+            ids = receipt["obligations"].get(key)
+            require(isinstance(ids, list) and row["requirement"] in ids, "COVERAGE",
+                    f"{key}: map the proof requirement to this obligation")
+            require(isinstance(receipt["paths"], list) and row["path"] in receipt["paths"], "COVERAGE",
+                    f"{key}: include the implementation path in the approved paths")
+        self.judged_objectives.add(identity)
+
     def coverage(self, rev, receipt, spec):
         obligations, requirements = receipt["obligations"], receipt["requirements"]
         require(isinstance(obligations, dict) and obligations and isinstance(requirements, dict) and requirements,
                 "COVERAGE", "map every obligation to one or more named requirements")
+        if receipt["format"] == "milestone-phase/3":
+            self.objective_coverage(rev, receipt, spec)
         mentioned = set(re.findall(r"[a-zA-Z0-9]+(?:[_.-][a-zA-Z0-9]+)*", spec))
         covered = set()
         for key, ids in obligations.items():
@@ -1066,8 +1131,14 @@ class Milestone:
         spec = self.read(rev, self.spec, "NO_SPEC")
         ruling = self.read(rev, self.ruling, "BAD_APPROVAL")
         require(receipt.get("project") == self.git.project, "BAD_APPROVAL", "wrong project for this approval")
-        binding = self.binding(rev)
+        covered = receipt.get("format") == "milestone-phase/3"
+        binding = self.binding(rev, objectives=covered)
         version = "milestone-phase/2" if "verification" in receipt else "milestone-phase/1"
+        if covered:
+            version = "milestone-phase/3"
+            require("verification" in receipt, "VERIFICATION_REQUIRED", "v3 requires an approved dvt-verification")
+            for field in ("objectives_sha256", "proof_sha256"):
+                require(field in receipt, "COVERAGE", f"bind {field} in the v3 approval")
         expected = dict(binding, format=version, spec_sha256=digest(spec), ruling_sha256=digest(ruling))
         if rev in self.legacy_reviews and receipt.get("project_sha256") != binding["project_sha256"]:
             # Only an existing receipt can retain the project digest from before the pin.
@@ -1080,6 +1151,8 @@ class Milestone:
             expected["project_sha256"] = digest(old)
         keys = expected.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
                                   "previous", "dependencies", "paths", "obligations", "requirements"}
+        if covered:
+            keys.update({"objectives_sha256", "proof_sha256"})
         for field in ("acceptance", "execution", "verification"):
             label, code = "dvt-" + field, "BAD_" + field.upper()
             selection = declaration(spec, label, code, optional=True, prose=True)
@@ -1133,6 +1206,8 @@ class Milestone:
                     "BAD_APPROVAL", "approval history must retain the unit and cite the previous receipt")
             if previous:
                 old = versions[previous]
+                if old["format"] == "milestone-phase/3":
+                    require(row["format"] == old["format"], "COVERAGE", "retain the v3 objective binding")
                 if "verification" in old:
                     require(old["verification"] == row.get("verification"), "VERIFICATION_REQUIRED",
                             "keep the approved verification contract through amendments")
@@ -1166,6 +1241,8 @@ class Milestone:
     def state(self, revision):
         binding, receipt, latest, versions, clarified = self.approval_history(revision)
         status, checkpoint, start, activation = self.checkpoint(revision, versions, latest)
+        require(activation is not None or receipt["format"] == "milestone-phase/3", "COVERAGE",
+                "new starts require a reviewed objective migration and milestone-phase/3")
         return State(binding, receipt, latest, status, checkpoint, start, activation, frozenset(clarified))
 
     def matches_previous(self, parent, path, previous):
@@ -1275,7 +1352,7 @@ def observe(pl, args, tool):
     records = milestone.inventory(checkout.head)
     result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
     if args.action == "setup":
-        return dict(result, **milestone.binding(checkout.head), status="plan_approved",
+        return dict(result, **milestone.binding(checkout.head, objectives=True), status="plan_approved",
                     legacy=milestone.contracts[checkout.head] is None,
                     legacy_plan_review=checkout.head in milestone.legacy_reviews,
                     plan_review=milestone.review_report or None)
@@ -1383,8 +1460,8 @@ def observe(pl, args, tool):
                                  data={"readiness": readiness})
         result.update(readiness=readiness, readiness_exit=code, hook_exception=receipt["hook_exception"])
         if args.action == "start":
-            require("verification" in receipt, "VERIFICATION_REQUIRED",
-                    "new starts require milestone-phase/2 and an approved dvt-verification selection")
+            require(receipt["format"] == "milestone-phase/3" and "verification" in receipt, "VERIFICATION_REQUIRED",
+                    "new starts require milestone-phase/3 and an approved dvt-verification selection")
             require(receipt["verification"]["driver"] == args.harness, "BAD_DRIVER",
                     "start with the approved implementation harness")
         # The approved spec already exists. Confirm that artifact before changing progress.

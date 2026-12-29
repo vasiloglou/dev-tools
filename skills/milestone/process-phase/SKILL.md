@@ -73,8 +73,34 @@ only the pin addition. New approvals bind the current project exactly.
 Use the current contract for amendments. Replay old records at their own
 revisions. Never strip a declaration or rewrite an approval to qualify.
 
+### Bind the planned proof
+
+Before personal or delegated approval compare the spec with the approved
+`dvt-objectives` and the original excerpts. Put one unfenced `dvt-proof`
+line in `notes/phase-N-spec.md` at column one. Use exactly these fields.
+Include one row per assigned outcome and no others. Repeat its ID, phase,
+kind and all observations in any order without duplicates. Put the exact
+command on its own line too. For the reader example exercise a real file
+and assert both lines in order.
+
+```text
+dvt-proof {"version":1,"rows":[{"id":"O1","phase":"phase-1","kind":"live-effect","path":"src/reader.py","requirement":"REQ-1","command":"pytest tests/test_reader.py","observations":["effect","outputs"]}]}
+pytest tests/test_reader.py
+```
+
+Include the repository-relative implementation path in `paths` even if
+the file is planned. Map the outcome ID to the requirement in `obligations`
+and the requirement to the exact command in `requirements`. A dry run
+cannot demonstrate a live effect. For each `live-overlap` stage require
+two distinct nonempty work items, start and finish times on one clock,
+positive overlap and checked outputs. The [offline timer](https://github.com/vasiloglou/dev-tools/issues/323)
+missed live comparisons. Report the outcome and missing proof before approval.
+This check establishes planned assertions only. Execution remains unproven.
+
 Use exactly these fields, replacing example values with the approved inputs.
-Each SHA is lowercase SHA-256 of the committed blob. Use the blob bytes
+For `objectives_sha256` and `proof_sha256` hash the respective UTF-8
+declaration line including its label and spaces, excluding the line ending.
+Use lowercase SHA-256 throughout. For file digests use the committed blob bytes
 when Git checks out LF as CRLF. The check allows that exact text expansion
 under the checkout settings. It does not run clean or smudge filters or
 normalize other edits. Commit the receipt with or after its inputs and
@@ -82,7 +108,8 @@ before starting.
 
 ```json
 {
-  "format": "milestone-phase/2", "project": "root Git commit", "project_sha256": "PROJECT.md SHA",
+  "format": "milestone-phase/3", "project": "root Git commit", "project_sha256": "PROJECT.md SHA",
+  "objectives_sha256": "dvt-objectives line SHA", "proof_sha256": "dvt-proof line SHA",
   "planning_dir": ".planning", "milestone": "reader", "phase": "phase-1",
   "branch": "topic/reader", "base_branch": "main", "paths": ["src/reader.py"],
   "plan_record": "001-plan.md", "plan_record_sha256": "record SHA", "plan_sha256": "plan SHA",
@@ -105,9 +132,11 @@ reachability succeeds. Reuse existing focused results.
 
 The earlier checkpoint proved approval and progress but could reach a record
 without checking the final review or observed driver turn. New native starts
-require version 2. Keep version 1 checkpoints and records on their original
-protocol. To adopt a pending spec explicitly, renew the approval and cite the
-previous receipt. Add one line to the spec matching the receipt exactly.
+require version 3. Replay committed version 1 and 2 starts and records on
+their original protocol. An old approval alone cannot start work. If the
+plan lacks objectives, obtain a reviewed plan amendment first. Renew a
+pending spec approval under version 3 and cite the previous receipt.
+Add one line to the spec matching the receipt exactly.
 
 ```text
 dvt-verification {"driver":"codex","slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"phase checks the reader"}}

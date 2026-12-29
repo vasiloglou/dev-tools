@@ -49,8 +49,8 @@
     },
     "roadmap": {
       "mode": "phase",
-      "positive": "Read phase 01, return the explicit installed continuation, lock an observed premise and approve the covered prototype, report advisory draft growth and measure a threefold increase against the approved estimate",
-      "negative": "Refuse milestone intake, implicit roadmap execution, a lock relying on an assumption and approval with one unclaimed contract test, require a ruling for declared outside scope and withhold ratios for an unapproved draft",
+      "positive": "Read phase 01, return the explicit installed continuation, lock an observed premise and approve the covered prototype with both live stages bound to the approved objectives, report advisory draft growth and measure a threefold increase against the approved estimate",
+      "negative": "Refuse milestone intake, implicit roadmap execution, a lock relying on an assumption and approval with one unclaimed contract test or missing comparison intervals, require a ruling for declared outside scope and withhold ratios for an unapproved draft",
       "owners": {
         "skills/route-roadmap-phase/SKILL.md": "inspect --project PATH --harness HARNESS --phase PHASE",
         "skills/route-roadmap-phase/agents/openai.yaml": "allow_implicit_invocation: true",
@@ -137,12 +137,12 @@
     },
     "milestone": {
       "mode": "milestone",
-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation. Preserve a captured heading as gate output and identify the named Python reader and its consumer",
-      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof. Refuse an exposed duplicate heading and locate the multiline regex substituted for a structured reader",
+      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation and v3 proof for both live stages. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation. Preserve a captured heading as gate output and identify the named Python reader and its consumer",
+      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption or omitting comparison intervals. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof. Refuse an exposed duplicate heading and locate the multiline regex substituted for a structured reader",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",
-        "skills/process-milestone-phase/SKILL.md": "milestone-phase/2",
+        "skills/process-milestone-phase/SKILL.md": "milestone-phase/3",
         "skills/process-phase/scripts/local_review.py": "@local_review",
         "skills/process-milestone-phase/scripts/local_review.py": "@local_review",
         "skills/process-phase/scripts/milestone_grants.py": "@milestone_grants",
@@ -266,8 +266,8 @@
     },
     "components": {
       "mode": "both",
-      "positive": "Search the installed index for an owned symbol, validate rule examples and accept supported prerequisites and a completed empty inventory",
-      "negative": "Reject missing components, conflicting rule selectors, malformed examples, unsupported prerequisites, incomplete inventories and an unavailable prerequisite judge",
+      "positive": "Search the installed index for an owned symbol, validate rule examples and accept supported prerequisites, complete objective evidence and a completed empty inventory",
+      "negative": "Reject missing components, conflicting rule selectors, malformed examples, unsupported prerequisites, missing objective evidence, incomplete inventories and an unavailable prerequisite judge",
       "owners": {
         "skills/components/SKILL.md": "components_index.py search",
         "skills/components/scripts/components_index.py": "@components_index",
@@ -643,6 +643,7 @@
       [
         "01",
         "plan_approved",
+        1,
         [
           "initial",
           "previous"
@@ -744,6 +745,7 @@
         "GATE_BLOCKED",
         "plans: no plan task turns this test green: tests/acceptance/p01_scan/test_scan.py::test_skips_hidden",
         "BAD_PREMISE",
+        "comparisons needs observation intervals",
         {
           "owner_required": true,
           "ratio": null
@@ -809,6 +811,7 @@
         },
         "LIST",
         "ready",
+        ["comparisons", "proposals"],
         {
           "# Claim": "indexed",
           "## Gate output (verbatim)": "sample output\n    # Claim",
@@ -824,6 +827,7 @@
         "('BAD_RECORD', 'duplicate or misplaced record field: station')",
         "DEPENDENCY",
         "BAD_PREMISE",
+        ["COVERAGE", "comparisons needs observation intervals"],
         "('BAD_RECORD', 'missing or ambiguous record section: # Claim')",
         "outline.py:3 (headings): regex call in structured reader"
       ]
@@ -1072,7 +1076,7 @@
         {
           "handoff-rules.json": 3,
           "phase-branch-rules.json": 1,
-          "phase-prerequisite-rules.json": 4,
+          "phase-prerequisite-rules.json": 5,
           "phase-trial-rules.json": 21,
           "search-rules.json": 9
         },
@@ -1084,6 +1088,7 @@
           "prerequisite_supported": {"ok": true, "results": []},
           "outcome_inventory_complete": {"ok": true, "results": []},
           "decision_has_application": {"ok": true, "results": []},
+          "objective_covered": {"ok": true, "results": []},
           "decision_uses_model": {"ok": true, "results": []}
         },
         {"edge": {"repair_agrees_original": 1, "repair_agrees_changed_input": 1, "repair_agrees_changed_model": 1,
@@ -1111,6 +1116,11 @@
             "rule": "decision_uses_model",
             "binding": {"$outcome": "list", "$decision": "include"},
             "remedy": "Register this consumer with adoption --rule ID FILE.py:FUNCTION FACT=true|false and return its GND verdict."
+          }]},
+          "objective_covered": {"ok": false, "results": [{
+            "rule": "objective_covered",
+            "binding": {"$outcome": "compare", "$evidence": "observation intervals"},
+            "remedy": "Bind every required proof item to the same objective in dvt-proof."
           }]},
           "runtime_unavailable": {"ok": false, "results": [{
             "rule": "prerequisites", "binding": null,

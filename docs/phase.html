@@ -828,8 +828,32 @@ warnings: []</pre></div>
     lines against a set ceiling of 60, carry <code>cost-source</code> into
     the next planning decision or close. At 120 there is no question.
     Use the answer to narrow the method while keeping the promised result.</p>
+  <h3 id="objective-coverage">What would prove parallel comparisons?</h3>
+  <p>An <a href="https://github.com/vasiloglou/dev-tools/issues/323">offline benchmark</a>
+    timed comparisons without showing that real work overlapped. If the owner
+    requests parallel proposals and parallel comparisons, give each stage its
+    own outcome. This example covers the comparison request alone.</p>
+  <p>In <code>01-CONTEXT.md</code> record the source revision and exact wording.
+    Map every clause to at least one outcome. Use <code>phase-1</code> for phase
+    <code>01</code>. Start each declaration in column one on a single unfenced line.</p>
+  <pre class="code">dvt-objectives {"version":1,"revision":"owner-request-1","clauses":{"c2":"Parallelize comparisons"},"outcomes":[{"id":"comparisons","clause":"c2","phase":"phase-1","behavior":"Run comparisons concurrently","kind":"live-overlap","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}</pre>
+  <p>In the responsible <code>01-01-PLAN.md</code> include the requirement in
+    <code>requirements</code>, the path under task <code>files</code> and the
+    command under <code>verify</code>. Give each outcome one proof row across
+    the plan set. Include all its observations in any order.</p>
+  <pre class="code">dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}</pre>
+  <p>Require two distinct nonempty work items in the same stage. Record start
+    and finish on one clock, assert positive overlap and check both outputs.
+    For a file write use <code>live-effect</code> with <code>effect</code> and
+    <code>outputs</code>. Write the file and check its exact contents on readback.</p>
+  <p>Compare the excerpts with the original before approval and in any review
+    brief. Ask the owner about ambiguity. Advancing to <code>plan_approved</code>
+    checks declared coverage. It cannot verify transcription or execution.
+    Commit the resulting <code>STATE.md</code> and preserve the first approved
+    objective line through gaps and wave starts. Previously approved legacy
+    sets may finish. Migrating one for a new approval requires review.</p>
   <h3>Optional plan review</h3>
-  <p>Roadmaps start with zero independent plan reviews. If you select one, put
+  <p>Roadmaps normally start with zero independent plan reviews. For a review, put
     <code>dvt-plan-review</code> in the first plan and review the committed set in
     filename order. Retain the brief, replies and classifications in
     <code>NN-EVIDENCE/reviews/plan-r1</code> before editing. The approval check

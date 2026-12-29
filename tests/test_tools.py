@@ -6988,10 +6988,34 @@ def progress_digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def fixture_effect(key, phase):
+    return dict(id=key, phase=phase, kind="live-effect", observations=["effect", "outputs"])
+
+
+def fixture_objectives(*goals):
+    clauses = {key: goal for key, phase, goal in goals}
+    outcomes = [dict(fixture_effect(key, phase), clause=key, behavior=goal) for key, phase, goal in goals]
+    return "dvt-objectives " + json.dumps(dict(version=1, revision="example-1", clauses=clauses, outcomes=outcomes))
+
+
+def fixture_proof(key, phase, path, requirement, command):
+    row = dict(fixture_effect(key, phase), path=path, requirement=requirement, command=command)
+    return "dvt-proof " + json.dumps(dict(version=1, rows=[row]))
+
+
+def bind_fixture_proof(spec, receipt, source, proof):
+    """Bind only the declarations authored for this initial approval."""
+    spec.write_text(spec.read_text() + proof + "\n")
+    receipt.update(format="milestone-phase/3", spec_sha256=progress_digest(spec),
+                   objectives_sha256=hashlib.sha256(source.encode()).hexdigest(),
+                   proof_sha256=hashlib.sha256(proof.encode()).hexdigest())
+
+
 class ProgressProject:
     """Only the copied installation and a disposable Git project are visible to the commands."""
 
-    def __init__(self, tmp_path, side, workflow):
+    def __init__(self, tmp_path, side, workflow, *, objectives=False):
+        self.objectives = objectives
         self.plugin = tmp_path / "offline cache" / side
         shutil.copytree(ROOT / "plugins" / side, self.plugin)
         self.root = tmp_path / "new project"
@@ -7165,6 +7189,9 @@ None needed for a Git observation.
         if close is not None:
             plan.write_text(plan.read_text() + "dvt-close " + json.dumps(close) + "\n")
         if not unmarked:
+            if self.objectives:
+                source = fixture_objectives(("O1", "phase-1", "Read Git state"))
+                plan.write_text(plan.read_text() + source + "\n")
             self.review_plan(plan, (verification or {}).get("driver", "codex"))
         command = f"ruling: owner approved {plan.relative_to(self.root)} sha256 {progress_digest(plan)}"
         gate = self.record(name, "plan", 1, command, [plan], '"n/a -- ruling"')
@@ -7186,6 +7213,9 @@ None needed for a Git observation.
         if verification:
             spec.write_text(spec.read_text() + "dvt-verification " + json.dumps(verification) + "\n")
             receipt.update(format="milestone-phase/2", verification=verification, spec_sha256=progress_digest(spec))
+            if self.objectives and not unmarked:
+                proof = fixture_proof("O1", "phase-1", f"src/{name}.py", "REQ-1", FOCUSED)
+                bind_fixture_proof(spec, receipt, source, proof)
         if acceptance is not None:
             spec.write_text(spec.read_text() + "dvt-acceptance " + json.dumps(acceptance) + "\n")
             receipt.update(acceptance=acceptance, spec_sha256=progress_digest(spec))
@@ -7263,7 +7293,7 @@ def test_plugin_activation(tmp_path, side, workflow):
 # The two plugins ship byte-identical scripts, so one installation is enough here. The parity gate compares both.
 @pytest.fixture(params=["dvtm"])
 def native_progress(tmp_path, request):
-    return ProgressProject(tmp_path, request.param, "milestone")
+    return ProgressProject(tmp_path, request.param, "milestone", objectives=True)
 
 
 @pytest.mark.parametrize("side", ["dvtm"])
@@ -7364,19 +7394,38 @@ def test_progress_roadmap_restart_and_complete(tmp_path, side):
     assert run("req-coverage")["pct"] == 100
 
 
+@contextmanager
+def prior_progress_writer(p):
+    """Prepare historical checkpoints with the pre-coverage installation and its rule pack."""
+    baseline = "1f642e2388545b50f29119994085cab6fec36908"
+    current, objectives = p.plugin, p.objectives
+    old = current.parent.parent / "baseline" / current.name
+    if not old.exists():
+        old.mkdir(parents=True)
+        archive = subprocess.check_output([GIT, "archive", f"{baseline}:plugins/{current.name}"], cwd=ROOT)
+        subprocess.run(["tar", "-xf", "-", "-C", old], input=archive, check=True)
+    p.plugin, p.objectives = old, False
+    try:
+        yield
+    finally:
+        p.plugin, p.objectives = current, objectives
+
+
 def test_progress_native_journey(native_progress):
     p = native_progress
-    first = p.prepare()
+    with prior_progress_writer(p):
+        first = p.prepare()
+        assert p.legacy_start()["status"] == "active"
     second = p.prepare("writer", delegated=True, verification=dict(VERIFICATION, driver="claude"))
     before = progress_files(p.root)
-    config = p.unit("setup")
+    config = p.unit("setup", "writer")
     assert config["plan_record"] == "001-plan.md" and config["project"] == p.project
     data = p.unit("check", harness="claude", entry="process-roadmap-phase")
     assert data["obligations"] == {"O1": ["REQ-1"]} and "REQ-1" in data["requirements"]
     assert data["target"] == "reader/phase-01" and data["phase"] == "phase-1"
     assert p.unit("branch")["branch"] == "topic/work"
+    assert data["status"] == "active"
     assert before == progress_files(p.root)
-    assert p.legacy_start()["status"] == "active"
     assert p.move("pause")["status"] == "paused"
     frozen = progress_files(first.parent)
     assert p.unit("status")["status"] == "paused"
@@ -7482,12 +7531,13 @@ def test_progress_stale_and_foreign_inputs(native_progress):
 
 def test_progress_receipt_contract(native_progress):
     p = native_progress
-    notes = p.prepare()
+    notes = p.prepare(verification=VERIFICATION)
     path = notes / "phase-1-approval.json"
     old = json.loads(path.read_bytes())
     for edit, error in [({"decision": "draft"}, "BAD_APPROVAL"), ({"project": "0" * 40}, "BAD_APPROVAL"),
                         ({"requirements": {}}, "COVERAGE"), ({"obligations": {"O1": ["missing"]}}, "COVERAGE"),
-                        ({"paths": ["../outside"]}, "UNSAFE_PATH"), ({"dependencies": {"phase-2": "0"*64}}, "DEPENDENCY"),
+                        ({"paths": [*old["paths"], "../outside"]}, "UNSAFE_PATH"),
+                        ({"dependencies": {"phase-2": "0"*64}}, "DEPENDENCY"),
                         ({"decision": "delegated (auto=true) approved"}, "BAD_APPROVAL"),
                         ({"hook_exception": None}, "HOOK_REQUIRED")]:
         row = dict(old, **edit)
@@ -7532,7 +7582,7 @@ def test_progress_checkpoint_and_amendment(native_progress):
     update["obligations"] = {"O2": ["REQ-2", "REQ-1"]}
     approval.write_text(json.dumps(update))
     commit(p.root)
-    p.unit("status", error="BAD_APPROVAL")
+    p.unit("status", error="COVERAGE", message="O1: map the proof requirement to this obligation")
     git_in(p.root, "reset", "--soft", "HEAD~")
     update["obligations"]["O1"] = ["REQ-1"]
     approval.write_text(json.dumps(update))
@@ -7540,6 +7590,13 @@ def test_progress_checkpoint_and_amendment(native_progress):
     assert p.unit("status")["status"] == "amendment_pending"
     assert p.move("amend")["status"] == "active"
     assert p.unit("status")["spec_sha256"] == progress_digest(spec)
+
+    # Both requirements remain covered, but an amendment cannot drop the approved O2 mapping.
+    update["previous"] = progress_digest(approval)
+    update["obligations"] = {"O1": ["REQ-1", "REQ-2"]}
+    approval.write_text(json.dumps(update))
+    commit(p.root)
+    p.unit("status", error="BAD_APPROVAL", message="amendments must retain earlier obligations")
 
 
 def test_progress_record_integrity(native_progress):
@@ -10288,10 +10345,31 @@ class MvpProject(ProgressProject):
         self.rule(3, delta=dict(reviewed=source["files"][0]["sha256"], ruled=progress_digest(self.plan),
                                 reason="Bind the amended core and its acceptance command"))
 
-    def declare(self, declaration=MVP, count=2, *, extra=""):
+    def scan_objectives(self, phases, *, listing=1, historical=False):
+        goals = []
+        for number, phase in enumerate(phases, 1):
+            if historical and number == 1:
+                continue
+            if number == listing:
+                goal = MVP["outcome"]
+            elif number < listing:
+                goal = "Read folder names in sorted order"
+            elif number == 2:
+                goal = "Filter files by suffix"
+            else:
+                goal = "Keep listing and suffix filtering working"
+            goals.append((f"O{number}", phase, goal))
+        self.scan_source = fixture_objectives(*goals)
+        return self.scan_source + "\n"
+
+    def declare(self, declaration=MVP, count=2, *, extra="", historical=False):
         self.notes.mkdir(parents=True)
         close = dict(CLOSE, phases=[f"phase-{n}" for n in range(1, count + 1)], requirements={"exit": BOTH})
         line = "" if declaration is None else "dvt-mvp " + json.dumps(declaration) + "\n"
+        if self.objectives:
+            core = (declaration or {}).get("core")
+            listing = len(core) if core and core == close["phases"][:len(core)] else 1
+            extra += self.scan_objectives(close["phases"], listing=listing, historical=historical)
         self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line + extra +
                              "dvt-close " + json.dumps(close) + "\n")
         if declaration is not None:
@@ -10301,7 +10379,9 @@ class MvpProject(ProgressProject):
     def approve(self, phase="phase-1", key="LIST", command=LIST, prior=None, *, legacy=False, delegated=False):
         spec = self.notes / f"{phase}-spec.md"
         selection = dict(VERIFICATION, driver=self.harness)
-        spec.write_text(f"# {phase}\nO1 covers {key}\n{command}\n" +
+        covered = self.objectives and not legacy
+        obligation = "O" + phase.removeprefix("phase-") if covered else "O1"
+        spec.write_text(f"# {phase}\n{obligation} covers {key}\n{command}\n" +
                         ("" if legacy else "dvt-verification " + json.dumps(selection) + "\n"))
         row = dict(project=self.project, planning_dir="my plans", milestone="reader", phase=phase,
                    project_sha256=progress_digest(self.planning / "PROJECT.md"), plan_sha256=progress_digest(self.plan),
@@ -10311,8 +10391,11 @@ class MvpProject(ProgressProject):
                    dependencies={prior.stem[4:]: progress_digest(prior)} if prior else {},
                    decision="delegated (auto=true) approved" if delegated else "owner approved",
                    hook_exception="owner approved", delegation_sha256=None,
-                   obligations={"O1": [key]}, requirements={key: command})
+                   obligations={obligation: [key]}, requirements={key: command})
         row.update(dict(format="milestone-phase/1") if legacy else dict(format="milestone-phase/2", verification=selection))
+        if covered:
+            proof = fixture_proof(obligation, phase, row["paths"][0], key, command)
+            bind_fixture_proof(spec, row, self.scan_source, proof)
         self.decide(self.notes, row)
         (self.notes / f"{phase}-approval.json").write_text(json.dumps(row))
         commit(self.root)
@@ -10333,7 +10416,7 @@ class MvpProject(ProgressProject):
         self.scanner.write_text(text)
 
     def historical_listing(self, count=2, *, broken=False):
-        self.declare(count=count)
+        self.declare(count=count, historical=True)
         self.approve(legacy=True)
         self.historical_start(self.notes)
         self.sample()
@@ -10381,7 +10464,7 @@ class MvpProject(ProgressProject):
 @pytest.fixture(params=["dvtp-claude", "dvtm-codex"])
 def mvp(tmp_path, request):
     side, harness = request.param.split("-")
-    p = MvpProject(tmp_path, side, "milestone")
+    p = MvpProject(tmp_path, side, "milestone", objectives=True)
     p.harness = harness
     p.env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="-p no:cacheprovider")
     p.notes = p.planning / "milestones/reader/notes"
@@ -10588,7 +10671,7 @@ def test_mvp_first_amendment_keeps_dependencies(mvp):
     # The amended core can stand alone, so only approval history requires phase-1.
     core = dict(MVP, core=["phase-2"], requirement="FILTER", command=BOTH)
     close = dict(CLOSE, phases=["phase-2", "phase-3"], requirements={"exit": BOTH})
-    p.plan.write_text("dvt-mvp " + json.dumps(core) + "\ndvt-close " + json.dumps(close) + "\n")
+    p.plan.write_text("dvt-mvp " + json.dumps(core) + "\ndvt-close " + json.dumps(close) + "\n" + p.scan_source + "\n")
     p.amend()
     row.update(previous=progress_digest(approval), plan_sha256=progress_digest(p.plan),
                plan_record=p.gate.name, plan_record_sha256=progress_digest(p.gate))
@@ -10726,14 +10809,14 @@ def test_mvp_first_compatibility_refusal(mvp, defect):
 def triage_draft(tmp_path, side="dvtm", *, marker=True, **grant):
     from test_review_tool import plan_selection
 
-    p = MvpProject(tmp_path, side, "milestone")
+    p = MvpProject(tmp_path, side, "milestone", objectives=True)
     p.harness = "codex" if side == "dvtm" else "claude"
     p.notes = p.planning / "milestones/reader/notes"
     p.notes.mkdir(parents=True)
     p.plan = p.notes / "reader-plan.md"
     p.scanner = p.root / "src/scan.py"
     selection = plan_selection(p.harness, **grant) if marker else ""
-    p.plan.write_text("# Scan\nO1 List all files.\n" + selection
+    p.plan.write_text("# Scan\nO1 List all files.\n" + selection + p.scan_objectives(["phase-1"])
                       + "dvt-mvp " + json.dumps(MVP) + "\ndvt-close " + json.dumps(CLOSE) + "\n")
     commit(p.root)
     return p
@@ -10885,6 +10968,11 @@ class RoadmapScan(MvpProject):
         self.run("branch", "--set", "phase/01-scan")
         self.folder = self.root / self.run("init", "--phase", "01")["phase_dir"]
         self.context = self.folder / "01-CONTEXT.md"
+        if self.objectives:
+            goals = [("list", "phase-1", "List visible files in sorted order")]
+            if not single:
+                goals.append(("filter", "phase-1", "Filter files by suffix"))
+            self.context.write_text(self.context.read_text() + "\n" + fixture_objectives(*goals) + "\n")
         self.register = self.planning / "DECISIONS.md"
         self.register.write_text("| DEC-099 | 2026-01-01 | Fixture (`hook-exception 01`). | Tests | Owner |\n")
         commit(self.root)
@@ -10937,7 +11025,11 @@ class RoadmapScan(MvpProject):
             plan = plan.replace(ROADMAP_NODE + "]", f"{ROADMAP_NODE}, {hidden}]")
             plan = plan.replace(ROADMAP_NODE + "`", f"{ROADMAP_NODE}`, `{hidden}`", 1)
             second = plan_text("02", 2, "[01-01]", "`src/scan.py`", "test_filters_files")
+            if self.objectives:
+                second += fixture_proof("filter", "phase-1", "src/scan.py", "REQ-CORE-001", check) + "\n"
             self.second.write_text(second.replace("pytest tests/unit -q", check))
+        if self.objectives:
+            plan += fixture_proof("list", "phase-1", "src/scan.py", "REQ-CORE-001", check + " " + ROADMAP_NODE) + "\n"
         self.first.write_text(plan.replace("wave: 1", f"wave: 1\nmvp_case: {ROADMAP_NODE}"))
 
     def blocked(self, reason, *args, entry="process-phase"):
@@ -10973,7 +11065,7 @@ class RoadmapScan(MvpProject):
 
 @pytest.fixture(params=["dvtp"])
 def roadmap_scan(tmp_path, request):
-    p = RoadmapScan(tmp_path, request.param, "phase")
+    p = RoadmapScan(tmp_path, request.param, "phase", objectives=True)
     p.env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="-p no:cacheprovider")
     return p
 
@@ -12667,6 +12759,7 @@ def test_mvp_roadmap_compatibility_legacy(roadmap_scan):
     p = roadmap_scan
     # Let the pre-upgrade writer initialize and approve the unmarked phase.
     skill = p.plugin / "skills/process-phase"
+    p.objectives = False
     with pre_mvp_writer(skill):
         p.prepare_scan(single=True)
         p.first.write_text(p.first.read_text().replace("mvp_case: " + ROADMAP_NODE + "\n", ""))
@@ -13145,7 +13238,7 @@ def verified_roadmap(p, review=True, capture=True, handoff=False):
 @pytest.mark.parametrize("workflow", ["phase", "milestone"])
 def test_driver_handoff(tmp_path, side, workflow):
     from test_usage_capture import fixture_driver
-    p = ProgressProject(tmp_path, side, workflow)
+    p = ProgressProject(tmp_path, side, workflow, objectives=True)
     (p.root / "tests").mkdir(exist_ok=True)
     (p.root / "tests/job.py").write_text("""import json, sys
 from pathlib import Path
@@ -13725,7 +13818,7 @@ def test_planning_growth_empty_and_removed(tmp_path):
 
 
 def test_estimate_actual_partial_set_and_pointer(tmp_path):
-    p = RoadmapScan(tmp_path, "dvtp", "phase")
+    p = RoadmapScan(tmp_path, "dvtp", "phase", objectives=True)
     p.prepare_scan()
     p.first.write_text(p.first.read_text() + "\n" + estimate_line(1, 2))
     p.second.write_text(p.second.read_text() + '\ndvt-estimate {"source":[1,1]}\n')

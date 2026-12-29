@@ -1033,9 +1033,31 @@ PY</pre>
     in order, including red runs. The latest attempt for each selected command
     must exit 0. Keep the broad run or its cadence separate. Use committed
     blob digests even with a CRLF checkout.</p>
-  <p>New native starts use <code>milestone-phase/2</code> and a matching
-    <code>dvt-verification</code> line in the spec. Existing version 1 records
-    remain readable. After the selected gates and independent diff review,
+  <h3 id="objective-coverage">What will prove the requested behavior?</h3>
+  <p>In the milestone plan, quote each request at its source revision.
+    Give every clause at least one outcome and assign each outcome to a
+    phase in <code>dvt-close</code>. Compare the excerpts in the review brief
+    with the original and ask the owner to resolve ambiguity. Here the reader
+    must open a real file and return its lines in order.</p>
+  <pre class="code">dvt-objectives {"version":1,"revision":"owner-request-1","clauses":{"c1":"Read a project file and return both lines in order"},"outcomes":[{"id":"O1","clause":"c1","phase":"phase-1","behavior":"Read the file and preserve line order","kind":"live-effect","observations":["effect","outputs"]}]}</pre>
+  <p>In the phase spec, give each assigned outcome one proof row. Write each
+    declaration on one unfenced line starting in column one. Repeat the
+    acceptance command on its own line.</p>
+  <pre class="code">dvt-proof {"version":1,"rows":[{"id":"O1","phase":"phase-1","kind":"live-effect","path":"src/reader.py","requirement":"REQ-1","command":"pytest tests/test_reader.py","observations":["effect","outputs"]}]}
+pytest tests/test_reader.py</pre>
+  <p>Include the path in the receipt and map <code>O1</code> to <code>REQ-1</code>
+    and that requirement to the command. A preview cannot prove a file operation.
+    For concurrent work require <a href="phase.html#objective-coverage">live overlap
+    for each requested stage</a>. Approval checks the intended proof. It cannot
+    tell whether the quote is accurate or the test ran.</p>
+  <p>New native starts require <code>milestone-phase/3</code> and a matching
+    <code>dvt-verification</code> line in the spec. Set <code>objectives_sha256</code>
+    and <code>proof_sha256</code> to the lowercase SHA-256 digests of the respective
+    UTF-8 declaration lines, including labels and excluding line endings. Keep the
+    first approved objective line unchanged. Review and approve an amendment if
+    an older plan lacks it. Committed version 1 and 2 starts and records remain
+    readable. An old receipt alone cannot start a phase.</p>
+  <p>After the selected gates and independent diff review,
     commit <code>evidence/phase-N/verification.json</code> and the round.
     Use <code>milestone attest --expect TOKEN --usage-stdin</code> with
     the same unit selectors and the <a href="coders.html#verification">private
