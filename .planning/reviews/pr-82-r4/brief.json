@@ -1,0 +1,26 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-06T14:39:53.598319+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-82-r4/diff.patch",
+      "sha256": "f094a5c44ca7a8d60be2230a6074eb3b4eba2a6e6e8d3186126627df25f1fff4"
+    }
+  ],
+  "head": "22d6298b0bd333cf4693111029620a0c9ee469ec",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "ad0331a6b3254afea55625bb625344955510f0f4",
+    "head": "22d6298b0bd333cf4693111029620a0c9ee469ec",
+    "number": 82,
+    "title": "Add project reachability adoption to dev-tools upgrades (0.1.51)",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/82"
+  },
+  "question": "Final merge review of the public diff at 22d6298. Third-round Claude review at 7e73a40 approved V1 and F4. The only subsequent change records eight cumulative evidence IDs, matched individually to the same base spans, targets and root, using their existing build scenarios. The actual base-pinned gate now exits 0 with 8 obligations and 0 missing. Verify the final diff and evidence-only delta and issue your final read-only VERDICT. The previous head passed 160 focused tests; the published witness also matches on this head. F1\u2013F3 and F5\u2013F7 from the original review are owner-deferred. Distinguish current blockers from previously recorded hardening.",
+  "subject": "pr",
+  "version": 1
+}

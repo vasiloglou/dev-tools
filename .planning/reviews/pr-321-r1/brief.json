@@ -1,0 +1,38 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Pin the toolchain, CI, docs and examples to GND 0.8.0.",
+    "Point the project\u2019s Claude marketplace at the published dvt 0.3.9 revision.",
+    "Regenerate dvtm and dvtp as 0.3.10 for the new GND pin.",
+    "The rebuilt decision manifest preserves both Boolean tables.",
+    "Refresh the parity digests and component proof.",
+    "No exclusion was added."
+  ],
+  "created": "2026-12-28T06:48:13.893433+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-321-r1/diff.patch",
+      "sha256": "8fa0af9ecc911e376e2a25525763caa95c8df283b20e67a073fa1a7bcc05b1ea"
+    },
+    {
+      "path": ".planning/reviews/pr-321-r1-target.json",
+      "sha256": "321ef63b4488c1384b8188dc1c9149dc5c76565337db305e7878d19c03de2b26"
+    }
+  ],
+  "head": "06200d91c28bcbe0c17ec8066edf19576cb9d976",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "e7535bf4cdc02f4dd1e75723f87331a0761d33f8",
+    "head": "06200d91c28bcbe0c17ec8066edf19576cb9d976",
+    "number": 321,
+    "title": "Upgrade GND to 0.8.0 and pin the dvt 0.3.9 marketplace",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/321"
+  },
+  "question": "Does PR 321 deliver the stated dependency and plugin upgrade, and what could break in installation, build, CI, release or consumers? Inspect source and saved evidence only. Do not run tests or project code on this Mac. Give file and line and a concrete trigger for each finding.",
+  "subject": "pr",
+  "version": 1
+}

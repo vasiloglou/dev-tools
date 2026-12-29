@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "claims": [
+    "A callback called before reassignment from a script initializer reaches the earlier function. Two calls straddling the assignment have distinct witnesses, including through an imported forwarding function.",
+    "The two focused suites pass 64 cases and all five published witness rows match across four queries."
+  ],
+  "created": "2026-12-05T18:45:14.637140+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-78-r4/diff.patch",
+      "sha256": "09e53455949df3fdf108ba8518014526ce6a00ac1661b3fb79776dca6823be3c"
+    }
+  ],
+  "head": "5d200bc55879ae36c22fba0d7d661944dd4b1d69",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "f9453180bb4a1fee4095b4b74cd82114b22851ea",
+    "head": "5d200bc55879ae36c22fba0d7d661944dd4b1d69",
+    "number": 78,
+    "title": "Python reachability queries for dev-tools 0.1.41",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/78"
+  },
+  "question": "Does the public diff address round three's script initialization order finding without producing new incorrect call witnesses or losing the published witnesses? Check the original fixture and calls on both sides of a reassignment against runtime. Give a merge recommendation. All earlier hardening findings are deferred.",
+  "subject": "pr",
+  "version": 1
+}
