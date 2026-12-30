@@ -2160,8 +2160,16 @@ def objective_facts(plan, spec, phase, requirements):
     return facts
 
 
-def check_objectives(pl, plan, spec, phase, requirements):
+def check_objectives(pl, plan, spec, phase, requirements, *, comparison=None):
     facts = objective_facts(plan, spec, phase, requirements)
+    # Only a new roadmap approval supplies a comparison diagnostic (empty on success).
+    # Append it after the proof items so weaker proof is always explained first.
+    if comparison is not None:
+        for key in plan:
+            item = dict(outcome=key, evidence="source comparison")
+            facts["required_evidence"].append(item)
+            if not comparison:
+                facts["planned_evidence"].append(item)
     scope = phase or "plan"
     try:
         findings = judge_phase_facts(pl, facts, family="prerequisites")
@@ -2179,6 +2187,8 @@ def check_objectives(pl, plan, spec, phase, requirements):
                     missing.append(f"{key}: add the missing {item} to the plan")
                 else:
                     missing.append(f"{plan[key]['kind']}: {key} needs {item}")
+        if comparison:
+            missing.append(comparison)
         raise ValueError(f"{scope}: objective coverage: {details} " + ", ".join(missing))
 
 
@@ -8152,7 +8162,7 @@ def roadmap_objective_history(pl, nn):
     return None, prior
 
 
-def roadmap_objectives(pl, nn, folder):
+def roadmap_objectives(pl, nn, folder, *, approval=None):
     context = folder / f"{nn}-CONTEXT.md"
     dedup_require(context.resolve() == context and context.is_relative_to(pl.root) and context.is_file(),
                   f"{nn}: supply an ordinary objective context")
@@ -8174,17 +8184,21 @@ def roadmap_objectives(pl, nn, folder):
         requirements[path.name] = {key: commands for key in plan["requirements"]}
         scopes[path.name] = [entry for task in plan["tasks"] for entry in task["files"]]
     _, proofs = objective_proofs(documents)
-    check_objectives(pl, outcomes, proofs, phase, requirements)
     for key, (name, row) in proofs.items():
         dedup_require(inside(row["path"], scopes[name]), f"{key}: declare the implementation path in {name}")
+    comparison = None
+    if approval is not None:
+        migration = migration or (approval["phase_status"] == "gaps_found" and nn not in objective_bindings(approval))
+        paths = [folder / name for name in documents]
+        comparison = roadmap_plan_review(pl, paths, required=migration, confirmation=(nn, phase, source))
+    check_objectives(pl, outcomes, proofs, phase, requirements, comparison=comparison)
     return binding, migration
 
 
 def approved_objectives(pl, nn, folder):
-    binding, migration = roadmap_objectives(pl, nn, folder)
     state = pl.state()
+    binding, migration = roadmap_objectives(pl, nn, folder, approval=state)
     approved = objective_bindings(state)
-    migration = migration or (state["phase_status"] == "gaps_found" and nn not in approved)
     dedup_require(approved.get(nn, binding) == binding,
                   f"{nn}: restore the original objective binding")
     approved[nn] = binding
@@ -8206,13 +8220,66 @@ def check_wave_objectives(pl, nn):
     dedup_require(current == original, f"{nn}: restore the original approved objectives")
 
 
-def roadmap_plan_review(pl, paths, *, required=False):
-    """Reuse the installed alias or a synced copy beside phase_tool."""
+def roadmap_source_decision(pl, folder, nn, phase, source):
+    """Read a personal confirmation only when plan_approval found no selected review."""
+    native = native_adapter()
+    db = native["Checkout"](pl.root, sys.modules[__name__])
+    home = folder.relative_to(pl.root).as_posix()
+    reviews = f":(glob){glob.escape(home)}/{nn}-EVIDENCE/reviews/plan*/**"
+    dedup_require(not native["git"](pl.root, "log", "--full-history", "-1", "--format=%H", db.head, "--", reviews),
+                  "restore the prior plan review")
+    register = db.read((pl.dir / "DECISIONS.md").relative_to(pl.root).as_posix())
+    log = db.read(f"{home}/{nn}-DISCUSSION-LOG.md")
+    marker = f"objective-source {phase} {source}"
+    candidates = []
+    for shared, data in ((True, register), (False, log)):
+        delegated = False
+        for _, line, _, _ in _prove_lines(data.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
+            if not line:
+                continue
+            if shared:
+                cells = decision_cells(line)
+                decision = cells[2].strip() if len(cells) >= 3 else line
+                phases = re.findall(r"\bphase[- ]+([0-9]+(?:\.[0-9]+){0,3})\b", decision, re.I)
+                if phases and nn not in {norm_phase(value) for value in phases}:
+                    continue
+                if phases and re.match(r"objective-source\b", decision, re.I):
+                    candidates.append(line)
+            text = re.sub(r"[*_~`]", "", line).casefold()
+            text = re.sub(r"\bauto\s*=\s*true\s*\|\s*auto\s*=\s*false\b", "", text)
+            for event in re.finditer(r"\bauto\s*=\s*(true|false)\b|\bdelegat(?:e[ds]?|ing|ion)\b", text):
+                delegated = event[1] != "false"
+        dedup_require(not delegated, "delegated approval requires independent plan review")
+    dedup_require(len(candidates) == 1, f"need one owner DEC for {marker}")
+    match = DEC_ROW.match(candidates[0])
+    dedup_require(match, f"expected DEC-NNN for {marker}")
+    row = native["Milestone"].owner_row(db.tool, register, match[1], marker)
+    dedup_require(row.strip() == candidates[0], f"ambiguous {match[1]} for {marker}")
+    return row
+
+
+def roadmap_plan_review(pl, paths, *, required=True, confirmation=None):
+    """A populated report proves validation. An optional, unselected review leaves it empty."""
+    if not paths:
+        return "plan review: missing roadmap plans"
+    folder = paths[0].parent
+    if folder.parent != pl.dir / "phases" or folder.resolve() != folder:
+        return "plan review: unsafe roadmap folder"
     script = (PLUGIN / "skills/process-phase/scripts/review_tool.py" if PLUGIN else SCRIPT_DIR / "review_tool.py")
     if not script.is_file():
         return "plan review: missing review_tool.py"
     helper = runpy.run_path(str(script))
-    return helper["plan_approval"](pl.root, paths[0], "HEAD", True, required=required)
+    report = {}
+    problem = helper["plan_approval"](pl.root, paths[0], "HEAD", True, required=required, report=report)
+    if problem or report:
+        return problem or ""
+    if required or not confirmation:
+        return "plan review: missing independent source comparison"
+    try:
+        roadmap_source_decision(pl, paths[0].parent, *confirmation)
+    except (OSError, ValueError, ToolError, subprocess.SubprocessError) as exc:
+        return f"plan review required for source comparison: {exc}"
+    return ""
 
 
 def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> list:
@@ -8223,7 +8290,7 @@ def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> l
             issues, _ = check_plans(pl, nn, prerequisites=False)
             problems.extend("plans: " + i["message"] for i in issues)
         marker, evidence = dedup_locations(pl, nn)
-        migration = approved_objectives(pl, nn, marker.parent)
+        approved_objectives(pl, nn, marker.parent)
         contract = dedup_read(pl.root, marker)
         if current and not problems and pl.state()["phase_status"] == "gaps_found":
             gap_prototype(pl, nn, phase_plans(pl, nn), evidence)
@@ -8232,8 +8299,6 @@ def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> l
             dedup_require(contract, f"run dedup-init {nn} before plan approval")
             paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
             dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
-            if paths and (problem := roadmap_plan_review(pl, paths, required=migration)):
-                problems.append(problem)
             for path in paths:
                 dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
                               f"invalid plan ID in {path.name}")

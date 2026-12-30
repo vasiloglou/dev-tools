@@ -175,21 +175,31 @@ Every touched legacy module (see **Reuses**) needs a MIGRATION row and a strateg
 
 ## 5. Plan review and gate
 
-Plan only tasks that serve the MVP direction. Before any optional review,
+Plan only tasks that serve the MVP direction. Before review,
 compare a real choice with the simplest approach that meets the same locked
 criteria. Skip the comparison if only one approach fits. Prefer the simpler
 one unless a requirement or demonstrated cost rules it out. Explain the
 choice at the existing gate within the owner's delegation.
 
-Independent plan review defaults to zero rounds. If the owner selects one,
-put this line in NN-01 with the actual driver and commit all plans first.
+Compare the verbatim clauses in `NN-CONTEXT.md` with the original request at
+the recorded revision. Trace each requested stage to an outcome, plan and
+proof. Ask the owner to resolve omissions or ambiguity before approval.
+
+Delegated approval and legacy migration require independent plan review.
+If the owner has not selected the round or authorized the reviewer, packet
+and cost, hold the gate. `auto=true` grants no launch or spending permission.
+For a selected round put this unfenced line only in `NN-01-PLAN.md` with
+the actual driver. Commit the context and all plans before review. A Codex
+driver uses Claude as the independent reviewer and a Claude driver uses Codex.
 
 ```text
 dvt-plan-review {"driver":"codex","decision":"owner selected","rounds":[1]}
 ```
 
 Use `review_tool.py brief` with `--subject plan` and one `--file` per plan in
-filename order. Retain `NN-EVIDENCE/reviews/plan-r1`, including the completed
+filename order. Have a reviewer independent of the driver compare the brief's
+verbatim clauses with the original at that revision and check every requested
+stage and its proposed proof. Retain `NN-EVIDENCE/reviews/plan-r1`, including the completed
 reply and each seat's classifications before editing. Use the shared plan
 round rules in `review-convergence.md`. Retain history through gaps. For a
 repair, commit `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
@@ -198,10 +208,25 @@ in the index and working tree at approval. A Full panel counts once. Even in
 auto mode another round requires explicit owner selection, remaining budget,
 a stop criterion and sufficient evidence that no stop has fired.
 
+For manual approval only, when no review is required, selected or previously
+recorded, ask the owner to confirm the comparison explicitly. Record their
+words in `NN-DISCUSSION-LOG.md`. Append one unique DEC row for this phase to
+the planning root's `DECISIONS.md`. Use the unpadded phase and SHA-256 of the
+exact UTF-8 `dvt-objectives` line, including the prefix and excluding the line
+ending. The comparison example in Discuss uses this row.
+
+```text
+| DEC-007 | 2026-12-29 | objective-source phase-1 21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67 | Confirmed comparisons against the request | owner approved |
+```
+
+Authority follows the existing `owner approved` row convention. Never supply
+that label on the owner's behalf under delegation. Keep any earlier review
+selection and evidence through gaps.
+
 1. Run `phase_tool.py check --plan <file>` for every plan (deterministic).
-2. Check coverage and scope in the current session. Confirm that every contract test has a claimant, that plans sharing a wave keep their work separate and that tasks respect LOCKED CX decisions. List every affected test file in `files`. If the project keeps plan rules (`"about": "plans"` in `rules.json`) and the owner requested the trial check, run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py check --phase NN`. It needs GND and prints `skip:` without it. A separate reviewer or review round is optional. Use focused TDD and one final full regression without repeated evidence reviews.
+2. Check coverage and scope in the current session. Confirm that every contract test has a claimant, that plans sharing a wave keep their work separate and that tasks respect LOCKED CX decisions. List every affected test file in `files`. If the project keeps plan rules (`"about": "plans"` in `rules.json`) and the owner requested the trial check, run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py check --phase NN`. It needs GND and prints `skip:` without it. Use focused TDD and one final full regression without repeated evidence reviews.
 3. **Gap closure** (`gap_closure: true`): the plan lists every open G-id from NN-VERIFICATION.md with a disposition `fix | DEC | logged`. No code changes while `phase_status` is `gaps_found` until this plan is approved.
-4. Show the user waves, tasks, `turns_green` coverage and the prototype verdicts per goal. In auto mode record the delegated planning decision and continue. In manual mode wait for approval:
+4. Show the owner waves, tasks, `turns_green` coverage and prototype verdicts per goal. Wait for manual approval or record delegated approval after independent review. In `NN-DISCUSSION-LOG.md` record the owner's instruction, phase, permissions, current mode and ruling with the plan revision or digest. Record `auto=true` for delegation and append `auto=false` only on an actual return to manual control. Preserve prior entries and keep the decision register consistent. Commit the log and any confirmation row before advancing.
 
 ```bash
 ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py advance --phase NN --to plan_approved

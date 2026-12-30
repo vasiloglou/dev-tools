@@ -3310,8 +3310,31 @@ sys.exit(code)
                 and not unbound["questions"], "unapproved estimate supplied a ratio")
         return [warning, ratio], {"owner_required": outside["owner_required"], "ratio": None}
 
+    @staticmethod
+    def _confirm_roadmap_source(path, project, folder, context, plan, approve):
+        """Check the refusal for a complete plan, then commit the owner's source comparison."""
+        register = project / ".planning/DECISIONS.md"
+        register.write_text("# Decisions\n")
+        source = digest(OBJECTIVES.encode())
+        close_git(project, "add", "--", register, folder / "01-DISCUSSION-LOG.md", context, plan)
+        close_git(project, "commit", "-qm", "Complete plans awaiting source comparison")
+        before = _snapshot(project)
+        pending = json.loads(command(path, *approve, code=1)[0])
+        require(before == _snapshot(project), "missing comparison changed approval state")
+        observed(pending["error"]["code"], "GATE_BLOCKED")
+        problem, = pending["data"]["hard"]
+        marker = f"objective-source phase-1 {source}"
+        require("objective_covered" in problem and f"need one owner DEC for {marker}" in problem
+                and all(f"{stage} needs source comparison" in problem for stage in STAGES),
+                f"wrong source comparison refusal: {problem}")
+        register.write_text(register.read_text() +
+                            f"| DEC-007 | 2026-12-29 | {marker} "
+                            "| Confirmed both stages against the request | owner approved |\n")
+        close_git(project, "add", "--", register)
+        close_git(project, "commit", "-qm", "Confirm both requested stages")
+
     def roadmap_approval(self, path, project):
-        """Refuse an unclaimed test and a weakened proof separately under the same test lock."""
+        """Check unclaimed tests, weak proof and approval under one test lock."""
         # Preserve the explicit Legacy adoption policy for the task coverage control.
         (project / ".devtools/gnd-adoption.json").write_text('{"version":1,"mode":"legacy"}')
         self.fixture_judge(project.parent, project / ".devtools/rules_check.settings.json")
@@ -3355,8 +3378,8 @@ sys.exit(code)
         command(path, "dedup-init", "01")
         plan = folder / "01-01-PLAN.md"
         approve = ("advance", "--to", "plan_approved", "--format", "json")
-        for count, weak in ((1, False), (2, True), (2, False)):
-            claims = nodes[:count]
+
+        def write_plan(claims, weak=False):
             plan.write_text(
                 f"---\nwave: 1\nmvp_case: {nodes[0]}\nrequirements: [REQ-CORE-001]\nturns_green: {json.dumps(claims)}\n---\n"
                 "## Reuse\nsearched: list files\nexternal: none\nnew_component: fs.scan because none exists\n"
@@ -3364,18 +3387,25 @@ sys.exit(code)
                 + stage_proof("scan.py", "REQ-CORE-001", "pytest --phase 01", weak) + "\n"
                 + "<tasks>\n### 01-01-T1\n- **files:** `scan.py`\n- **turns_green:** "
                 + ", ".join(f"`{node}`" for node in claims) + "\n- **verify:** `pytest --phase 01`\n</tasks>\n")
-            if count == 1:
-                before = _snapshot(project)
-                denied = json.loads(command(path, *approve, code=1)[0])
-                require(before == _snapshot(project), "unclaimed test changed approval state")
-                reason, = denied["data"]["hard"]
-            elif weak:
-                before = _snapshot(project)
-                blocked = json.loads(command(path, *approve, code=1)[0])
-                require(before == _snapshot(project), "weak proof changed approval state")
-                observed(blocked["error"]["code"], "GATE_BLOCKED")
-                problem, = blocked["data"]["hard"]
-                missing = missing_intervals(problem)
+
+        write_plan(nodes)
+        self._confirm_roadmap_source(path, project, folder, context, plan, approve)
+
+        write_plan(nodes[:1])
+        before = _snapshot(project)
+        denied = json.loads(command(path, *approve, code=1)[0])
+        require(before == _snapshot(project), "unclaimed test changed approval state")
+        reason, = denied["data"]["hard"]
+
+        write_plan(nodes, weak=True)
+        before = _snapshot(project)
+        blocked = json.loads(command(path, *approve, code=1)[0])
+        require(before == _snapshot(project), "weak proof changed approval state")
+        observed(blocked["error"]["code"], "GATE_BLOCKED")
+        problem, = blocked["data"]["hard"]
+        missing = missing_intervals(problem)
+
+        write_plan(nodes)
         approved = json.loads(command(path, *approve)[0])
         receipt = folder / "01-EVIDENCE/dedup/accepted/01-01" / (digest(plan.read_bytes()) + ".json")
         require(receipt.is_file() and "phase_status: plan_approved" in state.read_text(), "missing plan approval")

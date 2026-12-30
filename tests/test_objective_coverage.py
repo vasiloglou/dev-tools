@@ -143,6 +143,14 @@ def approve(p):
         assert p.unit("status")["status"] == "active"
 
 
+def confirm_roadmap_source(p, source):
+    marker = digest(line("objectives", source))
+    p.register.write_text(p.register.read_text() +
+                          f"| DEC-007 | 2026-12-29 | objective-source phase-1 {marker} "
+                          "| Confirmed all outcomes against the request | owner approved |\n")
+    commit(p.root)
+
+
 def proof_cases(p, source, proof):
     def reject(terms, **changes):
         bad = deepcopy(proof)
@@ -187,6 +195,8 @@ def proof_cases(p, source, proof):
     bind(p, source, dict(proof, rows=proof["rows"][::-1]),
          prose="For each stage assert distinct nonempty work IDs, positive intersection of start and finish "
                "intervals on one clock, and the exact outputs.")
+    if isinstance(p, RoadmapScan):
+        confirm_roadmap_source(p, source)
     approve(p)
 
 
@@ -240,6 +250,8 @@ def effect_case(p):
         refuse(p, "objective_covered|report", "objective|coverage|proof")
     finally:
         pack.write_bytes(saved)
+    if isinstance(p, RoadmapScan):
+        confirm_roadmap_source(p, source)
     approve(p)
 
 

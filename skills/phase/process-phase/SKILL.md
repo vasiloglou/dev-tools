@@ -363,7 +363,7 @@ Details: `references/specify.md`.
 ## Step 3 — Plan
 
 At a real design choice, prefer the simplest approach that meets the locked
-tests and project requirements. [Compare before optional review](references/plan.md#5-plan-review-and-gate).
+tests and project requirements. [Compare before review](references/plan.md#5-plan-review-and-gate).
 
 Reuse existing capabilities: search the component index (`components`
 skill) with `--workflow phase --target NN` for every capability a task builds, including the project's dependencies, and record
@@ -390,12 +390,16 @@ dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"liv
 
 Require two distinct nonempty work items per stage, start and finish
 times on one clock, positive overlap and checked outputs. The gate checks
-declared intent only. Compare the revision and excerpts with the original
-request before personal or delegated approval and in any plan review
-brief. Refer ambiguities to the owner. Report missing outcomes or proof.
+declared intent only. Refer ambiguities to the owner. Report missing outcomes or proof.
 
-Independent plan review defaults to zero rounds. A previously approved
-legacy set may finish. Migrating it for a new approval requires review.
+Delegated approval and migration of an approved legacy set require independent
+plan review. A legacy set may finish under its existing approval. Have the
+independent reviewer compare the verbatim excerpts with the original at the
+recorded revision and check each requested stage against its outcome and proof.
+Only a manual gate with no required, selected or prior review may use explicit
+owner confirmation instead. Follow the [selection, log and DEC procedure](references/plan.md#5-plan-review-and-gate).
+Commit the discussion log before advancing. Hold the gate if authority is
+missing. `auto=true` authorizes neither reviewer launch nor spending.
 Keep `dvt-plan-review` and evidence for any selected or required review
 through gaps. Approve the whole set, then advance to `plan_approved`.
 Commit the resulting `STATE.md` with its `objective_bindings` and plan

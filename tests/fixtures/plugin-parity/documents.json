@@ -97,7 +97,7 @@
   "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
   "skills/process-milestone-phase/references/milestone-record-format.md": "2857a5158d69cd1fa3d8ad0e2bf305acdb13ea8188d0a507c948b8323c16bb86",
   "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
-  "skills/process-milestone-phase/references/review-convergence.md": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978",
+  "skills/process-milestone-phase/references/review-convergence.md": "0c2ca4cda0b5ca6899d6d6cf2009965be59ef7adec9c7f71281d6116600755ea",
   "skills/process-milestone-phase/references/review-tool.md": "41bf1e1bb0a37f106486fd18ff11433b22e0bc600db81221a8a8c571cb5a0ad4",
   "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
   "skills/process-milestone-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
@@ -128,11 +128,11 @@
   "skills/process-phase/references/milestone-record-format.md": "2857a5158d69cd1fa3d8ad0e2bf305acdb13ea8188d0a507c948b8323c16bb86",
   "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
   "skills/process-phase/references/plan.md": {
-    "dvtp": "3262ae2ffc168279a490ebd631461abe1c714d0fbd87c3ffcb88120b0bc5cab2",
-    "dvtm": "8af830c64382ddfc7cb3691cdd473a772a1ce9f7f204746d7d6ab0fac527f689"
+    "dvtp": "1ea9c0935d846b96a4a1ed4f3228762d1eeafcb68707bff3209aa861eae0cc86",
+    "dvtm": "91cc44535ccd8225f92598ccfe12b31868613a9f5fe9f43a133e84d9056d0c65"
   },
   "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
-  "skills/process-phase/references/review-convergence.md": "89b93ff678ddf1448b5a17cd8f271b0653b8c3b2d47f9c421e7aface265d9978",
+  "skills/process-phase/references/review-convergence.md": "0c2ca4cda0b5ca6899d6d6cf2009965be59ef7adec9c7f71281d6116600755ea",
   "skills/process-phase/references/review-tool.md": "41bf1e1bb0a37f106486fd18ff11433b22e0bc600db81221a8a8c571cb5a0ad4",
   "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
   "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
@@ -172,8 +172,8 @@
   "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
   "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
   "skills/process-roadmap-phase/SKILL.md": {
-    "dvtp": "b061316822d8419e493aa787f7e48d955b65cb5adbb4ae091345977a8ce00462",
-    "dvtm": "da7c6178ce82152bb14c6cb60400933ff83a1a127c206f00f5aec444dcb09ca2"
+    "dvtp": "a3cfc8115efad48b9b29f0eb6cb929ddaf233faebb57bb24ac8d6278ead2345b",
+    "dvtm": "5ac1df2e2719af2289c1fffaf41c1c6d14a01b6ec52c6f96d52b3f8fb6e22ebb"
   },
   "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap-phase/references/artifact-formats.md": "aa19e02f847f5634f9baa91b1612829446e5b26dd81af495e6e1e2237d22e49a",
@@ -186,8 +186,8 @@
   },
   "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
   "skills/process-roadmap-phase/references/plan.md": {
-    "dvtp": "3262ae2ffc168279a490ebd631461abe1c714d0fbd87c3ffcb88120b0bc5cab2",
-    "dvtm": "8af830c64382ddfc7cb3691cdd473a772a1ce9f7f204746d7d6ab0fac527f689"
+    "dvtp": "1ea9c0935d846b96a4a1ed4f3228762d1eeafcb68707bff3209aa861eae0cc86",
+    "dvtm": "91cc44535ccd8225f92598ccfe12b31868613a9f5fe9f43a133e84d9056d0c65"
   },
   "skills/process-roadmap-phase/references/specify.md": {
     "dvtp": "8734cc4d0531dd673a0988bca02a89588eb67e8239525ae18861cbf32ee5e8f9",

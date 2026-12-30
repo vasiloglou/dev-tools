@@ -5,7 +5,7 @@ import runpy
 import pytest
 
 import test_objective_coverage as cases
-from test_review_tool import PLAN_GRANT, plan_selection
+from test_review_tool import PLAN_GRANT, fixture_round, plan_selection
 from test_tools import commit, plan_text, progress_digest, triage_round
 
 
@@ -112,6 +112,101 @@ def test_roadmap_listed_commands(phase, verify):
     path.write_text(plan + cases.line("proof", proof) + "\n")
     with pytest.raises(ValueError, match="comparisons.*command"):
         tool["roadmap_objectives"](pl, "01", folder)
+
+
+# F5. Roadmap advance has no manual switch. Require independent comparison by
+# default. Only a unique committed owner_row for the exact declaration and
+# phase confirms manual approval. Delegation and migration still require review.
+def roadmap_request(p):
+    source, proof = cases.declarations()
+    cases.bind(p, source, proof)
+    commit(p.root)
+    return source, cases.digest(cases.line("objectives", source))
+
+
+def source_dec(digest, decision="owner approved", number="DEC-007"):
+    return (f"| {number} | 2026-12-29 | objective-source phase-1 {digest} "
+            f"| Confirmed both stages against the request | {decision} |\n")
+
+
+def test_roadmap_missing_source_comparison(phase):
+    p, _ = phase
+    cases.roadmap(p)
+    roadmap_request(p)
+    cases.refuse(p, "plan review|plan-r1|source comparison")
+
+
+@pytest.mark.parametrize("change", ["none", "clause", "self-review"])
+def test_roadmap_source_comparison(phase, change):
+    p, _ = phase
+    cases.roadmap(p)
+    source, digest = roadmap_request(p)
+    selection = plan_selection(p.harness, decision="owner selected", rounds=[1])
+    p.first.write_text(p.first.read_text() + selection)
+    commit(p.root)
+    out = p.evidence / "reviews/plan-r1"
+    driver = p.harness
+    if change == "self-review":
+        # fixture_round supplies the opposite reviewer. Keep the declared driver fixed.
+        driver = "claude" if p.harness == "codex" else "codex"
+    fixture_round(p, out, files=[p.first, p.second], driver=driver, subject="plan")
+    cases.check_brief(out, source)
+    assert "Declaration SHA-256 " + digest in (out / "BRIEF.md").read_text()
+    commit(p.root)
+    if change == "clause":
+        clause = source["clauses"]["c2"]
+        context = p.context.read_text()
+        assert context.count(clause) == 2  # Preserve the mapped behavior and both plans.
+        p.context.write_text(context.replace(clause, "Parallelize all comparisons", 1))
+        commit(p.root)
+        cases.refuse(p, "review", "objective|clause|source")
+    elif change == "self-review":
+        cases.refuse(p, "plan review|reviewer")
+    else:
+        cases.approve(p)
+
+
+@pytest.mark.parametrize("case", [
+    "manual", "uncommitted", "stale", "wrong-phase", "unrelated", "delegated",
+    "mixed", "duplicate-id", "delegated-log", "migration",
+])
+def test_roadmap_manual_source_confirmation(phase, case):
+    p, _ = phase
+    if case == "migration":
+        with cases.old_writer(p):
+            cases.roadmap(p)
+            p.approve_scan()
+            p.run("advance", "--to", "gaps_found")
+            commit(p.root)
+    else:
+        cases.roadmap(p)
+    _, digest = roadmap_request(p)
+    row = source_dec(digest)
+    delegated = "delegated (auto=true) approved"
+    if case == "stale":
+        row = source_dec(cases.digest(p.context.read_text()))
+    elif case == "wrong-phase":
+        row = row.replace("phase-1", "phase-2")
+    elif case == "unrelated":
+        row = row.replace("objective-source", "verification")
+    elif case == "delegated":
+        row = source_dec(digest, delegated)
+    elif case == "mixed":
+        row += source_dec(digest, delegated, "DEC-008")
+    elif case == "duplicate-id":
+        row += row
+    elif case == "delegated-log":
+        log = p.folder / "01-DISCUSSION-LOG.md"
+        log.write_text(log.read_text() + f"\nPhase 01 plan delegated approval (auto=true) objective-source phase-1 {digest}\n")
+    p.register.write_text(p.register.read_text() + row)
+    if case != "uncommitted":
+        commit(p.root)
+    if case == "manual":
+        cases.approve(p)
+    elif case == "migration":
+        cases.refuse(p, "plan review|plan-r1")
+    else:
+        cases.refuse(p, "plan review|plan-r1|source comparison|objective-source|DEC-007|delegated approval")
 
 
 def test_receipt_directory_boundary(tmp_path, side):

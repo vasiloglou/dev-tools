@@ -10989,9 +10989,15 @@ class RoadmapScan(MvpProject):
             goals = [("list", "phase-1", "List visible files in sorted order")]
             if not single:
                 goals.append(("filter", "phase-1", "Filter files by suffix"))
-            self.context.write_text(self.context.read_text() + "\n" + fixture_objectives(*goals) + "\n")
+            declaration = fixture_objectives(*goals)
+            self.context.write_text(self.context.read_text() + "\n" + declaration + "\n")
         self.register = self.planning / "DECISIONS.md"
         self.register.write_text("| DEC-099 | 2026-01-01 | Fixture (`hook-exception 01`). | Tests | Owner |\n")
+        if self.objectives:
+            source = hashlib.sha256(declaration.encode()).hexdigest()
+            self.register.write_text(self.register.read_text() +
+                                     f"| DEC-098 | 2026-01-01 | objective-source phase-1 {source} "
+                                     "| Confirmed scan goals against the request | owner approved |\n")
         commit(self.root)
         self.run("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
         self.tests = self.root / ROADMAP_NODE.split("::")[0]
