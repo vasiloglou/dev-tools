@@ -114,6 +114,48 @@
       ]
     },
     {
+      "id": "removal",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "unsupplied",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "acknowledged",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "id",
+          "object_type": "value"
+        },
+        {
+          "role_name": "root",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
       "id": "required",
       "reading": "{Value} {Value}",
       "roles": [
@@ -285,6 +327,200 @@
               },
               {
                 "fact_type": "covered",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "id": "$id",
+              "root": "$root"
+            },
+            "body": [
+              {
+                "fact_type": "required",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "removal",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "fallback",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "unsupplied",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "id": "$id",
+              "root": "$root"
+            },
+            "body": [
+              {
+                "fact_type": "required",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "removal",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "fallback",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "observed",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "id": "$id",
+              "root": "$root"
+            },
+            "body": [
+              {
+                "fact_type": "required",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "removal",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "bounded",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "unsupplied",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "id": "$id",
+              "root": "$root"
+            },
+            "body": [
+              {
+                "fact_type": "required",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "removal",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "bounded",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "observed",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "id": "$id",
+              "root": "$root"
+            },
+            "body": [
+              {
+                "fact_type": "required",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "removal",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "disposition",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "witness",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "observed",
+                "bind": {
+                  "id": "$id",
+                  "root": "$root"
+                }
+              },
+              {
+                "fact_type": "acknowledged",
                 "bind": {
                   "id": "$id",
                   "root": "$root"

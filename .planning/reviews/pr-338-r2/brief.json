@@ -1,0 +1,39 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Growth and root replacement or retirement rules are unchanged.",
+    "Identical replays run once. Each obligation is still judged on its own lines.",
+    "A provably reachable removal whose old code never ran is refused unless its row gives an unexercised reason."
+  ],
+  "created": "2026-12-30T09:41:11.002147+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-338-r2/diff.patch",
+      "sha256": "f3796b5181f38283857e59860dbed650314d3572fd7a6114cda7dfd7ed93ec8e"
+    },
+    {
+      "path": ".planning/reviews/pr-338-r2-target.json",
+      "sha256": "77b666e769bd3cf80bee77d99b1fb20e196cab684f75d3549224d5d1e7e05649"
+    },
+    {
+      "path": ".planning/milestones/reach-gate-reduction/notes/phase-1-spec.md",
+      "sha256": "65bc05579e268918dfd4ff1edd01260555f60a943fc0ed63b789fc13f49783b7"
+    }
+  ],
+  "head": "60a969599ff599bba11968c5e6b39189bd2632d3",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "0aeac973e20f61a4ae1bbf0ad7c4f369fdea9b9e",
+    "head": "60a969599ff599bba11968c5e6b39189bd2632d3",
+    "number": 338,
+    "title": "Stop replaying removals that prove nothing in the reach gate",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/338"
+  },
+  "question": "Does this change do what the approved spec sets out to do, and what does it break? Look for ways a growth obligation, a root transition or a provably reachable removal could now be accepted when it should be refused, and for cases where a shared run gives an obligation the wrong result.",
+  "subject": "pr",
+  "version": 1
+}

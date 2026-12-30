@@ -1,0 +1,109 @@
+{
+  "base": "60a969599ff599bba11968c5e6b39189bd2632d3",
+  "base_commit": "60a969599ff599bba11968c5e6b39189bd2632d3",
+  "claims": [
+    "A line that a compound statement's header shares with its body no longer counts as proof that the body ran.",
+    "The model certifies an unproved or unanalyzable removal only when no scenario was supplied or the supplied scenario succeeded.",
+    "A missing disposition is reported as such.",
+    "Growth and root replacement or retirement rules are unchanged."
+  ],
+  "created": "2026-12-30T10:14:50.140055+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-338-r3/diff.patch",
+      "sha256": "a869a95acfa79164c9163b0cf2922b14a8fdf889b4fbaa946098225f0ebba6ee"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "da08bb52e5f4744355feaad7f060d69177d34aaa4ae1170c5e55af6b95f83b70"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "ee9ef15c86afdb77dbebccb29ca83edeacf764e9537751dec25d08eaa9ec5537"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "90e2d981ad54c76d77e844cfb5c43fdb79b330c993926166ca4f62946c09a8c5"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "32a3562b12fd0eb1c34d94bb1ba0ba6c9e172239efb859aecdae0ce2f06ef174"
+    },
+    {
+      "path": ".planning/milestones/reach-gate-reduction/notes/phase-1-spec.md",
+      "sha256": "e16da54fa6602b61d6823b7f3f6d72b6040861457f6d9409bb405a95a575bff7"
+    },
+    {
+      "path": ".planning/reviews/pr-338-r2-target.json",
+      "sha256": "77b666e769bd3cf80bee77d99b1fb20e196cab684f75d3549224d5d1e7e05649"
+    },
+    {
+      "path": ".planning/reviews/pr-338-r2/BRIEF.md",
+      "sha256": "8514d7c51940664024c522a0985ef7bd621a5861704a47923fcb7886707acd18"
+    },
+    {
+      "path": ".planning/reviews/pr-338-r2/FINDINGS.md",
+      "sha256": "ec1748cbf28466208c93f7be4b61c4f5b11c6d397c1b7e2fb40c26cb0787a4d2"
+    },
+    {
+      "path": ".planning/reviews/pr-338-r2/brief.json",
+      "sha256": "87fda4e86961674980b46d68ff167b499b3c3d62571a8d787ba11d39a6316bac"
+    },
+    {
+      "path": ".planning/reviews/pr-338-r2/diff.patch",
+      "sha256": "f3796b5181f38283857e59860dbed650314d3572fd7a6114cda7dfd7ed93ec8e"
+    },
+    {
+      "path": ".planning/reviews/pr-338-r2/review.md",
+      "sha256": "89e0a87da0937954d84befadbefa9f046e3e24b5e7bf4a38c539cba64f832dc7"
+    },
+    {
+      "path": ".planning/reviews/pr-338-r2/run.json",
+      "sha256": "101e587c94ec1e8381bd923edd84149812d0c358a8ed1fcc0363e3122a8fcc1d"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/reach_evidence.orm.json",
+      "sha256": "c08270f10a76903689b575f6912c23c28e13ec9ba8f66b549484e19f1077e5d4"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "807c8230543de2da98072b93568123b1c0e5e74976a424d0d0ec4c11d82ba83f"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/reach_evidence.orm.json",
+      "sha256": "c08270f10a76903689b575f6912c23c28e13ec9ba8f66b549484e19f1077e5d4"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "807c8230543de2da98072b93568123b1c0e5e74976a424d0d0ec4c11d82ba83f"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.orm.json",
+      "sha256": "c08270f10a76903689b575f6912c23c28e13ec9ba8f66b549484e19f1077e5d4"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "807c8230543de2da98072b93568123b1c0e5e74976a424d0d0ec4c11d82ba83f"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "434913062f3f04d906d990a576bab20296d52ef14ca968862a2ebdce74a67b22"
+    },
+    {
+      "path": "tests/test_reach_evidence.py",
+      "sha256": "405846bd7ce24ee679b96b5053b1f06e61e3fac2342038800491816a4c41da67"
+    }
+  ],
+  "head": "89cbd53b3980c18d157cbd764e26754b85020a15",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/reviews/pr-338-r2/diff.patch"
+  ],
+  "question": "Do these repairs fix the three findings in the ledger, and what do they break? Look for removed code that never ran but could still count as exercised, code that did run but is now refused, and any case where the model and the Python verifier disagree.",
+  "subject": "phase",
+  "version": 1
+}

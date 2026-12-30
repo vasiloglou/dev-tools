@@ -271,10 +271,10 @@ def classify_changes(repo, base, head, *, policy, declared_removals=()):
                 if ast.dump(node) == ast.dump(current):
                     continue
                 old_arms, new_arms = arms(node), arms(current)
-                for key, spans in old_arms.items():
-                    if len(spans) != 1 or len(new_arms[key]) != 1:
-                        for arm in spans:
-                            emit("removed_arm", name, arm)
+                # Nested arms can cover the same lines. They are one obligation.
+                for arm in sorted({tuple(arm) for key, spans in old_arms.items()
+                                   if len(spans) != 1 or len(new_arms[key]) != 1 for arm in spans}):
+                    emit("removed_arm", name, list(arm))
         for i, declaration in enumerate(declarations):
             if declaration["path"] == path:
                 start, end = declaration["span"]
