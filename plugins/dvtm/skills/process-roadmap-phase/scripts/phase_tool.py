@@ -8590,26 +8590,33 @@ def roadmap_stage_approval(snapshot, nn, state_path, legacy):
     """Anchor each cycle before implementation can change its plan-set pointer."""
     trail = retained_drafts(snapshot.pl.root, snapshot.rev, [":(literal)" + state_path])
     approval = None
+    previous = None
     had_set = False
     committed = {}
     for rev, files in trail:
         fields = parse_frontmatter(files.get(state_path, b"").decode())
+        committed = fields
         if legacy:
-            committed = fields
             dedup_require(nn not in objective_bindings(fields), f"{nn}: restore the approved objective binding")
             had_set = had_set or roadmap_plan_pointer(fields, nn) is not None
         if fields.get("current_phase") in (None, "", "null") or norm_phase(fields["current_phase"]) != nn:
             continue
         status = fields.get("phase_status")
         if status in ("plan_approved", "implemented", "verified"):
+            # A gap amendment may first appear in history at reapproval.
+            if status == "plan_approved" and approval is not None:
+                if previous != status or roadmap_plan_pointer(fields, nn) != roadmap_plan_pointer(approval[1], nn):
+                    approval = None
             if approval is None:
                 approval = rev, fields
         else:
             approval = None
+        previous = status
+    ident = roadmap_plan_pointer(committed, nn)
+    if approval:
+        dedup_require(roadmap_plan_pointer(approval[1], nn) == ident, f"{nn}: restore the approved plan-set pointer")
     if legacy:
-        ident = roadmap_plan_pointer(committed, nn)
         dedup_require(approval and norm_phase(committed.get("current_phase", "00")) == nn
-                      and roadmap_plan_pointer(approval[1], nn) == ident
                       and (not had_set or (ident is not None and approval[1]["phase_status"] == "plan_approved")),
                       legacy_approval_needed(nn))
     return approval
@@ -8634,8 +8641,7 @@ def check_context_append(pl, context, approved, current):
                   f"{context}: restore the approved context and append wave notes only")
 
 
-def roadmap_stage_plans(snapshot, nn, folder, ident, approved, scope):
-    context = f"{folder}/{nn}-CONTEXT.md"
+def roadmap_stage_plans(snapshot, nn, folder, ident, scope):
     evidence = f"{folder}/{nn}-EVIDENCE"
     manifest = f"{evidence}/dedup/plan-sets/{ident}.json"
     catalog = json.loads(snapshot.read(manifest).decode(), object_pairs_hook=planning_fields)
@@ -8645,7 +8651,6 @@ def roadmap_stage_plans(snapshot, nn, folder, ident, approved, scope):
     if snapshot.live:
         dedup_require(plans == {p.name for p in (snapshot.pl.root / folder).glob(pattern)},
                       f"{scope}: changed plan inventory")
-    check_context_append(snapshot.pl, context, approved, snapshot.rev)
     files = {name: snapshot.read(folder + "/" + name) for name in sorted(plans)}
     # The committed pointer binds approval-time checkout hashes, even on replay elsewhere.
     dedup_require(isinstance(catalog, dict), f"{scope}: invalid plan-set catalog")
@@ -8672,7 +8677,7 @@ def check_legacy_stage(snapshot, nn, approval, ident):
         dedup_require(isinstance(ident, str) and re.fullmatch("[0-9a-f]{64}", ident),
                       f"{nn}: missing approved plan set")
         folder = roadmap_stage_folder(snapshot, nn)
-        dedup_require(roadmap_stage_plans(snapshot, nn, folder, ident, approval[0], nn),
+        dedup_require(roadmap_stage_plans(snapshot, nn, folder, ident, nn),
                       f"{nn}: missing approved plans")
         raw = snapshot.read(f"{folder}/{nn}-CONTEXT.md", optional=True)
         dedup_require(not raw or not objective_lines(raw.decode(), "dvt-objectives"),
@@ -8729,7 +8734,8 @@ def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False
                   and approval[1].get("phase_branch") == state.get("phase_branch"),
                   f"{scope}: missing matching plan approval")
     evidence = f"{folder}/{nn}-EVIDENCE"
-    files = roadmap_stage_plans(snapshot, nn, folder, ident, approval[0], scope)
+    check_context_append(pl, context, approval[0], snapshot.rev)
+    files = roadmap_stage_plans(snapshot, nn, folder, ident, scope)
     proofs, requirements = roadmap_stage_proofs({name: data.decode() for name, data in files.items()})
     check_objectives(pl, outcomes, proofs, phase, requirements)
     contract = snapshot.read(f"{PLANNING}/{nn}-DVT-VERIFICATION.json", optional=True)

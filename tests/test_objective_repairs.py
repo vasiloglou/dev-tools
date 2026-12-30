@@ -622,13 +622,25 @@ def test_roadmap_evidence_plan_glob(tmp_path, side):
     assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
 
 
-def test_r2_binding_context_append(phase, monkeypatch):
+@pytest.mark.parametrize("change", ["append", "rewrite", "plan"])
+def test_r2_binding_context_append(phase, monkeypatch, change):
     p, _ = phase
     approve = cases.approve
     note = b"\nWave 1 retained the original report format.\n"
 
     def approve_and_append(project):
         approve(project)
+        if change == "rewrite":
+            project.context.write_bytes(note + project.context.read_bytes())
+            # Another STATE edit under the same approval cannot reset its prefix.
+            with (project.planning / "STATE.md").open("a") as state:
+                state.write("\n")
+            commit(project.root)
+            return
+        if change == "plan":
+            with project.second.open("a") as plan:
+                plan.write("\nUnapproved correction.\n")
+            return
         approved = project.context.read_bytes()
         with project.context.open("ab") as context:
             context.write(note)
@@ -636,8 +648,13 @@ def test_r2_binding_context_append(phase, monkeypatch):
 
     monkeypatch.setattr(cases, "approve", approve_and_append)
     cases.stage_project(p, effect=True, mandatory=True)
-    assert p.context.read_bytes().endswith(note)
-    assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
+    if change == "rewrite":
+        cases.check_stage_results(p, ["report"], "01-CONTEXT.md", "append wave notes only")
+    elif change == "plan":
+        cases.check_stage_results(p, ["report"], "report", f"changed approved plan {p.second.name}")
+    else:
+        assert p.context.read_bytes().endswith(note)
+        assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
 
 
 def test_r2_binding_crlf_at_approval(phase, monkeypatch):
@@ -683,7 +700,44 @@ def test_r2_binding_unsupported_observation(phase, extra):
     cases.refuse(p, "comparisons", "observation|" + extra, comparison_ready=True)
 
 
-@pytest.mark.parametrize("change", ["append", "late-manifest", "stale"])
+def test_r3_binding_unsupported_observation(tmp_path, side):
+    p = cases.project(tmp_path / side, side, "milestone")
+    source, _ = cases.declarations()
+    source["outcomes"][1]["observations"].append("latency")
+    p.declare(count=1, extra=cases.line("objectives", source) + "\n")
+    cases.refuse(p, "comparisons", "unsupported observations", "latency", action="setup")
+
+
+def test_r3_binding_gap_reapproval(phase, monkeypatch):
+    p, _ = phase
+    approve = cases.approve
+
+    def reapprove(project):
+        approve(project)
+        base = git_in(p.root, "rev-parse", "HEAD")
+        p.run("advance", "--to", "gaps_found")
+        with p.second.open("a") as plan:
+            plan.write("\nRecheck suffix filtering after the gap.\n")
+        p.run("dedup-init", "01", "--gap-plan", "01-02", "--base", base)
+
+        # Commit the revised confirmation without the intermediate gaps_found state.
+        log = p.folder / "01-DISCUSSION-LOG.md"
+        decision = json.loads(log.read_text().splitlines()[-1].removeprefix("dvt-decision "))
+        current = plan_set_digest(p.first, p.second)
+        assert current != decision["plans_sha256"]
+        with log.open("a") as stream:
+            stream.write(cases.line("decision", dict(decision, plans_sha256=current)) + "\n")
+        git_in(p.root, "commit", "-qm", "Confirm gap plan", "--only", "--",
+               p.second.relative_to(p.root).as_posix(), log.relative_to(p.root).as_posix())
+        approve(project)
+
+    monkeypatch.setattr(cases, "approve", reapprove)
+    cases.stage_project(p, effect=True, mandatory=True)
+    cases.check_stage_results(p, ["report"])
+    assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
+
+
+@pytest.mark.parametrize("change", ["append", "late-manifest", "stale", "rewrite", "uncommitted-gap"])
 def test_legacy_gap_completion(phase, change):
     stale = change == "stale"
     p, _ = phase
@@ -695,10 +749,12 @@ def test_legacy_gap_completion(phase, change):
         first = plan_set_digest(p.first, p.second)
         assert first in state.read_text()
         p.run("advance", "--to", "gaps_found")
-        commit(p.root)
+        if change != "uncommitted-gap":
+            commit(p.root)
         p.second.write_text(p.second.read_text() + "\nRecheck suffix filtering after the gap.\n")
         p.run("dedup-init", "01", "--gap-plan", "01-02", "--base", base)
-        commit(p.root)
+        if change != "uncommitted-gap":
+            commit(p.root)
         if change == "late-manifest":
             p.run(*cases.APPROVE_SCAN)
             git_in(p.root, "commit", "-qm", "Record gap approval", "--only",
@@ -710,6 +766,9 @@ def test_legacy_gap_completion(phase, change):
         if change == "append":
             with p.context.open("a") as context:
                 context.write("\nWave 2 retained the suffix filter.\n")
+            commit(p.root)
+        elif change == "rewrite":
+            p.context.write_text("Corrected before wave 1.\n" + p.context.read_text())
             commit(p.root)
         approved = state.read_text()
         assert latest != first and latest in approved
@@ -724,6 +783,6 @@ def test_legacy_gap_completion(phase, change):
         commit(p.root)
 
     if stale:
-        p.run("complete", "--phase", "01", error="EVIDENCE", message="01 objective evidence")
+        p.run("complete", "--phase", "01", error="EVIDENCE", message="restore the approved plan-set pointer")
     else:
         assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
