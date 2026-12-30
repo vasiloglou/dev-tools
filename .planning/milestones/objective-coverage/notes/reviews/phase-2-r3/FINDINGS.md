@@ -15,6 +15,6 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Reapproval without intermediate gap commit leaves the first pointer active | yes | blocking | open | — | The approved-status loop retains set A after the documented direct reapproval of set B. The released test_approved_phase_can_register_added_plan_and_finish commits the final transition. |
-| F2 | Legacy notes restricted from approval instead of wave boundaries | yes | hardening | open | — | roadmap_stage_plans calls check_context_append before the legacy declaration guard, even for pre-wave corrections. |
-| F3 | Missing negative controls for retained approvals | yes | completeness | open | — | Only the append and checkout controls exist. The stale pointer check matches any objective evidence failure. |
+| F1 | Reapproval without intermediate gap commit leaves the first pointer active | yes | blocking | fixed | de020fc671d604ac1bb8b77756dc58ca2a10f7ba | test_legacy_gap_completion covers the single approval commit and stale pointer refusal. |
+| F2 | Legacy notes restricted from approval instead of wave boundaries | yes | hardening | fixed | de020fc671d604ac1bb8b77756dc58ca2a10f7ba | test_legacy_gap_completion preserves legacy edits while bound context remains protected. |
+| F3 | Missing negative controls for retained approvals | yes | completeness | fixed | de020fc671d604ac1bb8b77756dc58ca2a10f7ba | The targeted binding cases reject altered plans, context replacement and unsupported milestone observations. |
