@@ -254,6 +254,32 @@ def run_case(snap, entry, case, row):
     return result
 
 
+def shared_runs():
+    """Launch each distinct replay once. Callers judge their own lines against the result."""
+    runs = {}
+    def replay(snap, entry, case, row):
+        # The probe records lines for one subject, so subjects never share a run.
+        key = (snap.root,digest([entry,case,row["path"],row["name"]]))
+        if key not in runs:
+            try:
+                runs[key] = run_case(snap,entry,case,row), None
+            except (ValueError, OSError, subprocess.TimeoutExpired) as error:
+                runs[key] = None, error
+        result, error = runs[key]
+        if error:
+            raise error
+        return result
+    return replay
+
+
+def removal_outcome(info, record):
+    """Say what a removal's replay showed. An unexercised removal is not proof of dead code."""
+    reason = record.get("unexercised")
+    if info.get("base_span_observed"):
+        return "exercised"
+    return "acknowledged" if isinstance(reason,str) and reason.strip() else "unexercised"
+
+
 def load_worker(path):
     """Load the trusted source worker without importing GND."""
     spec = importlib.util.spec_from_file_location("trusted_reach", path)
@@ -343,8 +369,9 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
     worker = worker_path()
     bindings = [hashlib.sha256(p.read_bytes()).hexdigest() for p in
                 (worker,worker.with_suffix(".orm.json"),HERE / "reach_evidence.orm.json",Path(__file__), HERE/"reach_probe.py")]
-    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered")}
+    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered","removal","acknowledged")}
     reports, errors, growth_seen = [], [], set()
+    replay = shared_runs()
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp).resolve()
         readiness(worker,d)
@@ -413,6 +440,10 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
                                 target=dest,scope=scope_key,source_span=span,comparison=[base,head])
                     reports.append(info)
                     record = evidence["rows"].get(key,{})
+                    removal = row["kind"] not in ("growth","root_transition")
+                    if removal:
+                        facts["removal"].append(fact)
+                        info["outcome"] = "unexercised"
                     if isinstance(record.get("disposition"),str) and record["disposition"].strip():
                         facts["disposition"].append(fact)
                     try:
@@ -432,19 +463,21 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
                         route = {"proved":"witness","unproved":"fallback","unsupported_target":"bounded",
                                  "context_limit":"bounded","output_limit":"bounded","ambiguous_definitions":"bounded","retired_root":"bounded"}[code]
                         facts[route].append(fact)
+                        if removal and route != "witness" and not {"base","head"} & set(record):
+                            continue
                         if not record:
                             raise ValueError("supply a disposition and replay scenario")
                         if side == "base":
-                            info["base"] = run_case(old,base_entry,record.get("base"),row)
+                            info["base"] = replay(old,base_entry,record.get("base"),row)
                         case = record.get("head")
                         if head_entry:
-                            run = run_case(new,head_entry,case,row)
+                            run = replay(new,head_entry,case,row)
                         else:
                             retirement = transition.get("retired",{})
                             control = retirement.get("control")
                             if not control or not retirement.get("reason") or new.resolve(configured if previously_retired else base_entry):
                                 raise ValueError("retirement requires an absent old entry, reason and independent head control")
-                            run = run_case(new,control,case,row)
+                            run = replay(new,control,case,row)
                             expectation = retirement.get("expected")
                             observed = retired_outcome(new,configured if previously_retired else base_entry)
                             if observed == "present" or not expectation or expectation != observed:
@@ -459,13 +492,17 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
                         if row["kind"] == "growth":
                             focus = record.get("focus")
                             if focus:
-                                run = run_case(new,focus["entry"],focus["head"],row)
+                                run = replay(new,focus["entry"],focus["head"],row)
                                 info["focus"] = run
                             reached = set(run["hits"].get(row["path"],[]))
                             exec_lines = {a["line"] for a in row["anchors"]}
                             if reached & exec_lines or literal_covers(new,row,record,run):
                                 growth_seen.add(subject_key)
-                        if row["kind"] != "growth":
+                        if removal:
+                            info["outcome"] = removal_outcome(info,record)
+                        if info.get("outcome") == "acknowledged":
+                            facts["acknowledged"].append(fact)
+                        elif row["kind"] == "root_transition" or info.get("outcome") == "exercised":
                             facts["covered"].append(fact)
                     except (ValueError, TypeError, KeyError, OSError, subprocess.TimeoutExpired) as error:
                         errors.append({"id":key,"subject":row["path"],"reason":str(error)})
@@ -476,6 +513,9 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
                 else:
                     errors.append({"id":info["id"],"reason":"head replay must hit a changed statement or verify changed metadata"})
         decision = execute(python_for_gnd(),Path(__file__),{"worker":str(worker),"facts":facts},d,"--judge")
+        explained = {error["id"] for error in errors}
+        errors += [{"id":fact["id"],"reason":"the base replay never ran the removed code; exercise it or give an unexercised reason"}
+                   for fact in decision["missing"] if fact in facts["removal"] and fact["id"] not in explained]
         return dict(version=1,ok=not errors and not decision["missing"],obligations=(history["obligations"] if history else []) + reports,errors=errors,
                     missing=decision["missing"],policy_proofs=(history["policy_proofs"] if history else []) + decision["certificates"],diagnostic=decision["diagnostic"])
 

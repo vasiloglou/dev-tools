@@ -147478,6 +147478,57 @@
         "expect": 0,
         "stdout": ""
       }
+    },
+    "8722b3999a9349b25d20b8047d145c1611ae3ba9aa30c734e5d33e83f6d6b8ef": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reach removal rule, reach_evidence.py verify base lines 438\u2013438. The replay checks packaging only and does not run these lines. tests/test_reach_evidence.py exercises shared runs and the exercised, acknowledged and unexercised removal outcomes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "acf5048677f7dee3842bf62b46bf63db4fce46337d9adb12b30991261eb7f5dd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reach removal rule, reach_evidence.py verify base lines 455\u2013457. The replay checks packaging only and does not run these lines. tests/test_reach_evidence.py exercises shared runs and the exercised, acknowledged and unexercised removal outcomes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a078e29d2f42f97a9589a5a6fc9d1ce110cb87220444427ce6b7ac9a914bcc2b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reach removal rule, reach_evidence.py verify base lines 469\u2013469. The replay checks packaging only and does not run these lines. tests/test_reach_evidence.py exercises shared runs and the exercised, acknowledged and unexercised removal outcomes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
     }
   },
   "version": 1
