@@ -65,6 +65,38 @@ def test_upstream_attribution(repo, move):
     assert {r["path"] for r in rows} == {"local.py"}
 
 
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_phase_base_after_partial_publication(repo, side):
+    import runpy
+    script = Path(__file__).resolve().parents[1] / "plugins" / side / "skills/commit-checks/scripts/reach_changes.py"
+    local_base = runpy.run_path(str(script))["local_base"]
+    target = save(repo, "index.json", "original\n")
+    git(repo, "switch", "-qc", "phase")
+    shared = save(repo, "published.py", "value = 1\n")
+    save(repo, "published.py", "value = 2\n")
+    start = save(repo, "index.json", "phase\n")
+    save(repo, "during.py", "value = 3\n")
+    git(repo, "switch", "-q", "main")
+    git(repo, "merge", "--ff-only", shared)
+    save(repo, "index.json", "main\n")
+    upstream = save(repo, "upstream.py", "value = 4\n")
+    git(repo, "switch", "-q", "phase")
+    git(repo, "merge", "-Xours", "--no-edit", "main")
+    before = git(repo, "write-tree")
+    # An unscoped reader (safety contracts) or a watched input stays strict.
+    for inputs in (None, ["index.json"], ["."]):
+        with pytest.raises(ValueError, match="index.json"):
+            local_base(repo, start, target, upstream, runtime_inputs=inputs)
+    tree = local_base(repo, start, target, upstream, runtime_inputs=[])
+    assert git(repo, "diff", "--name-only", tree, "HEAD") == "during.py"
+    assert git(repo, "write-tree") == before
+    save(repo, "published.py", "value = 5\n")
+    git(repo, "switch", "-q", "main")
+    conflict = save(repo, "published.py", "value = 6\n")
+    with pytest.raises(ValueError, match="published.py"):
+        local_base(repo, start, target, conflict, runtime_inputs=[])
+
+
 def test_nested_growth_and_counted_literal(repo):
     old = "class Box:\n    async def run(self):\n        return 1\n"
     base = save(repo, "box.py", old)

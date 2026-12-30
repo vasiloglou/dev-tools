@@ -1,5 +1,39 @@
 {
   "rows": {
+    "800a8e718cc2d095ee138b7ec8d808bafbbc779a374b7418cf5126dfdc1cc2bf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Merge replay in reach_gate.py run. Base lines 178–179 still freeze staged phase inputs and read their proposed policy before comparison. test_phase_replays_partial_publication covers both plugins and detects a local deletion. Build replay checks packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "09ce72e25ce35e4f748ca0735e841edcc821338f6321788ad0b930ef17f2a1c0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Merge replay in reach_gate.py run. Base line 216 still binds the report to the staged phase tree after the local comparison. test_phase_replays_partial_publication covers both plugins and detects a local deletion. Build replay checks packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4efc9b462d74b2c9eb217e5612630e324a221ae00c14a76ccc6e9a4e4d5a9abd": {
       "base": {
         "argv": [
