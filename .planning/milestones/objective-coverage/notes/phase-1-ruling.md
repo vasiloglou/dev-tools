@@ -21,4 +21,12 @@
 - skills/milestone/process-phase/references/review-convergence.md
 - skills/phase/process-phase/references/plan.md
 
+2026-12-29. The owner requested repairs for F1 through F7 of phase-1-r2 and one corrected independent review. Under auto=true retain the same spec, estimate and focused command. Include the roadmap templates that teach the command and decision formats. Continue only if the independent review leaves no blocker.
+
+At the reviewed checkpoint 8493b773, the planning comparison counted 2629 source additions against 180–620, 1011 test additions against 170–540, 31 fixture additions against 5–100 and 2932 generated additions against 420–2600. The source total includes 971 component index and 527 reachability evidence lines. The estimate omitted much of the compatibility and review work. Retain these original ranges for comparison at completion. Budget for historical replay and generated copies separately in dependent phases.
+
+- skills/phase/process-phase/templates/CONTEXT.md
+- skills/phase/process-phase/templates/DISCUSSION-LOG.md
+- skills/phase/process-phase/templates/PLAN.md
+
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-1","scope":"spec","plan_sha256":"d8094a8693a799a182228a695edb780f949a41dabc96f29ddf01c370f4c0403a","spec_sha256":"c75279560fb808364713e997e4fc5ff35347600bbe7b66bd7e1b4963877d2bb2","decision":"delegated (auto=true) approved","delegation_sha256":"214651e8af674cc23df31c0cc93a101261d6780713f70ee39d66b6dcfd726142","hook_exception":null}
