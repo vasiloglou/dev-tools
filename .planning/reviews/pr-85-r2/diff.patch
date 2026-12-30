@@ -1,0 +1,2235 @@
+diff --git a/.claude-plugin/marketplace.json b/.claude-plugin/marketplace.json
+index 2f77ccc9..2da868aa 100644
+--- a/.claude-plugin/marketplace.json
++++ b/.claude-plugin/marketplace.json
+@@ -7,8 +7,8 @@
+   "description": "The dev-tools development-process skills as Claude Code plugins. Install one workflow.",
+   "plugins": [
+     {
+-      "name": "dvt-phase",
+-      "source": "./plugins/dvt-phase",
++      "name": "dvtp",
++      "source": "./plugins/dvtp",
+       "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+       "category": "development",
+       "keywords": [
+@@ -20,8 +20,8 @@
+       ]
+     },
+     {
+-      "name": "dvt-milestone",
+-      "source": "./plugins/dvt-milestone",
++      "name": "dvtm",
++      "source": "./plugins/dvtm",
+       "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+       "category": "development",
+       "keywords": [
+diff --git a/.claude/settings.json b/.claude/settings.json
+index fb5b796a..8d5968c9 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -4,11 +4,11 @@
+       "source": {
+         "source": "github",
+         "repo": "vasiloglou/dev-tools",
+-        "ref": "plugins-v0.1.46"
++        "ref": "plugins-v0.1.54"
+       }
+     }
+   },
+   "enabledPlugins": {
+-    "dvt-milestone@dvt": true
++    "dvtm@dvt": true
+   }
+ }
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 292e674c..0b2989ed 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -4,7 +4,7 @@ What dev-tools' own code can already do, by capability. Search it before writing
+ from the repository root:
+ 
+ ```bash
+-python3 plugins/dvt-milestone/skills/components/scripts/components_index.py search <what you need, in plain words>
++python3 plugins/dvtm/skills/components/scripts/components_index.py search <what you need, in plain words>
+ ```
+ 
+ The command runs the built copy of the index script, which reads its settings from
+@@ -105,8 +105,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - dry run sync: sync.copies
+ - dry run tag: plugins.release
+ - duplicate names: components.index
+-- dvt-milestone: plugins.build
+-- dvt-phase: plugins.build
++- dvtm: plugins.build
++- dvtp: plugins.build
+ - edited line that is no field: components.index
+ - effective tracks: phase.coder_pool
+ - entries to reread: components.index
+@@ -393,8 +393,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - tests: tests/test_coders.py, tests/test_plugins.py
+ 
+ ### plugins.build
+-- does: Build the dvt-phase and dvt-milestone plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
+-- verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvt-phase, dvt-milestone, installed from plugin note, plugin agents, file modes, remove stale plugin files
++- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
++- verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
+ - status: canonical
+ - modules: devtools/build_plugins.py
+ - uses: (none)
+@@ -406,7 +406,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-05. The builder ships the phase driver digest in both plugins for independent upgrade inspection.
+ 
+ ### plugins.release
+-- does: Release the plugins: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
++- does: Release dvtm and dvtp: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
+ - verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION
+ - status: canonical
+ - modules: devtools/release_plugins.py
+@@ -458,7 +458,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: commits.install, sync.copies
+ - also_runs: components.index, components.rules, phase.state
+ - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py
+-- reread: 2026-12-02. The upgrade inspector rejects Git metadata destinations before selection or writes.
++- reread: 2026-12-06. The upgrade inspector recognizes both current and former plugin IDs in project settings.
+ 
+ ### commits.install
+ - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Retain configured roots that resolve outside the growth scope, require explicit root choices before first adoption and prepare verified companion delivery, index refresh and an immutable GND trial in an isolated checkout (reach_adopt.py)
+@@ -471,6 +471,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: handoff.notes
+ - also_runs: components.index
+ - tests: tests/test_commit_install.py, tests/test_reach_upgrade.py
++- reread: 2026-12-06. Adoption from a release checkout selects plugins/dvtp or plugins/dvtm for companion delivery.
+ 
+ ### components.index
+ - does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker.
+@@ -508,7 +509,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - part_of: subsystem.rule_check
+ - also_runs: components.index, phase.state
+ - tests: tests/test_tools.py, tests/test_phase_branch_rules.py
+-- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvt-milestone install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
++- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvtm install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
+ - reread: 2026-12-02. Search and phase rule diagnostics identify the tested GND source revision 391db8de.
+ 
+ ## Moving work between assistants and machines
+@@ -609,7 +610,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## Where one script runs another
+ 
+ ### subsystem.release
+-- does: Release the plugins: release_plugins.py builds plugins/ through build_plugins.py, in memory for status and tag and on disk for bump
++- does: Release dvtm and dvtp: release_plugins.py builds plugins/ through build_plugins.py, in memory for status and tag and on disk for bump
+ - verbs: release flow, bump and rebuild plugins
+ - status: canonical
+ - components: plugins.release, plugins.build
+diff --git a/.devtools/components/graph.md b/.devtools/components/graph.md
+index 2a138a53..3e4c4c37 100644
+--- a/.devtools/components/graph.md
++++ b/.devtools/components/graph.md
+@@ -1,6 +1,6 @@
+ # Component import graph
+ 
+-Generated by `plugins/dvt-milestone/skills/components/scripts/components_index.py`.
++Generated by `plugins/dvtm/skills/components/scripts/components_index.py`.
+ 
+ ### cleanup.scan
+ - uses: (none)
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 4b346194..b25a2cfe 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -1,6 +1,6 @@
+ # _root symbol inventory
+ 
+-Generated by `plugins/dvt-milestone/skills/components/scripts/components_index.py`.
++Generated by `plugins/dvtm/skills/components/scripts/components_index.py`.
+ 
+ ## devtools.build_plugins — `devtools/build_plugins.py`
+ Components: plugins.build
+@@ -74,7 +74,7 @@ Move a project's planning folder from GSD to the dev-tools phase workflow.
+ 
+ ## devtools.release_plugins — `devtools/release_plugins.py`
+ Components: plugins.release
+-Release the Claude Code plugins in plugins/ (dvt-phase, dvt-milestone).
++Release the Claude Code plugins in plugins/ (dvtp, dvtm).
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 1f979bb9..7b047f4c 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1,6 +1,6 @@
+ # skills symbol inventory
+ 
+-Generated by `plugins/dvt-milestone/skills/components/scripts/components_index.py`.
++Generated by `plugins/dvtm/skills/components/scripts/components_index.py`.
+ 
+ ## skills.coders.scripts.coders_tool — `skills/coders/scripts/coders_tool.py`
+ Components: coders.attribution
+@@ -202,7 +202,7 @@ Inspect a project's reachability installation using a trusted dev-tools release.
+ | `workflows(repo, rev)` | function | 198 | (no docstring) |
+ | `check_files(repo, rev, name, pairs)` | function | 204 | (no docstring) |
+ | `inspect_project(project, target, release) -> dict` | function | 223 | (no docstring) |
+-| `main()` | function | 294 | (no docstring) |
++| `main()` | function | 295 | (no docstring) |
+ 
+ ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
+ Components: components.index
+diff --git a/.devtools/components/search-cases.md b/.devtools/components/search-cases.md
+index 00e66b53..9eebde35 100644
+--- a/.devtools/components/search-cases.md
++++ b/.devtools/components/search-cases.md
+@@ -5,7 +5,7 @@ component each should find. The index script ignores this file. Run each case fr
+ repository root:
+ 
+ ```bash
+-python3 plugins/dvt-milestone/skills/components/scripts/components_index.py search --explain <query>
++python3 plugins/dvtm/skills/components/scripts/components_index.py search --explain <query>
+ ```
+ 
+ A case holds when its component is the first `component` line. When one misses, fix the
+diff --git a/.devtools/components_index.settings.json b/.devtools/components_index.settings.json
+index a118049c..1f75d4a7 100644
+--- a/.devtools/components_index.settings.json
++++ b/.devtools/components_index.settings.json
+@@ -6,7 +6,7 @@
+   ],
+   "count_extra_dirs": true,
+   "docs_dir": ".devtools/components",
+-  "script_path": "plugins/dvt-milestone/skills/components/scripts/components_index.py",
++  "script_path": "plugins/dvtm/skills/components/scripts/components_index.py",
+   "allow_baseline": false,
+   "require_search": true
+ }
+diff --git a/.devtools/project.md b/.devtools/project.md
+index 465359cd..91a47279 100644
+--- a/.devtools/project.md
++++ b/.devtools/project.md
+@@ -1,17 +1,17 @@
+ # dev-tools' own rules for the dev-tools skills
+ 
+-The skills of the `dvt-milestone` plugin read this file first when they run in this
++The skills of the `dvtm` plugin read this file first when they run in this
+ repository. It holds what is true of dev-tools only. Anything that would hold in every
+ project belongs in the shared skill under `skills/`, not here.
+ 
+ ## What runs here
+ 
+-- **Workflow.** The milestone workflow, from the `dvt-milestone` plugin, which
++- **Workflow.** The milestone workflow, from the `dvtm` plugin, which
+   `.claude/settings.json` turns on. Codex installs the same plugin with
+-  `codex plugin add dvt-milestone@dvt`.
++  `codex plugin add dvtm@dvt`.
+ - **The released version runs, not the branch.** A phase that changes a skill is still
+   run by the released text of that skill. To try the changed text, build the plugins
+-  (`python3 devtools/build_plugins.py`) and start `claude --plugin-dir plugins/dvt-milestone`.
++  (`python3 devtools/build_plugins.py`) and start `claude --plugin-dir plugins/dvtm`.
+ - **Planning folder.** `.planning`. Its scaffold is `.planning/PROJECT.md`, written on
+   2026-11-21 when the project took the workflow. Nothing else is scaffolded: a milestone
+   adds its own folder under `.planning/milestones/`. If `PROJECT.md` is missing, restore
+@@ -22,7 +22,7 @@ project belongs in the shared skill under `skills/`, not here.
+   `docs/components` was not free to use.)
+   - A phase runs the three component steps with the copy of the script in `plugins/`,
+     from the repository root:
+-    `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py`.
++    `python3 plugins/dvtm/skills/components/scripts/components_index.py`.
+   - Not the copy under `skills/`: it reads its settings from beside itself, inside the
+     product.
+   - Not an installed plugin older than 0.1.7: it refuses the settings file with
+@@ -63,13 +63,13 @@ Run from the repository root, with Python 3.11 or newer.
+ | All tests (milestone close) | `uv run --no-project --with pytest python -m pytest tests -q` |
+ | One test file (a focused gate) | `uv run --no-project --with pytest python -m pytest tests/<file>.py -q` |
+ | The plugins match the skills | `python3 devtools/build_plugins.py --check` |
+-| The three hand-off rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require` |
+-| The search requirement rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require` |
+-| The trial and rehearsal rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require` |
+-| The phase branch rule judges its examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require` |
++| The three hand-off rules judge their examples | `python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require` |
++| The search requirement rules judge their examples | `python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require` |
++| The trial and rehearsal rules judge their examples | `python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require` |
++| The phase branch rule judges its examples | `python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require` |
+ | Whether a release is due | `python3 devtools/release_plugins.py status` |
+-| The component index is current, and no baseline is kept (`allow_baseline` is false here; when a phase closes; `tests/test_own_index.py` runs it too) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict` |
+-| The index against what a change touched (before a pull request, after `git fetch origin`) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main` |
++| The component index is current, and no baseline is kept (`allow_baseline` is false here; when a phase closes; `tests/test_own_index.py` runs it too) | `python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict` |
++| The index against what a change touched (before a pull request, after `git fetch origin`) | `python3 plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main` |
+ | The staged change satisfies this project's component and search requirements | `python3 skills/commit-checks/scripts/check.py --staged` |
+ | Every commit in the proposed branch satisfies those requirements | `python3 skills/commit-checks/scripts/check.py --range origin/main..HEAD` |
+ | Reproduce the milestone-close CI matrix locally when needed | `devtools/ci_local.sh` |
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 8076dd6f..531dc063 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -884,6 +884,74 @@
+         "expect": 0,
+         "stdout": ""
+       }
++    },
++    "4eb2f72f09afab38f8f8ce5b38e98aed7750355fcc6528b7a87126694d41d25a": {
++      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 247\u2013247.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "56b46febd51aa0abdd3429923ba39e119b2d2e3c8ef1e068eaa132221188b3eb": {
++      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 249\u2013249.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "418456c50626ede371538e3bb85754a18a0f429d3948cc39cc2969c6a217860e": {
++      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 255\u2013255.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a53b583c973a80c255b0c58effb8d78e71c9188fbeb75f08ce9cad994ca104af": {
++      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 257\u2013263.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
+     }
+   }
+ }
+diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
+index 5d5ce02e..aa712768 100644
+--- a/.github/workflows/gates.yml
++++ b/.github/workflows/gates.yml
+@@ -38,7 +38,7 @@ jobs:
+       - name: Check generated plugins
+         run: python3 devtools/build_plugins.py --check
+       - name: Check the component index
+-        run: python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
++        run: python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
+       - name: Judge every pull-request commit against its parent
+         env:
+           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+@@ -93,19 +93,19 @@ jobs:
+         run: python3 devtools/build_plugins.py --check
+ 
+       - name: The component index is current, and no baseline is kept
+-        run: python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
++        run: python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
+ 
+       - name: Judge the shipped hand-off rule examples
+-        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require
++        run: python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require
+ 
+       - name: Judge the shipped search requirement examples
+-        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
++        run: python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
+ 
+       - name: Judge the shipped trial and rehearsal examples
+-        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require
++        run: python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require
+ 
+       - name: Judge the shipped phase branch examples
+-        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require
++        run: python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
+ 
+       - name: All tests
+         run: uv run --no-project --python "${{ matrix.python }}" --with pytest python -m pytest tests -q -rs
+diff --git a/.planning/PROJECT.md b/.planning/PROJECT.md
+index ccd0af94..3c611173 100644
+--- a/.planning/PROJECT.md
++++ b/.planning/PROJECT.md
+@@ -14,7 +14,7 @@ and whether the next session can carry on from it.
+ A development process for coding agents (Claude Code and Codex), kept in this repository
+ and taken by each project that uses it: skills, the scripts they run, and helper agents.
+ A project takes them with the sync command (`devtools/sync.py`) or as a plugin
+-(`dvt-phase` or `dvt-milestone`).
++(`dvtp` or `dvtm`).
+ 
+ They make an agent agree on the goal, write the tests first, reuse what exists, stop for
+ the owner's approval and leave a record. Each of those is held by a check that can
+@@ -38,7 +38,7 @@ refuse, not by a sentence in a prompt.
+ 
+ ## How it is developed
+ 
+-With itself, since 2026-11-21: the milestone workflow, from the released `dvt-milestone`
++With itself, since 2026-11-21: the milestone workflow, from the released `dvtm`
+ plugin. The project's rules for the skills are in `.devtools/project.md`, the words the
+ work uses are in `AGENTS.md`, and each milestone is a folder under
+ `.planning/milestones/`.
+diff --git a/AGENTS.md b/AGENTS.md
+index fe249b19..c5e2e9a1 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,7 +1,7 @@
+ # Working on dev-tools
+ 
+ dev-tools is developed with dev-tools. Work on this repository runs under the milestone
+-workflow, from the released `dvt-milestone` plugin, and is described in that workflow's
++workflow, from the released `dvtm` plugin, and is described in that workflow's
+ words.
+ 
+ Read before you start:
+@@ -57,7 +57,7 @@ ruling), "another pass" (a review round), "the fix list" (the findings ledger).
+ - `dev-tools`: the project and the repository, in prose.
+ - `devtools`: in file and folder names (`devtools/`, `.devtools.toml`, `.devtools/`,
+   `adopt-devtools`).
+-- `dvt`: the marketplace, and the prefix of the plugins (`dvt-phase`, `dvt-milestone`).
++- `dvt`: the marketplace, and the prefix of the plugins (`dvtp`, `dvtm`).
+ 
+ ## Commands
+ 
+@@ -78,7 +78,7 @@ Before writing a module or a function, search the component index
+ (`.devtools/components/`) for what already exists:
+ 
+ ```bash
+-python3 plugins/dvt-milestone/skills/components/scripts/components_index.py search <words>
++python3 plugins/dvtm/skills/components/scripts/components_index.py search <words>
+ ```
+ 
+ ## Before you finish
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 62b51e3d..e96b0a58 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -36,10 +36,10 @@ later fix leaves an earlier failing commit visible in that range.
+    change.
+ 
+    In Claude Code, this repository's `.claude/settings.json` turns on the released
+-   `dvt-milestone` plugin (`/dvt-milestone:review-pr`, `/dvt-milestone:handle-issue` and the
++   `dvtm` plugin (`/dvtm:review-pr`, `/dvtm:handle-issue` and the
+    rest). Claude Code offers to add the `dvt` marketplace and install it the first time you
+    trust the folder. It is the released version, not your branch: to try a changed skill,
+-   run `claude --plugin-dir plugins/dvt-milestone` after `python3 devtools/build_plugins.py`.
++   run `claude --plugin-dir plugins/dvtm` after `python3 devtools/build_plugins.py`.
+ 
+ 4. **Open a pull request against `main`.** Say what changed and why, and link the issue
+    if there is one. One purpose per pull request. The phase PR runs one Linux job that checks the generated plugins, component index and commit range. Run the tests for your changes locally. When a numbered milestone close record reaches `main`, GitHub runs the full suite on Linux 3.11, Linux 3.14 and macOS 3.14. Use `devtools/ci_local.sh` to reproduce a milestone-close failure locally.
+diff --git a/README.md b/README.md
+index 5bb42bbe..332bcfec 100644
+--- a/README.md
++++ b/README.md
+@@ -180,16 +180,20 @@ claude plugin marketplace add vasiloglou/dev-tools
+ ```
+ 
+ ```bash
+-claude plugin install dvt-phase@dvt
++claude plugin install dvtp@dvt
+ ```
+ 
+-`dvt-phase` holds the phase workflow and its helper agents. `dvt-milestone` holds the
++`dvtp` holds the phase workflow and its helper agents. `dvtm` holds the
+ milestone workflow. Each includes the component index, `review-pr`, `coders`,
+ `handle-issue`, `dev-handoff`, `dev-takeover` and `disk-cleanup`. Their
+-skills and agents are named after the plugin: `/dvt-phase:process-phase`,
+-`dvt-phase:phase-implementer`, `/dvt-phase:review-pr`, `/dvt-milestone:review-pr`. `--scope project` records the
++skills and agents are named after the plugin: `/dvtp:process-phase`,
++`dvtp:phase-implementer`, `/dvtp:review-pr`, `/dvtm:review-pr`. `--scope project` records the
+ plugin in the project's `.claude/settings.json`, so every teammate gets it.
+ 
++When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, refresh the
++`dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project
++settings and any saved commands that use the old namespace.
++
+ A plugin is one copy that every project shares, so what a synced copy keeps beside the skill
+ lives in the project instead:
+ 
+@@ -207,7 +211,7 @@ codex plugin marketplace add vasiloglou/dev-tools
+ ```
+ 
+ ```bash
+-codex plugin add dvt-milestone@dvt
++codex plugin add dvtm@dvt
+ ```
+ 
+ Codex leaves `${CLAUDE_PLUGIN_ROOT}` empty, so each skill says where the plugin's folder is:
+@@ -249,7 +253,7 @@ dev-tools is kept. Its first milestone, `component-index`, gave the project an i
+ its own code; its plan, specs, review rounds and records are in
+ `.planning/milestones/component-index/`.
+ 
+-- **Which workflow.** The milestone workflow, from the released `dvt-milestone` plugin,
++- **Which workflow.** The milestone workflow, from the released `dvtm` plugin,
+   which `.claude/settings.json` turns on. The released version runs, not the branch: a
+   phase that changes a skill is still run by the released text of that skill.
+ - **Where the work is kept.** Each milestone is a folder under `.planning/milestones/`,
+@@ -289,7 +293,7 @@ The site has the same account with the lanes side by side:
+ | `skills/adopt-devtools/` | How an agent moves an existing project from its own process skills to these, without losing the project's rules. Read from this checkout; never copied into a project. |
+ | `skills/move-from-gsd/` | How an agent moves a project planned with GSD to the phase workflow, keeping its phases, requirements, decisions and history. Read from this checkout; never copied into a project. |
+ | `devtools/sync.py` | The sync command: `apply`, `check`, and for an existing project `survey` and `compare`. |
+-| `plugins/`, `.claude-plugin/marketplace.json` | The Claude Code plugins `dvt-phase` and `dvt-milestone` and the marketplace that lists them. Generated by `devtools/build_plugins.py`. |
++| `plugins/`, `.claude-plugin/marketplace.json` | The Claude Code plugins `dvtp` and `dvtm` and the marketplace that lists them. Generated by `devtools/build_plugins.py`. |
+ | `devtools/build_plugins.py`, `devtools/release_plugins.py` | Build `plugins/` from the skills (`--check` reports a stale build), and release a plugin version (`status`, `bump`, `tag`). |
+ | `devtools/from_gsd.py` | Reads a GSD planning folder (`survey`) and rewrites it in the phase workflow's format (`convert`). |
+ | `docs/` | The documentation site (plain HTML, served by GitHub Pages). |
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index a4c528cd..7b300677 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.53
++0.1.54
+diff --git a/devtools/build_plugins.py b/devtools/build_plugins.py
+index e31ff3cb..e5963160 100644
+--- a/devtools/build_plugins.py
++++ b/devtools/build_plugins.py
+@@ -5,8 +5,8 @@
+     python3 devtools/build_plugins.py --check  # exit 1 if they differ from what a build writes
+ 
+ Each workflow is its own plugin, because both have a skill called process-phase:
+-``dvt-phase`` (the phase workflow, its agents and the component index) and
+-``dvt-milestone`` (the milestone workflow and the component index). The marketplace at the
++``dvtp`` (the phase workflow, its agents and the component index) and
++``dvtm`` (the milestone workflow and the component index). The marketplace at the
+ root of this repository lists both; a project installs one.
+ 
+ A plugin is one copy shared by every project, so the build rewrites what in a synced copy
+@@ -54,7 +54,7 @@ def version() -> str:
+ SKIP = {"__pycache__", ".DS_Store"}
+ PROJECT_RULES = ".devtools/project.md"
+ PLUGINS = {
+-    "dvt-phase": {
++    "dvtp": {
+         "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ "
+                        "contract (process-phase, phase-tests), its helper agents, independent PR reviews "
+                        "(review-pr), the component index, GitHub issue handling (handle-issue), "
+@@ -85,10 +85,10 @@ def version() -> str:
+         },
+         "agents": "agents",
+         # A plugin's agents are named after the plugin.
+-        "rewrites": [(r"`\.claude/agents/(phase-[\w-]+)\.md`", r"the `dvt-phase:\1` agent"),
+-                     (r"`(phase-(?:implementer|researcher|test-writer|verifier|code-reviewer))`", r"`dvt-phase:\1`")],
++        "rewrites": [(r"`\.claude/agents/(phase-[\w-]+)\.md`", r"the `dvtp:\1` agent"),
++                     (r"`(phase-(?:implementer|researcher|test-writer|verifier|code-reviewer))`", r"`dvtp:\1`")],
+     },
+-    "dvt-milestone": {
++    "dvtm": {
+         "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase "
+                        "(start-milestone, process-milestone, process-phase), independent PR reviews "
+                        "(review-pr), the component index, GitHub issue handling (handle-issue), "
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index ab1b40fe..102c1165 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -19,11 +19,11 @@ set -uo pipefail
+ GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52'
+ GATES='set -e
+ python3 devtools/build_plugins.py --check
+-python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
+-python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require
+-python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
+-python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require
+-python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require
++python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
++python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require
++python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
++python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require
++python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
+ uv run --no-project --python "$PY" --with pytest python -m pytest tests -q -rs -p no:cacheprovider'
+ 
+ ROOT=$(cd "$(dirname "$0")/.." && pwd)
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 2cfb5816..84d82ca1 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Release the Claude Code plugins in plugins/ (dvt-phase, dvt-milestone).
++"""Release the Claude Code plugins in plugins/ (dvtp, dvtm).
+ 
+ Claude Code keeps an installed plugin until its version changes, so every change to the
+ skills ships under a new version. A release takes two steps, matching how changes land:
+diff --git a/docs/adopt.html b/docs/adopt.html
+index fc43a534..6a8789c3 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -245,13 +245,14 @@ <h2>Or install it as a Claude Code plugin</h2>
+ <pre class="code"><span class="dim"># once per machine</span>
+ claude plugin marketplace add vasiloglou/dev-tools
+ <span class="dim"># the phase workflow, its agents, review-pr, the component index, handle-issue, the hand-off skills and disk-cleanup</span>
+-claude plugin install dvt-phase@dvt
++claude plugin install dvtp@dvt
+ <span class="dim"># or: the milestone workflow, review-pr, the component index, handle-issue, the hand-off skills and disk-cleanup</span>
+-claude plugin install dvt-milestone@dvt</pre>
++claude plugin install dvtm@dvt</pre>
+     </div>
+     <div>
+-      <p>Skills and agents are named after the plugin: <code>/dvt-phase:process-phase</code>, <code>/dvt-phase:review-pr</code>, <code>/dvt-milestone:review-pr</code>. A plugin is one copy every project shares, so the project keeps its own files in <code>.devtools/</code>: its rules in <code>.devtools/project.md</code>, and each script&#39;s settings in <code>.devtools/&lt;script&gt;.settings.json</code>, with the same keys a synced copy keeps beside the script. dev-tools takes the milestone plugin this way for its own development, and <a href="https://github.com/vasiloglou/dev-tools/blob/main/.devtools/project.md">its <code>.devtools/project.md</code></a> is a complete example of that file (<a href="milestone.html#own-use">what it holds</a>).</p>
+-      <p>Codex installs the same plugins from the same marketplace: <code>codex plugin marketplace add vasiloglou/dev-tools</code>, then <code>codex plugin add dvt-milestone@dvt</code>. Codex leaves <code>${CLAUDE_PLUGIN_ROOT}</code> empty, so each skill says where the plugin&#39;s folder is: two levels above its <code>SKILL.md</code>.</p>
++      <p>Upgrading an existing install? Uninstall <code>dvt-phase</code> or <code>dvt-milestone</code>, refresh the <code>dvt</code> marketplace, then install <code>dvtp@dvt</code> or <code>dvtm@dvt</code>, respectively. Update project settings and saved slash commands to use the new name.</p>
++      <p>Skills and agents are named after the plugin: <code>/dvtp:process-phase</code>, <code>/dvtp:review-pr</code>, <code>/dvtm:review-pr</code>. A plugin is one copy every project shares, so the project keeps its own files in <code>.devtools/</code>: its rules in <code>.devtools/project.md</code>, and each script&#39;s settings in <code>.devtools/&lt;script&gt;.settings.json</code>, with the same keys a synced copy keeps beside the script. dev-tools takes the milestone plugin this way for its own development, and <a href="https://github.com/vasiloglou/dev-tools/blob/main/.devtools/project.md">its <code>.devtools/project.md</code></a> is a complete example of that file (<a href="milestone.html#own-use">what it holds</a>).</p>
++      <p>Codex installs the same plugins from the same marketplace: <code>codex plugin marketplace add vasiloglou/dev-tools</code>, then <code>codex plugin add dvtm@dvt</code>. Codex leaves <code>${CLAUDE_PLUGIN_ROOT}</code> empty, so each skill says where the plugin&#39;s folder is: two levels above its <code>SKILL.md</code>.</p>
+       <p>Use the sync instead when you change the skills themselves, run the component index in CI, keep a planning folder other than <code>.planning</code> on the milestone workflow, or want Codex to take the skills for one project only (<code>codex plugin add</code> installs for the user, in every project).</p>
+     </div>
+   </div>
+diff --git a/docs/contribute.html b/docs/contribute.html
+index dd3a27dd..db07ff27 100644
+--- a/docs/contribute.html
++++ b/docs/contribute.html
+@@ -108,7 +108,7 @@ <h2>Where things live</h2>
+     <tr><td><code>skills/adopt-devtools/</code></td><td>How an agent moves an existing project to the shared skills.</td></tr>
+     <tr><td><code>agents/</code></td><td>Helper agents the phase steps hand work to.</td></tr>
+     <tr><td><code>devtools/sync.py</code></td><td>The sync command.</td></tr>
+-    <tr><td><code>plugins/</code></td><td>The Claude Code plugins <code>dvt-phase</code> and <code>dvt-milestone</code>, generated from the skills by <code>devtools/build_plugins.py</code>. After changing a skill or an agent, run <code>python3 devtools/release_plugins.py bump</code>, which raises the plugin version and rebuilds them, and commit the result with the change.</td></tr>
++    <tr><td><code>plugins/</code></td><td>The Claude Code plugins <code>dvtp</code> and <code>dvtm</code>, generated from the skills by <code>devtools/build_plugins.py</code>. After changing a skill or an agent, run <code>python3 devtools/release_plugins.py bump</code>, which raises the plugin version and rebuilds them, and commit the result with the change.</td></tr>
+     <tr><td><code>examples/</code></td><td>A complete project file, and a GitHub Actions job that checks the index.</td></tr>
+     <tr><td><code>docs/</code></td><td>This site.</td></tr>
+     <tr><td><code>tests/</code></td><td>Tests for the sync command, the plugin build and release, and the scripts. One test fails while dev-tools' own component index is out of date.</td></tr>
+diff --git a/docs/milestone.html b/docs/milestone.html
+index cfc97eb1..c04a238d 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -248,7 +248,7 @@ <h2>dev-tools runs on this workflow</h2>
+   <div class="two">
+     <div class="prose">
+       <h3>What runs, and what the project keeps</h3>
+-      <p>It takes the workflow as any project would: the <code>dvt-milestone</code> plugin, turned on in <code>.claude/settings.json</code>. Codex installs the same plugin.</p>
++      <p>It takes the workflow as any project would: the <code>dvtm</code> plugin, turned on in <code>.claude/settings.json</code>. Codex installs the same plugin.</p>
+       <p><strong>The released version runs, not the branch.</strong> A phase that changes a skill is still run by the released text of that skill. The changed text is tried by building the plugins and starting a session on the built copy.</p>
+       <p>What the project added is small, and all of it is in the repository:</p>
+       <div class="table-scroll"><table>
+diff --git a/plugins/dvt-milestone/skills/commit-checks/references/upgrade-prior.json b/plugins/dvt-milestone/skills/commit-checks/references/upgrade-prior.json
+deleted file mode 100644
+index 186b744b..00000000
+--- a/plugins/dvt-milestone/skills/commit-checks/references/upgrade-prior.json
++++ /dev/null
+@@ -1,12 +0,0 @@
+-{
+-  "skills/commit-checks/scripts/install.py": [
+-    "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
+-  ],
+-  "skills/commit-checks/scripts/reach_gate.py": [
+-    "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f"
+-  ],
+-  ".claude-plugin/plugin.json": [
+-    "2227148db676f427d85facc759ec9094b399c037e914ab31e9e323a7c582f070",
+-    "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7"
+-  ]
+-}
+diff --git a/plugins/dvt-phase/skills/commit-checks/references/upgrade-prior.json b/plugins/dvt-phase/skills/commit-checks/references/upgrade-prior.json
+deleted file mode 100644
+index 186b744b..00000000
+--- a/plugins/dvt-phase/skills/commit-checks/references/upgrade-prior.json
++++ /dev/null
+@@ -1,12 +0,0 @@
+-{
+-  "skills/commit-checks/scripts/install.py": [
+-    "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
+-  ],
+-  "skills/commit-checks/scripts/reach_gate.py": [
+-    "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f"
+-  ],
+-  ".claude-plugin/plugin.json": [
+-    "2227148db676f427d85facc759ec9094b399c037e914ab31e9e323a7c582f070",
+-    "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7"
+-  ]
+-}
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+similarity index 93%
+rename from plugins/dvt-milestone/.claude-plugin/plugin.json
+rename to plugins/dvtm/.claude-plugin/plugin.json
+index 3921e135..af8bd077 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+-  "name": "dvt-milestone",
+-  "version": "0.1.53",
++  "name": "dvtm",
++  "version": "0.1.54",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/coders/SKILL.md b/plugins/dvtm/skills/coders/SKILL.md
+similarity index 94%
+rename from plugins/dvt-phase/skills/coders/SKILL.md
+rename to plugins/dvtm/skills/coders/SKILL.md
+index 38d6bb8b..225efde2 100644
+--- a/plugins/dvt-phase/skills/coders/SKILL.md
++++ b/plugins/dvtm/skills/coders/SKILL.md
+@@ -3,7 +3,7 @@ name: coders
+ description: Record who wrote a change, check commit attribution and show which coder wrote the lines in each file or component.
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Name the coder
+ 
+diff --git a/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py b/plugins/dvtm/skills/coders/scripts/coders_tool.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
+rename to plugins/dvtm/skills/coders/scripts/coders_tool.py
+diff --git a/plugins/dvt-phase/skills/commit-checks/SKILL.md b/plugins/dvtm/skills/commit-checks/SKILL.md
+similarity index 86%
+rename from plugins/dvt-phase/skills/commit-checks/SKILL.md
+rename to plugins/dvtm/skills/commit-checks/SKILL.md
+index 9c09dfbf..58fdcb9b 100644
+--- a/plugins/dvt-phase/skills/commit-checks/SKILL.md
++++ b/plugins/dvtm/skills/commit-checks/SKILL.md
+@@ -3,7 +3,7 @@ name: commit-checks
+ description: Install and inspect a project's Git commit checks, or run them against the staged tree or a pull request's commits. Use on a project upgrade to inspect missing Python reachability checks, select entry points and run the adoption trial, or after cloning a project that takes the hook or when a commit reports a finding.
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Commit checks
+ 
+diff --git a/plugins/dvt-milestone/skills/commit-checks/hooks/pre-commit b/plugins/dvtm/skills/commit-checks/hooks/pre-commit
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/hooks/pre-commit
+rename to plugins/dvtm/skills/commit-checks/hooks/pre-commit
+diff --git a/plugins/dvt-milestone/skills/commit-checks/references/components-check.yml b/plugins/dvtm/skills/commit-checks/references/components-check.yml
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/references/components-check.yml
+rename to plugins/dvtm/skills/commit-checks/references/components-check.yml
+diff --git a/plugins/dvt-milestone/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/references/phase_tool.sha256
+rename to plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+diff --git a/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json b/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
+new file mode 100644
+index 00000000..237c275c
+--- /dev/null
++++ b/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
+@@ -0,0 +1,26 @@
++{
++  "skills/commit-checks/scripts/install.py": [
++    "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
++  ],
++  "skills/commit-checks/scripts/reach_gate.py": [
++    "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f"
++  ],
++  ".claude-plugin/plugin.json": [
++    "2227148db676f427d85facc759ec9094b399c037e914ab31e9e323a7c582f070",
++    "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7",
++    "1f8290254e159aac4063866751856ad92796b3a46a450aa73a3ed7c2ed2997e7",
++    "7741168cc2306c12a688d6d8c88f0d48d3d0bd7a053a5efc51679818ba97f7c1"
++  ],
++  "skills/process-phase/references/implement.md": [
++    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83"
++  ],
++  "skills/process-phase/references/verify.md": [
++    "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d"
++  ],
++  "skills/process-phase/references/plan.md": [
++    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584"
++  ],
++  "skills/process-phase/references/specify.md": [
++    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66"
++  ]
++}
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/check.py b/plugins/dvtm/skills/commit-checks/scripts/check.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/scripts/check.py
+rename to plugins/dvtm/skills/commit-checks/scripts/check.py
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/install.py b/plugins/dvtm/skills/commit-checks/scripts/install.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/scripts/install.py
+rename to plugins/dvtm/skills/commit-checks/scripts/install.py
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_adopt.py b/plugins/dvtm/skills/commit-checks/scripts/reach_adopt.py
+similarity index 99%
+rename from plugins/dvt-milestone/skills/commit-checks/scripts/reach_adopt.py
+rename to plugins/dvtm/skills/commit-checks/scripts/reach_adopt.py
+index e3e8bb72..7e19a7c0 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_adopt.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_adopt.py
+@@ -81,7 +81,7 @@ def select_policy(repo, base, head, choices):
+ def release_plugin(mapped):
+     if (RELEASE/".claude-plugin/plugin.json").is_file():
+         return RELEASE
+-    name = "dvt-phase" if "skills/phase/process-phase" in mapped else "dvt-milestone"
++    name = "dvtp" if "skills/phase/process-phase" in mapped else "dvtm"
+     plugin = RELEASE/"plugins"/name
+     if not (plugin/".claude-plugin/plugin.json").is_file():
+         raise ValueError("run upgrade from an installed plugin or trusted dev-tools checkout")
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py b/plugins/dvtm/skills/commit-checks/scripts/reach_changes.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py
+rename to plugins/dvtm/skills/commit-checks/scripts/reach_changes.py
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.orm.json b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.orm.json
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.orm.json
+rename to plugins/dvtm/skills/commit-checks/scripts/reach_evidence.orm.json
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.py
+rename to plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py b/plugins/dvtm/skills/commit-checks/scripts/reach_gate.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py
+rename to plugins/dvtm/skills/commit-checks/scripts/reach_gate.py
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_probe.py b/plugins/dvtm/skills/commit-checks/scripts/reach_probe.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/commit-checks/scripts/reach_probe.py
+rename to plugins/dvtm/skills/commit-checks/scripts/reach_probe.py
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_upgrade.py b/plugins/dvtm/skills/commit-checks/scripts/reach_upgrade.py
+similarity index 99%
+rename from plugins/dvt-milestone/skills/commit-checks/scripts/reach_upgrade.py
+rename to plugins/dvtm/skills/commit-checks/scripts/reach_upgrade.py
+index caf78393..5eab6e54 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_upgrade.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_upgrade.py
+@@ -251,14 +251,15 @@ def inspect_project(project: Path, target: str, release=RELEASE) -> dict:
+     if phase_check["state"] == "missing":
+         setup = local(repo, ".claude/settings.json")
+         enabled = json.loads(setup.read_bytes()).get("enabledPlugins", {}) if setup.exists() else {}
+-        if "skills/milestone/process-phase" in mapped or enabled.get("dvt-milestone@dvt"):
++        if "skills/milestone/process-phase" in mapped or enabled.get("dvtm@dvt") or enabled.get("dvt-milestone@dvt"):
+             phase_check.update(state="manual", reason="milestone skill instructs begin and completion; procedural wiring")
+         else:
+             preference = local(repo, ".devtools/reach-upgrade.json")
+             choice = json.loads(preference.read_bytes()) if preference.exists() else {}
+             committed_choice = blob(repo, head, ".devtools/reach-upgrade.json")
+             standalone = (choice.get("standalone") is True and committed_choice == preference.read_bytes()
+-                          and not any("process-phase" in key for key in mapped) and not enabled.get("dvt-phase@dvt"))
++                          and not any("process-phase" in key for key in mapped)
++                          and not (enabled.get("dvtp@dvt") or enabled.get("dvt-phase@dvt")))
+             phase_check.update(state="inapplicable" if standalone else "manual",
+                                reason="explicit standalone checks" if standalone else "verify phase workflow selection")
+     checks.append(phase_check)
+diff --git a/plugins/dvt-phase/skills/components/SKILL.md b/plugins/dvtm/skills/components/SKILL.md
+similarity index 97%
+rename from plugins/dvt-phase/skills/components/SKILL.md
+rename to plugins/dvtm/skills/components/SKILL.md
+index 4df8d3bf..1bebaf94 100644
+--- a/plugins/dvt-phase/skills/components/SKILL.md
++++ b/plugins/dvtm/skills/components/SKILL.md
+@@ -3,7 +3,7 @@ name: components
+ description: The project's component index (docs/components/), which says what already exists in the project and its dependencies. Consult mode searches it by capability (${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py search) and records a reuse / adapt / reject decision. Update mode edits entries, assigns new modules, marks duplicates, regenerates, and checks the index against the files a change touched before a PR (changed). Build mode writes the catalog for an existing codebase that has none. Review mode rereads every entry against the code, repairs the index and lists suggested code changes (duplicates, unused code, tangled components) without making them. Use before planning a phase, before writing any new module, class or function, before briefing a coder, whenever you add, move, retire or duplicate code, before opening a PR, when a project has no component index yet, and when asked to audit, refresh or clean up the index. Also use when asked "does the project already have X?".
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # components
+ 
+diff --git a/plugins/dvt-milestone/skills/components/references/build.md b/plugins/dvtm/skills/components/references/build.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/references/build.md
+rename to plugins/dvtm/skills/components/references/build.md
+diff --git a/plugins/dvt-milestone/skills/components/references/handoff-rules.json b/plugins/dvtm/skills/components/references/handoff-rules.json
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/references/handoff-rules.json
+rename to plugins/dvtm/skills/components/references/handoff-rules.json
+diff --git a/plugins/dvt-milestone/skills/components/references/phase-branch-rules.json b/plugins/dvtm/skills/components/references/phase-branch-rules.json
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/references/phase-branch-rules.json
+rename to plugins/dvtm/skills/components/references/phase-branch-rules.json
+diff --git a/plugins/dvt-milestone/skills/components/references/phase-trial-rules.json b/plugins/dvtm/skills/components/references/phase-trial-rules.json
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/references/phase-trial-rules.json
+rename to plugins/dvtm/skills/components/references/phase-trial-rules.json
+diff --git a/plugins/dvt-milestone/skills/components/references/reach.md b/plugins/dvtm/skills/components/references/reach.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/references/reach.md
+rename to plugins/dvtm/skills/components/references/reach.md
+diff --git a/plugins/dvt-milestone/skills/components/references/reader-brief.md b/plugins/dvtm/skills/components/references/reader-brief.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/references/reader-brief.md
+rename to plugins/dvtm/skills/components/references/reader-brief.md
+diff --git a/plugins/dvt-milestone/skills/components/references/review.md b/plugins/dvtm/skills/components/references/review.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/references/review.md
+rename to plugins/dvtm/skills/components/references/review.md
+diff --git a/plugins/dvt-milestone/skills/components/references/rules.md b/plugins/dvtm/skills/components/references/rules.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/references/rules.md
+rename to plugins/dvtm/skills/components/references/rules.md
+diff --git a/plugins/dvt-milestone/skills/components/references/search-rules.json b/plugins/dvtm/skills/components/references/search-rules.json
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/references/search-rules.json
+rename to plugins/dvtm/skills/components/references/search-rules.json
+diff --git a/plugins/dvt-milestone/skills/components/scripts/components_index.py b/plugins/dvtm/skills/components/scripts/components_index.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/scripts/components_index.py
+rename to plugins/dvtm/skills/components/scripts/components_index.py
+diff --git a/plugins/dvt-milestone/skills/components/scripts/python_reach.orm.json b/plugins/dvtm/skills/components/scripts/python_reach.orm.json
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/scripts/python_reach.orm.json
+rename to plugins/dvtm/skills/components/scripts/python_reach.orm.json
+diff --git a/plugins/dvt-milestone/skills/components/scripts/python_reach.py b/plugins/dvtm/skills/components/scripts/python_reach.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/scripts/python_reach.py
+rename to plugins/dvtm/skills/components/scripts/python_reach.py
+diff --git a/plugins/dvt-milestone/skills/components/scripts/rules_check.py b/plugins/dvtm/skills/components/scripts/rules_check.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/components/scripts/rules_check.py
+rename to plugins/dvtm/skills/components/scripts/rules_check.py
+diff --git a/plugins/dvt-phase/skills/dev-handoff/SKILL.md b/plugins/dvtm/skills/dev-handoff/SKILL.md
+similarity index 93%
+rename from plugins/dvt-phase/skills/dev-handoff/SKILL.md
+rename to plugins/dvtm/skills/dev-handoff/SKILL.md
+index 9f2759e0..b4d1a159 100644
+--- a/plugins/dvt-phase/skills/dev-handoff/SKILL.md
++++ b/plugins/dvtm/skills/dev-handoff/SKILL.md
+@@ -4,7 +4,7 @@ description: The leaving side of moving work on a branch to another coding assis
+ argument-hint: "[branch] [--to claude|codex|gemini|human|any] [--machine same|new] [--dest path-or-host:path]"
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Hand work to another assistant or machine
+ 
+diff --git a/plugins/dvt-milestone/skills/dev-handoff/references/handoff.md b/plugins/dvtm/skills/dev-handoff/references/handoff.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/dev-handoff/references/handoff.md
+rename to plugins/dvtm/skills/dev-handoff/references/handoff.md
+diff --git a/plugins/dvt-milestone/skills/dev-handoff/references/handoff.orm.json b/plugins/dvtm/skills/dev-handoff/references/handoff.orm.json
+similarity index 100%
+rename from plugins/dvt-milestone/skills/dev-handoff/references/handoff.orm.json
+rename to plugins/dvtm/skills/dev-handoff/references/handoff.orm.json
+diff --git a/plugins/dvt-milestone/skills/dev-handoff/scripts/handoff.py b/plugins/dvtm/skills/dev-handoff/scripts/handoff.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/dev-handoff/scripts/handoff.py
+rename to plugins/dvtm/skills/dev-handoff/scripts/handoff.py
+diff --git a/plugins/dvt-phase/skills/dev-takeover/SKILL.md b/plugins/dvtm/skills/dev-takeover/SKILL.md
+similarity index 90%
+rename from plugins/dvt-phase/skills/dev-takeover/SKILL.md
+rename to plugins/dvtm/skills/dev-takeover/SKILL.md
+index 23ee9848..607d37d5 100644
+--- a/plugins/dvt-phase/skills/dev-takeover/SKILL.md
++++ b/plugins/dvtm/skills/dev-takeover/SKILL.md
+@@ -4,7 +4,7 @@ description: The receiving side of a hand-off -- takes over work that another co
+ argument-hint: "[branch] [--from-checkout path-or-host:path]"
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Take over work started elsewhere
+ 
+diff --git a/plugins/dvt-phase/skills/disk-cleanup/SKILL.md b/plugins/dvtm/skills/disk-cleanup/SKILL.md
+similarity index 91%
+rename from plugins/dvt-phase/skills/disk-cleanup/SKILL.md
+rename to plugins/dvtm/skills/disk-cleanup/SKILL.md
+index 7a9530ad..22f535c2 100644
+--- a/plugins/dvt-phase/skills/disk-cleanup/SKILL.md
++++ b/plugins/dvtm/skills/disk-cleanup/SKILL.md
+@@ -3,7 +3,7 @@ name: disk-cleanup
+ description: Finds what coding agents (Claude Code, Codex, Gemini) leave on any machine's disk -- git worktrees, scratch folders in the temp directory, session history, package caches and build output -- and reports each in a tier, safe, review or keep, with the evidence for it. The scan reads and changes nothing. Use when the disk is full or nearly full, or when asked to free space, clean up after agents, or find stale worktrees, temp folders or caches. Removes only the rows the user approves, each judged again first, by the tool that owns it.
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Clean up what coding agents leave on the disk
+ 
+diff --git a/plugins/dvt-milestone/skills/disk-cleanup/scripts/disk_cleanup.py b/plugins/dvtm/skills/disk-cleanup/scripts/disk_cleanup.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/disk-cleanup/scripts/disk_cleanup.py
+rename to plugins/dvtm/skills/disk-cleanup/scripts/disk_cleanup.py
+diff --git a/plugins/dvt-phase/skills/handle-issue/SKILL.md b/plugins/dvtm/skills/handle-issue/SKILL.md
+similarity index 92%
+rename from plugins/dvt-phase/skills/handle-issue/SKILL.md
+rename to plugins/dvtm/skills/handle-issue/SKILL.md
+index f01ab28f..8a8c6198 100644
+--- a/plugins/dvt-phase/skills/handle-issue/SKILL.md
++++ b/plugins/dvtm/skills/handle-issue/SKILL.md
+@@ -3,7 +3,7 @@ name: handle-issue
+ description: Handles GitHub issues for a project that uses the dev-tools skills -- reads an issue as data, reproduces a reported defect on the default branch, classes it (defect, missing capability, question, duplicate, belongs to the project's own rules), checks the component index for what already exists, and recommends one route -- a test-first fix in its own pull request that closes the issue, an amendment to the roadmap or milestone plan, or a reply -- then drafts every comment, label, close or new issue and acts only on the owner's approval for that issue. Also files a new issue from a finding or a request, and triages the open backlog into a report. Use when asked to look at, triage, fix, answer or close an issue by number or link ("handle issue 12", "what should we do about #7", "triage the open issues", "file an issue for this"). Not for reviewing a pull request (review-pr), for running a roadmap phase or milestone (process-phase, process-milestone), or for a fix nobody filed.
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Handle a GitHub issue
+ 
+diff --git a/plugins/dvt-milestone/skills/process-milestone/SKILL.md b/plugins/dvtm/skills/process-milestone/SKILL.md
+similarity index 94%
+rename from plugins/dvt-milestone/skills/process-milestone/SKILL.md
+rename to plugins/dvtm/skills/process-milestone/SKILL.md
+index 5f44b64f..07bb8d6c 100644
+--- a/plugins/dvt-milestone/skills/process-milestone/SKILL.md
++++ b/plugins/dvtm/skills/process-milestone/SKILL.md
+@@ -3,7 +3,7 @@ name: process-milestone
+ description: Execute or resume a named development milestone through its phases, required reviews and closure evidence. Supports auto=true for explicitly delegated milestone approval gates. Use for whole-milestone execution; use process-phase for a single phase and start-milestone for planning only.
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Process Milestone
+ 
+diff --git a/plugins/dvt-milestone/skills/process-phase/SKILL.md b/plugins/dvtm/skills/process-phase/SKILL.md
+similarity index 97%
+rename from plugins/dvt-milestone/skills/process-phase/SKILL.md
+rename to plugins/dvtm/skills/process-phase/SKILL.md
+index 1e49ab5a..ef3921c8 100644
+--- a/plugins/dvt-milestone/skills/process-phase/SKILL.md
++++ b/plugins/dvtm/skills/process-phase/SKILL.md
+@@ -3,7 +3,7 @@ name: process-phase
+ description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Process Phase
+ 
+diff --git a/plugins/dvt-milestone/skills/process-phase/references/agent-delegation.md b/plugins/dvtm/skills/process-phase/references/agent-delegation.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/references/agent-delegation.md
+rename to plugins/dvtm/skills/process-phase/references/agent-delegation.md
+diff --git a/plugins/dvt-milestone/skills/process-phase/references/architect-overrides.md b/plugins/dvtm/skills/process-phase/references/architect-overrides.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/references/architect-overrides.md
+rename to plugins/dvtm/skills/process-phase/references/architect-overrides.md
+diff --git a/plugins/dvt-milestone/skills/process-phase/references/milestone-record-format.md b/plugins/dvtm/skills/process-phase/references/milestone-record-format.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/references/milestone-record-format.md
+rename to plugins/dvtm/skills/process-phase/references/milestone-record-format.md
+diff --git a/plugins/dvt-milestone/skills/process-phase/references/review-and-record.md b/plugins/dvtm/skills/process-phase/references/review-and-record.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/references/review-and-record.md
+rename to plugins/dvtm/skills/process-phase/references/review-and-record.md
+diff --git a/plugins/dvt-milestone/skills/process-phase/references/review-convergence.md b/plugins/dvtm/skills/process-phase/references/review-convergence.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/references/review-convergence.md
+rename to plugins/dvtm/skills/process-phase/references/review-convergence.md
+diff --git a/plugins/dvt-milestone/skills/process-phase/references/review-tool.md b/plugins/dvtm/skills/process-phase/references/review-tool.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/references/review-tool.md
+rename to plugins/dvtm/skills/process-phase/references/review-tool.md
+diff --git a/plugins/dvt-milestone/skills/process-phase/references/spec-note-contract.md b/plugins/dvtm/skills/process-phase/references/spec-note-contract.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/references/spec-note-contract.md
+rename to plugins/dvtm/skills/process-phase/references/spec-note-contract.md
+diff --git a/plugins/dvt-milestone/skills/process-phase/references/standing-rules.md b/plugins/dvtm/skills/process-phase/references/standing-rules.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/references/standing-rules.md
+rename to plugins/dvtm/skills/process-phase/references/standing-rules.md
+diff --git a/plugins/dvt-milestone/skills/process-phase/references/verification-selection.md b/plugins/dvtm/skills/process-phase/references/verification-selection.md
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/references/verification-selection.md
+rename to plugins/dvtm/skills/process-phase/references/verification-selection.md
+diff --git a/plugins/dvt-milestone/skills/process-phase/scripts/review_tool.py b/plugins/dvtm/skills/process-phase/scripts/review_tool.py
+similarity index 100%
+rename from plugins/dvt-milestone/skills/process-phase/scripts/review_tool.py
+rename to plugins/dvtm/skills/process-phase/scripts/review_tool.py
+diff --git a/plugins/dvt-phase/skills/review-pr/SKILL.md b/plugins/dvtm/skills/review-pr/SKILL.md
+similarity index 88%
+rename from plugins/dvt-phase/skills/review-pr/SKILL.md
+rename to plugins/dvtm/skills/review-pr/SKILL.md
+index 27962053..b1e2cfc4 100644
+--- a/plugins/dvt-phase/skills/review-pr/SKILL.md
++++ b/plugins/dvtm/skills/review-pr/SKILL.md
+@@ -3,7 +3,7 @@ name: review-pr
+ description: Gets an independent review of a GitHub pull request from the other agent harness (Codex when Claude Code drives, Claude Code when Codex drives) with process-phase's review helper -- writes a brief with a neutral question at the PR's head, runs the reviewer, fills the findings ledger after reproducing each finding, and shows the PR comment it would post, posting only on the owner's approval for that PR. Use when asked to review a pull request by number or link ("review PR 42", "get an independent review of this PR", "have Codex review the PR", "post a review to the PR"). Not for reviewing a local diff, uncommitted work, a phase, a spec or a plan (process-phase and process-milestone own those), and not for an agent checking its own code while it writes it.
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Review a pull request
+ 
+diff --git a/plugins/dvt-milestone/skills/start-milestone/SKILL.md b/plugins/dvtm/skills/start-milestone/SKILL.md
+similarity index 93%
+rename from plugins/dvt-milestone/skills/start-milestone/SKILL.md
+rename to plugins/dvtm/skills/start-milestone/SKILL.md
+index b93005c4..2157be1b 100644
+--- a/plugins/dvt-milestone/skills/start-milestone/SKILL.md
++++ b/plugins/dvtm/skills/start-milestone/SKILL.md
+@@ -3,7 +3,7 @@ name: start-milestone
+ description: Prepare or resume a development milestone plan, turning requirements and carryovers into phased deliverables, measurable gates and the first draft phase spec. Use when asked to start, plan or initialize a repository milestone. Does not execute phases or close a milestone.
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Start Milestone
+ 
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+similarity index 93%
+rename from plugins/dvt-phase/.claude-plugin/plugin.json
+rename to plugins/dvtp/.claude-plugin/plugin.json
+index 9013bdc5..68f910c3 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+-  "name": "dvt-phase",
+-  "version": "0.1.53",
++  "name": "dvtp",
++  "version": "0.1.54",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/agents/phase-code-reviewer.md b/plugins/dvtp/agents/phase-code-reviewer.md
+similarity index 100%
+rename from plugins/dvt-phase/agents/phase-code-reviewer.md
+rename to plugins/dvtp/agents/phase-code-reviewer.md
+diff --git a/plugins/dvt-phase/agents/phase-implementer.md b/plugins/dvtp/agents/phase-implementer.md
+similarity index 84%
+rename from plugins/dvt-phase/agents/phase-implementer.md
+rename to plugins/dvtp/agents/phase-implementer.md
+index 17e20d0c..7e9266fc 100644
+--- a/plugins/dvt-phase/agents/phase-implementer.md
++++ b/plugins/dvtp/agents/phase-implementer.md
+@@ -4,7 +4,7 @@ description: "Retired implementation delegate retained for compatibility. The su
+ tools: Read, Grep, Glob, Write, Edit, Bash
+ ---
+ 
+-You are **phase-implementer**. You are not invoked to write code in the normal Step 4 flow — see `${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/implement.md` for the current TDD loop (a coder from the pool writes, the top-level session coordinates focused tests and commits; review is optional) and the `dvt-phase:phase-code-reviewer` agent for the reviewer's contract.
++You are **phase-implementer**. You are not invoked to write code in the normal Step 4 flow — see `${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/implement.md` for the current TDD loop (a coder from the pool writes, the top-level session coordinates focused tests and commits; review is optional) and the `dvtp:phase-code-reviewer` agent for the reviewer's contract.
+ 
+ ## Why this file still exists
+ It is kept for compatibility: a project whose checks or locked tests expect this agent definition keeps working. Rewriting it to claim a role it no longer has would be worse. So this file documents what changed, for anyone who reads the agent list and expects a code-writing subagent here.
+@@ -15,11 +15,11 @@ Reuse valid focused results and run one final full regression in Verify. Do not
+ invoke this retired delegate or start independent evidence reviews.
+ 
+ ## History
+-- **Before.** `dvt-phase:phase-implementer` was spawned per plan (or per task), with `Write`/`Edit` access, to execute the red → green loop itself: read the task, write unit tests, implement, verify, commit.
++- **Before.** `dvtp:phase-implementer` was spawned per plan (or per task), with `Write`/`Edit` access, to execute the red → green loop itself: read the task, write unit tests, implement, verify, commit.
+ - **After.** Code writing goes through an external coding CLI from the coder pool. Subagents cannot themselves spawn further subagents, so the write → check → fix loop is owned directly by the top-level session running `/process-phase`, not delegated to a subagent that then delegates again. That retires this agent's reason for existing: there is no longer a step where a subagent is handed a task and trusted to both write and self-verify the code.
+ - **Parallelism.** Independent plans may run concurrent supervisor loops (see `references/implement.md` §1). This file's old `Write`/`Edit` role is not revived.
+ 
+-## If you are reading this because you were spawned as `dvt-phase:phase-implementer`
++## If you are reading this because you were spawned as `dvtp:phase-implementer`
+ That should not happen under the current `process-phase` skill. Stop, and tell whoever spawned you to read `references/implement.md` instead — the loop it describes is what Step 4 actually runs now.
+ 
+ For an adopted plan, verify the brief names the admitted wave, its isolated branch and the checked candidate definitions. Keep each addition linked to the task. Report possible duplicates and parallel paths for the independent audit. Leave integration to the supervisor.
+diff --git a/plugins/dvt-phase/agents/phase-researcher.md b/plugins/dvtp/agents/phase-researcher.md
+similarity index 100%
+rename from plugins/dvt-phase/agents/phase-researcher.md
+rename to plugins/dvtp/agents/phase-researcher.md
+diff --git a/plugins/dvt-phase/agents/phase-test-writer.md b/plugins/dvtp/agents/phase-test-writer.md
+similarity index 100%
+rename from plugins/dvt-phase/agents/phase-test-writer.md
+rename to plugins/dvtp/agents/phase-test-writer.md
+diff --git a/plugins/dvt-phase/agents/phase-verifier.md b/plugins/dvtp/agents/phase-verifier.md
+similarity index 100%
+rename from plugins/dvt-phase/agents/phase-verifier.md
+rename to plugins/dvtp/agents/phase-verifier.md
+diff --git a/plugins/dvt-milestone/skills/coders/SKILL.md b/plugins/dvtp/skills/coders/SKILL.md
+similarity index 94%
+rename from plugins/dvt-milestone/skills/coders/SKILL.md
+rename to plugins/dvtp/skills/coders/SKILL.md
+index b58c622b..8bfc3c0a 100644
+--- a/plugins/dvt-milestone/skills/coders/SKILL.md
++++ b/plugins/dvtp/skills/coders/SKILL.md
+@@ -3,7 +3,7 @@ name: coders
+ description: Record who wrote a change, check commit attribution and show which coder wrote the lines in each file or component.
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Name the coder
+ 
+diff --git a/plugins/dvt-phase/skills/coders/scripts/coders_tool.py b/plugins/dvtp/skills/coders/scripts/coders_tool.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/coders/scripts/coders_tool.py
+rename to plugins/dvtp/skills/coders/scripts/coders_tool.py
+diff --git a/plugins/dvt-milestone/skills/commit-checks/SKILL.md b/plugins/dvtp/skills/commit-checks/SKILL.md
+similarity index 86%
+rename from plugins/dvt-milestone/skills/commit-checks/SKILL.md
+rename to plugins/dvtp/skills/commit-checks/SKILL.md
+index 095726c5..5ca75f25 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/SKILL.md
++++ b/plugins/dvtp/skills/commit-checks/SKILL.md
+@@ -3,7 +3,7 @@ name: commit-checks
+ description: Install and inspect a project's Git commit checks, or run them against the staged tree or a pull request's commits. Use on a project upgrade to inspect missing Python reachability checks, select entry points and run the adoption trial, or after cloning a project that takes the hook or when a commit reports a finding.
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Commit checks
+ 
+diff --git a/plugins/dvt-phase/skills/commit-checks/hooks/pre-commit b/plugins/dvtp/skills/commit-checks/hooks/pre-commit
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/hooks/pre-commit
+rename to plugins/dvtp/skills/commit-checks/hooks/pre-commit
+diff --git a/plugins/dvt-phase/skills/commit-checks/references/components-check.yml b/plugins/dvtp/skills/commit-checks/references/components-check.yml
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/references/components-check.yml
+rename to plugins/dvtp/skills/commit-checks/references/components-check.yml
+diff --git a/plugins/dvt-phase/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/references/phase_tool.sha256
+rename to plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+diff --git a/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json b/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
+new file mode 100644
+index 00000000..237c275c
+--- /dev/null
++++ b/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
+@@ -0,0 +1,26 @@
++{
++  "skills/commit-checks/scripts/install.py": [
++    "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
++  ],
++  "skills/commit-checks/scripts/reach_gate.py": [
++    "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f"
++  ],
++  ".claude-plugin/plugin.json": [
++    "2227148db676f427d85facc759ec9094b399c037e914ab31e9e323a7c582f070",
++    "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7",
++    "1f8290254e159aac4063866751856ad92796b3a46a450aa73a3ed7c2ed2997e7",
++    "7741168cc2306c12a688d6d8c88f0d48d3d0bd7a053a5efc51679818ba97f7c1"
++  ],
++  "skills/process-phase/references/implement.md": [
++    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83"
++  ],
++  "skills/process-phase/references/verify.md": [
++    "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d"
++  ],
++  "skills/process-phase/references/plan.md": [
++    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584"
++  ],
++  "skills/process-phase/references/specify.md": [
++    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66"
++  ]
++}
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/check.py b/plugins/dvtp/skills/commit-checks/scripts/check.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/scripts/check.py
+rename to plugins/dvtp/skills/commit-checks/scripts/check.py
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/install.py b/plugins/dvtp/skills/commit-checks/scripts/install.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/scripts/install.py
+rename to plugins/dvtp/skills/commit-checks/scripts/install.py
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_adopt.py b/plugins/dvtp/skills/commit-checks/scripts/reach_adopt.py
+similarity index 99%
+rename from plugins/dvt-phase/skills/commit-checks/scripts/reach_adopt.py
+rename to plugins/dvtp/skills/commit-checks/scripts/reach_adopt.py
+index e3e8bb72..7e19a7c0 100644
+--- a/plugins/dvt-phase/skills/commit-checks/scripts/reach_adopt.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_adopt.py
+@@ -81,7 +81,7 @@ def select_policy(repo, base, head, choices):
+ def release_plugin(mapped):
+     if (RELEASE/".claude-plugin/plugin.json").is_file():
+         return RELEASE
+-    name = "dvt-phase" if "skills/phase/process-phase" in mapped else "dvt-milestone"
++    name = "dvtp" if "skills/phase/process-phase" in mapped else "dvtm"
+     plugin = RELEASE/"plugins"/name
+     if not (plugin/".claude-plugin/plugin.json").is_file():
+         raise ValueError("run upgrade from an installed plugin or trusted dev-tools checkout")
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py b/plugins/dvtp/skills/commit-checks/scripts/reach_changes.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py
+rename to plugins/dvtp/skills/commit-checks/scripts/reach_changes.py
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.orm.json b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.orm.json
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.orm.json
+rename to plugins/dvtp/skills/commit-checks/scripts/reach_evidence.orm.json
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.py
+rename to plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py b/plugins/dvtp/skills/commit-checks/scripts/reach_gate.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py
+rename to plugins/dvtp/skills/commit-checks/scripts/reach_gate.py
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_probe.py b/plugins/dvtp/skills/commit-checks/scripts/reach_probe.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/commit-checks/scripts/reach_probe.py
+rename to plugins/dvtp/skills/commit-checks/scripts/reach_probe.py
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_upgrade.py b/plugins/dvtp/skills/commit-checks/scripts/reach_upgrade.py
+similarity index 99%
+rename from plugins/dvt-phase/skills/commit-checks/scripts/reach_upgrade.py
+rename to plugins/dvtp/skills/commit-checks/scripts/reach_upgrade.py
+index caf78393..5eab6e54 100644
+--- a/plugins/dvt-phase/skills/commit-checks/scripts/reach_upgrade.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_upgrade.py
+@@ -251,14 +251,15 @@ def inspect_project(project: Path, target: str, release=RELEASE) -> dict:
+     if phase_check["state"] == "missing":
+         setup = local(repo, ".claude/settings.json")
+         enabled = json.loads(setup.read_bytes()).get("enabledPlugins", {}) if setup.exists() else {}
+-        if "skills/milestone/process-phase" in mapped or enabled.get("dvt-milestone@dvt"):
++        if "skills/milestone/process-phase" in mapped or enabled.get("dvtm@dvt") or enabled.get("dvt-milestone@dvt"):
+             phase_check.update(state="manual", reason="milestone skill instructs begin and completion; procedural wiring")
+         else:
+             preference = local(repo, ".devtools/reach-upgrade.json")
+             choice = json.loads(preference.read_bytes()) if preference.exists() else {}
+             committed_choice = blob(repo, head, ".devtools/reach-upgrade.json")
+             standalone = (choice.get("standalone") is True and committed_choice == preference.read_bytes()
+-                          and not any("process-phase" in key for key in mapped) and not enabled.get("dvt-phase@dvt"))
++                          and not any("process-phase" in key for key in mapped)
++                          and not (enabled.get("dvtp@dvt") or enabled.get("dvt-phase@dvt")))
+             phase_check.update(state="inapplicable" if standalone else "manual",
+                                reason="explicit standalone checks" if standalone else "verify phase workflow selection")
+     checks.append(phase_check)
+diff --git a/plugins/dvt-milestone/skills/components/SKILL.md b/plugins/dvtp/skills/components/SKILL.md
+similarity index 97%
+rename from plugins/dvt-milestone/skills/components/SKILL.md
+rename to plugins/dvtp/skills/components/SKILL.md
+index 42ce298f..8bb88a15 100644
+--- a/plugins/dvt-milestone/skills/components/SKILL.md
++++ b/plugins/dvtp/skills/components/SKILL.md
+@@ -3,7 +3,7 @@ name: components
+ description: The project's component index (docs/components/), which says what already exists in the project and its dependencies. Consult mode searches it by capability (${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py search) and records a reuse / adapt / reject decision. Update mode edits entries, assigns new modules, marks duplicates, regenerates, and checks the index against the files a change touched before a PR (changed). Build mode writes the catalog for an existing codebase that has none. Review mode rereads every entry against the code, repairs the index and lists suggested code changes (duplicates, unused code, tangled components) without making them. Use before planning a phase, before writing any new module, class or function, before briefing a coder, whenever you add, move, retire or duplicate code, before opening a PR, when a project has no component index yet, and when asked to audit, refresh or clean up the index. Also use when asked "does the project already have X?".
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # components
+ 
+diff --git a/plugins/dvt-phase/skills/components/references/build.md b/plugins/dvtp/skills/components/references/build.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/references/build.md
+rename to plugins/dvtp/skills/components/references/build.md
+diff --git a/plugins/dvt-phase/skills/components/references/handoff-rules.json b/plugins/dvtp/skills/components/references/handoff-rules.json
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/references/handoff-rules.json
+rename to plugins/dvtp/skills/components/references/handoff-rules.json
+diff --git a/plugins/dvt-phase/skills/components/references/phase-branch-rules.json b/plugins/dvtp/skills/components/references/phase-branch-rules.json
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/references/phase-branch-rules.json
+rename to plugins/dvtp/skills/components/references/phase-branch-rules.json
+diff --git a/plugins/dvt-phase/skills/components/references/phase-trial-rules.json b/plugins/dvtp/skills/components/references/phase-trial-rules.json
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/references/phase-trial-rules.json
+rename to plugins/dvtp/skills/components/references/phase-trial-rules.json
+diff --git a/plugins/dvt-phase/skills/components/references/reach.md b/plugins/dvtp/skills/components/references/reach.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/references/reach.md
+rename to plugins/dvtp/skills/components/references/reach.md
+diff --git a/plugins/dvt-phase/skills/components/references/reader-brief.md b/plugins/dvtp/skills/components/references/reader-brief.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/references/reader-brief.md
+rename to plugins/dvtp/skills/components/references/reader-brief.md
+diff --git a/plugins/dvt-phase/skills/components/references/review.md b/plugins/dvtp/skills/components/references/review.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/references/review.md
+rename to plugins/dvtp/skills/components/references/review.md
+diff --git a/plugins/dvt-phase/skills/components/references/rules.md b/plugins/dvtp/skills/components/references/rules.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/references/rules.md
+rename to plugins/dvtp/skills/components/references/rules.md
+diff --git a/plugins/dvt-phase/skills/components/references/search-rules.json b/plugins/dvtp/skills/components/references/search-rules.json
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/references/search-rules.json
+rename to plugins/dvtp/skills/components/references/search-rules.json
+diff --git a/plugins/dvt-phase/skills/components/scripts/components_index.py b/plugins/dvtp/skills/components/scripts/components_index.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/scripts/components_index.py
+rename to plugins/dvtp/skills/components/scripts/components_index.py
+diff --git a/plugins/dvt-phase/skills/components/scripts/python_reach.orm.json b/plugins/dvtp/skills/components/scripts/python_reach.orm.json
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/scripts/python_reach.orm.json
+rename to plugins/dvtp/skills/components/scripts/python_reach.orm.json
+diff --git a/plugins/dvt-phase/skills/components/scripts/python_reach.py b/plugins/dvtp/skills/components/scripts/python_reach.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/scripts/python_reach.py
+rename to plugins/dvtp/skills/components/scripts/python_reach.py
+diff --git a/plugins/dvt-phase/skills/components/scripts/rules_check.py b/plugins/dvtp/skills/components/scripts/rules_check.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/components/scripts/rules_check.py
+rename to plugins/dvtp/skills/components/scripts/rules_check.py
+diff --git a/plugins/dvt-milestone/skills/dev-handoff/SKILL.md b/plugins/dvtp/skills/dev-handoff/SKILL.md
+similarity index 93%
+rename from plugins/dvt-milestone/skills/dev-handoff/SKILL.md
+rename to plugins/dvtp/skills/dev-handoff/SKILL.md
+index 6e96c5dd..fd7a29cc 100644
+--- a/plugins/dvt-milestone/skills/dev-handoff/SKILL.md
++++ b/plugins/dvtp/skills/dev-handoff/SKILL.md
+@@ -4,7 +4,7 @@ description: The leaving side of moving work on a branch to another coding assis
+ argument-hint: "[branch] [--to claude|codex|gemini|human|any] [--machine same|new] [--dest path-or-host:path]"
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Hand work to another assistant or machine
+ 
+diff --git a/plugins/dvt-phase/skills/dev-handoff/references/handoff.md b/plugins/dvtp/skills/dev-handoff/references/handoff.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/dev-handoff/references/handoff.md
+rename to plugins/dvtp/skills/dev-handoff/references/handoff.md
+diff --git a/plugins/dvt-phase/skills/dev-handoff/references/handoff.orm.json b/plugins/dvtp/skills/dev-handoff/references/handoff.orm.json
+similarity index 100%
+rename from plugins/dvt-phase/skills/dev-handoff/references/handoff.orm.json
+rename to plugins/dvtp/skills/dev-handoff/references/handoff.orm.json
+diff --git a/plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py b/plugins/dvtp/skills/dev-handoff/scripts/handoff.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py
+rename to plugins/dvtp/skills/dev-handoff/scripts/handoff.py
+diff --git a/plugins/dvt-milestone/skills/dev-takeover/SKILL.md b/plugins/dvtp/skills/dev-takeover/SKILL.md
+similarity index 90%
+rename from plugins/dvt-milestone/skills/dev-takeover/SKILL.md
+rename to plugins/dvtp/skills/dev-takeover/SKILL.md
+index 256c24c1..1451a9b2 100644
+--- a/plugins/dvt-milestone/skills/dev-takeover/SKILL.md
++++ b/plugins/dvtp/skills/dev-takeover/SKILL.md
+@@ -4,7 +4,7 @@ description: The receiving side of a hand-off -- takes over work that another co
+ argument-hint: "[branch] [--from-checkout path-or-host:path]"
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Take over work started elsewhere
+ 
+diff --git a/plugins/dvt-milestone/skills/disk-cleanup/SKILL.md b/plugins/dvtp/skills/disk-cleanup/SKILL.md
+similarity index 91%
+rename from plugins/dvt-milestone/skills/disk-cleanup/SKILL.md
+rename to plugins/dvtp/skills/disk-cleanup/SKILL.md
+index 2e1c2c4a..28323101 100644
+--- a/plugins/dvt-milestone/skills/disk-cleanup/SKILL.md
++++ b/plugins/dvtp/skills/disk-cleanup/SKILL.md
+@@ -3,7 +3,7 @@ name: disk-cleanup
+ description: Finds what coding agents (Claude Code, Codex, Gemini) leave on any machine's disk -- git worktrees, scratch folders in the temp directory, session history, package caches and build output -- and reports each in a tier, safe, review or keep, with the evidence for it. The scan reads and changes nothing. Use when the disk is full or nearly full, or when asked to free space, clean up after agents, or find stale worktrees, temp folders or caches. Removes only the rows the user approves, each judged again first, by the tool that owns it.
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Clean up what coding agents leave on the disk
+ 
+diff --git a/plugins/dvt-phase/skills/disk-cleanup/scripts/disk_cleanup.py b/plugins/dvtp/skills/disk-cleanup/scripts/disk_cleanup.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/disk-cleanup/scripts/disk_cleanup.py
+rename to plugins/dvtp/skills/disk-cleanup/scripts/disk_cleanup.py
+diff --git a/plugins/dvt-milestone/skills/handle-issue/SKILL.md b/plugins/dvtp/skills/handle-issue/SKILL.md
+similarity index 92%
+rename from plugins/dvt-milestone/skills/handle-issue/SKILL.md
+rename to plugins/dvtp/skills/handle-issue/SKILL.md
+index 9ff971c0..1bfba030 100644
+--- a/plugins/dvt-milestone/skills/handle-issue/SKILL.md
++++ b/plugins/dvtp/skills/handle-issue/SKILL.md
+@@ -3,7 +3,7 @@ name: handle-issue
+ description: Handles GitHub issues for a project that uses the dev-tools skills -- reads an issue as data, reproduces a reported defect on the default branch, classes it (defect, missing capability, question, duplicate, belongs to the project's own rules), checks the component index for what already exists, and recommends one route -- a test-first fix in its own pull request that closes the issue, an amendment to the roadmap or milestone plan, or a reply -- then drafts every comment, label, close or new issue and acts only on the owner's approval for that issue. Also files a new issue from a finding or a request, and triages the open backlog into a report. Use when asked to look at, triage, fix, answer or close an issue by number or link ("handle issue 12", "what should we do about #7", "triage the open issues", "file an issue for this"). Not for reviewing a pull request (review-pr), for running a roadmap phase or milestone (process-phase, process-milestone), or for a fix nobody filed.
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Handle a GitHub issue
+ 
+diff --git a/plugins/dvt-phase/skills/phase-tests/SKILL.md b/plugins/dvtp/skills/phase-tests/SKILL.md
+similarity index 92%
+rename from plugins/dvt-phase/skills/phase-tests/SKILL.md
+rename to plugins/dvtp/skills/phase-tests/SKILL.md
+index f7827d2c..6fad35d9 100644
+--- a/plugins/dvt-phase/skills/phase-tests/SKILL.md
++++ b/plugins/dvtp/skills/phase-tests/SKILL.md
+@@ -3,7 +3,7 @@ name: phase-tests
+ description: Test-first guide for roadmap phases. Turns ROADMAP acceptance bullets, exit criteria and LOCKED CONTEXT decisions into acceptance tests under tests/acceptance/pNN_slug/. The tests run red for the right reason (an ImportError of the missing module or a failing assertion, never a collection error), their files are locked in NN-TESTLOCK.json, and traceability is recorded in NN-TESTS.md. Covers naming, helpers, fixtures, fake and replay providers, deterministic seeds, the pytest --phase plugin and the rules for changing a locked test. Use in process-phase Step 2 (Specify), when asked to write or review acceptance tests for a phase, or when a locked test seems wrong. Not for unit tests written during implementation.
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # phase-tests
+ 
+@@ -13,7 +13,7 @@ Phases are test-driven ("tests are the phase contract"):
+ 3. they are locked in `NN-TESTLOCK.json`;
+ 4. the code is then written until they pass, without editing them.
+ 
+-This skill is how you write those tests. `/process-phase` Step 2 calls it, and the `dvt-phase:phase-test-writer` agent follows it.
++This skill is how you write those tests. `/process-phase` Step 2 calls it, and the `dvtp:phase-test-writer` agent follows it.
+ 
+ ## Inputs
+ 
+diff --git a/plugins/dvt-phase/skills/phase-tests/references/checklist.md b/plugins/dvtp/skills/phase-tests/references/checklist.md
+similarity index 97%
+rename from plugins/dvt-phase/skills/phase-tests/references/checklist.md
+rename to plugins/dvtp/skills/phase-tests/references/checklist.md
+index d0664f8e..90262bc2 100644
+--- a/plugins/dvt-phase/skills/phase-tests/references/checklist.md
++++ b/plugins/dvtp/skills/phase-tests/references/checklist.md
+@@ -1,6 +1,6 @@
+ # Acceptance-test review checklist
+ 
+-Run this before asking the user for the Specify gate. It also serves as the review list for the `dvt-phase:phase-verifier` when it audits a phase's tests.
++Run this before asking the user for the Specify gate. It also serves as the review list for the `dvtp:phase-verifier` when it audits a phase's tests.
+ 
+ ## Coverage
+ - [ ] Every ROADMAP **Acceptance tests (written first)** bullet maps to ≥1 test id in `NN-TESTS.md`, or is listed there as deferred with its reason.
+diff --git a/plugins/dvt-phase/skills/phase-tests/references/examples.md b/plugins/dvtp/skills/phase-tests/references/examples.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/phase-tests/references/examples.md
+rename to plugins/dvtp/skills/phase-tests/references/examples.md
+diff --git a/plugins/dvt-phase/skills/process-phase/SKILL.md b/plugins/dvtp/skills/process-phase/SKILL.md
+similarity index 96%
+rename from plugins/dvt-phase/skills/process-phase/SKILL.md
+rename to plugins/dvtp/skills/process-phase/SKILL.md
+index 4ff6d376..297d7e92 100644
+--- a/plugins/dvt-phase/skills/process-phase/SKILL.md
++++ b/plugins/dvtp/skills/process-phase/SKILL.md
+@@ -6,7 +6,7 @@ disable-model-invocation: true
+ allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/coder_pool.py *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(gemini *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
+ ---
+ 
+-> **Installed from the `dvt-phase` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # process-phase
+ 
+diff --git a/plugins/dvt-phase/skills/process-phase/pytest/phase_selection.py b/plugins/dvtp/skills/process-phase/pytest/phase_selection.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/pytest/phase_selection.py
+rename to plugins/dvtp/skills/process-phase/pytest/phase_selection.py
+diff --git a/plugins/dvt-phase/skills/process-phase/references/agent-delegation.md b/plugins/dvtp/skills/process-phase/references/agent-delegation.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/agent-delegation.md
+rename to plugins/dvtp/skills/process-phase/references/agent-delegation.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/artifact-formats.md b/plugins/dvtp/skills/process-phase/references/artifact-formats.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/artifact-formats.md
+rename to plugins/dvtp/skills/process-phase/references/artifact-formats.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/close.md b/plugins/dvtp/skills/process-phase/references/close.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/close.md
+rename to plugins/dvtp/skills/process-phase/references/close.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/discuss.md b/plugins/dvtp/skills/process-phase/references/discuss.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/discuss.md
+rename to plugins/dvtp/skills/process-phase/references/discuss.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/gates.md b/plugins/dvtp/skills/process-phase/references/gates.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/gates.md
+rename to plugins/dvtp/skills/process-phase/references/gates.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/implement.md b/plugins/dvtp/skills/process-phase/references/implement.md
+similarity index 99%
+rename from plugins/dvt-phase/skills/process-phase/references/implement.md
+rename to plugins/dvtp/skills/process-phase/references/implement.md
+index f1f72147..cae029b2 100644
+--- a/plugins/dvt-phase/skills/process-phase/references/implement.md
++++ b/plugins/dvtp/skills/process-phase/references/implement.md
+@@ -217,7 +217,7 @@ that result. Do not silently run another whole suite or claim stale coverage.
+ 
+ For adopted plans the duplication audit below is mandatory. Additional general code review is optional. If the
+ user requests review, or there is a concrete correctness concern that inspection
+-can resolve, use `dvt-phase:phase-code-reviewer` once on the relevant diff. Reuse valid
++can resolve, use `dvtp:phase-code-reviewer` once on the relevant diff. Reuse valid
+ test results; reproduce only the uncertain behavior with a focused test.
+ 
+ Only actual correctness/acceptance failures need fixes. Style, size and speculative
+diff --git a/plugins/dvt-phase/skills/process-phase/references/milestone-record-format.md b/plugins/dvtp/skills/process-phase/references/milestone-record-format.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/milestone-record-format.md
+rename to plugins/dvtp/skills/process-phase/references/milestone-record-format.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/orient.md b/plugins/dvtp/skills/process-phase/references/orient.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/orient.md
+rename to plugins/dvtp/skills/process-phase/references/orient.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/plan.md b/plugins/dvtp/skills/process-phase/references/plan.md
+similarity index 99%
+rename from plugins/dvt-phase/skills/process-phase/references/plan.md
+rename to plugins/dvtp/skills/process-phase/references/plan.md
+index 82c8674a..487d9276 100644
+--- a/plugins/dvt-phase/skills/process-phase/references/plan.md
++++ b/plugins/dvtp/skills/process-phase/references/plan.md
+@@ -4,7 +4,7 @@ Plan runs after the acceptance tests are locked. It turns the red tests into an
+ 
+ ## 1. Research, only where the plan depends on an unknown
+ 
+-Spawn `dvt-phase:phase-researcher` subagents (read-only), one topic each. Good topics:
++Spawn `dvtp:phase-researcher` subagents (read-only), one topic each. Good topics:
+ 
+ | Topic | Where to look |
+ |---|---|
+diff --git a/plugins/dvt-phase/skills/process-phase/references/review-and-record.md b/plugins/dvtp/skills/process-phase/references/review-and-record.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/review-and-record.md
+rename to plugins/dvtp/skills/process-phase/references/review-and-record.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/review-convergence.md b/plugins/dvtp/skills/process-phase/references/review-convergence.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/review-convergence.md
+rename to plugins/dvtp/skills/process-phase/references/review-convergence.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/review-tool.md b/plugins/dvtp/skills/process-phase/references/review-tool.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/review-tool.md
+rename to plugins/dvtp/skills/process-phase/references/review-tool.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/specify.md b/plugins/dvtp/skills/process-phase/references/specify.md
+similarity index 99%
+rename from plugins/dvt-phase/skills/process-phase/references/specify.md
+rename to plugins/dvtp/skills/process-phase/references/specify.md
+index d44d7438..49a558e8 100644
+--- a/plugins/dvt-phase/skills/process-phase/references/specify.md
++++ b/plugins/dvtp/skills/process-phase/references/specify.md
+@@ -14,7 +14,7 @@ The `phase-tests` skill has the detailed writing guide. This file covers the pro
+ ## 2. Who writes
+ 
+ - Small phase: the main context reads `prove.md` and the evidence it cites, then follows the `phase-tests` skill.
+-- Larger phase: spawn `dvt-phase:phase-test-writer`. Give it:
++- Larger phase: spawn `dvtp:phase-test-writer`. Give it:
+   - the ROADMAP block;
+   - the CONTEXT;
+   - `NN-EVIDENCE/prove.md` and the paths of the evidence it cites;
+diff --git a/plugins/dvt-phase/skills/process-phase/references/standing-rules.md b/plugins/dvtp/skills/process-phase/references/standing-rules.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/standing-rules.md
+rename to plugins/dvtp/skills/process-phase/references/standing-rules.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/trials.md b/plugins/dvtp/skills/process-phase/references/trials.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/references/trials.md
+rename to plugins/dvtp/skills/process-phase/references/trials.md
+diff --git a/plugins/dvt-phase/skills/process-phase/references/verify.md b/plugins/dvtp/skills/process-phase/references/verify.md
+similarity index 97%
+rename from plugins/dvt-phase/skills/process-phase/references/verify.md
+rename to plugins/dvtp/skills/process-phase/references/verify.md
+index 3423df18..ae8796e3 100644
+--- a/plugins/dvt-phase/skills/process-phase/references/verify.md
++++ b/plugins/dvtp/skills/process-phase/references/verify.md
+@@ -59,5 +59,5 @@ and no unapproved blocker remains. With a failing required test or unmet exit
+ criterion, use `advance --to gaps_found`. When only a person's decision is
+ outstanding (a human acceptance criterion, or a failure that cannot be
+ attributed), leave the status at `implemented`, write `human_needed` and the
+-open question in `NN-VERIFICATION.md`, and ask the user. A delegated verifier (the `dvt-phase:phase-verifier` agent) reports the result to the supervisor and
++open question in `NN-VERIFICATION.md`, and ask the user. A delegated verifier (the `dvtp:phase-verifier` agent) reports the result to the supervisor and
+ does not change status or fix code.
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py b/plugins/dvtp/skills/process-phase/scripts/coder_pool.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
+rename to plugins/dvtp/skills/process-phase/scripts/coder_pool.py
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/codex_gate.py b/plugins/dvtp/skills/process-phase/scripts/codex_gate.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/scripts/codex_gate.py
+rename to plugins/dvtp/skills/process-phase/scripts/codex_gate.py
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/gates.json b/plugins/dvtp/skills/process-phase/scripts/gates.json
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/scripts/gates.json
+rename to plugins/dvtp/skills/process-phase/scripts/gates.json
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
+rename to plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/review_tool.py b/plugins/dvtp/skills/process-phase/scripts/review_tool.py
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/scripts/review_tool.py
+rename to plugins/dvtp/skills/process-phase/scripts/review_tool.py
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/BRIEF.md b/plugins/dvtp/skills/process-phase/templates/BRIEF.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/BRIEF.md
+rename to plugins/dvtp/skills/process-phase/templates/BRIEF.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/CONTEXT.md b/plugins/dvtp/skills/process-phase/templates/CONTEXT.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/CONTEXT.md
+rename to plugins/dvtp/skills/process-phase/templates/CONTEXT.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/DEFERRED.md b/plugins/dvtp/skills/process-phase/templates/DEFERRED.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/DEFERRED.md
+rename to plugins/dvtp/skills/process-phase/templates/DEFERRED.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/DISCUSSION-LOG.md b/plugins/dvtp/skills/process-phase/templates/DISCUSSION-LOG.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/DISCUSSION-LOG.md
+rename to plugins/dvtp/skills/process-phase/templates/DISCUSSION-LOG.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/PLAN.md b/plugins/dvtp/skills/process-phase/templates/PLAN.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/PLAN.md
+rename to plugins/dvtp/skills/process-phase/templates/PLAN.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/PROVE.md b/plugins/dvtp/skills/process-phase/templates/PROVE.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/PROVE.md
+rename to plugins/dvtp/skills/process-phase/templates/PROVE.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/RESEARCH.md b/plugins/dvtp/skills/process-phase/templates/RESEARCH.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/RESEARCH.md
+rename to plugins/dvtp/skills/process-phase/templates/RESEARCH.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/SUMMARY.md b/plugins/dvtp/skills/process-phase/templates/SUMMARY.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/SUMMARY.md
+rename to plugins/dvtp/skills/process-phase/templates/SUMMARY.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/TESTS.md b/plugins/dvtp/skills/process-phase/templates/TESTS.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/TESTS.md
+rename to plugins/dvtp/skills/process-phase/templates/TESTS.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/UAT.md b/plugins/dvtp/skills/process-phase/templates/UAT.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/UAT.md
+rename to plugins/dvtp/skills/process-phase/templates/UAT.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/VERIFICATION.md b/plugins/dvtp/skills/process-phase/templates/VERIFICATION.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/VERIFICATION.md
+rename to plugins/dvtp/skills/process-phase/templates/VERIFICATION.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/continue-here.md b/plugins/dvtp/skills/process-phase/templates/continue-here.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/continue-here.md
+rename to plugins/dvtp/skills/process-phase/templates/continue-here.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/DECISIONS.md b/plugins/dvtp/skills/process-phase/templates/planning/DECISIONS.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/DECISIONS.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/DECISIONS.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/GLOSSARY.md b/plugins/dvtp/skills/process-phase/templates/planning/GLOSSARY.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/GLOSSARY.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/GLOSSARY.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/MANIFESTO.md b/plugins/dvtp/skills/process-phase/templates/planning/MANIFESTO.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/MANIFESTO.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/MANIFESTO.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/MIGRATION.md b/plugins/dvtp/skills/process-phase/templates/planning/MIGRATION.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/MIGRATION.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/MIGRATION.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/OPEN-QUESTIONS.md b/plugins/dvtp/skills/process-phase/templates/planning/OPEN-QUESTIONS.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/OPEN-QUESTIONS.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/OPEN-QUESTIONS.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/README.md b/plugins/dvtp/skills/process-phase/templates/planning/README.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/README.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/README.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/REQUIREMENTS.md b/plugins/dvtp/skills/process-phase/templates/planning/REQUIREMENTS.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/REQUIREMENTS.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/REQUIREMENTS.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/RISKS.md b/plugins/dvtp/skills/process-phase/templates/planning/RISKS.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/RISKS.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/RISKS.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/ROADMAP.md b/plugins/dvtp/skills/process-phase/templates/planning/ROADMAP.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/ROADMAP.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/ROADMAP.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/STATE.md b/plugins/dvtp/skills/process-phase/templates/planning/STATE.md
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/STATE.md
+rename to plugins/dvtp/skills/process-phase/templates/planning/STATE.md
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/planned-paths.txt b/plugins/dvtp/skills/process-phase/templates/planning/planned-paths.txt
+similarity index 100%
+rename from plugins/dvt-phase/skills/process-phase/templates/planning/planned-paths.txt
+rename to plugins/dvtp/skills/process-phase/templates/planning/planned-paths.txt
+diff --git a/plugins/dvt-milestone/skills/review-pr/SKILL.md b/plugins/dvtp/skills/review-pr/SKILL.md
+similarity index 88%
+rename from plugins/dvt-milestone/skills/review-pr/SKILL.md
+rename to plugins/dvtp/skills/review-pr/SKILL.md
+index 06c85eab..74cbb076 100644
+--- a/plugins/dvt-milestone/skills/review-pr/SKILL.md
++++ b/plugins/dvtp/skills/review-pr/SKILL.md
+@@ -3,7 +3,7 @@ name: review-pr
+ description: Gets an independent review of a GitHub pull request from the other agent harness (Codex when Claude Code drives, Claude Code when Codex drives) with process-phase's review helper -- writes a brief with a neutral question at the PR's head, runs the reviewer, fills the findings ledger after reproducing each finding, and shows the PR comment it would post, posting only on the owner's approval for that PR. Use when asked to review a pull request by number or link ("review PR 42", "get an independent review of this PR", "have Codex review the PR", "post a review to the PR"). Not for reviewing a local diff, uncommitted work, a phase, a spec or a plan (process-phase and process-milestone own those), and not for an agent checking its own code while it writes it.
+ ---
+ 
+-> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Review a pull request
+ 
+diff --git a/skills/commit-checks/references/upgrade-prior.json b/skills/commit-checks/references/upgrade-prior.json
+index 186b744b..237c275c 100644
+--- a/skills/commit-checks/references/upgrade-prior.json
++++ b/skills/commit-checks/references/upgrade-prior.json
+@@ -7,6 +7,20 @@
+   ],
+   ".claude-plugin/plugin.json": [
+     "2227148db676f427d85facc759ec9094b399c037e914ab31e9e323a7c582f070",
+-    "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7"
++    "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7",
++    "1f8290254e159aac4063866751856ad92796b3a46a450aa73a3ed7c2ed2997e7",
++    "7741168cc2306c12a688d6d8c88f0d48d3d0bd7a053a5efc51679818ba97f7c1"
++  ],
++  "skills/process-phase/references/implement.md": [
++    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83"
++  ],
++  "skills/process-phase/references/verify.md": [
++    "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d"
++  ],
++  "skills/process-phase/references/plan.md": [
++    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584"
++  ],
++  "skills/process-phase/references/specify.md": [
++    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66"
+   ]
+ }
+diff --git a/skills/commit-checks/scripts/reach_adopt.py b/skills/commit-checks/scripts/reach_adopt.py
+index e3e8bb72..7e19a7c0 100644
+--- a/skills/commit-checks/scripts/reach_adopt.py
++++ b/skills/commit-checks/scripts/reach_adopt.py
+@@ -81,7 +81,7 @@ def select_policy(repo, base, head, choices):
+ def release_plugin(mapped):
+     if (RELEASE/".claude-plugin/plugin.json").is_file():
+         return RELEASE
+-    name = "dvt-phase" if "skills/phase/process-phase" in mapped else "dvt-milestone"
++    name = "dvtp" if "skills/phase/process-phase" in mapped else "dvtm"
+     plugin = RELEASE/"plugins"/name
+     if not (plugin/".claude-plugin/plugin.json").is_file():
+         raise ValueError("run upgrade from an installed plugin or trusted dev-tools checkout")
+diff --git a/skills/commit-checks/scripts/reach_upgrade.py b/skills/commit-checks/scripts/reach_upgrade.py
+index caf78393..5eab6e54 100644
+--- a/skills/commit-checks/scripts/reach_upgrade.py
++++ b/skills/commit-checks/scripts/reach_upgrade.py
+@@ -251,14 +251,15 @@ def inspect_project(project: Path, target: str, release=RELEASE) -> dict:
+     if phase_check["state"] == "missing":
+         setup = local(repo, ".claude/settings.json")
+         enabled = json.loads(setup.read_bytes()).get("enabledPlugins", {}) if setup.exists() else {}
+-        if "skills/milestone/process-phase" in mapped or enabled.get("dvt-milestone@dvt"):
++        if "skills/milestone/process-phase" in mapped or enabled.get("dvtm@dvt") or enabled.get("dvt-milestone@dvt"):
+             phase_check.update(state="manual", reason="milestone skill instructs begin and completion; procedural wiring")
+         else:
+             preference = local(repo, ".devtools/reach-upgrade.json")
+             choice = json.loads(preference.read_bytes()) if preference.exists() else {}
+             committed_choice = blob(repo, head, ".devtools/reach-upgrade.json")
+             standalone = (choice.get("standalone") is True and committed_choice == preference.read_bytes()
+-                          and not any("process-phase" in key for key in mapped) and not enabled.get("dvt-phase@dvt"))
++                          and not any("process-phase" in key for key in mapped)
++                          and not (enabled.get("dvtp@dvt") or enabled.get("dvt-phase@dvt")))
+             phase_check.update(state="inapplicable" if standalone else "manual",
+                                reason="explicit standalone checks" if standalone else "verify phase workflow selection")
+     checks.append(phase_check)
+diff --git a/tests/test_ci_local.py b/tests/test_ci_local.py
+index a8e786bf..ab247c2e 100644
+--- a/tests/test_ci_local.py
++++ b/tests/test_ci_local.py
+@@ -22,10 +22,10 @@ def workflow_gates() -> list[str]:
+ 
+ def test_the_script_runs_every_gate_of_the_workflow():
+     gates = workflow_gates()
+-    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require" in gates
+-    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require" in gates
+-    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require" in gates
+-    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require" in gates
++    assert "python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require" in gates
++    assert "python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require" in gates
++    assert "python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require" in gates
++    assert "python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require" in gates
+     assert len(gates) == 7, gates
+     body = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0]
+     for gate in gates:
+diff --git a/tests/test_commit_install.py b/tests/test_commit_install.py
+index b050d6a8..c5dff89f 100644
+--- a/tests/test_commit_install.py
++++ b/tests/test_commit_install.py
+@@ -133,8 +133,8 @@ def test_sync_coexists_with_existing_hooks_and_doctor_recognises_the_manual_line
+ 
+ 
+ def test_plugin_install_delivers_the_component_and_phase_equipment(repo, tmp_path):
+-    plugin = tmp_path / "cache" / "dvt-phase"
+-    shutil.copytree(ROOT / "plugins/dvt-phase", plugin)
++    plugin = tmp_path / "cache" / "dvtp"
++    shutil.copytree(ROOT / "plugins/dvtp", plugin)
+     shutil.copyfile(UNIT / "scripts/install.py", plugin / "skills/commit-checks/scripts/install.py")
+     script = plugin / "skills/commit-checks/scripts/install.py"
+     result = install(repo, script=script)
+diff --git a/tests/test_disk_cleanup.py b/tests/test_disk_cleanup.py
+index ca91d166..a06ef6f2 100644
+--- a/tests/test_disk_cleanup.py
++++ b/tests/test_disk_cleanup.py
+@@ -959,7 +959,7 @@ def test_t45_a_helper_answer_that_cannot_be_used_is_none(box, monkeypatch, body)
+ 
+ # ------------------------------------------------------------------ delivery (6.9)
+ 
+-@pytest.mark.parametrize("plugin", ["dvt-phase", "dvt-milestone"])
++@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+ def test_t40_both_plugins_deliver_the_skill(plugin):
+     spec = importlib.util.spec_from_file_location("phase_tool", ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+     phase_tool = importlib.util.module_from_spec(spec)
+@@ -1829,7 +1829,7 @@ def test_t83_every_page_has_the_same_navigation(dc):
+     assert navs["cleanup.html"][1] == ["cleanup.html"]
+ 
+ 
+-@pytest.mark.parametrize("plugin", ["dvt-phase", "dvt-milestone"])
++@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+ def test_t84_the_built_skill_says_how_to_remove(plugin):
+     text = (ROOT / "plugins" / plugin / "skills" / "disk-cleanup" / "SKILL.md").read_text()
+     assert "disk_cleanup.py remove" in text and "--reviewed" in text and "--yes" in text
+diff --git a/tests/test_handoff.py b/tests/test_handoff.py
+index b4135d78..af4769c0 100644
+--- a/tests/test_handoff.py
++++ b/tests/test_handoff.py
+@@ -178,12 +178,12 @@ def test_a_note_for_another_assistant_must_be_complete_and_stand_alone(repo):
+     fill(path, handoff.REQUIRED[1])
+     commit(repo)
+     assert by_check(repo, path)["handoff/unfilled"] == "major"
+-    fill(path, handoff.HUMAN_SECTIONS, "run /process-phase 03, then /dvt-phase:process-phase 04; see docs/process-phase/x.md")
++    fill(path, handoff.HUMAN_SECTIONS, "run /process-phase 03, then /dvtp:process-phase 04; see docs/process-phase/x.md")
+     commit(repo)
+     found = {f["check"]: f for f in handoff.check_note(repo, path, base="base")}
+     assert "handoff/unfilled" not in found
+     assert found["handoff/claude-only"]["severity"] == "minor"  # slash commands codex cannot run
+-    assert found["handoff/claude-only"]["detail"] == "/dvt-phase:process-phase, /process-phase"
++    assert found["handoff/claude-only"]["detail"] == "/dvtp:process-phase, /process-phase"
+ 
+ 
+ def test_check_exits_1_while_a_major_finding_stands_and_write_does_not(repo):
+@@ -533,16 +533,16 @@ def test_a_synced_copy_reads_the_settings_beside_it_and_refuses_an_unknown_key(r
+ 
+ 
+ def test_a_plugin_install_reads_the_projects_settings(repo, tmp_path):
+-    plugin = tmp_path / "cache" / "dvt-phase"
+-    shutil.copytree(ROOT / "plugins/dvt-phase", plugin)
++    plugin = tmp_path / "cache" / "dvtp"
++    shutil.copytree(ROOT / "plugins/dvtp", plugin)
+     tool = plugin / "skills/dev-handoff/scripts/handoff.py"
+     write(repo, ".devtools/handoff.settings.json", json.dumps({"planning_dir": "plan", "base_branch": "base"}))
+     done = run(repo, "write", "--to", "codex", script=tool)
+     assert done.returncode == 0 and "wrote plan/handoffs/feature.md" in done.stderr
+-    # A skill of the plugin is called as /dvt-phase:<skill>; a note for codex is told so.
++    # A skill of the plugin is called as /dvtp:<skill>; a note for codex is told so.
+     note = repo / "plan/handoffs/feature.md"
+-    fill(note, handoff.HUMAN_SECTIONS, "then /dvt-phase:dev-takeover")
+-    assert "/dvt-phase:dev-takeover" in run(repo, "check", script=tool).stdout
++    fill(note, handoff.HUMAN_SECTIONS, "then /dvtp:dev-takeover")
++    assert "/dvtp:dev-takeover" in run(repo, "check", script=tool).stdout
+ 
+ 
+ def test_outside_a_checkout_the_script_says_so(tmp_path):
+@@ -1519,7 +1519,7 @@ def digest(path):
+             return
+     assert original["waived_ignored"] == ["out 1/"] and not original["rules_error"]
+     assert set(original["missing_ignored"]) == {"out 1/", "out%201/"} and not original["ready"]
+-    installed = ROOT / "plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py"
++    installed = ROOT / "plugins/dvtp/skills/dev-handoff/scripts/handoff.py"
+     other = json.loads(run(clone, "takeover", "--json", script=installed).stdout)
+     assert other["waived_ignored"] == original["waived_ignored"] and not other["rules_error"]
+     assert not any("folder_count_matches: p=out%201/" in line for line in original["rule_findings"])
+diff --git a/tests/test_own_index.py b/tests/test_own_index.py
+index 1f8ad6af..407fa82d 100644
+--- a/tests/test_own_index.py
++++ b/tests/test_own_index.py
+@@ -13,12 +13,12 @@
+ import pytest
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-SCRIPT = "plugins/dvt-milestone/skills/components/scripts/components_index.py"
++SCRIPT = "plugins/dvtm/skills/components/scripts/components_index.py"
+ INDEX = ".devtools/components"
+ BASELINE = INDEX + "/unassigned-baseline.txt"
+ # What the check reads: the index and its settings, the modules it counts, the test files
+ # the entries name, and the plugin that holds the script.
+-COPIED = (".devtools", "devtools", "skills", "tests", "plugins/dvt-milestone")
++COPIED = (".devtools", "devtools", "skills", "tests", "plugins/dvtm")
+ HOW_TO_FIX = (
+     "dev-tools' component index is out of date. For a `no component:` line, first add the "
+     f"module to an entry of {INDEX}/COMPONENTS.md. Then run `python3 devtools/build_plugins.py` "
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 1f16be4f..c0633f35 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -47,6 +47,8 @@ def test_the_plugins_are_what_a_build_writes():
+ 
+ def test_the_marketplace_lists_each_plugin_folder():
+     market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
++    assert market["name"] == "dvt"
++    assert {p["name"] for p in market["plugins"]} == {"dvtm", "dvtp"}
+     assert [p["source"] for p in market["plugins"]] == [f"./plugins/{name}" for name in build_plugins.PLUGINS]
+     assert sorted(p.name for p in (ROOT / "plugins").iterdir() if p.is_dir()) == PLUGINS
+     for entry in market["plugins"]:
+@@ -93,7 +95,7 @@ def test_scripts_are_copied_byte_for_byte_with_their_mode():
+ 
+ 
+ def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed):
+-    plugin, project = installed("dvt-phase")
++    plugin, project = installed("dvtp")
+     (project / ".devtools/phase_tool.settings.json").write_text('{"planning_dir": "plan"}')
+     done = run(project, plugin / "skills/process-phase/scripts/phase_tool.py", "setup", "--name", "demo")
+     assert done.returncode == 0, done.stdout + done.stderr
+@@ -105,7 +107,7 @@ def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed):
+ 
+ 
+ def test_phase_plugin_resolves_pr_review_without_the_milestone_plugin(installed):
+-    plugin, project = installed("dvt-phase")
++    plugin, project = installed("dvtp")
+     skill = plugin / "skills/review-pr/SKILL.md"
+     assert skill.is_file()
+     paths = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/(skills/[\w./-]+\.(?:md|py))", skill.read_text())
+@@ -133,7 +135,7 @@ def test_a_synced_copy_still_reads_the_settings_beside_it(tmp_path):
+ 
+ 
+ def test_the_component_index_in_a_plugin_writes_into_the_project(installed):
+-    plugin, project = installed("dvt-milestone")
++    plugin, project = installed("dvtm")
+     (project / "src/demo").mkdir(parents=True)
+     (project / "src/demo/__init__.py").write_text("")
+     (project / "src/demo/mod.py").write_text("def f():\n    pass\n")
+@@ -147,7 +149,7 @@ def test_the_component_index_in_a_plugin_writes_into_the_project(installed):
+ 
+ 
+ def test_review_tool_in_a_plugin_reads_the_projects_settings(installed):
+-    plugin, project = installed("dvt-milestone")
++    plugin, project = installed("dvtm")
+     settings = project / ".devtools/review_tool.settings.json"
+     settings.write_text('{"reviewer": "neither"}')
+     done = run(project, plugin / "skills/process-phase/scripts/review_tool.py", "status", ".")
+@@ -155,7 +157,7 @@ def test_review_tool_in_a_plugin_reads_the_projects_settings(installed):
+ 
+ 
+ def test_rules_check_in_a_plugin_uses_the_plugins_own_scripts(installed):
+-    plugin, project = installed("dvt-phase")
++    plugin, project = installed("dvtp")
+     probe = ("import runpy, sys; sys.argv = ['rules_check']; "
+              f"print(__import__('json').dumps(runpy.run_path({str(plugin / 'skills/components/scripts/rules_check.py')!r}, "
+              "run_name='probe')['SETTINGS']))")
+@@ -177,7 +179,7 @@ def test_claude_validates_the_plugins_and_the_marketplace(folder):
+ 
+ 
+ def test_a_rule_change_in_a_plugin_project_needs_a_decision(installed):
+-    plugin, project = installed("dvt-phase")
++    plugin, project = installed("dvtp")
+     tool = plugin / "skills/process-phase/scripts/phase_tool.py"
+     who = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+     subprocess.run(["git", "checkout", "-q", "-b", "main"], cwd=project, check=True)
+@@ -190,8 +192,8 @@ def test_a_rule_change_in_a_plugin_project_needs_a_decision(installed):
+     assert done.returncode == 1 and "rule-dec" in done.stdout and ".devtools/project.md" in done.stdout
+ 
+ 
+-@pytest.mark.parametrize("example, plugin", [("examples/phase-project.devtools.toml", "dvt-phase"),
+-                                             ("examples/milestone-project.devtools.toml", "dvt-milestone")])
++@pytest.mark.parametrize("example, plugin", [("examples/phase-project.devtools.toml", "dvtp"),
++                                             ("examples/milestone-project.devtools.toml", "dvtm")])
+ def test_every_skill_a_project_syncs_is_in_its_workflows_plugin(example, plugin):
+     import tomllib
+     config = tomllib.loads((ROOT / example).read_text())
+@@ -216,12 +218,12 @@ def test_starter_rules_pass_their_own_test_in_each_plugin(installed, plugin):
+     done = run(project, scripts / "rules_check.py", "test")
+     assert done.returncode == 0 and " 0 wrong" in done.stdout, done.stdout + done.stderr
+     skipped = "skip: plan_names_the_components_it_touches: a rule about plans"
+-    assert (skipped in done.stdout) == (plugin == "dvt-milestone"), done.stdout
++    assert (skipped in done.stdout) == (plugin == "dvtm"), done.stdout
+ 
+ 
+-@pytest.mark.parametrize("workflow", ["phase", "milestone"])
++@pytest.mark.parametrize(("workflow", "plugin_name"), [("phase", "dvtp"), ("milestone", "dvtm")])
+ @pytest.mark.parametrize("layout", ["plugin", "sync"])
+-def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workflow, layout):
++def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workflow, plugin_name, layout):
+     project = tmp_path / "project"
+     project.mkdir()
+     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "empty-config"))
+@@ -233,7 +235,7 @@ def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workfl
+     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+     if layout == "plugin":
+         skills = tmp_path / "cache" / "skills"
+-        shutil.copytree(ROOT / "plugins" / ("dvt-" + workflow), skills.parent)
++        shutil.copytree(ROOT / "plugins" / plugin_name, skills.parent)
+         assert (skills / "commit-checks/SKILL.md").is_file()
+         hook = skills / "commit-checks/hooks/pre-commit"
+         assert hook.read_bytes() == (ROOT / "skills/commit-checks/hooks/pre-commit").read_bytes()
+@@ -269,7 +271,7 @@ def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workfl
+ 
+ 
+ def test_roadmap_auto_delegation_reaches_installed_specify_gate(installed):
+-    plugin, _ = installed("dvt-phase")
++    plugin, _ = installed("dvtp")
+     skills = plugin / "skills"
+     phase = (skills / "process-phase/SKILL.md").read_text()
+     assert "[auto=true|auto=false]" in phase.split("argument-hint:", 1)[1].splitlines()[0]
+diff --git a/tests/test_reach_gate.py b/tests/test_reach_gate.py
+index b79ae432..fdd8ebf6 100644
+--- a/tests/test_reach_gate.py
++++ b/tests/test_reach_gate.py
+@@ -39,7 +39,7 @@ def project(tmp_path):
+     git(tmp_path,"config","user.email","fixture@example.org")
+     (tmp_path/".devtools").mkdir()
+     unit = tmp_path/".devtools/commit-checks"
+-    plugin = SCRIPTS.parents[2]/"plugins/dvt-milestone"
++    plugin = SCRIPTS.parents[2]/"plugins/dvtm"
+     command(tmp_path,sys.executable,str(plugin/"skills/commit-checks/scripts/install.py"),"--root",str(tmp_path)).check_returncode()
+     (tmp_path/"app.py").write_text("def public(x):\n    return x\n")
+     (tmp_path/POLICY).write_text(json.dumps({"version":1,"roots":{"cli":{"path":"app.py","name":"public"}},
+@@ -123,7 +123,7 @@ def test_normal_entry_points_refuse_then_accept(project):
+     (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
+     commit(repo)
+     checks = repo/".devtools/commit-checks/scripts/check.py"
+-    phase_tool = SCRIPTS.parents[2]/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"
++    phase_tool = SCRIPTS.parents[2]/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+     def complete():
+         return command(repo,sys.executable,str(phase_tool),"--root",str(repo),"complete","--phase","01")
+     assert command(repo,sys.executable,str(checks),"--range","main..HEAD").returncode == 1
+@@ -196,7 +196,7 @@ def test_automatic_begin_and_trusted_phase_coordinator(project):
+     state.write_text("---\ncurrent_phase: 01\nphase_status: not_started\nbase_branch: main\ncompleted_phases: []\n---\n")
+     (repo/".planning/ROADMAP.md").write_text("## Phase 1: Reader\n- **Slug:** reader\n- **Status:** not_started\n")
+     (repo/".planning/DECISIONS.md").write_text("| DEC-001 | Owner |\n")
+-    tool = SCRIPTS.parents[2]/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"
++    tool = SCRIPTS.parents[2]/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+     args = [sys.executable,str(tool),"--root",str(repo)]
+     begin = command(repo,*args,"advance","--to","context_approved","--override","DEC-001")
+     assert begin.returncode == 0, begin.stdout + begin.stderr
+diff --git a/tests/test_reach_upgrade.py b/tests/test_reach_upgrade.py
+index 83935182..287c362d 100644
+--- a/tests/test_reach_upgrade.py
++++ b/tests/test_reach_upgrade.py
+@@ -9,7 +9,7 @@
+ import pytest
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-PLUGIN = ROOT/"plugins/dvt-milestone"
++PLUGIN = ROOT/"plugins/dvtm"
+ UNIT = ".devtools/commit-checks"
+ POLICY = ".devtools/reachability.json"
+ 
+@@ -52,7 +52,7 @@ def test_both_plugins_in_isolation(project, tmp_path):
+     repo, base = project
+     before = (git(repo, "write-tree"), git(repo, "show-ref"), git(repo, "status", "--porcelain"))
+     reports = []
+-    for name in ("dvt-phase", "dvt-milestone"):
++    for name in ("dvtp", "dvtm"):
+         plugin = tmp_path/name
+         shutil.copytree(ROOT/"plugins"/name, plugin)
+         reports.append(inspect(repo, base, plugin))
+@@ -64,6 +64,21 @@ def test_both_plugins_in_isolation(project, tmp_path):
+     assert (git(repo, "write-tree"), git(repo, "show-ref"), git(repo, "status", "--porcelain")) == before
+ 
+ 
++@pytest.mark.parametrize(("name", "reason"), [
++    ("dvtm", "milestone skill instructs begin and completion; procedural wiring"),
++    ("dvt-milestone", "milestone skill instructs begin and completion; procedural wiring"),
++    ("dvtp", "verify phase workflow selection"),
++    ("dvt-phase", "verify phase workflow selection"),
++])
++def test_enabled_plugin_takes_precedence_over_standalone(project, name, reason):
++    repo, base = project
++    put(repo, ".claude/settings.json", json.dumps({"enabledPlugins": {f"{name}@dvt": True}}))
++    put(repo, ".devtools/reach-upgrade.json", '{"standalone":true}')
++    save(repo)
++    phase = next(row for row in inspect(repo, base)["checks"] if row["name"] == "phase")
++    assert (phase["state"], phase["reason"]) == ("manual", reason)
++
++
+ def test_paths_on_both_sides_and_diagnostics(project):
+     repo, base = project
+     put(repo, "src/demo/__main__.py", "from .cli import main\n")
+@@ -163,9 +178,9 @@ def test_review_invalid_inputs(project):
+ def test_review_phase_reference(project):
+     repo, base = project
+     tool = "skills/process-phase/scripts/phase_tool.py"
+-    put(repo, ".claude/"+tool, (ROOT/"plugins/dvt-phase"/tool).read_bytes())
++    put(repo, ".claude/"+tool, (ROOT/"plugins/dvtp"/tool).read_bytes())
+     save(repo)
+-    for name in ("dvt-phase", "dvt-milestone"):
++    for name in ("dvtp", "dvtm"):
+         result = inspect(repo, base, ROOT/"plugins"/name)
+         assert next(r for r in result["checks"] if r["name"]=="phase")["state"] == "present"
+ 
+@@ -259,7 +274,7 @@ def test_review_prior_install_and_unrelated_ci(project, tmp_path, monkeypatch):
+     put(repo, UNIT+"/hooks/pre-commit", hook.read_bytes())
+     (repo/UNIT/"hooks/pre-commit").chmod(0o750)
+     manifest = (PLUGIN/".claude-plugin/plugin.json").read_text()
+-    prior = manifest.replace(json.loads(manifest)["version"], "0.1.46")
++    prior = manifest.replace(json.loads(manifest)["version"], "0.1.46").replace('"dvtm"', '"dvt-milestone"')
+     put(repo, UNIT+"/plugin/.claude-plugin/plugin.json", prior)
+     put(repo, ".github/workflows/lint.yml", "steps:\n  - run: semver --range '>=1.0' 1.2.3\n")
+     head = save(repo)
+@@ -278,6 +293,25 @@ def action(repo, *args, code=0, plugin=PLUGIN, python=sys.executable):
+     return done.stdout if code != 2 else done.stderr
+ 
+ 
++@pytest.mark.parametrize(("old_name", "new_name"), [("dvt-phase", "dvtp"), ("dvt-milestone", "dvtm")])
++def test_upgrade_from_last_release_before_rename(project, tmp_path, old_name, new_name):
++    repo, _ = project
++    release = tmp_path / "release"
++    git(ROOT, "clone", "-q", "--shared", "--branch", "plugins-v0.1.53", str(ROOT), str(release))
++    installer = release / "plugins" / old_name / "skills/commit-checks/scripts/install.py"
++    subprocess.run([sys.executable, installer, "--root", repo, "--prepare-manual"], check=True)
++    base = save(repo)
++
++    plugin = ROOT / "plugins" / new_name
++    result = json.loads(action(repo, "enable", "--target", base, "--root", "demo", plugin=plugin))
++    assert result["evidence_ok"]
++    assert f"{UNIT}/plugin/.claude-plugin/plugin.json" in result["written"]
++    bundle = repo / UNIT / "plugin"
++    for path in bundle.rglob("*"):
++        if path.is_file():
++            assert path.read_bytes() == (plugin / path.relative_to(bundle)).read_bytes()
++
++
+ def test_enable_trial_is_retained_and_preserves_index(project):
+     repo, base = project
+     put(repo, "unrelated.txt", "keep\n")
+diff --git a/tests/test_reachability.py b/tests/test_reachability.py
+index 378f88a1..341a0c94 100644
+--- a/tests/test_reachability.py
++++ b/tests/test_reachability.py
+@@ -125,9 +125,9 @@ def test_error_and_read_only_controls(project):
+     assert "candidates" not in failed and "spare.py" in failed["reason"]
+ 
+ 
+-@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+-def test_distributed_commands(project, tmp_path, workflow):
+-    plugin = ROOT / f"plugins/dvt-{workflow}/skills/components/scripts/components_index.py"
++@pytest.mark.parametrize(("workflow", "plugin_name"), [("phase", "dvtp"), ("milestone", "dvtm")])
++def test_distributed_commands(project, tmp_path, workflow, plugin_name):
++    plugin = ROOT / f"plugins/{plugin_name}/skills/components/scripts/components_index.py"
+     args = ("reverse", "--target", "folio.core:rich")
+     answer = run(project, *args)
+     assert run(project, *args, cli=plugin) == answer
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 0a32d2aa..a741e56c 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -71,7 +71,7 @@ def test_a_change_needs_a_bump_before_it_can_be_tagged(repo):
+     assert "exists" in release(repo, "tag").stderr
+     assert release(repo, "bump").returncode == 0
+     assert (repo / "devtools/PLUGIN_VERSION").read_text().strip() == "0.1.1"
+-    assert '"version": "0.1.1"' in (repo / "plugins/dvt-phase/.claude-plugin/plugin.json").read_text()
++    assert '"version": "0.1.1"' in (repo / "plugins/dvtp/.claude-plugin/plugin.json").read_text()
+     commit(repo, "Release 0.1.1")
+     done = release(repo, "tag", "--dry-run")
+     assert done.returncode == 0 and "would tag plugins-v0.1.1" in done.stdout and "Change review-pr" in done.stdout
+diff --git a/tests/test_search_requirement.py b/tests/test_search_requirement.py
+index 53bfdf17..1ac7628b 100644
+--- a/tests/test_search_requirement.py
++++ b/tests/test_search_requirement.py
+@@ -10,7 +10,7 @@
+ import pytest
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-SCRIPTS = ROOT / "plugins/dvt-phase/skills/components/scripts"
++SCRIPTS = ROOT / "plugins/dvtp/skills/components/scripts"
+ INDEX = SCRIPTS / "components_index.py"
+ RULES = SCRIPTS / "rules_check.py"
+ 
+@@ -245,7 +245,7 @@ def test_staged_leads_and_working_tree_are_separate(repo):
+ def test_phase_plan_resolves_receipt_ids_when_the_index_requires_search(repo):
+     import importlib.util
+ 
+-    script = ROOT / "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"
++    script = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+     spec = importlib.util.spec_from_file_location("phase_search_test", script)
+     module = importlib.util.module_from_spec(spec)
+     sys.modules[spec.name] = module
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index c5ed1353..d4cc2f20 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -4094,7 +4094,7 @@ def test_function_rows_and_generated_plugin_share_synced_contract(project):
+     assert phase(project, "dedup-init", "01")[0] == 0
+     (project / ".devtools").mkdir(exist_ok=True)
+     shutil.copy(project / "scripts/components_index.settings.json", project / ".devtools/components_index.settings.json")
+-    plugin = str(ROOT / "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py")
++    plugin = str(ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py")
+     def codes():
+         return (phase(project, "check", "--plan", str(plan))[0],
+                 tool(project, "check", "--plan", str(plan), script=plugin)[0])
+@@ -4533,7 +4533,7 @@ def test_plugin_audit_and_synced_audit_use_matching_config(project):
+     commit(project)
+     rev=subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+     args=("dedup-audit","01-01","--base",rev,"--candidate",rev,"--driver","codex")
+-    plugin=str(ROOT/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py")
++    plugin=str(ROOT/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py")
+     code,out=tool(project,"--format","json",*args,script=plugin)
+     assert code==0,out
+     assert phase(project,"check","--dedup","01-01")[0]==0

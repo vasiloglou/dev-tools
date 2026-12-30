@@ -17,31 +17,20 @@ settings. Stop if unresolved. Silence grants no authority or exemption from fres
 
 When `.devtools/governed-completion.json` is committed, follow the commit-checks governed completion protocol. Require `governed.py enter` before implementation, on resume and after takeover. Supply `--harness HARNESS` to advance to plan_approved, wave-start and complete, plus `--hook-decision DEC-NNN` only for the approved scoped exception. For required capture the launcher supplies `DVT_CURRENT_TURN` and private `--usage-stdin` entry fields, adding the completed ID only after measured stop. Arm with milestone roadmap.NN and phase phase-NN using the first numeric segment. Retain the base_branch. Record completed_phases as a comma-separated scalar and use canonical phase paths such as 01.1 for phase 1.1. Reserve regression for a separate final command and report one result per distinct command. Commit NN-DVT-COMPLETION.json with the verified STATE.md transition. A synced procedural project uses `governed.py attest` before that commit.
 
-For an authorized routine, reversible edit outside a phase, use the fast lane
-when project rules allow it. Make the edit and run focused checks without
-starting a phase. Governed entry still applies. Keep requested and active
-phases under their existing gates.
+For an authorized routine, reversible edit outside a phase, use the fast lane when project rules allow it. Make the edit and run focused checks without
+starting a phase. Governed entry still applies. Keep requested and active phases under their existing gates.
 
-Before a roadmap wave, the owner can explicitly request the optional
-[dependency preview](../dependency-exposure/SKILL.md). A plan may own the
-directory behind a read even when the file names differ. On a separate
-request, compare the first assembled candidate with the preview before
-repairs obscure the result. Neither check runs automatically. Keep the
-usual manual checks and gates. In an explicitly requested
-[shadow experiment](../dependency-exposure/references/forecast.md), leave
-both the preview and forecasts with the independent operator.
+Before a roadmap wave, the owner can explicitly request the optional [dependency preview](../dependency-exposure/SKILL.md). A plan may own the
+directory behind a read even when the file names differ. On a separate request, compare the first assembled candidate with the preview before
+repairs obscure the result. Neither check runs automatically. Keep the usual manual checks and gates. In an explicitly requested
+[shadow experiment](../dependency-exposure/references/forecast.md), leave both the preview and forecasts with the independent operator.
 
-For a project using native milestone progress, the optional `dvt-execution`
-contract belongs to the installed milestone phase guide. Its `milestone
-wave-start` reads a committed spec and checkpoint. Keep the following
-roadmap commands, trial registrations and approvals with their own history.
+For a project using native milestone progress, the optional `dvt-execution` contract belongs to the installed milestone phase guide. Its `milestone
+wave-start` reads a committed spec and checkpoint. Keep the following roadmap commands, trial registrations and approvals with their own history.
 
-For an explicit plugin upgrade, finish in-flight commands on their original
-release. At the next compatible boundary use the selected root for the launcher,
-instructions and phase tool. Pass `--expect-plugin PROVIDER@VERSION` before
-the phase command, including on resume. Confirm a real status or work command
-returns `ok: true` and the requested `plugin` before reporting activation.
-Keep embedded project verifiers pinned and report any compatibility hold.
+For an explicit plugin upgrade, finish in-flight commands on their original release. At the next compatible boundary use the selected root for the launcher,
+instructions and phase tool. Pass `--expect-plugin PROVIDER@VERSION` before the phase command, including on resume. Confirm a real status or work command
+returns `ok: true` and the requested `plugin` before reporting activation. Keep embedded project verifiers pinned and report any compatibility hold.
 
 ## Optional installed completion checks
 
@@ -427,6 +416,17 @@ coordinates existing coder tooling, checks scope and commits; code review or
 delegation is not a mandatory extra round. Reuse trustworthy results rather than
 having every role rerun them. After a merge, run tests for changed integration
 seams, not entire earlier phases by default. Do not run the full suite here.
+
+Before repeating checks or resuming, use the installed
+`process-phase/references/verification-selection.md#verification-during-repairs`.
+For a standalone roadmap sync, start with the failing case and affected
+callers. Reuse unchanged diagnostic evidence only within its proven inputs.
+Keep the attempt history and review stops in the private log at
+`git rev-parse --git-path devtools/roadmap/PHASE-attempts.md`. Restore
+before resuming. Stop optional work on gaps or at the limit unless the
+owner explicitly extends it, even in auto mode. For a selected native
+single review use `review_tool.py status ROUND --finding-ids` before repairs.
+Keep every required fresh gate and review on its selected revision.
 
 If handwritten changes grow materially or the owner asks to simplify, look
 for what can be removed. If a repair introduces a blocker or the same faulty

@@ -1,0 +1,30 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-06T14:27:24.399298+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-82-r2/diff.patch",
+      "sha256": "031bc44c90caec84da9c5ef0874bdb579ac8ff56d366229da1cec74f1a708b13"
+    },
+    {
+      "path": ".planning/reviews/pr-82-r1/verification.md",
+      "sha256": "cb11ca0338f6092f35be8379424311ddc4fa856d87fd10c63cc0a529ed2514d5"
+    }
+  ],
+  "head": "4784c1a95bfbc2bbef4b8bdee63dc201668d924a",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "ad0331a6b3254afea55625bb625344955510f0f4",
+    "head": "4784c1a95bfbc2bbef4b8bdee63dc201668d924a",
+    "number": 82,
+    "title": "Add project reachability adoption to dev-tools upgrades (0.1.50)",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/82"
+  },
+  "question": "Using the supplied driver observations and the public diff, give your FINAL read-only review with a VERDICT line now. You need not execute any commands or create fixtures; identify which evidence is driver-supplied and note any remaining limitations. Do not ask for permissions or propose a future review. Assess V1 and F1 through F7 in light of the approved scope.",
+  "subject": "pr",
+  "version": 1
+}

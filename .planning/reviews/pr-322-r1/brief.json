@@ -1,0 +1,37 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Add opt-in `usage_capture.py arm --auto` for ordinary reporting. At submit, resolve an exact workflow invocation or look for open approvals on the current branch with current plan and spec digests. Keep the assignment through stop.",
+    "Credit only the milestone if several phases match it. Keep usage in the project total when no milestone can be selected safely.",
+    "Preserve manual arming and unarmed behavior. Automatic runs have role `unknown` and cannot establish implementation evidence.",
+    "Include the GND uniqueness model, regression cases, component and reachability evidence, and regenerated dvtm and dvtp packages for 0.3.11.",
+    "A manual assignment replaces automatic mode. Restore it after the final required driver check. Existing journals, trust settings and the live launcher are unchanged."
+  ],
+  "created": "2026-12-28T07:13:16.940308+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-322-r1/diff.patch",
+      "sha256": "b0a0134734a72906e3bc901bebaf653000f34711cf66d674266c0da86544569e"
+    },
+    {
+      "path": ".planning/reviews/pr-322-r1-target.json",
+      "sha256": "d23fd83d808989561fa83b4f387dc04f74ea4856d1a099a47bdf416994d6c488"
+    }
+  ],
+  "head": "3702285b1cf5ff3ebc5819a6b93378f0f0b07bfc",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "245bee819100f2178d633a8613f32a57ddc48ecd",
+    "head": "3702285b1cf5ff3ebc5819a6b93378f0f0b07bfc",
+    "number": 322,
+    "title": "Fix stale token attribution with automatic milestone and phase matching",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/322"
+  },
+  "question": "Does the change meet the stated reporting contract across phase transitions, manual assignments and ambiguous contexts, and what could it break? Inspect the pinned diff and source read-only. Do not run tests or project code on this Mac. Provide concrete reproduction inputs for verification on beast-3.",
+  "subject": "pr",
+  "version": 1
+}

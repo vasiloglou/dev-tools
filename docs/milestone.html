@@ -151,11 +151,12 @@
       <h2>Hands-off, when you say so</h2>
       <p>Add <code>auto=true</code> and the agent records your approvals itself and keeps going through the phases of this one milestone:</p>
       <pre class="code">process-milestone v2-search auto=true</pre>
-      <p>At the start, select which permitted external actions to authorize, such as sending a review packet to Claude. You can choose local-only. If you already supplied your choices, the agent uses them.</p>
+      <p>The agent checks what you’ve already authorized and asks once for the missing permissions through close. You can accept the proposed limits, narrow them or keep the work local. If everything is covered, there’s no question.</p>
+      <p>For example, switch to auto after phase 6 of eight. If the earlier review budget ended with phase 6, the same question covers reviews of phases 7 and 8 and the independent close review. It names who gets each packet, what they receive and how many launches and retries you’re paying for. Failed launches count. It also covers any missing permissions for monitoring, the controller, verification, repairs and local commits.</p>
       <ul>
         <li>The coordinator and its phases proceed through authorized delegated workflow rulings without asking again, including on resume. Each ruling is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved.</li>
         <li>New or changed capture setup requires your explicit approval. For manual native capture, start a fresh implementation prompt in the armed checkout. For unattended progress, the authorized external supervisor checks the stopped worker and its receipt before dispatching the next eligible phase. A direct request ends at its named phase. <a href="coders.html#advance-workflow">Supervisor interface and resume</a>.</li>
-        <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off. Auto mode alone gives no permission to publish or merge.</li>
+        <li>If a required reviewer is unavailable or a limit runs out, the agent continues independent work and reports the remaining blockers together. It won’t repeat an unchanged request. Auto mode alone gives no permission to spend, publish or merge.</li>
         <li>It covers this milestone only and ends when you revoke it. In a new chat that cannot verify your earlier external choices, work resumes local-only. You can restate those choices to restore them.</li>
       </ul>
       <div class="table-scroll"><table>
@@ -173,7 +174,7 @@
 <p>When you ask Codex or Claude Code to start an issue in the evidence lane, the installed plugin <a href="coders.html#evidence-issue">checks qualification before planning</a>. A match skips the no-edit turn. Each implementation still needs its own authorization.</p>
 <p>On first use the supervisor qualifies Codex automatically. Later sessions and branches can reuse that result for the same CLI version, user, workspace and model. Call <code>advance</code> once. Allow two turns on first use, then one for compatible work. Always check the local grant and fresh measured entry. Missing identity leaves the gate pending. See the <a href="coders.html#trusted-supervisor">supervisor guide</a> for scoped clearing and manual fallback.</p>
 <p>Plain inspection leaves the CLI unchecked. Add <code>--executable "$absolute_codex"</code> to <code>inspect --repo "$approved_checkout" --client codex</code> to check a trusted absolute path. The probe skips PATH entries and Node symlinks into any registered worktree of this project. If the runtime check fails, use a Node installation outside those worktrees. The version and schema export commands run in a temporary home. Exit 0 still leaves the account, effective features, native header and usage unverified. Bind the approved version and qualify again after an executable change. A protocol refusal stops dispatch. Only confirmed configuration drift permits a bounded retry.</p>
-      <p>Authorize the supervisor separately. A controller receipt cannot
+      <p>Include explicit supervisor permission in the initial choice. A controller receipt cannot
         replace the native capture pair required for
         <a href="#actions">remembered actions</a>.</p>
       <h3>What a permission comparison tells you</h3>
@@ -1033,6 +1034,26 @@ PY</pre>
     in order, including red runs. The latest attempt for each selected command
     must exit 0. Keep the broad run or its cadence separate. Use committed
     blob digests even with a CRLF checkout.</p>
+  <h3 id="repair-verification">Which checks need to run again?</h3>
+  <p>Reproduce the failure, then check the repair and affected callers.
+    A shared fixture change can affect several callers. A change confined to
+    review notes can leave diagnostic inputs intact. Record why each check
+    reruns or which unchanged inputs justify reuse. When timing permits,
+    run the installed acceptance matrix once on the committed candidate.
+    A gate tied to a revision always needs evidence for that revision.</p>
+  <p>Set a phase limit in minutes directly or in <code>.devtools/project.md</code>.
+    It counts all checks, merging overlaps. By default, the first complete
+    focused run sets an equal allowance for diagnostics after it ends.
+    Keep times, limits and review stops in the private attempt log under
+    <code>git rev-parse --git-path devtools/NAME/PHASE-attempts.md</code>.
+    Restore it on resume. Report review waits separately. At the limit,
+    skip optional work unless the owner explicitly extends it, even in auto
+    mode. Required checks, blockers and milestone limits stay in force.</p>
+  <p>Run <code>review_tool.py status ROUND --finding-ids</code> when a native
+    phase or close review arrives. Use plain status for historical rounds.
+    It flags duplicate IDs and differences between the answer and ledger
+    before attestation. Keep the original answer and the review stop across
+    resumes. A required final independent review still applies.</p>
   <h3 id="objective-coverage">What will prove the requested behavior?</h3>
   <p>Even in Legacy mode, milestone setup and every <code>milestone-phase/3</code> entry require the pinned GND executable on <code>PATH</code>.
     If your release reports a different pin, use the install command in its refusal.</p>

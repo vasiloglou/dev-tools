@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "claims": [
+    "A module-level literal loop that replaces a callback no longer yields a stale global call witness; an unresolved binding is gap-qualified.",
+    "The five round-two dead-tail and three literal-loop reproductions now exit 0. The focused suites pass 61 cases and the five published rows across four queries are unchanged."
+  ],
+  "created": "2026-12-05T18:30:46.702300+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-78-r3/diff.patch",
+      "sha256": "fcaafa344a2e4ee0aac48dff0d92b0c95b786ca540bf73b92a2d7593e8a6e27b"
+    }
+  ],
+  "head": "665a277df3578a540602ae80ba5e9d9807b3062e",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "f9453180bb4a1fee4095b4b74cd82114b22851ea",
+    "head": "665a277df3578a540602ae80ba5e9d9807b3062e",
+    "number": 78,
+    "title": "Python reachability queries for dev-tools 0.1.41",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/78"
+  },
+  "question": "Does this head resolve round two's three findings without introducing incorrect witnesses or losing useful queries? Test the public CLI, distinguish a reported gap from an unsupported claim, and recommend merge or hold. Round one's F2 through F5 remain deferred.",
+  "subject": "pr",
+  "version": 1
+}

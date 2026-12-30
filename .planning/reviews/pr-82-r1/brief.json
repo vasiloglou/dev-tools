@@ -1,0 +1,30 @@
+{
+  "base": null,
+  "claims": [
+    "Successful sync detects missing wiring, including on a no-op.",
+    "Explicit enable refreshes the index and runs an immutable revision-bound trial while preserving existing policy, local edits and the Git index.",
+    "Adoption is advisory and the enabled-base PR workflow enforces verified evidence."
+  ],
+  "created": "2026-12-06T14:20:57.134023+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-82-r1/diff.patch",
+      "sha256": "031bc44c90caec84da9c5ef0874bdb579ac8ff56d366229da1cec74f1a708b13"
+    }
+  ],
+  "head": "4784c1a95bfbc2bbef4b8bdee63dc201668d924a",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "ad0331a6b3254afea55625bb625344955510f0f4",
+    "head": "4784c1a95bfbc2bbef4b8bdee63dc201668d924a",
+    "number": 82,
+    "title": "Add project reachability adoption to dev-tools upgrades (0.1.50)",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/82"
+  },
+  "question": "Does the public diff implement the project upgrade as described? Identify observable regressions and their maintainer impact. Review the public files only. Provide minimal reproduction inputs for each finding and distinguish what you ran from what you inferred.",
+  "subject": "pr",
+  "version": 1
+}

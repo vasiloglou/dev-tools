@@ -1,0 +1,30 @@
+{
+  "base": null,
+  "claims": [
+    "Both plugins include the same analyzer. Candidate reports remain advisory.",
+    "On the frozen dev-tools and packaging 24.2 inputs, the analyzer recovered all five required witness rows across four queries.",
+    "The 41 reachability and component-index tests passed on the public PR tree, including the mixed-root regression for empty reverse queries."
+  ],
+  "created": "2026-12-05T15:55:19.117892+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-78-r1/diff.patch",
+      "sha256": "281d1a2edc88443328d6a8fa19af0badaaf1ebaf21540b6cb0b292330efd64b3"
+    }
+  ],
+  "head": "387920030d8ff28b99d19d7897aff05d1c6d2228",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "f9453180bb4a1fee4095b4b74cd82114b22851ea",
+    "head": "387920030d8ff28b99d19d7897aff05d1c6d2228",
+    "number": 78,
+    "title": "Python reachability queries for dev-tools 0.1.41",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/78"
+  },
+  "question": "Does the public PR implement the described reachability queries correctly and remain usable as a standalone public checkout? Look for incorrect positive or missing witnesses, unsafe removal signals, distribution and regression failures. Reproduce findings on this head, distinguish bounded semantics, and recommend merge or hold.",
+  "subject": "pr",
+  "version": 1
+}
