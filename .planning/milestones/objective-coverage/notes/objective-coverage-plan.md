@@ -1,0 +1,100 @@
+# Objective coverage
+
+Draft for [#323](https://github.com/vasiloglou/dev-tools/issues/323). The owner selected auto=true for objective-coverage. Claude Code reviewed ff949c37 (SHA-256 377621f2d06cf7cf0c01e9a0e4e2bb2a4803829e1e6d4ca0721e6aae54fd37f9) and requested changes. The seven repairs below have no independent opinion. The plan gate is pending.
+
+An owner asks for parallel proposals and comparisons. A spec times both but only implements parallel proposals. Before delegated approval, show which stage is missing and what would prove it. At close, every original outcome must have current implementation and acceptance evidence or an explicit owner change of scope. A successful benchmark alone cannot settle the request.
+
+dvt-plan-review {"driver":"codex"}
+dvt-mvp {"version":1,"outcome":"Refuse a spec that substitutes simulated comparisons for live overlap","core":["phase-1"],"requirement":"coverage","command":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_spec_coverage","expected":"Both plugins refuse delegated approval naming comparisons and missing live overlap, then accept a spec requiring live overlap for both stages","checkpoint":"First focused run within 60 minutes of authorized phase-1 implementation. Report the gap and reassess if missed."}
+
+## 0. Binding design rules
+
+Apply the seven rules in CONTRIBUTING.md under What makes a change easy to accept by name in each spec. Use Incremental from .devtools/gnd-adoption.json. Extend the phase decision model one decision at a time. Test the real consumer and reverse the rule to prove the consumer consults it. Keep evidence extraction independently tested.
+
+Use the shipped GND family through phase_tool.py judge_phase_facts and the existing application extension route. Prove objective_covered at Milestone.coverage, evidence_sufficient at phase_verification.py phase_check and scope_change_valid at milestone_state.py binding. Use the same decisions at roadmap gates and close. The adoption line names the first integration point. Do not register methods as unary --rule consumers or require adopters to install project-local decision files.
+
+dvt-prerequisites {"version":1,"outcome":"coverage","input":{"revision":"1f642e2388545b50f29119994085cab6fec36908","path":".planning/milestones/verified-milestone-close/notes/phase-1-corpus","sha256":"255b3edd14ae365cb3cce9611ce92a5e4215d429d2581993617a7eeb6c16310b"},"command":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_spec_coverage","edges":[],"adoption":{"mode":"incremental","decisions":["objective_covered","evidence_sufficient","scope_change_valid"],"consumer":"skills/phase/process-phase/scripts/milestone_state.py:coverage","application":"extend"}}
+
+## 1. Scope, sources and authority
+
+The four acceptance criteria in #323 govern both plugins. Use the two-stage request above as the new case and the bound corpus cases C and D as historical controls for authority and delegation. No upstream product change is needed. The earlier probe at 4bf9166d returned owner_required=false for both specs in both packages. It exercised planning signals only. At 1f642e23 phase_tool.py compares obligation declarations and milestone_state.py coverage checks mappings supplied by the receipt. Neither comparison establishes whether the original request survived. Reproduce at the approval boundary before changing it.
+
+Owner acceptance excerpt from #323 at 2026-12-28T15:59:01Z, in source order.
+
+> Trace each owner outcome to a phase, implementation evidence and acceptance test. Flag missing or weakened coverage before delegated approval.
+>
+> Distinguish measurement from implementation and simulated from live evidence. For concurrency, require observed overlap per eligible stage or a documented constraint.
+>
+> Keep uncovered outcomes pending unless the owner explicitly changes scope. A review exception alone must not remove obligations.
+>
+> Test refusal and successful coverage in both plugins, including an approved scope change. Report the missing outcome and the evidence needed to resolve it.
+
+## 2. Contract proposal and product behavior
+
+Preserve a reviewable excerpt of the request and its source revision. At intake enumerate independently observable outcomes, including each eligible stage. Compare the list with the original wording during plan review. Surface ambiguity to the owner. A digest detects edits but cannot detect a misreading. Bind each outcome to a stable obligation, responsible phase, expected behavior, implementation location and acceptance command. At spec review require the intended proof and test, with actual results due at verification. Reject omissions even when both the spec and receipt omit the same ID.
+
+Reuse the existing obligation and requirement mapping with a versioned outcome declaration. A checklist alone cannot prevent a delegated approval. Keep the source stable across amendments and compare each new draft against it. Return the outcome, phase, missing proof and corrective action. Keep ordinary non-concurrency requests free of overlap requirements.
+
+The plan fixes a versioned outcome list. Each entry carries id, source clause, phase, behavior, proof kind and required observations. For each concurrency stage require live implementation with stage identity, two distinct nonempty work items, start and finish per item on a shared clock, positive overlap and verified outputs. The spec must structurally reference the same outcome and proof kind, include every required observation and identify the implementing path and executable assertion. An omitted observation fails even if labeled live. Phase 1 verifies intent. Phase 2 checks actual events and outputs from the exercised implementation against the bound test and revision. A flag or aggregate duration cannot supply an event.
+
+New starts require milestone-phase/3 with objective bindings. Replay existing v1/v2 approvals only for work already started at a committed historical checkpoint. Unstarted phases of old plans require a reviewed plan amendment and v3 before start. Preserve completed histories. Require the new contract at plan approval, including the first approval after migration. Removing the declaration or presenting an old receipt at a new start fails.
+
+Read the original set from the first approved plan commit along first-parent history, or the first explicit migration ruling for old work. Preserve that baseline on replay. For a scope change require a unique DEC-NNN row in the planning root DECISIONS.md using owner_row, marked objective-change with the outcome ID, original and replacement plan digests and a description of old and revised scope. Record only an actual explicit owner decision. This uses the existing label-based trust model and supplies no cryptographic proof. Both personal and delegated approvals require that separate row. Recheck the chain of amendments at each gate.
+
+## 3. Dependencies and artifact homes
+
+Adapt component phase.state. In skills/phase/process-phase/scripts/ use phase_tool.py planning signals for early diagnostics, milestone_state.py approval_at and coverage for enforcement and phase_verification.py close_check for final replay. Check the equivalent roadmap plan approval and completion paths in phase_tool.py. Share one decision across those callers. Keep intent with the plan, planned evidence with the spec, results with the existing verification evidence and scope rulings in the owner's decision history. Keep old approved records readable. No external service is required.
+
+Both workflows are required in dvtm and dvtp. For roadmap work keep the source and original outcomes in NN-CONTEXT.md at the first committed approved plan set. Bind each outcome to a plan and test in NN-PLAN files. Refuse incomplete mapping before advance to plan_approved, require the versioned binding for every new advance, and reconcile evidence at complete before deferral processing. Apply the same DEC-NNN rule using the plan-set digest. Preserve previously completed phases and require migration of any unstarted work. Exercise the two-stage case in all four plugin and workflow combinations.
+
+## 4. Phases and obligations
+
+### Phase 1 — Protect the requested scope
+
+dvt-obligation {"id":"coverage","producer":"phase-1","consumer":"phase-1"}
+
+#323 criteria 1 and 4. Start with two independent live stages. Use the public planning and approval paths in both packages. Preserve the two IDs while weakening only the second test to a simulation. All declared commands may exit 0. Refuse before delegated approval and explain the missing proof. Also refuse a dropped outcome, an unassigned phase and a missing acceptance command. Accept a complete specification without demanding future run output. Apply to newly started work and preserve historical approvals.
+
+Phase 1 also owns intake under coverage. Embed the owner excerpt and immutable source reference in the canonical plan or roadmap context and include them verbatim in plan review material. Compare the enumerated outcomes to the excerpt at review. Refuse missing source, revision, unmapped clause or unresolved ambiguity at the plan gate. Require an owner clarification when wording cannot be resolved. Test an omission during enumeration, a live label missing the interval assertion, deletion of the declaration, new work presenting an old receipt, and historical replay. This milestone uses the existing protocol to deliver the new one.
+
+### Phase 2 — Verify the behavior
+
+dvt-obligation {"id":"evidence","producer":"phase-2","consumer":"phase-2"}
+
+Depends on the verified phase-1 record. #323 criteria 2 and 4. Bind implementation and executed assertions to the approved outcome, revision and stage. Keep timing separate from implementation and live execution separate from simulation. Exercise two real local workers per eligible stage with a synchronization barrier, distinct work IDs, observed overlapping intervals and checked outputs. Serial work, an empty stage, an offline substitute, stale evidence or a trace from the other stage leaves the outcome pending. A documented dependency must demonstrate why overlap is ineligible and retain a functional assertion. A constraint that removes requested behavior needs the owner's scope ruling.
+
+### Phase 3 — Preserve pending outcomes through close
+
+dvt-obligation {"id":"continuity","producer":"phase-3","consumer":"phase-3"}
+
+Depends on the verified phase-2 record. #323 criteria 3 and 4. Reconcile the original set with current evidence on resume, amendment, completion and close. Require an explicit owner ruling naming the affected outcome, old and revised scope and bound plan revision. Keep the original visible in history. Refuse a review exception, delegated waiver, unrelated ruling or edited evidence. Demonstrate successful close both with full proof and with a valid owner amendment and proof for the remaining scope. Replay historical controls and both installed workflows.
+
+In both approval modes exercise a delegated plan amendment, a sweep residual, an obligation deferral and a receipt clarification that each remove comparisons without a scope decision. Each must fail. Include roadmap completion with a deferral, a stale DEC row and a valid decision changing only comparisons.
+
+## 5. Documentation, installation and compatibility
+
+Each phase owns its tests, skill instructions, paired installed cases, component index and corresponding docs/milestone.html and docs/phase.html changes. Follow CONTRIBUTING.md under Every feature ships in both plugins. Check devtools/plugin_inventory.json and tests/fixtures/plugin-parity/cells.json, keep transitional maps empty and exercise Claude Code and Codex invocation paths. Regenerate through devtools/release_plugins.py bump for skill changes. Never edit generated packages by hand. Phase 3 owns final compatibility evidence.
+
+## 6. Risks and required controls
+
+Test a new plan missing its declaration so deleting the field cannot select legacy behavior. Use prior committed approval history to identify legacy work. Reject duplicate IDs and stale bindings. Show a nonscheduling example where a live file write is required and a dry run is insufficient. Keep raw private traces outside Git. Synthetic fixtures prove verifier behavior only.
+
+## 7. Outside scope
+
+No parallelization of the reporting project, scheduling experiment, new review provider, paid workload, retrospective rewrite or general natural-language scoring. No changes to #288 or other held studies.
+
+## 8. Execution, approval and review
+
+Commit the draft only with owner authorization. Use review_tool.py with one independent Claude Code plan review, classify findings and record the delegated plan ruling against the final digest. Each phase needs a spec, delegated owner gate, locked failing case, implementation, focused verification, independent diff and refactoring reviews and a record. Require private token capture, live driver confirmation and completed-run evidence. Preserve owner-only scope decisions. Close requires independent review, question sweep and a close record. No publication is authorized.
+
+## 9. Verification and close
+
+Run focused commands only on beast-3. The selectors below are planned tests. Phase 1 must name comparisons in the refusal and admit the corrected spec. Phase 2 must distinguish observed overlap from serial or simulated work. Phase 3 must block unsupported close and accept both valid histories. Assert public results and diagnostics in both packages. Run the plugin build check after regeneration. Pin exact installed case selections at each spec gate.
+
+Each selected pytest node must install and invoke both generated packages through their public entry points in isolated projects in both modes. Assert package origin and the four executed combinations, fail on any skip, and include paired success and refusal cases in the installed parity catalog. The build comparison alone cannot establish behavior. Use only these focused cases on beast-3.
+
+dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which owner outcomes were implemented and which were explicitly changed?","What observations establish overlap or justify a constraint for each eligible stage?","Which approval and close paths were exercised in both plugins?"],"requirements":{"coverage":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_spec_coverage","evidence":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_stage_evidence","continuity":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_scope_at_close"},"slow":{"command":"uv run --no-project --python 3.11 python devtools/build_plugins.py --check","trigger":"After regeneration and at close on beast-3","reason":"Verify generated plugin contents against shared source"}}
+
+## 10. Owner decisions and open questions
+
+The owner delegated milestone rulings with auto=true. No scope reduction is delegated. Verify the version boundary with the phase-1 cases. Specs may refine serialization and diagnostic wording while retaining all required observations. Record missing evidence as pending. No implementation or review budget is inferred from the first-result checkpoint.

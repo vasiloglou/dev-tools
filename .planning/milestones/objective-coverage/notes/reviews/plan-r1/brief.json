@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-29T20:48:10.382505+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/objective-coverage/notes/objective-coverage-plan.md",
+      "sha256": "377621f2d06cf7cf0c01e9a0e4e2bb2a4803829e1e6d4ca0721e6aae54fd37f9"
+    }
+  ],
+  "head": "ff949c37996acede140ade351e1eb8b8af5661eb",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the proposed controls detect omitted or weakened owner outcomes before delegated approval and through close in both plugins, including the two-stage case in #323, with an explicit owner scope change as the only way to drop an outcome? Assess implementability and testability from committed files only. Do not run tests.",
+  "subject": "plan",
+  "version": 1
+}
