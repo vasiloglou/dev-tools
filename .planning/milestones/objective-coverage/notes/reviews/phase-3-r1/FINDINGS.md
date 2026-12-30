@@ -15,13 +15,13 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Restore prior approved declaration after refused ruling | yes | blocking | open | — | The restore case still requires a DEC for a never-effective change. |
-| F2 | Supersede an initially invalid historical ruling | yes | blocking | open | — | The no-delta case still reports PLAN_REVIEW after a corrected approval. |
-| F3 | Exercise review launches under the initial grant | yes | blocking | open | — | The original journey exited 0 while asserting the offline action log did not exist. |
-| F4 | Exercise missing scope and branch bindings | yes | blocking | open | — | The approved test reached auto close despite the four installed failures reproduced separately. |
-| F5 | Distinguish delegated ranges and unrelated decisions | yes | blocking | open | — | The ranges case accepts open-ended delegation without independent comparison. |
-| F6 | Preserve escaped pipes in the approved description | yes | hardening | open | — | The pipe case rejects the exact escaped owner row. |
-| F7 | Detect stale release dependency hashes in the PR check | yes | hardening | open | — | The committed input mutation is rejected by release but the PR runner reads no dependency pins. |
+| F1 | Restore prior approved declaration after refused ruling | yes | blocking | fixed | 0bfb2e1b00170035feb46af4125a6b8cdf7d908e | The restore case still requires a DEC for a never-effective change. Regression in scope_transition_case restore. |
+| F2 | Supersede an initially invalid historical ruling | yes | blocking | fixed | 0bfb2e1b00170035feb46af4125a6b8cdf7d908e | The no-delta case still reports PLAN_REVIEW after a corrected approval. Regression in corrected_ruling no-delta. |
+| F3 | Exercise review launches under the initial grant | yes | blocking | fixed | 0bfb2e1b00170035feb46af4125a6b8cdf7d908e | The original journey exited 0 while asserting the offline action log did not exist. Regression in test_auto_close with four observed grant launches. |
+| F4 | Exercise missing scope and branch bindings | yes | blocking | fixed | 0bfb2e1b00170035feb46af4125a6b8cdf7d908e | The approved test reached auto close despite the four installed failures reproduced separately. Regression in test_scope_at_close successor cases. |
+| F5 | Distinguish delegated ranges and unrelated decisions | yes | blocking | fixed | 0bfb2e1b00170035feb46af4125a6b8cdf7d908e | The ranges case accepts open-ended delegation without independent comparison. Regression in delegated_ranges. |
+| F6 | Preserve escaped pipes in the approved description | yes | hardening | fixed | 0bfb2e1b00170035feb46af4125a6b8cdf7d908e | The pipe case rejects the exact escaped owner row. Regression in scope_transition_case pipe. |
+| F7 | Detect stale release dependency hashes in the PR check | yes | hardening | fixed | 0bfb2e1b00170035feb46af4125a6b8cdf7d908e | The committed input mutation is rejected by release but the PR runner reads no dependency pins. Regression in test_runner_refuses_unreviewed_input. |
 
 ## Review convergence
 
