@@ -558,10 +558,8 @@ def _record_lines(body):
     require(not fence, "BAD_RECORD", "unterminated output fence")
 
 
-def check_sections(body, scope):
-    sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
-    if scope != "plan":
-        sections.append("## Refactoring review")
+def section_lines(body, sections):
+    """List the lines under each occurrence of the given titles."""
     occurrences = {title: [] for title in sections}
     lines = None
     for line in _record_lines(body):
@@ -574,8 +572,15 @@ def check_sections(body, scope):
                     break
         elif lines is not None:
             lines.append(line)
+    return occurrences
+
+
+def check_sections(body, scope):
+    sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
+    if scope != "plan":
+        sections.append("## Refactoring review")
     content = {}
-    for title, matches in occurrences.items():
+    for title, matches in section_lines(body, sections).items():
         value = "\n".join(matches[0]).strip() if len(matches) == 1 else ""
         require(len(matches) == 1 and (value or title == "## Open questions"),
                 "BAD_RECORD", f"missing or ambiguous record section: {title}")
@@ -645,7 +650,8 @@ def decision_note(raw, expected, *, decisions=None):
 
 def verification():
     return Milestone.companion("phase_verification.py", record_header=record_header,
-                               check_sections=check_sections, Milestone=Milestone, PHASE=PHASE,
+                               check_sections=check_sections, section_lines=section_lines,
+                               record_fields=record_fields, Milestone=Milestone, PHASE=PHASE,
                                run_command=run_command, close_selection=close_selection, declaration=declaration)
 
 

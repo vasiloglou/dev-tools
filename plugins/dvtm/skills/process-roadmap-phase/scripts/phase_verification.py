@@ -15,7 +15,8 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from milestone_state import (Milestone, PHASE, Refusal, check_sections, decision_note, declaration, digest,
-                                 document, encode, git, record_header, require, run_command, safe)
+                                 document, encode, git, record_fields, record_header, require, run_command, safe,
+                                 section_lines)
 
 
 BAD = "BAD_VERIFICATION"
@@ -614,6 +615,35 @@ def question_sweep(questions, sweep):
                 "give an evidenced answer, assigned residual or reason, owner and target for deferral")
 
 
+def plan_corrected(m, rev, name, later):
+    """Does a later, valid plan record cite this one by path and SHA-256?"""
+    path = f"{m.home}/{name}"
+    sha = digest(m.read(rev, path, BAD))
+    for other in later:
+        if other[4:] == "plan.md":
+            try:
+                _, citations = record_fields(m.read(rev, f"{m.home}/{other}", BAD), m.name, "plan")
+            except Refusal:
+                continue
+            if citations.get(path) == sha:
+                return True
+    return False
+
+
+def open_questions(m, rev, name, scope, later):
+    """Read a record's questions. A malformed plan record needs a correction, and still keeps its own."""
+    title = "## Open questions"
+    record = m.read(rev, f"{m.home}/{name}", BAD).decode().replace("\r\n", "\n")
+    try:
+        section = check_sections(record.partition("\n---\n")[2], scope)[title]
+    except Refusal:
+        if name[4:] != "plan.md" or not plan_corrected(m, rev, name, later):
+            raise
+        # The whole file, every occurrence: the header or this very section may be what is malformed.
+        section = "\n".join(line for lines in section_lines(record, [title])[title] for line in lines)
+    return {line.strip() for line in section.splitlines() if line.strip() not in ("", "None.")}
+
+
 def close_check(m, state, rev):
     db = m.git
     plan = m.read(rev, m.plan, BAD)
@@ -634,7 +664,7 @@ def close_check(m, state, rev):
             "complete every approved milestone phase in the selected order before close")
     questions = set(contract["questions"])
     files = [m.plan]
-    for name in inventory:
+    for index, name in enumerate(inventory, 1):
         scope = name[4:-3]
         path = f"{m.home}/{name}"
         files.append(path)
@@ -645,9 +675,7 @@ def close_check(m, state, rev):
             core = m.contracts[rev]
             if core and scope == core["core"][-1]:
                 require(proof.core == core, "DEPENDENCY", "the completed core must prove the approved dvt-mvp")
-        body = m.read(rev, path, BAD).decode().replace("\r\n", "\n").partition("\n---\n")[2]
-        section = check_sections(body, scope if scope in phases else "plan")["## Open questions"]
-        questions.update(line.strip() for line in section.splitlines() if line.strip() not in ("", "None."))
+        questions |= open_questions(m, rev, name, scope if scope in phases else "plan", inventory[index:])
     selection = dict(driver=state.receipt["verification"]["driver"], slow=contract["slow"],
                      review=True, refactoring=True, capture=False)
     unit = {k: v for k, v in m.unit.items() if k != "phase"}
