@@ -1,10 +1,17 @@
 """Objective coverage from installed approval through witnessed execution and replay."""
 import hashlib
 import json
+import multiprocessing
+import os
 import subprocess
 import sys
+import time
+import traceback
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from contextlib import contextmanager
 from copy import deepcopy
+
+import pytest
 
 import test_tools as fixtures
 from test_tools import APPROVE_SCAN, MvpProject, RoadmapScan, commit, git_in, progress_digest
@@ -475,27 +482,92 @@ def legacy_authority(repo, plugin):
     hooks.observe_close(repo, hooks.closed(revision))
 
 
+def init_cases(real_gnd):
+    fixtures.REAL_GND = real_gnd
+
+
+def run_cases(cases):
+    """Submit every named case before collecting failures, including child tracebacks."""
+    failures = []
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(fixtures.ROOT / "tests")
+        with ProcessPoolExecutor(
+            max_workers=min(8, os.cpu_count() or 1), mp_context=multiprocessing.get_context("spawn"),
+            initializer=init_cases, initargs=(fixtures.REAL_GND,),
+        ) as pool:
+            jobs = [(name, pool.submit(case, *args)) for name, case, *args in cases]
+            for name, job in jobs:
+                error = job.exception()
+                if error is not None:
+                    failures.append(name + "\n" + "".join(traceback.format_exception(error)))
+    if failures:
+        raise AssertionError("\n".join(failures))
+
+
+def mark_case(path, peer=None):
+    path.write_text(str(os.getpid()))
+    if peer is not None:
+        assert fixtures.REAL_GND == "parent setting"
+        deadline = time.monotonic() + 10
+        while not peer.exists():
+            if time.monotonic() >= deadline:
+                raise TimeoutError("cases did not overlap")
+            time.sleep(0.01)
+
+
+def fail_case(path):
+    mark_case(path)
+    raise ValueError("deliberate failure")
+
+
+def test_case_runner(tmp_path, monkeypatch):
+    monkeypatch.setattr(os, "cpu_count", lambda: 2)
+    first, second, last = (tmp_path / name for name in ("first", "second", "last"))
+    with pytest.raises(AssertionError) as caught:
+        run_cases([("failure A", fail_case, first), ("failure B", fail_case, second), ("success", mark_case, last)])
+    message = str(caught.value)
+    assert "failure A" in message and "failure B" in message
+    assert "Traceback" in message and "in fail_case" in message
+    assert all(path.is_file() for path in (first, second, last))
+
+    monkeypatch.setattr(fixtures, "REAL_GND", "parent setting")
+    left, right = tmp_path / "left", tmp_path / "right"
+    run_cases([("left", mark_case, left, right), ("right", mark_case, right, left)])
+    assert left.read_text() != right.read_text()
+
+
+def project_case(home, side, workflow, case, *args):
+    case(project(home, side, workflow), *args)
+
+
+def spec_proofs(home, side, workflow):
+    source, proof = declarations()
+    p = project(home / "stages", side, workflow)
+    if workflow == "phase":
+        roadmap(p)
+    else:
+        milestone(p, source)
+    proof_cases(p, source, proof)
+    if workflow == "milestone":
+        legacy_authority(home / "authority", p.plugin)
+
+
 def test_spec_coverage(tmp_path):
     seen = set()
+    proofs, cases = [], []
     for side in ("dvtm", "dvtp"):
         for workflow in ("phase", "milestone"):
             home = tmp_path / side / workflow
-            source, proof = declarations()
-            p = project(home / "stages", side, workflow)
-            if workflow == "phase":
-                roadmap(p)
-            else:
-                milestone(p, source)
-            proof_cases(p, source, proof)
-            intake(home / "intake", side, workflow)
-            effect_case(project(home / "effect", side, workflow))
-            if workflow == "phase":
-                roadmap_history(home / "history", side)
-            else:
-                milestone_history(home / "history", side)
-                native_history(home / "native", side)
-                legacy_authority(home / "authority", p.plugin)
+            name = f"{side}/{workflow}"
+            proofs.append((f"{name}/proofs", spec_proofs, home, side, workflow))
+            cases.append((f"{name}/intake", intake, home / "intake", side, workflow))
+            cases.append((f"{name}/effect", project_case, home / "effect", side, workflow, effect_case))
+            history = roadmap_history if workflow == "phase" else milestone_history
+            cases.append((f"{name}/history", history, home / "history", side))
+            if workflow == "milestone":
+                cases.append((f"{name}/native", native_history, home / "native", side))
             seen.add((side, workflow))
+    run_cases(proofs + cases)
     assert seen == {("dvtm", "phase"), ("dvtm", "milestone"), ("dvtp", "phase"), ("dvtp", "milestone")}
 
 
@@ -655,16 +727,22 @@ def stage_results(p, source, proof, directory, mandatory):
     return record_stages(p, source, proof, directory, mandatory, output, witness)
 
 
+def stage_verification(p, directory, output):
+    from test_review_tool import fixture_round
+
+    assert json.loads(p.receipt.read_bytes())["format"] == "milestone-phase/3"
+    review = p.notes / "reviews/phase-1-r1"
+    fixture_round(p, review, p.review_base, [p.spec], driver=p.harness)
+    verification = directory / "verification.json"
+    fixtures.verification_fixture(p, p.receipt, verification, (), gates=[dict(command=COMMAND, exit=0, output=output)])
+    return review, verification
+
+
 def record_stages(p, source, proof, directory, mandatory, output, witness=None):
     head = git_in(p.root, "rev-parse", "HEAD")
     observed = json.loads(output)
     if mandatory and not isinstance(p, RoadmapScan):
-        from test_review_tool import fixture_round
-
-        assert json.loads(p.receipt.read_bytes())["format"] == "milestone-phase/3"
-        fixture_round(p, p.notes / "reviews/phase-1-r1", p.review_base, [p.spec], driver=p.harness)
-        fixtures.verification_fixture(p, p.receipt, directory / "verification.json", (),
-                                      gates=[dict(command=COMMAND, exit=0, output=output)])
+        stage_verification(p, directory, output)
     rows = []
     for proof_row in proof["rows"]:
         row = {k: proof_row[k] for k in ("id", "phase", "kind", "path", "command")}
@@ -817,10 +895,14 @@ def amend_report(p, path, report):
     git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--only", "--", str(path.relative_to(p.root)))
 
 
+def version_one_proof(proof):
+    return dict(version=1, rows=[{k: v for k, v in row.items() if k != "entry"} for row in proof["rows"]])
+
+
 def proof_history(p, source, proof, directory):
     """Fork at the same draft. Only the pre-witness writer can complete it with version 1."""
     draft = git_in(p.root, "rev-parse", "HEAD")
-    legacy = dict(version=1, rows=[{k: v for k, v in row.items() if k != "entry"} for row in proof["rows"]])
+    legacy = version_one_proof(proof)
     bind_confirmed(p, source, legacy)
     refuse(p, "comparisons", "renew the version 1 approval", "dvt-proof version 2")
     roadmap_phase = isinstance(p, RoadmapScan)
@@ -975,14 +1057,18 @@ def finish_stages(p, path, good, refusal, number):
 
 def test_stage_evidence(tmp_path):
     seen = set()
+    mandatory, cases = [], []
     for side in ("dvtm", "dvtp"):
         for workflow in ("phase", "milestone"):
-            mandatory_stage_cases(project(tmp_path / side / workflow / "mandatory", side, workflow))
+            home = tmp_path / side / workflow
+            name = f"{side}/{workflow}"
+            mandatory.append((f"{name}/mandatory", project_case, home / "mandatory", side, workflow,
+                              mandatory_stage_cases))
             for effect in (False, True):
-                home = tmp_path / side / workflow / ("effect" if effect else "stages")
-                p = project(home, side, workflow)
-                stage_cases(p, effect)
+                label = "effect" if effect else "stages"
+                cases.append((f"{name}/{label}", project_case, home / label, side, workflow, stage_cases, effect))
                 seen.add((side, workflow, effect))
+    run_cases(mandatory + cases)
     assert seen == {(side, workflow, effect) for side in ("dvtm", "dvtp")
                     for workflow in ("phase", "milestone") for effect in (False, True)}
 
@@ -1534,25 +1620,31 @@ def scope_branch(p, missing):
 
 
 def test_scope_at_close(tmp_path):
-    for side in ("dvtm", "dvtp"):
-        for case in ("restore", "checkpoint", "void-receipt", "void-checkpoint", "reformat", "altered-row",
-                     "wrong-outcome", "intermediate", "pipe", "code-pipe"):
-            scope_transition_case(project(tmp_path / side / case, side, "milestone"), case)
-        early_ruling(project(tmp_path / side / "early-ruling", side, "milestone"))
-        retained_ruling(project(tmp_path / side / "review-fault", side, "milestone"))
-        for defect in ("no-delta", "list", "comma", "truncated"):
-            corrected_ruling(project(tmp_path / side / defect, side, "milestone"), defect)
-        delegated_ranges(project(tmp_path / side / "ranges", side, "phase"))
-        for missing in (True, False):
-            scope_branch(project(tmp_path / side / f"branch-{missing}", side, "phase"), missing)
-        roadmap_scope(project(tmp_path / side / "phase", side, "phase"))
-        for amended in (False, True):
-            home = tmp_path / side / "milestone" / ("amended" if amended else "full")
-            milestone_scope(project(home, side, "milestone"), amended)
+    # Start the longest cases on both sides first.
+    checks = [
+        ("milestone/amended", "milestone", milestone_scope, True),
+        ("milestone/full", "milestone", milestone_scope, False),
+        ("phase", "phase", roadmap_scope),
+        ("ranges", "phase", delegated_ranges),
+    ]
+    for missing in (True, False):
+        checks.append((f"branch-{missing}", "phase", scope_branch, missing))
+    for case in ("restore", "checkpoint", "void-receipt", "void-checkpoint", "reformat", "altered-row",
+                 "wrong-outcome", "intermediate", "pipe", "code-pipe"):
+        checks.append((case, "milestone", scope_transition_case, case))
+    checks.append(("early-ruling", "milestone", early_ruling))
+    checks.append(("review-fault", "milestone", retained_ruling))
+    for defect in ("no-delta", "list", "comma", "truncated"):
+        checks.append((defect, "milestone", corrected_ruling, defect))
+    cases = [(f"{side}/{name}", project_case, tmp_path / side / name, side, workflow, case, *args)
+             for name, workflow, case, *args in checks for side in ("dvtm", "dvtp")]
 
-    result = subprocess.run(
-        [sys.executable, "-I", "-B", "devtools/auto_close.py"], cwd=fixtures.ROOT,
-        stdin=subprocess.DEVNULL, capture_output=True, timeout=780,
-    )
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        auto = pool.submit(
+            subprocess.run, [sys.executable, "-I", "-B", "devtools/auto_close.py"], cwd=fixtures.ROOT,
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=780,
+        )
+        run_cases(cases)
+        result = auto.result()
     assert result.returncode == 0, result.stderr.decode(errors="replace")
     assert result.stdout == b"auto close: dvtm dvtp, 1 prompt each, 4 reviews each, 2 verified, 0 skipped\n"

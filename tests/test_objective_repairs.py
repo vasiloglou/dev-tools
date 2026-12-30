@@ -128,6 +128,65 @@ def reviewed_amendment(p, plan, source, number, ruling):
     p.rule(ruling)
 
 
+@pytest.mark.parametrize("case", ["completed", "version-two", "active", "invalid-report"])
+def test_completed_version_one_replay(tmp_path, side, case):
+    p = cases.project(tmp_path / side, side, "milestone")
+    source, proof = cases.declarations()
+    cases.milestone(p, source)
+    if case != "version-two":
+        proof = cases.version_one_proof(proof)
+    cases.bind(p, source, proof)
+    p.review_base = git_in(p.root, "rev-parse", "HEAD")
+    p.historical_start(p.notes)
+    if case == "active":
+        cases.check_stage_results(p, [], "comparisons", "renew the version 1 approval")
+        return
+
+    cases.stage_inputs(p, True)
+    output = p.observe(cases.COMMAND)
+    directory = p.notes.parent / "evidence/phase-1"
+    review, verification = cases.stage_verification(p, directory, output)
+    evidence = [verification, *sorted(review.iterdir())]
+    report = directory / "objective-results.json"
+    if case == "invalid-report":
+        report.write_text("{")
+        evidence.append(report)
+    commit(p.root)
+
+    # Recreate the released public attestation at the evidence commit, before the numbered record.
+    receipt = directory / "attestation.json"
+    claim = dict(format="phase-verification/1", project=p.project, planning_dir=p.planning.name,
+                 milestone="reader", phase=cases.PHASE, scope=cases.PHASE, approval_sha256=progress_digest(p.receipt),
+                 revision=git_in(p.root, "rev-parse", "HEAD"), tested=json.loads(verification.read_bytes())["head"],
+                 base=p.review_base, policy_base=p.project, driver=p.harness,
+                 reviewer=json.loads((review / "run.json").read_bytes())["reviewer"], panel=False, checks={},
+                 usage="observed", evidence={path.relative_to(p.root).as_posix(): progress_digest(path)
+                                             for path in evidence})
+    receipt.write_bytes(installed(p, "milestone_state")["encode"](claim))
+    files = [p.spec, p.receipt, p.notes / "phase-1-progress.json", receipt, *evidence]
+    record = p.record("reader", cases.PHASE, 2, cases.COMMAND, files, output=output)
+    commit(p.root)
+
+    if case == "version-two":
+        p.unit("complete", error="EVIDENCE", message=f"missing committed {report.relative_to(p.root)}")
+    elif case == "invalid-report":
+        p.unit("complete", error="EVIDENCE", message="invalid objective-results.json")
+    else:
+        done = p.unit("complete")
+        assert done["status"] == "complete" and done["record_sha256"] == progress_digest(record)
+        assert done["verification"] == claim and not report.exists()
+
+        # The public attestation retains only evidence digests. Check the replay marker at its source.
+        tool = installed(p)
+        snapshot = tool["StageSnapshot"](tool["Planning"](p.root), claim["revision"])
+        digest, outcomes = tool["objective_source"](p.plan.read_text(), {cases.PHASE})
+        _, proofs = tool["objective_proofs"]({p.spec.name: p.spec.read_text()})
+        reviews = (review.parent / cases.PHASE).relative_to(p.root).as_posix()
+        result = snapshot.results(directory.relative_to(p.root).as_posix(), reviews, claim["approval_sha256"],
+                                  cases.PHASE, digest, outcomes, proofs, selected=[cases.COMMAND])
+        assert result == dict(outcomes=["comparisons", "proposals"], constrained=[], report_judged=False)
+
+
 @pytest.mark.parametrize("target", ["phase-1", "phase-2"])
 def test_migration_cannot_assign_completed_work(tmp_path, side, target):
     p = cases.project(tmp_path / side, side, "milestone")

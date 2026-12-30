@@ -2741,6 +2741,10 @@ class StageSnapshot:
             raw = self.read(name, optional=True)
             if raw is None and not assigned:
                 return check_stage_results(self.pl, raw, head, source, outcomes, proofs, phase, None)
+            # Early version 1 completions had no report to judge.
+            if (raw is None and not self.live and proofs.keys() == set(assigned)
+                    and all("entry" not in row for _, row in proofs.values())):
+                return dict(outcomes=assigned, constrained=[], report_judged=False)
             dedup_require(raw is not None, f"missing committed {name}" + witness_help(proofs))
             if read is not None:
                 dedup_require(read(name, "EVIDENCE") == raw, f"changed committed {name}")
