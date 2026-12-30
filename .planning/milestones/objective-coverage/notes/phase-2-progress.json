@@ -1,0 +1,10 @@
+{
+  "action": "start",
+  "approval_sha256": "1971d1000ee2cdc94824376f2ab1947e475fdb4a5327d6d5e113f772eb88b028",
+  "head": "a8f0900e31c1b191bab0bd4d1120a688402efe87",
+  "milestone": "objective-coverage",
+  "phase": "phase-2",
+  "planning_dir": ".planning",
+  "previous": null,
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}
