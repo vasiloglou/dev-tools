@@ -8212,9 +8212,8 @@ def roadmap_objectives(pl, nn, folder, *, approval=None):
         gap = approval["phase_status"] == "gaps_found"
         bound = nn in objective_bindings(approval)
         migration = migration or (gap and not bound)
-        reapproval = gap or bound or original is not None
         paths = [folder / name for name in documents]
-        comparison = roadmap_plan_review(pl, paths, required=migration, confirmation=(nn, phase, source, reapproval))
+        comparison = roadmap_plan_review(pl, paths, required=migration, confirmation=(nn, phase, source))
     check_objectives(pl, outcomes, proofs, phase, requirements, comparison=comparison)
     return binding, migration
 
@@ -8244,7 +8243,7 @@ def check_wave_objectives(pl, nn):
     dedup_require(current == original, f"{nn}: restore the original approved objectives")
 
 
-def roadmap_source_decision(pl, paths, nn, phase, source, reapproval):
+def roadmap_source_decision(pl, paths, nn, phase, source):
     """Read a personal confirmation only when plan_approval found no selected review."""
     folder = paths[0].parent
     native = native_adapter()
@@ -8288,8 +8287,7 @@ def roadmap_source_decision(pl, paths, nn, phase, source, reapproval):
         dedup_require(earlier.strip() == line, f"ambiguous {prior_dec} for {prior}")
     expected = dict(phase=phase, scope="objective-source", decision="owner approved",
                     objectives_sha256=source, dec=dec)
-    if reapproval:
-        expected["plans_sha256"] = plan_set_id({p.name: dedup_digest(p.read_bytes()) for p in paths}, None)
+    expected["plans_sha256"] = plan_set_id({p.name: dedup_digest(p.read_bytes()) for p in paths}, None)
     native["decision_note"](log, expected)
     notes = list(planning_rows(log.rstrip().decode(), "dvt-decision"))
     dedup_require(notes and notes[-1] == expected,

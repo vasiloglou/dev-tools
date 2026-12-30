@@ -148,37 +148,42 @@ def approve(p):
 
 def confirm_roadmap_source(p, source):
     marker = digest(line("objectives", source))
-    p.register.write_text(p.register.read_text() +
-                          f"| DEC-007 | 2026-12-29 | objective-source phase-1 {marker} "
-                          "| Confirmed all outcomes against the request | owner approved |\n")
+    row = (f"| DEC-007 | 2026-12-29 | objective-source phase-1 {marker} "
+           "| Confirmed all outcomes against the request | owner approved |\n")
+    register = p.register.read_text()
+    if row not in register:
+        p.register.write_text(register + row)
     decision = dict(phase=PHASE, scope="objective-source", decision="owner approved",
-                    objectives_sha256=marker, dec="DEC-007")
+                    objectives_sha256=marker, dec="DEC-007",
+                    plans_sha256=fixtures.plan_set_digest(*p.folder.glob("01-*-PLAN.md")))
     with (p.folder / "01-DISCUSSION-LOG.md").open("a") as log:
         log.write("\n" + line("decision", decision) + "\n")
     commit(p.root)
 
 
-def proof_cases(p, source, proof):
+def bind_confirmed(p, source, proof, **options):
+    bind(p, source, proof, **options)
     if isinstance(p, RoadmapScan):
-        bind(p, source, proof)
         confirm_roadmap_source(p, source)
 
+
+def proof_cases(p, source, proof):
     def reject(terms, **changes):
         bad = deepcopy(proof)
         bad["rows"][1].update(changes)
-        bind(p, source, bad, prose="Require live overlapping comparisons and assert each output.")
+        bind_confirmed(p, source, bad, prose="Require live overlapping comparisons and assert each output.")
         refuse(p, "comparisons", *terms, comparison_ready=True)
 
     timed = deepcopy(proof)
     timed["rows"][1].update(kind="offline-timer", observations=["elapsed"])
-    bind(p, source, timed, prose="Time comparisons with a fake comparator offline.")
+    bind_confirmed(p, source, timed, prose="Time comparisons with a fake comparator offline.")
     refuse(p, "comparisons", "live.overlap|live interval", "interval", "output", comparison_ready=True)
     for item in OVERLAP:
         reject([item], observations=[v for v in OVERLAP if v != item])
     for field in ("command", "path", "observations", "requirement", "kind"):
         bad = deepcopy(proof)
         del bad["rows"][1][field]
-        bind(p, source, bad)
+        bind_confirmed(p, source, bad)
         refuse(p, "comparisons", field, comparison_ready=True)
     reject(["command"], command="python -V")
     reject(["path"], path="")
@@ -187,15 +192,15 @@ def proof_cases(p, source, proof):
     reject(["phase"], phase="phase-2")
     reject(["duplicate|distinct|unique"], observations=OVERLAP + ["outputs"])
     reject(["extra|unknown|unexpected|keys|fields"], timer=True)
-    bind(p, source, dict(proof, rows=proof["rows"][:1]))
+    bind_confirmed(p, source, dict(proof, rows=proof["rows"][:1]))
     refuse(p, "comparisons", "proof|row|missing", comparison_ready=True)
-    bind(p, source, dict(proof, rows=proof["rows"] + proof["rows"][1:]))
+    bind_confirmed(p, source, dict(proof, rows=proof["rows"] + proof["rows"][1:]))
     refuse(p, "comparisons", "duplicate|distinct|unique", comparison_ready=True)
-    bind(p, source, dict(proof, extra=True))
+    bind_confirmed(p, source, dict(proof, extra=True))
     refuse(p, "proof", "extra|unknown|unexpected|keys|fields", comparison_ready=True)
-    bind(p, source, proof, duplicate=True)
+    bind_confirmed(p, source, proof, duplicate=True)
     refuse(p, "proof", "one|duplicate|multiple", comparison_ready=True)
-    bind(p, source, None)
+    bind_confirmed(p, source, None)
     refuse(p, "proof", comparison_ready=True)
     if not isinstance(p, RoadmapScan):
         for field in ("proof_sha256", "objectives_sha256"):
@@ -203,9 +208,9 @@ def proof_cases(p, source, proof):
             refuse(p, field.split("_")[0], "digest|sha256|stale|bind")
         bind(p, source, proof, version=2)
         refuse_old_start(p)
-    bind(p, source, dict(proof, rows=proof["rows"][::-1]),
-         prose="For each stage assert distinct nonempty work IDs, positive intersection of start and finish "
-               "intervals on one clock, and the exact outputs.")
+    bind_confirmed(p, source, dict(proof, rows=proof["rows"][::-1]),
+                   prose="For each stage assert distinct nonempty work IDs, positive intersection of start and finish "
+                         "intervals on one clock, and the exact outputs.")
     approve(p)
 
 
@@ -245,14 +250,11 @@ def effect_case(p):
     else:
         milestone(p, source)
     intent = "Write the report, read it back and assert exact contents."
-    if isinstance(p, RoadmapScan):
-        bind(p, source, proof, prose=intent)
-        confirm_roadmap_source(p, source)
     dry = deepcopy(proof)
     dry["rows"][0].update(kind="dry-run", observations=["outputs"])
-    bind(p, source, dry, prose="Preview the write without touching the file.")
+    bind_confirmed(p, source, dry, prose="Preview the write without touching the file.")
     refuse(p, "report", "effect|write", comparison_ready=True)
-    bind(p, source, proof, prose=intent)
+    bind_confirmed(p, source, proof, prose=intent)
     if isinstance(p, RoadmapScan):
         # Replay the same first approval with only the installed rule changed.
         before = git_in(p.root, "rev-parse", "HEAD")

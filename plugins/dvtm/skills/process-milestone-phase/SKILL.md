@@ -158,9 +158,9 @@ reachability succeeds. Reuse existing focused results.
 The earlier checkpoint proved approval and progress but could reach a record
 without checking the final review or observed driver turn. New native starts
 require version 3. Replay committed version 1 and 2 starts and records on
-their original protocol. An old approval alone cannot start work. If the
-plan lacks objectives, obtain a reviewed plan amendment first. Renew a
-pending spec approval under version 3 and cite the previous receipt.
+their original protocol. An old approval alone cannot start work. If the plan lacks objectives, obtain a reviewed plan amendment first.
+Keep the original source revision and every usable clause ID and excerpt, even from rejected rulings. The first ruling that meets all of these conditions at its own gate fixes the declaration byte for byte. It has valid approval, full independent plan review and a valid `dvt-close`. Each outcome belongs to a listed phase with no prior start or completion. Every clause maps to an outcome and each outcome specifies the required proof kind and observations.
+Renew a pending spec approval under version 3 and cite the previous receipt.
 Add one line to the spec matching the receipt exactly.
 
 ```text

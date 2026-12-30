@@ -240,15 +240,18 @@ For manual approval only, when no review is required, selected or previously
 recorded and this phase has no prior delegation, ask the owner to confirm the
 comparison explicitly. Record their words and all gate notes first. End
 `NN-DISCUSSION-LOG.md` with an unfenced `dvt-decision` at column one on the
-last nonblank line. For first approval use exactly the five fields below.
-Match the unique DEC ID, unpadded phase and current objective digest to
-the last `objective-source` row for
-this phase in the planning root's `DECISIONS.md`, in file order.
-Hash the exact UTF-8 `dvt-objectives` line including its prefix and excluding
-its line ending. For the Discuss example, commit this log ending and register row.
+last nonblank line. Use exactly six fields for the first approval and every
+reapproval. Before the gate, commit both the decision and the matching
+`objective-source` row in the planning root's `DECISIONS.md`. Match the
+unique DEC ID, unpadded phase and objective digest to the last such row
+for this phase in file order. For `objectives_sha256`, hash the exact UTF-8
+`dvt-objectives` line including its prefix and excluding its line ending.
+
+For the Discuss example, replace `REPLACE_WITH_PLAN_SET_SHA256` with the
+digest printed by the calculation below.
 
 ```text
-dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner approved","objectives_sha256":"21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67","dec":"DEC-007"}
+dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner approved","objectives_sha256":"21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67","dec":"DEC-007","plans_sha256":"REPLACE_WITH_PLAN_SET_SHA256"}
 ```
 
 ```text
@@ -261,18 +264,34 @@ for different digests and all prior notes. Append a new row with a fresh
 DEC ID and a matching final note. Never duplicate a phase and digest or
 fall back to an earlier match when the latest row is stale.
 
-For eligible manual reapproval, including after `gaps_found`, compare the
-current plan set with the request and obtain fresh owner confirmation.
-Keep the existing DEC row and append a final note with the same five fields
-plus `plans_sha256`. Build `files` from **all** current `NN-*-PLAN.md` files
-in the phase directory, mapping each basename to the lowercase SHA-256
-hex digest of its raw bytes. Hash just this map, without context or
-prerequisite selection. Use Python's default JSON spacing and escaping
-and UTF-8 with no trailing newline.
+Compute `plans_sha256` in the phase directory. Replace `01` with the phase
+number as written in the filenames. Map every current `NN-*-PLAN.md`
+basename to the lowercase SHA-256 hex digest of its raw bytes. Hash only
+this map, with sorted keys, Python's default JSON separators and escaping,
+and UTF-8 without a trailing newline.
 
 ```python
+import hashlib
+import json
+from pathlib import Path
+
+files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+         for p in Path(".").glob("01-*-PLAN.md")}
 plans_sha256 = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+print(plans_sha256)
 ```
+
+At first manual approval and every manual reapproval, including after
+`gaps_found`, recompute `plans_sha256` and check all six fields. If nothing
+changed and the gate remains eligible for manual confirmation, you may
+reuse an exact match still on the last nonblank line. Never reuse it for
+delegation or review.
+
+If the plan set changes, including additions, removals or renames before
+first approval, have the owner compare the revised set with the request
+again. Obtain renewed explicit owner confirmation and append a new final
+six-field decision after all other notes. Reuse the DEC row for an
+unchanged objective declaration.
 
 An earlier personal confirmation cannot authorize delegated reapproval.
 Require independent plan review of the current set under delegation.

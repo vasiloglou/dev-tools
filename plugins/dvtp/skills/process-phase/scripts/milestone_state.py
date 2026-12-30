@@ -847,54 +847,122 @@ class Milestone:
                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
         return revision, path
 
+    def objective_source_fields(self, text):
+        """Recover each usable source field independently of version, mapping and proof errors."""
+        tool = self.git.tool
+        for line in tool.objective_lines(text, "dvt-objectives"):
+            try:
+                source, = tool.planning_rows(line, "dvt-objectives")
+            except (ValueError, RecursionError):
+                continue
+            revision = source.get("revision")
+            if isinstance(revision, str) and revision.strip() and revision.isprintable():
+                yield "revision", revision
+            clauses = source.get("clauses")
+            if isinstance(clauses, dict):
+                for key, excerpt in clauses.items():
+                    try:
+                        tool.objective_id(key, "objective clause id")
+                        tool.parse_objective_text(excerpt, f"objective clause {key}").encode()
+                    except ValueError:
+                        continue
+                    yield f"clause {key}", excerpt
+
+    def objective_assignment_problem(self, gate, outcomes):
+        """Only progress through the ruling counts. Later starts must survive replay."""
+        records = self.inventory(gate)
+        for key, row in outcomes.items():
+            phase = row["phase"]
+            progress = f"{self.notes}/{phase}-progress.json"
+            if any(name[4:] == phase + ".md" for name in records) or self.git.history(gate, progress):
+                return (f"{key}: {phase} is complete or historically started. "
+                        "Assign the objective to an unstarted phase and review the plan.")
+        return None
+
+    def reviewed_objective_ruling(self, gate, record, plan):
+        """Replay authority and review at introduction, even for an unchanged declaration."""
+        try:
+            revision, path = self.plan_ruling(gate, record, plan)
+            self.plan_review(revision, path, False)
+        except Refusal as exc:
+            code, message = exc.args
+            if code in {"PLAN_GATE", "BAD_APPROVAL"}:
+                return False
+            # plan_approval also reports Git failures and opaque system errors as PLAN_REVIEW.
+            if code != "PLAN_REVIEW" or message in {
+                "plan review: cannot verify retained Git history",
+                "plan review: missing Git blob",
+                "plan review: check retained brief, replies, ledger, settings and history",
+            } or message.endswith(" history reset or replaced"):
+                raise
+            return False
+        return True
+
+    def historical_objective_anchor(self, gate, record, plan):
+        """Return the digest only for a reviewed ruling eligible at its own gate."""
+        tool = self.git.tool
+        try:
+            phases = close_selection(plan, "BAD_PLAN")["phases"]
+            anchor, outcomes = tool.objective_source(plan.decode(), phases)
+        except Refusal as exc:
+            if exc.args[0] != "BAD_PLAN":
+                raise
+            return None
+        except ValueError:
+            return None
+        if self.objective_assignment_problem(gate, outcomes):
+            return None
+        if not self.reviewed_objective_ruling(gate, record, plan):
+            return None
+        facts = tool.objective_facts(outcomes, {}, None, {})
+        findings = tool.judge_phase_facts(tool.Planning(self.git.root), facts, family="prerequisites")
+        for finding in findings:
+            require(finding["rule"] == "objective_covered", "COVERAGE",
+                    f"{self.plan}: {finding['rule']}: {finding['message']}")
+        return None if findings else anchor
+
     def objective_binding(self, rev, plan, latest):
-        """Anchor to the first valid declaration using the phases at its ruling."""
+        """Keep rejected rulings' source fields until the first eligible ruling fixes all bytes."""
         if rev in self.objectives:
             return self.objectives[rev]
         db = self.git
         phases = close_selection(plan, "BAD_PLAN")["phases"]
         try:
-            current = db.tool.objective_source(plan.decode(), phases)
-            for record in self.inventory(rev):
-                if record[4:] != "plan.md":
-                    continue
-                gate = self.introduction(rev, f"{self.home}/{record}")
-                original = db.historical(gate, self.plan, "NO_PLAN")
-                text = original.decode()
-                if not db.tool.objective_lines(text, "dvt-objectives"):
-                    continue
-                original_phases = close_selection(original, "BAD_PLAN")["phases"]
-                try:
-                    anchor, outcomes = db.tool.objective_source(text, original_phases)
-                except ValueError:
-                    # A later ruling can correct an invalid declaration.
-                    continue
-                if anchor != current[0]:
-                    # Only a prior declaration missing required observations can be corrected here.
-                    facts = db.tool.objective_facts(outcomes, {}, None, {})
-                    if any(row not in facts["planned_evidence"] for row in facts["required_evidence"]):
-                        continue
-                    raise Refusal("COVERAGE", "restore the original approved objective declaration")
-                if record != latest:
-                    _, path = self.plan_ruling(rev, record, original)
-                    self.plan_review(gate, path, False)
-                # Freeze eligibility at the first declaration. Later v3 checkpoints
-                # belong to the work assigned here and must survive replay.
-                records = self.inventory(gate)
-                for key, row in current[1].items():
-                    phase = row["phase"]
-                    progress = f"{self.notes}/{phase}-progress.json"
-                    require(not any(name[4:] == phase + ".md" for name in records)
-                            and not db.history(gate, progress), "COVERAGE",
-                            f"{key}: {phase} is complete or historically started. "
-                            "Assign the objective to an unstarted phase and review the plan.")
-                break
-            else:
-                raise Refusal("COVERAGE", "obtain a reviewed objective migration before phase entry")
+            text = plan.decode()
+            current = db.tool.objective_source(text, phases)
         except Refusal:
             raise
         except ValueError as exc:
             raise Refusal("COVERAGE", f"{self.plan}: {exc}") from exc
+
+        floor = {}
+        for record in self.inventory(rev):
+            if record[4:] != "plan.md":
+                continue
+            gate = self.introduction(rev, f"{self.home}/{record}")
+            if record == latest:
+                # binding checks this ruling and its live review. Never skip a current defect.
+                fields = dict(self.objective_source_fields(text))
+                for field, value in floor.items():
+                    require(fields.get(field) == value, "COVERAGE", f"restore the original objective {field}")
+                problem = self.objective_assignment_problem(gate, current[1])
+                require(not problem, "COVERAGE", problem)
+                break
+
+            original = db.historical(gate, self.plan, "NO_PLAN")
+            fields = dict(self.objective_source_fields(original.decode()))
+            if not fields:
+                continue
+            for field, value in fields.items():
+                floor.setdefault(field, value)
+            if any(fields.get(field) != value for field, value in floor.items()):
+                continue
+            anchor = self.historical_objective_anchor(gate, record, original)
+            if anchor is not None:
+                require(anchor == current[0], "COVERAGE", "restore the original approved objective declaration")
+                break
+        else:
+            raise Refusal("COVERAGE", "obtain a reviewed objective migration before phase entry")
         self.objectives[rev] = current
         return current
 

@@ -5105,21 +5105,22 @@ def classic_objectives(project, plan, path, *, review=False):
             from test_review_tool import plan_selection
             draft.write(plan_selection("codex", decision="owner selected", rounds=[1]))
     if not review:
-        source = hashlib.sha256(declaration.encode()).hexdigest()
-        with (plan.parents[2] / "DECISIONS.md").open("a") as register:
-            register.write(f"| DEC-098 | 2026-01-01 | objective-source {phase_id} {source} "
-                           "| Confirmed the scanner request | owner approved |\n")
-        confirm_classic_source(plan, gap=False)
+        confirm_classic_source(plan, initial=True)
 
 
-def confirm_classic_source(plan, *, gap=True):
+def confirm_classic_source(plan, *, initial=False):
     nn = plan.name.split("-")[0]
     context = plan.with_name(f"{nn}-CONTEXT.md").read_text()
     declaration, = (line for line in context.splitlines() if line.startswith("dvt-objectives "))
-    decision = dict(phase="phase-" + nn.lstrip("0"), scope="objective-source", decision="owner approved",
-                    objectives_sha256=hashlib.sha256(declaration.encode()).hexdigest(), dec="DEC-098")
-    if gap:
-        decision["plans_sha256"] = plan_set_digest(*plan.parent.glob(f"{nn}-*-PLAN.md"))
+    phase_id = "phase-" + nn.lstrip("0")
+    source = hashlib.sha256(declaration.encode()).hexdigest()
+    if initial:
+        with (plan.parents[2] / "DECISIONS.md").open("a") as register:
+            register.write(f"| DEC-098 | 2026-01-01 | objective-source {phase_id} {source} "
+                           "| Confirmed the scanner request | owner approved |\n")
+    decision = dict(phase=phase_id, scope="objective-source", decision="owner approved",
+                    objectives_sha256=source, dec="DEC-098",
+                    plans_sha256=plan_set_digest(*plan.parent.glob(f"{nn}-*-PLAN.md")))
     with plan.with_name(f"{nn}-DISCUSSION-LOG.md").open("a") as log:
         log.write("\ndvt-decision " + json.dumps(decision) + "\n")
 
@@ -5150,6 +5151,8 @@ def test_direct_plan_gate_publishes_receipt_and_refuses_missing_contract(project
     row = dict(task="01-01-T1", target="src/widget/scan.py", candidate=None,
                verdict="new because no scanner exists", search="scan")
     plan.write_text(plan.read_text().replace("external:", "capability: " + json.dumps(row) + "\nexternal:"))
+    confirm_classic_source(plan)
+    commit(project)
     settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
     settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
     folder = plan.parent
@@ -11120,15 +11123,6 @@ class RoadmapScan(MvpProject):
             self.context.write_text(self.context.read_text() + "\n" + declaration + "\n")
         self.register = self.planning / "DECISIONS.md"
         self.register.write_text("| DEC-099 | 2026-01-01 | Fixture (`hook-exception 01`). | Tests | Owner |\n")
-        if self.objectives:
-            source = hashlib.sha256(declaration.encode()).hexdigest()
-            self.register.write_text(self.register.read_text() +
-                                     f"| DEC-098 | 2026-01-01 | objective-source phase-1 {source} "
-                                     "| Confirmed scan goals against the request | owner approved |\n")
-            decision = dict(phase="phase-1", scope="objective-source", decision="owner approved",
-                            objectives_sha256=source, dec="DEC-098")
-            with (self.folder / "01-DISCUSSION-LOG.md").open("a") as log:
-                log.write("\ndvt-decision " + json.dumps(decision) + "\n")
         commit(self.root)
         self.run("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
         self.tests = self.root / ROADMAP_NODE.split("::")[0]
@@ -11163,11 +11157,11 @@ class RoadmapScan(MvpProject):
         self.index_scanner("phase")
         commit(self.root)
 
-    def prepare_scan(self, *, single=False, mode=None):
+    def prepare_scan(self, *, single=False, mode=None, manual=True):
         self.lock_scan(single=single, mode=mode)
-        self.plan_scan(single=single)
+        self.plan_scan(single=single, manual=manual)
 
-    def plan_scan(self, *, single=False):
+    def plan_scan(self, *, single=False, manual=True):
         self.run("advance", "--to", "tests_approved")
         self.first = self.folder / "01-01-PLAN.md"
         self.second = self.folder / "01-02-PLAN.md"
@@ -11185,6 +11179,12 @@ class RoadmapScan(MvpProject):
         if self.objectives:
             plan += fixture_proof("list", "phase-1", "src/scan.py", "REQ-CORE-001", check + " " + ROADMAP_NODE) + "\n"
         self.first.write_text(plan.replace("wave: 1", f"wave: 1\nmvp_case: {ROADMAP_NODE}"))
+        if self.objectives and manual:
+            self.confirm_scan(initial=True)
+
+    def confirm_scan(self, *, initial=False):
+        confirm_classic_source(self.first, initial=initial)
+        commit(self.root)
 
     def blocked(self, reason, *args, entry="process-phase"):
         before = git_in(self.root, "show-ref", "--head", "--heads")
@@ -11197,8 +11197,7 @@ class RoadmapScan(MvpProject):
 
     def approve_scan(self, entry="process-phase", *, manual_gap=False):
         if manual_gap:
-            confirm_classic_source(self.first)
-            commit(self.root)
+            self.confirm_scan()
         self.run(*APPROVE_SCAN, entry=entry)
         commit(self.root)
 
@@ -12382,7 +12381,7 @@ def test_plan_triage_roadmap(roadmap_scan):
     from test_review_tool import fixture_round, plan_selection
 
     p = roadmap_scan
-    p.prepare_scan()
+    p.prepare_scan(manual=False)
     p.first.write_text(p.first.read_text() + "\n" + plan_selection("codex", decision="owner selected", rounds=[1]))
     commit(p.root)
     reason = "plan review|plan-r1"
@@ -12411,7 +12410,7 @@ def test_plan_triage_r1_regression_roadmap_ruling(roadmap_scan):
     from test_review_tool import DEFECT, fixture_answer, fixture_round, plan_ledger, plan_row, plan_selection
 
     p = roadmap_scan
-    p.prepare_scan()
+    p.prepare_scan(manual=False)
     plans = [p.first, p.second]
 
     def digest():
@@ -12543,7 +12542,7 @@ def test_mvp_roadmap_version_scalar(roadmap_scan):
 
 def test_mvp_roadmap_coverage_unclaimed(roadmap_scan):
     p = roadmap_scan
-    p.prepare_scan(single=True)
+    p.prepare_scan(single=True, manual=False)
     p.run("check", "--plan", p.first)
     issues = p.run("check", "--plans", "01", error="CHECK_FAILED")["issues"]
     assert [row["message"] for row in issues] == ["no plan task turns this test green: test_scan.py::test_skips_hidden"]
@@ -12579,7 +12578,7 @@ def test_mvp_roadmap_only_authorized_node(roadmap_scan):
 
 def test_mvp_roadmap_coverage(roadmap_scan):
     p = roadmap_scan
-    p.prepare_scan()
+    p.prepare_scan(manual=False)
     p.run("check", "--plans", "01")
     first, trace = p.first.read_text(), p.trace.read_text()
     case = "mvp_case: " + ROADMAP_NODE
@@ -12610,6 +12609,7 @@ def test_mvp_roadmap_coverage(roadmap_scan):
     leaf = plan_text("03", files="`docs/usage.md`", test="test_lists_files")
     (p.folder / "01-03-PLAN.md").write_text(leaf.replace(f"`{ROADMAP_NODE}`", "none").replace(ROADMAP_NODE, ""))
     p.run("check", "--plans", "01")
+    p.confirm_scan(initial=True)
     p.approve_scan(entry="process-roadmap-phase")
     assert set(p.run("wave-start", "01", "1")["plans"]) == {"01-01", "01-03"}
 
@@ -12880,7 +12880,6 @@ def test_mvp_roadmap_replay_adoption(roadmap_scan):
 def test_mvp_roadmap_compatibility_downgrade(roadmap_scan):
     p = roadmap_scan
     p.prepare_scan()
-    commit(p.root)  # A phase starts from a clean tree.
     original = p.context.read_text()
     marker = "mvp_version: 1\n"
     assert marker in original.split("\n---\n")[0] + "\n"
@@ -13793,12 +13792,12 @@ def test_planning_growth_transfers_and_reversion(planning_draft):
 def test_planning_growth_advisory_dispatch(roadmap_scan):
     p = roadmap_scan
     p.prepare_scan()
-    commit(p.root)
     p.second.write_text(p.second.read_text() + "More detail.\n" * 150)
     view = planning_observation(p)
     assert "initial" in view["items"][p.second.name]["growth_warnings"]
     assert view["owner_required"] is False
     assert p.run("status", "--brief")["phase_status"] == "tests_approved"
+    p.confirm_scan()
     p.approve_scan()
     assert p.run("wave-start", "01", "1")["plans"] == ["01-01"]
     p.blocked("missing wave accepted|prototype", *START_FILTER)
@@ -13888,6 +13887,7 @@ def test_estimate_actual_roadmap(roadmap_scan):
     p.prepare_scan()
     for plan, upper in ((p.first, 1000), (p.second, 1700)):
         plan.write_text(plan.read_text() + "\n" + estimate_line(1000, upper, source=1))
+    p.confirm_scan()
     p.approve_scan()
     frozen = plan_set_digest(p.first, p.second)
     assert frozen in (p.planning / "STATE.md").read_text()
@@ -13993,6 +13993,7 @@ def test_estimate_actual_partial_set_and_pointer(tmp_path):
     p.prepare_scan()
     p.first.write_text(p.first.read_text() + "\n" + estimate_line(1, 2))
     p.second.write_text(p.second.read_text() + '\ndvt-estimate {"source":[1,1]}\n')
+    p.confirm_scan()
     p.approve_scan()
     original = plan_set_digest(p.first, p.second)
     p.run("advance", "--to", "gaps_found")

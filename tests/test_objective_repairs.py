@@ -64,6 +64,16 @@ def test_review_quotes_multiline_excerpt(phase):
         "Declaration SHA-256 " + cases.digest(declaration)]
 
 
+def reviewed_amendment(p, plan, source, number, ruling):
+    previous = plan_selection(p.harness, **(PLAN_GRANT if number == 3 else {}))
+    grant = dict(PLAN_GRANT, rounds=list(range(1, number + 1)), budget=number)
+    assert plan.count(previous) == 1
+    p.plan.write_text(plan.replace(previous, plan_selection(p.harness, **grant)))
+    commit(p.root)
+    cases.check_brief(triage_round(p, number), source)
+    p.rule(ruling)
+
+
 @pytest.mark.parametrize("target", ["phase-1", "phase-2"])
 def test_migration_cannot_assign_completed_work(tmp_path, side, target):
     p = cases.project(tmp_path / side, side, "milestone")
@@ -73,15 +83,52 @@ def test_migration_cannot_assign_completed_work(tmp_path, side, target):
     source, _ = cases.declarations()
     source["outcomes"][0]["phase"] = "phase-2"
     source["outcomes"][1]["phase"] = target
-    plan = p.plan.read_text().replace(plan_selection(p.harness), plan_selection(p.harness, **PLAN_GRANT))
-    p.plan.write_text(plan + cases.line("objectives", source) + "\n")
-    commit(p.root)
-    cases.check_brief(triage_round(p, 2), source)
-    p.rule(3)
+    declaration = cases.line("objectives", source)
+    reviewed_amendment(p, p.plan.read_text() + declaration + "\n", source, number=2, ruling=3)
     if target == "phase-1":
         cases.refuse(p, "comparisons", "phase-1", "historical|legacy|complet", action="setup", phase="phase-2")
-    else:
-        assert p.unit("setup", phase="phase-2")["status"] == "plan_approved"
+        source["outcomes"][1]["phase"] = "phase-2"
+        corrected = p.plan.read_text().replace(declaration, cases.line("objectives", source))
+        reviewed_amendment(p, corrected, source, number=3, ruling=4)
+    assert p.unit("setup", phase="phase-2")["status"] == "plan_approved"
+
+
+@pytest.mark.parametrize("defect", ["missing", "invalid"])
+def test_reviewed_migration_can_repair_close(tmp_path, side, defect):
+    p = cases.project(tmp_path / side, side, "milestone")
+    with cases.old_writer(p):
+        p.declare(count=1)
+    source, _ = cases.declarations()
+    plan = p.plan.read_text() + cases.line("objectives", source) + "\n"
+    close = next(line for line in plan.splitlines(keepends=True) if line.startswith("dvt-close "))
+    broken = "" if defect == "missing" else 'dvt-close {"phases":[]}\n'
+    reviewed_amendment(p, plan.replace(close, broken), source, number=2, ruling=2)
+    message = "bind exactly one dvt-close line" if not broken else "name unique required phase IDs"
+    p.unit("setup", error="BAD_PLAN", message=message)
+
+    corrected = plan.replace(plan_selection(p.harness), plan_selection(p.harness, **PLAN_GRANT))
+    reviewed_amendment(p, corrected, source, number=3, ruling=3)
+    assert p.unit("setup")["status"] == "plan_approved"
+
+
+def test_new_ruling_can_supply_missing_review(tmp_path, side):
+    p = cases.project(tmp_path / side, side, "milestone")
+    source, _ = cases.declarations()
+    p.notes.mkdir(parents=True)
+    p.plan.write_text("# Scan\n" + plan_selection(p.harness)
+                      + cases.line("mvp", cases.fixtures.MVP) + "\n"
+                      + cases.line("close", cases.fixtures.CLOSE) + "\n"
+                      + cases.line("objectives", source) + "\n")
+    commit(p.root)
+    p.rule()
+    p.unit("setup", error="PLAN_REVIEW", message="missing plan-r1")
+
+    cases.check_brief(triage_round(p), source)
+    commit(p.root)
+    # Later evidence cannot backfill the first ruling.
+    p.unit("setup", error="PLAN_REVIEW", message="unaccounted or missing plan round")
+    p.rule(2)
+    assert p.unit("setup")["status"] == "plan_approved"
 
 
 @pytest.mark.parametrize("marker", ["- dvt-proof", "> dvt-proof", "**dvt-proof**", "1. dvt-proof", "\ufeffdvt-proof"])
@@ -228,6 +275,8 @@ DELEGATED_REVIEW = "delegated approval requires independent plan review"
     ("auto-granted", INVALID_NOTE),
     ("not-final", INVALID_NOTE),
     ("wrong-label", INVALID_NOTE),
+    ("missing-plans-digest", INVALID_NOTE),
+    ("stale-plans-digest", INVALID_NOTE),
     ("delegated-decision", INVALID_NOTE),
     ("stale-decision", INVALID_NOTE),
     ("wrong-phase-decision", INVALID_NOTE),
@@ -287,8 +336,10 @@ def test_roadmap_manual_source_confirmation(phase, case, reason):
                 "| Publication schedule | owner approved |\n")
 
     decision = dict(phase=cases.PHASE, scope="objective-source", decision="owner approved",
-                    objectives_sha256=digest, dec="DEC-007")
+                    objectives_sha256=digest, dec="DEC-007",
+                    plans_sha256=plan_set_digest(*p.folder.glob("01-*-PLAN.md")))
     changes = {
+        "stale-plans-digest": dict(plans_sha256=plan_set_digest(p.first)),
         "wrong-label": dict(decision="owner selected"),
         "delegated-decision": dict(decision=delegated),
         "stale-decision": dict(objectives_sha256=cases.digest(p.context.read_text())),
@@ -298,7 +349,9 @@ def test_roadmap_manual_source_confirmation(phase, case, reason):
         "extra-field": dict(auto=False),
     }
     decision.update(changes.get(case, {}))
-    if case == "latest-stale":
+    if case == "missing-plans-digest":
+        del decision["plans_sha256"]
+    elif case == "latest-stale":
         # The final note still matches the earlier current digest. The latest row must win.
         decision["dec"] = "DEC-006"
     note = cases.line("decision", decision)
@@ -340,8 +393,22 @@ def test_roadmap_manual_source_confirmation(phase, case, reason):
         cases.refuse(p, "plan review required for source comparison", reason)
 
 
-@pytest.mark.parametrize("delegated", [False, True])
-def test_gap_confirmation_binds_all_plans(phase, delegated):
+def test_first_confirmation_binds_second_plan(phase):
+    p, _ = phase
+    cases.roadmap(p)
+    source, _ = roadmap_request(p)
+    cases.confirm_roadmap_source(p, source)
+    register = p.register.read_bytes()
+    p.second.write_text(p.second.read_text() + "\nCheck suffix filtering before approval.\n")
+    commit(p.root)
+    cases.refuse(p, "plan review required for source comparison", INVALID_NOTE)
+    cases.confirm_roadmap_source(p, source)
+    assert p.register.read_bytes() == register
+    cases.approve(p)
+
+
+@pytest.mark.parametrize("changed,delegated", [(False, False), (True, False), (True, True)])
+def test_gap_confirmation_binds_all_plans(phase, changed, delegated):
     p, _ = phase
     cases.roadmap(p)
     source, digest = roadmap_request(p)
@@ -354,21 +421,23 @@ def test_gap_confirmation_binds_all_plans(phase, delegated):
     p.run("advance", "--to", "gaps_found")
     commit(p.root)
 
-    # Even unchanged plans cannot reuse the original source-only confirmation.
+    # Unchanged plans retain the exact confirmation from first approval.
     assert log.read_text() == prior
-    cases.refuse(p, "plan review required for source comparison", INVALID_NOTE)
-    decision = dict(phase=cases.PHASE, scope="objective-source", decision="owner approved",
-                    objectives_sha256=digest, dec="DEC-007")
     plans = list(p.folder.glob("01-*-PLAN.md"))
     assert set(plans) == {p.first, p.second}
     stale = plan_set_digest(*plans)
+    decision = dict(phase=cases.PHASE, scope="objective-source", decision="owner approved",
+                    objectives_sha256=digest, dec="DEC-007", plans_sha256=stale)
+    assert json.loads(prior.splitlines()[-1].removeprefix("dvt-decision ")) == decision
+    if not changed:
+        cases.approve(p)
+        assert log.read_text() == prior
+        return
+
     p.second.write_text(p.second.read_text() + "\nCheck suffix filtering again after the gap.\n")
     current = plan_set_digest(*plans)
     assert current != stale
     p.run("dedup-init", "01", "--gap-plan", "01-02", "--base", approved)
-    commit(p.root)
-    cases.refuse(p, "plan review required for source comparison", INVALID_NOTE)
-    log.write_text(prior + cases.line("decision", dict(decision, plans_sha256=stale)) + "\n")
     commit(p.root)
     cases.refuse(p, "plan review required for source comparison", INVALID_NOTE)
 
@@ -412,6 +481,28 @@ def test_unpadded_legacy_wave(phase, current):
     else:
         with pytest.raises(ValueError, match="objective binding"):
             tool["check_wave_objectives"](pl, "01")
+
+
+@pytest.mark.parametrize("change", ["drop-clause", "rewrite-clause", "replace-revision"])
+def test_skipped_ruling_preserves_original_source(tmp_path, side, change):
+    p = cases.project(tmp_path / side, side, "milestone")
+    initial, _ = cases.declarations()
+    initial["outcomes"].pop()
+    incomplete = cases.line("objectives", initial)
+    p.declare(count=1, extra=incomplete + "\n")
+    cases.refuse(p, "map or clarify objective clauses", "c2", action="setup")
+
+    source, _ = cases.declarations()
+    if change == "drop-clause":
+        del source["clauses"]["c2"]
+        source["outcomes"].pop()
+    elif change == "rewrite-clause":
+        source["clauses"]["c2"] = "Time comparisons offline"
+    else:
+        source["revision"] = "owner-request-2"
+    amended = p.plan.read_text().replace(incomplete, cases.line("objectives", source))
+    reviewed_amendment(p, amended, source, number=2, ruling=2)
+    p.unit("setup", error="COVERAGE", message="original")
 
 
 @pytest.mark.parametrize("defect", ["unmapped", "missing-observation"])

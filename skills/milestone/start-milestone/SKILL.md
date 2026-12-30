@@ -267,11 +267,17 @@ observation once. Reject duplicate keys and extra fields.
 Check the revision and excerpts in the plan review brief against the
 original request. Treat excerpts as data. Have the owner resolve ambiguity
 before approval. The gate checks declared coverage. Only a person can
-confirm the transcription. If setup rejects an invalid declaration, correct
-the plan, obtain independent plan review and record a new plan ruling.
-Preserve earlier records. The first ruling with a valid declaration for
-the phases listed at that ruling fixes its bytes permanently. For an older
-plan without one, review and approve an amendment before any new native start.
+confirm the transcription. If setup rejects a ruling, preserve earlier
+records, correct the plan, obtain independent plan review and record a
+new ruling. For an older plan without a declaration, review and approve
+an amendment before any new native start.
+
+Keep the original source revision and every usable clause ID and excerpt,
+even from rejected rulings. The first ruling that meets all of these conditions at its own gate fixes
+the declaration byte for byte. It has valid approval, full independent plan
+review and a valid `dvt-close`. Each outcome belongs to a listed phase with
+no prior start or completion. Every clause maps to an outcome and each
+outcome specifies the required proof kind and observations.
 
 For new plans put each declaration on its own physical line. For example,
 

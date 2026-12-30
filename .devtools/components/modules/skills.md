@@ -2199,28 +2199,32 @@ Native milestone progress for phase_tool. Only transitions write a checkpoint.
 | `Milestone.prerequisite_policy(self, rev)` | method | 787 | Follow plan rulings in order. Only the first ruling reads a project default. |
 | `Milestone.plan_prerequisites(self, plan, gate, rev)` | method | 808 | The plan ruling retains the declaration, input tree and transitive evidence digests. |
 | `Milestone.plan_ruling(self, rev, record, plan)` | method | 833 | Check the exact plan bytes and authority at a numbered ruling. |
-| `Milestone.objective_binding(self, rev, plan, latest)` | method | 850 | Anchor to the first valid declaration using the phases at its ruling. |
-| `Milestone.binding(self, rev, *, replay, objectives)` | method | 901 | (no docstring) |
-| `Milestone.inventory(self, rev, *, refresh)` | method | 917 | Check landing order on the base. Follow individual records through merges separately. |
-| `Milestone.latest(self, rev, scope, code)` | method | 940 | (no docstring) |
-| `Milestone.introduction(self, rev, path)` | method | 946 | (no docstring) |
-| `Milestone.cache_close(self, receipt)` | method | 951 | (no docstring) |
-| `Milestone.record(self, revision, path, scope)` | method | 974 | (no docstring) |
-| `Milestone.original(self, landing, path, sha)` | method | 981 | A squash may retain the bytes but lose the parents. Require the actual proof. |
-| `Milestone.completion(self)` | method | 1008 | Replay the same proof for a requested phase and each of its prerequisites. |
-| `Milestone.objective_coverage(self, rev, receipt, spec)` | method | 1067 | (no docstring) |
-| `Milestone.coverage(self, rev, receipt, spec)` | method | 1097 | (no docstring) |
-| `Milestone.approval_at(self, rev)` | method | 1154 | Validate a receipt against the plan gate, ruling and dependencies then present. |
-| `Milestone.approval_history(self, revision)` | method | 1222 | Validate the approval chain independently of later execution checkpoints. |
-| `Milestone.state(self, revision)` | method | 1268 | (no docstring) |
-| `Milestone.matches_previous(self, parent, path, previous)` | method | 1277 | (no docstring) |
-| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 1282 | Account only for exact declarations approved for other units on this topic. |
-| `Milestone.checkpoint(self, revision, versions, latest)` | method | 1318 | (no docstring) |
-| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1346 | (no docstring) |
-| `Milestone.publish(self, checkpoint)` | method | 1363 | Serialize cooperating writers and replace only after rechecking the snapshot. |
-| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1367 | (no docstring) |
-| `observe(pl, args, tool)` | function | 1371 | (no docstring) |
-| `run(pl, args, tool)` | function | 1517 | Check or advance exactly the requested milestone unit. |
+| `Milestone.objective_source_fields(self, text)` | method | 850 | Recover each usable source field independently of version, mapping and proof errors. |
+| `Milestone.objective_assignment_problem(self, gate, outcomes)` | method | 871 | Only progress through the ruling counts. Later starts must survive replay. |
+| `Milestone.reviewed_objective_ruling(self, gate, record, plan)` | method | 882 | Replay authority and review at introduction, even for an unchanged declaration. |
+| `Milestone.historical_objective_anchor(self, gate, record, plan)` | method | 901 | Return the digest only for a reviewed ruling eligible at its own gate. |
+| `Milestone.objective_binding(self, rev, plan, latest)` | method | 924 | Keep rejected rulings' source fields until the first eligible ruling fixes all bytes. |
+| `Milestone.binding(self, rev, *, replay, objectives)` | method | 969 | (no docstring) |
+| `Milestone.inventory(self, rev, *, refresh)` | method | 985 | Check landing order on the base. Follow individual records through merges separately. |
+| `Milestone.latest(self, rev, scope, code)` | method | 1008 | (no docstring) |
+| `Milestone.introduction(self, rev, path)` | method | 1014 | (no docstring) |
+| `Milestone.cache_close(self, receipt)` | method | 1019 | (no docstring) |
+| `Milestone.record(self, revision, path, scope)` | method | 1042 | (no docstring) |
+| `Milestone.original(self, landing, path, sha)` | method | 1049 | A squash may retain the bytes but lose the parents. Require the actual proof. |
+| `Milestone.completion(self)` | method | 1076 | Replay the same proof for a requested phase and each of its prerequisites. |
+| `Milestone.objective_coverage(self, rev, receipt, spec)` | method | 1135 | (no docstring) |
+| `Milestone.coverage(self, rev, receipt, spec)` | method | 1165 | (no docstring) |
+| `Milestone.approval_at(self, rev)` | method | 1222 | Validate a receipt against the plan gate, ruling and dependencies then present. |
+| `Milestone.approval_history(self, revision)` | method | 1290 | Validate the approval chain independently of later execution checkpoints. |
+| `Milestone.state(self, revision)` | method | 1336 | (no docstring) |
+| `Milestone.matches_previous(self, parent, path, previous)` | method | 1345 | (no docstring) |
+| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 1350 | Account only for exact declarations approved for other units on this topic. |
+| `Milestone.checkpoint(self, revision, versions, latest)` | method | 1386 | (no docstring) |
+| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1414 | (no docstring) |
+| `Milestone.publish(self, checkpoint)` | method | 1431 | Serialize cooperating writers and replace only after rechecking the snapshot. |
+| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1435 | (no docstring) |
+| `observe(pl, args, tool)` | function | 1439 | (no docstring) |
+| `run(pl, args, tool)` | function | 1585 | Check or advance exactly the requested milestone unit. |
 
 ## skills.phase.process-phase.scripts.milestone_tests — `skills/phase/process-phase/scripts/milestone_tests.py`
 Components: phase.state
@@ -2568,67 +2572,67 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 | `roadmap_objective_history(pl, nn)` | function | 8136 | Use the first committed approved set, never an intervening context draft. |
 | `roadmap_verify_commands(verify)` | function | 8165 | Read standalone commands and explicit command sequences without normalizing paths. |
 | `roadmap_objectives(pl, nn, folder, *, approval)` | function | 8187 | (no docstring) |
-| `approved_objectives(pl, nn, folder)` | function | 8222 | (no docstring) |
-| `check_wave_objectives(pl, nn)` | function | 8234 | An approved legacy set can finish. A new set must retain its committed source. |
-| `roadmap_source_decision(pl, paths, nn, phase, source, reapproval)` | function | 8247 | Read a personal confirmation only when plan_approval found no selected review. |
-| `roadmap_plan_review(pl, paths, *, required, confirmation)` | function | 8306 | A populated report proves validation. An optional, unselected review leaves it empty. |
-| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 8366 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
-| `cmd_advance(pl, args) -> dict` | function | 8468 | (no docstring) |
-| `advance_locked(pl, args) -> dict` | function | 8475 | (no docstring) |
-| `phase_registrations(state)` | function | 8596 | Explicit local branches by phase, including the single name in older state files. |
-| `switched_phase_branches(state, nn)` | function | 8616 | Save the departing phase's primary registration before an enabled project advances. |
-| `local_branch_tips(pl, base)` | function | 8625 | (no docstring) |
-| `branch_facts(pl, nn, state, trials)` | function | 8635 | Observe local commits relative to the base and the phase's other registered heads. |
-| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 8676 | Observe the supplied unit's paths, independently of its planning format. |
-| `check_phase_branches(pl, nn, state, trials)` | function | 8711 | (no docstring) |
-| `require_phase_branches(pl, nn, state)` | function | 8717 | (no docstring) |
-| `cmd_branch(pl, args) -> dict` | function | 8725 | Show the primary branch, set it, or register an existing local branch for the phase. |
-| `phase_branch_command(pl, args)` | function | 8737 | (no docstring) |
-| `validate_requirements(pl, completed) -> int` | function | 8772 | (no docstring) |
-| `check_preparation(pl, nn, base)` | function | 8788 | Preparation is local to a pinned, private linked worktree. |
-| `cmd_activate(pl, args) -> dict` | function | 8799 | (no docstring) |
-| `protected_safety_tool(root, revision, directory)` | function | 8836 | Copy committed verifier modules before trusting code selected by a phase. |
-| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 8857 | Use the shared comparison at regular phase entry and completion. |
-| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 8894 | Capture the reach baseline on entry and verify it before marking completion. |
-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 8965 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
-| `cmd_complete(pl, args) -> dict` | function | 8981 | (no docstring) |
-| `module_name(token)` | function | 9044 | (no docstring) |
-| `cmd_migration_check(pl, args) -> dict` | function | 9054 | (no docstring) |
-| `golden_base(pl, state, explicit)` | function | 9083 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
-| `rehearsal_json(value) -> str` | function | 9097 | (no docstring) |
-| `rehearsal_store(path, value) -> None` | function | 9101 | Publish a completed receipt or probe result without exposing a partial write. |
-| `rehearsal_folder(pl, nn) -> Path` | function | 9114 | (no docstring) |
-| `rehearsal_snapshot(root, paths) -> tuple` | function | 9124 | Hash tracked and nonignored untracked files, including Git's executable mode. |
-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 9159 | Only committed, unmodified records for this exact launch are potential overrides. |
-| `cmd_rehearsal(pl, args) -> dict` | function | 9184 | (no docstring) |
-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 9263 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 9308 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
-| `probe_rehearsals(pl, nn) -> list` | function | 9359 | (no docstring) |
-| `check_rehearsal_probes(pl, nn) -> list` | function | 9363 | (no docstring) |
-| `cmd_golden_diff(pl, args) -> dict` | function | 9367 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
-| `cmd_evidence_check(pl, args) -> dict` | function | 9387 | (no docstring) |
-| `trial_checker(pl) -> Path` | function | 9437 | (no docstring) |
-| `judge_phase_facts(pl, facts, family) -> list` | function | 9454 | (no docstring) |
-| `cmd_facts(pl, args) -> dict` | function | 9480 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
-| `native_adapter()` | function | 9537 | Keep partial syncs usable without the optional progress adapter. |
-| `governed_call(root, *command, private)` | function | 9545 | Only the operator-selected full release handles private driver input. |
-| `governed_target(root, branch)` | function | 9560 | (no docstring) |
-| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 9568 | (no docstring) |
-| `governed_replay(root, rev, branch)` | function | 9586 | (no docstring) |
-| `ReaderAudit` | class | 9778 | Syntactic evidence for the named pair and direct local reader dependencies. |
-| `ReaderAudit.refuse(self, name, node, reason)` | method | 9788 | (no docstring) |
-| `ReaderAudit.function(self, name)` | method | 9793 | (no docstring) |
-| `ReaderAudit.calls(self, fn)` | method | 9805 | (no docstring) |
-| `ReaderAudit.inspect_reader(self, name)` | method | 9831 | (no docstring) |
-| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 9844 | (no docstring) |
-| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 9883 | (no docstring) |
-| `cmd_reader_audit(pl, args)` | function | 9901 | (no docstring) |
-| `cmd_milestone(pl, args)` | function | 9923 | (no docstring) |
-| `SingleValue` | class(argparse.Action) | 9927 | Reject conflicting unit selectors instead of silently using the last. |
-| `governed_options(parser)` | function | 9949 | (no docstring) |
-| `build_parser() -> Parser` | function | 9955 | (no docstring) |
-| `render_md(env) -> str` | function | 10137 | (no docstring) |
-| `main(argv) -> int` | function | 10159 | (no docstring) |
+| `approved_objectives(pl, nn, folder)` | function | 8221 | (no docstring) |
+| `check_wave_objectives(pl, nn)` | function | 8233 | An approved legacy set can finish. A new set must retain its committed source. |
+| `roadmap_source_decision(pl, paths, nn, phase, source)` | function | 8246 | Read a personal confirmation only when plan_approval found no selected review. |
+| `roadmap_plan_review(pl, paths, *, required, confirmation)` | function | 8304 | A populated report proves validation. An optional, unselected review leaves it empty. |
+| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 8364 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+| `cmd_advance(pl, args) -> dict` | function | 8466 | (no docstring) |
+| `advance_locked(pl, args) -> dict` | function | 8473 | (no docstring) |
+| `phase_registrations(state)` | function | 8594 | Explicit local branches by phase, including the single name in older state files. |
+| `switched_phase_branches(state, nn)` | function | 8614 | Save the departing phase's primary registration before an enabled project advances. |
+| `local_branch_tips(pl, base)` | function | 8623 | (no docstring) |
+| `branch_facts(pl, nn, state, trials)` | function | 8633 | Observe local commits relative to the base and the phase's other registered heads. |
+| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 8674 | Observe the supplied unit's paths, independently of its planning format. |
+| `check_phase_branches(pl, nn, state, trials)` | function | 8709 | (no docstring) |
+| `require_phase_branches(pl, nn, state)` | function | 8715 | (no docstring) |
+| `cmd_branch(pl, args) -> dict` | function | 8723 | Show the primary branch, set it, or register an existing local branch for the phase. |
+| `phase_branch_command(pl, args)` | function | 8735 | (no docstring) |
+| `validate_requirements(pl, completed) -> int` | function | 8770 | (no docstring) |
+| `check_preparation(pl, nn, base)` | function | 8786 | Preparation is local to a pinned, private linked worktree. |
+| `cmd_activate(pl, args) -> dict` | function | 8797 | (no docstring) |
+| `protected_safety_tool(root, revision, directory)` | function | 8834 | Copy committed verifier modules before trusting code selected by a phase. |
+| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 8855 | Use the shared comparison at regular phase entry and completion. |
+| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 8892 | Capture the reach baseline on entry and verify it before marking completion. |
+| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 8963 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+| `cmd_complete(pl, args) -> dict` | function | 8979 | (no docstring) |
+| `module_name(token)` | function | 9042 | (no docstring) |
+| `cmd_migration_check(pl, args) -> dict` | function | 9052 | (no docstring) |
+| `golden_base(pl, state, explicit)` | function | 9081 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+| `rehearsal_json(value) -> str` | function | 9095 | (no docstring) |
+| `rehearsal_store(path, value) -> None` | function | 9099 | Publish a completed receipt or probe result without exposing a partial write. |
+| `rehearsal_folder(pl, nn) -> Path` | function | 9112 | (no docstring) |
+| `rehearsal_snapshot(root, paths) -> tuple` | function | 9122 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 9157 | Only committed, unmodified records for this exact launch are potential overrides. |
+| `cmd_rehearsal(pl, args) -> dict` | function | 9182 | (no docstring) |
+| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 9261 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 9306 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+| `probe_rehearsals(pl, nn) -> list` | function | 9357 | (no docstring) |
+| `check_rehearsal_probes(pl, nn) -> list` | function | 9361 | (no docstring) |
+| `cmd_golden_diff(pl, args) -> dict` | function | 9365 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+| `cmd_evidence_check(pl, args) -> dict` | function | 9385 | (no docstring) |
+| `trial_checker(pl) -> Path` | function | 9435 | (no docstring) |
+| `judge_phase_facts(pl, facts, family) -> list` | function | 9452 | (no docstring) |
+| `cmd_facts(pl, args) -> dict` | function | 9478 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+| `native_adapter()` | function | 9535 | Keep partial syncs usable without the optional progress adapter. |
+| `governed_call(root, *command, private)` | function | 9543 | Only the operator-selected full release handles private driver input. |
+| `governed_target(root, branch)` | function | 9558 | (no docstring) |
+| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 9566 | (no docstring) |
+| `governed_replay(root, rev, branch)` | function | 9584 | (no docstring) |
+| `ReaderAudit` | class | 9776 | Syntactic evidence for the named pair and direct local reader dependencies. |
+| `ReaderAudit.refuse(self, name, node, reason)` | method | 9786 | (no docstring) |
+| `ReaderAudit.function(self, name)` | method | 9791 | (no docstring) |
+| `ReaderAudit.calls(self, fn)` | method | 9803 | (no docstring) |
+| `ReaderAudit.inspect_reader(self, name)` | method | 9829 | (no docstring) |
+| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 9842 | (no docstring) |
+| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 9881 | (no docstring) |
+| `cmd_reader_audit(pl, args)` | function | 9899 | (no docstring) |
+| `cmd_milestone(pl, args)` | function | 9921 | (no docstring) |
+| `SingleValue` | class(argparse.Action) | 9925 | Reject conflicting unit selectors instead of silently using the last. |
+| `governed_options(parser)` | function | 9947 | (no docstring) |
+| `build_parser() -> Parser` | function | 9953 | (no docstring) |
+| `render_md(env) -> str` | function | 10135 | (no docstring) |
+| `main(argv) -> int` | function | 10157 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
 Components: phase.state

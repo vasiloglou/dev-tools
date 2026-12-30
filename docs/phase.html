@@ -893,13 +893,15 @@ warnings: []</pre></div>
     review limits</a> apply to additional rounds, including in delegated work.</p>
   <p>For manual approval only, if no review is required, selected or previously
     recorded and the phase has no prior delegation, the owner can personally
-    confirm the comparison. For first approval commit both entries below.
-    End <code>01-DISCUSSION-LOG.md</code> with this unfenced line after all
-    other notes. Use exactly these five fields. The digest
+    confirm the comparison. Before the gate, commit both the decision and
+    the matching DEC row. For first approval and every reapproval, end
+    <code>01-DISCUSSION-LOG.md</code> with an unfenced line at column one
+    after all other notes. Use exactly six fields. <code>objectives_sha256</code>
     covers the exact UTF-8 <code>dvt-objectives</code> line above, including
-    its prefix and excluding its line ending.</p>
-  <pre class="code">dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner approved","objectives_sha256":"21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67","dec":"DEC-007"}</pre>
-  <p>Match the unique decision ID, unpadded phase and current SHA-256 to the
+    its prefix and excluding its line ending. Replace
+    <code>REPLACE_WITH_PLAN_SET_SHA256</code> with the digest printed below.</p>
+  <pre class="code">dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner approved","objectives_sha256":"21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67","dec":"DEC-007","plans_sha256":"REPLACE_WITH_PLAN_SET_SHA256"}</pre>
+  <p>Match the unique decision ID, unpadded phase and objective digest to the
     last <code>objective-source</code> row for this phase in the planning root's
     <code>DECISIONS.md</code>. File order determines which row is current.</p>
   <pre class="code">| DEC-007 | 2026-12-29 | objective-source phase-1 21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67 | Confirmed comparisons against the request | owner approved |</pre>
@@ -908,14 +910,29 @@ warnings: []</pre></div>
     rows for different digests and preserve the log. Append a new row with a fresh
     decision ID and a matching final log entry. A duplicate digest for this phase
     or a stale latest row blocks approval even if an earlier row matches.</p>
-  <p>For manual reapproval, including after <code>gaps_found</code>, obtain fresh
-    owner confirmation of the current set. Keep the same DEC row and append a
-    new final note with the same five fields plus <code>plans_sha256</code>.
-    Map each current <code>NN-*-PLAN.md</code> basename in the phase directory
-    to the lowercase SHA-256 hex digest of its raw bytes. Hash this entire
-    <code>files</code> map alone, excluding context and prerequisite selection.
-    Use Python's default JSON spacing and escaping and UTF-8 without a final newline.</p>
-  <pre class="code">plans_sha256 = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()</pre>
+  <p>Compute <code>plans_sha256</code> in the phase directory. Replace
+    <code>01</code> with the phase number as written in the filenames.
+    Map every current <code>NN-*-PLAN.md</code> basename to the lowercase
+    SHA-256 hex digest of its raw bytes. Hash only this map, with sorted keys,
+    Python's default JSON separators and escaping, and UTF-8 without a trailing newline.</p>
+  <pre class="code">import hashlib
+import json
+from pathlib import Path
+
+files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+         for p in Path(".").glob("01-*-PLAN.md")}
+plans_sha256 = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+print(plans_sha256)</pre>
+  <p>At first manual approval and every manual reapproval, including after
+    <code>gaps_found</code>, recompute <code>plans_sha256</code> and check
+    all six fields. If nothing changed and the gate still allows manual
+    confirmation, you may reuse an exact match on the last nonblank line.
+    Never reuse it for delegation or review.</p>
+  <p>If the plan set changes, including additions, removals or renames before
+    first approval, have the owner compare the revised set with the request
+    again. Obtain renewed explicit owner confirmation and append a new final
+    six-field decision after all other notes. Reuse the DEC row when the
+    objective declaration is unchanged.</p>
   <p>Delegated reapproval requires independent plan review of the current set
     even if the owner confirmed the earlier set personally.</p>
   <p>Only an explicit owner ruling permits this label. Never infer authority

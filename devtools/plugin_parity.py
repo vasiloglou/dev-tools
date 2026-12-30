@@ -93,7 +93,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "d11648bc4ac41b9bb60a11b206a64b0a081b23c096b50ea1a01662d1edefe61c"
 # The independent case review includes owner assignments, both controls,
 # applicability, document identities and the observed answers for every probe.
-CASE_SHA256 = "a263b1f362ccc15de0b703efee44001d2fdc35f4c10d45eca698921e4b8358b5"
+CASE_SHA256 = "e513b9a8465103e1b103fa070cbd021000319f899d444488545ba6d8b8944deb"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -704,6 +704,7 @@ None
 def milestone_setup(project, plugin, client):
     """Read a native plan gate, then request an unapproved unit in the same checkout."""
     env = environment(project.parent)
+    Probes.fixture_judge(project.parent, project / ".devtools/rules_check.settings.json")
     folder, checksum = milestone_plan(project, plugin, client)
     before = _snapshot(project.parent)
     answers = []
@@ -2917,6 +2918,9 @@ sys.exit(code)
             settings.write_text(json.dumps({"gnd_command": shlex.quote(str(root / "missing-gnd"))}))
             output, _ = command(path, *args, code=1)
             refused["runtime_unavailable"] = json.loads(output)
+            remedy = refused["runtime_unavailable"]["results"][0]["remedy"]
+            require(tmp not in remedy and "missing-gnd" not in remedy,
+                    "components.rules: missing runtime remedy exposed the configured command or temporary path")
             return accepted, refused, repair_ok, repair_denied
 
     def rules_check(self, path):
@@ -3332,12 +3336,22 @@ sys.exit(code)
         register.write_text(register.read_text() +
                             f"| DEC-007 | 2026-12-29 | {marker} "
                             "| Confirmed both stages against the request | owner approved |\n")
-        decision = dict(phase="phase-1", scope="objective-source", decision="owner approved",
-                        objectives_sha256=source, dec="DEC-007")
-        with log.open("a") as stream:
-            stream.write("\ndvt-decision " + json.dumps(decision) + "\n")
-        close_git(project, "add", "--", register, log)
-        close_git(project, "commit", "-qm", "Confirm both requested stages")
+
+        def plan_set_digest(*plans):
+            files = {p.name: digest(p.read_bytes()) for p in plans}
+            return digest(json.dumps(files, sort_keys=True).encode())
+
+        def confirm_draft():
+            decision = dict(phase="phase-1", scope="objective-source", decision="owner approved",
+                            objectives_sha256=source, dec="DEC-007",
+                            plans_sha256=plan_set_digest(*folder.glob("01-*-PLAN.md")))
+            with log.open("a") as stream:
+                stream.write("\ndvt-decision " + json.dumps(decision) + "\n")
+            close_git(project, "add", "--", register, log, plan)
+            close_git(project, "commit", "-qm", "Confirm both requested stages")
+
+        confirm_draft()
+        return confirm_draft
 
     def roadmap_approval(self, path, project):
         """Check unclaimed tests, weak proof and approval under one test lock."""
@@ -3395,15 +3409,17 @@ sys.exit(code)
                 + ", ".join(f"`{node}`" for node in claims) + "\n- **verify:** `pytest --phase 01`\n</tasks>\n")
 
         write_plan(nodes)
-        self._confirm_roadmap_source(path, project, folder, context, plan, approve)
+        confirm_draft = self._confirm_roadmap_source(path, project, folder, context, plan, approve)
 
         write_plan(nodes[:1])
+        confirm_draft()
         before = _snapshot(project)
         denied = json.loads(command(path, *approve, code=1)[0])
         require(before == _snapshot(project), "unclaimed test changed approval state")
         reason, = denied["data"]["hard"]
 
         write_plan(nodes, weak=True)
+        confirm_draft()
         before = _snapshot(project)
         blocked = json.loads(command(path, *approve, code=1)[0])
         require(before == _snapshot(project), "weak proof changed approval state")
@@ -3412,6 +3428,7 @@ sys.exit(code)
         missing = missing_intervals(problem)
 
         write_plan(nodes)
+        confirm_draft()
         approved = json.loads(command(path, *approve)[0])
         receipt = folder / "01-EVIDENCE/dedup/accepted/01-01" / (digest(plan.read_bytes()) + ".json")
         require(receipt.is_file() and "phase_status: plan_approved" in state.read_text(), "missing plan approval")
