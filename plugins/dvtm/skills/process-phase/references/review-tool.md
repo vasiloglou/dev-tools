@@ -377,6 +377,15 @@ of `review-convergence.md` still decides whether another round pays.
 ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <skill>/scripts/review_tool.py status <the reviews folder>
 ```
 
+Use `status ROUND --finding-ids` on the current native phase or close round
+to compare the digest-bound answer with the ledger before attestation.
+It reports ambiguous numbering, duplicate IDs, missing rows and undeclared
+IDs. An unfinished ledger still exits 1. Request one `F1: description` per
+finding, with any style label after the colon. Mention prior IDs in prose.
+The option leaves plan and PR handling unchanged. Plain status retains the
+original ledger checks for historical answers. Native attestation always
+checks IDs regardless of this option.
+
 `status` reports every round under the path: its run (a round not run or
 still running is unfinished), and each ledger row that is incomplete, still
 open, fixed without being reproduced, fixed with nothing in Notes, or

@@ -2308,3 +2308,89 @@ def test_automatic_attribution_build(tmp_path, claude_build, name):
     model.write_bytes(original)
     assert run(tmp_path, builder).returncode == 0
     assert all(p.read_bytes() == frozen for p in outputs)
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_installed_repair_selection(side):
+    skills = ROOT / "plugins" / side / "skills"
+    for entry in ("process-milestone-phase", "process-phase"):
+        folder = skills / entry
+        guide = (folder / "references/verification-selection.md").read_text()
+        repair = guide.split("## Verification during repairs\n", 1)[1].split("\n## ", 1)[0]
+        text = " ".join(repair.split())
+        assert "On each edit, run the direct tests" not in " ".join(guide.split())
+        for rule in (
+            "Even with `auto=true`, only the owner can authorize extra diagnostics at the limit.",
+            "If the log is missing or incomplete, hold optional work",
+            "Stop discretionary review when more than half the findings concern the previous repair",
+            "status ROUND --finding-ids",
+        ):
+            assert rule in text, (side, entry, rule)
+        assert "status ROUND --finding-ids" in (folder / "references/review-tool.md").read_text()
+    assert "status ROUND --finding-ids" in (skills / "process-milestone/SKILL.md").read_text()
+    for entry in ("process-milestone-phase", "process-roadmap-phase"):
+        assert "verification-selection.md#verification-during-repairs" in (skills / entry / "SKILL.md").read_text()
+
+
+def test_repair_schedule_replay(tmp_path):
+    """Replay the installed worked example. The guide drives selection, never shell input."""
+    from time import monotonic
+    guide = (ROOT / "plugins/dvtm/skills/process-phase/references/verification-selection.md").read_text()
+    schedules = re.findall(r"^\| (Base|Repair|Notes|Shared|Fixed) \| ([DM ]+) \| ([DM ]+) \|", guide, re.M)
+    assert [row[0] for row in schedules] == ["Base", "Repair", "Notes", "Shared", "Fixed"]
+    git(tmp_path, "init", "-q")
+    (tmp_path / "test_read.py").write_text(
+        "import unittest\nfrom reader import parse\nfrom shared import value\n"
+        "def label(): return 'key=' + value\n"
+        "class Contract(unittest.TestCase):\n"
+        "    def test_reader(self): self.assertEqual(parse(value), 42)\n"
+        "    def test_label(self): self.assertEqual(label(), 'key=42')\n")
+    (tmp_path / "reader.py").write_text("def parse(v): return v\n")
+    changes = [("shared.py", "value='42'"), ("reader.py", "def parse(v): return int(v)"),
+               ("notes.md", "repair recorded"), ("shared.py", "value='042'"), ("shared.py", "value='42'")]
+    heads = {}
+    for (stage, _, _), (file, data) in zip(schedules, changes, strict=True):
+        (tmp_path / file).write_text(data + "\n")
+        commit(tmp_path, stage)
+        heads[stage] = git(tmp_path, "rev-parse", "HEAD")
+    assert git(tmp_path, "diff", "--name-only", heads["Repair"], heads["Notes"]) == "notes.md"
+    commands = {"D": "test_read.Contract.test_reader", "M": "test_read"}
+    for column, count in ((1, 7), (2, 5)):
+        launches, failures = [], []
+        elapsed = 0
+        for row in schedules:
+            stage = row[0]
+            git(tmp_path, "checkout", "-q", "--detach", heads[stage])
+            for action in row[column].split():
+                start = monotonic()
+                result = subprocess.run([sys.executable, "-B", "-m", "unittest", commands[action]],
+                                        cwd=tmp_path, capture_output=True, text=True)
+                elapsed += monotonic() - start
+                launches.append((stage, action))
+                if result.returncode:
+                    failures.append((stage, re.findall(r"^FAIL: (\w+)", result.stderr, re.M)))
+        assert failures == [("Base", ["test_reader"]), ("Shared", ["test_label"])]
+        assert len(launches) == count
+        assert ("Notes", "M") in launches and launches[-1] == ("Fixed", "M")
+        if column == 2:
+            assert ("Notes", "D") not in launches and ("Repair", "M") not in launches
+        print(f"{count} serial launches, {elapsed:.3f}s in checks, no review wait")
+
+
+def test_repair_resume_examples(tmp_path):
+    """Restore the documented intervals and seat counts and verify each decision."""
+    guide = (ROOT / "plugins/dvtm/skills/process-phase/references/verification-selection.md").read_text()
+    rows = re.findall(r"^\| (default|\d+) \| (\d+)-(\d+) \| (\d+)-(\d+) \| (\d+)/(\d+) "
+                      r"\| (\d+) \| (hold|continue) \| (stop|continue) \|", guide, re.M)
+    assert len(rows) == 3
+    log = tmp_path / "attempts"
+    for limit, a, b, c, d, n, total, used, diagnostics, review in rows:
+        log.write_text(json.dumps([limit, *map(int, (a, b, c, d, n, total))]))
+        budget, start, end, left, right, repaired, findings = json.loads(log.read_text())
+        charged = set(range(start, end)) | set(range(left, right))
+        if budget == "default":
+            budget = end - start
+            charged = {minute for minute in charged if minute >= end}
+        assert len(charged) == int(used)
+        assert (len(charged) >= int(budget)) == (diagnostics == "hold")
+        assert (2 * repaired > findings) == (review == "stop")
