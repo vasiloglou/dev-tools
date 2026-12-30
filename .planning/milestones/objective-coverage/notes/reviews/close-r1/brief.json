@@ -1,0 +1,57 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-30T17:17:49.313218+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/objective-coverage/notes/objective-coverage-plan.md",
+      "sha256": "591f2170a86b97533ab8c70b2c72c0945bc0913cecbd181ab40136129596dfe9"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/001-plan.md",
+      "sha256": "2a0a97b1760c53f455b0a9f651e8c8c7503699ddd470d29051d542212b67a7a4"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/002-plan.md",
+      "sha256": "80fccc1a894c696ffca4edabd59b508d8cd92e8342ccb0dc8f0362810464b6a3"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/003-phase-1.md",
+      "sha256": "8de4e1bcec63ae3d0c17f534e7f0b5f3f61f111f9bbb6b6f5c371744529448dc"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/004-phase-2.md",
+      "sha256": "623cd42b25e98e63fddc0e4bd0b34da2db95a853c39f07ac8a8e1e3d72f26b72"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/005-plan.md",
+      "sha256": "bc58a539e81df9a6d6efc854ac0e4e58172c7cb25c9549f1813c741f13e22475"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/006-phase-3.md",
+      "sha256": "922f02c78090f333d0b4221daf50cf939ebc59af2317c9e602d4ae0595dce71e"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/007-plan.md",
+      "sha256": "75847ce691cc53c617f264bcf44b33d980eff017ba8fb1b5a6201bc4e5aa44d5"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/008-phase-4.md",
+      "sha256": "a587f3c8d86c2d7ed220b4647ff9128b0cfe90ed78e273860674be868f7c2b92"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/evidence/close/verification.json",
+      "sha256": "1474efadedc0f4cc3ede16e10a9ec5dac4b1660fa5e34057bd7dcf4dfde75fa8"
+    }
+  ],
+  "head": "2eb705a856325d5d7af540d49bd7728f8a5e60ac",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independent close review for the objective-coverage milestone of #323. Judge whether the evidence supports closing it locally. The first close review requested changes. It is kept in notes/reviews/close-attempt-1 because its brief carried a 115 MB patch that the close check refuses, and its dispositions are in 008-phase-4.md. Check them, above all F1 and F2. The six outcomes were read by hand from one real run and no released tool judged them. The records and the sweep must say so and claim no more. The three close gates ran once, at the same time, at the revision in evidence/close/verification.json. Logs are /tmp/obj323-test_*.log on beast-3. Check each exit criterion, each question answer and each deferral, and look for required outcomes that were dropped, claims without evidence and contradictions between records. Nothing is published, and the owner decides delivery, reviewer independence and the follow-ups. Say what blocks a local close and what does not. Start each finding with a unique label in the form F1: description. If there are none say No findings.",
+  "subject": "close",
+  "version": 1
+}
