@@ -747,7 +747,7 @@
         "plans: no plan task turns this test green: tests/acceptance/p01_scan/test_scan.py::test_skips_hidden",
         "BAD_PREMISE",
         "comparisons needs observation intervals",
-        ["EVIDENCE", "comparisons: missing positive intersection or ordered constraint linking output to input"],
+        ["EVIDENCE", "comparisons: missing positive intersection"],
         {
           "owner_required": true,
           "ratio": null
@@ -831,7 +831,7 @@
         "DEPENDENCY",
         "BAD_PREMISE",
         ["COVERAGE", "comparisons needs observation intervals"],
-        ["EVIDENCE", "comparisons: missing positive intersection or ordered constraint linking output to input"],
+        ["EVIDENCE", "comparisons: missing positive intersection"],
         "('BAD_RECORD', 'missing or ambiguous record section: # Claim')",
         "outline.py:3 (headings): regex call in structured reader"
       ]
@@ -1129,7 +1129,7 @@
           }]},
           "evidence_sufficient": {"ok": false, "results": [{
             "rule": "evidence_sufficient",
-            "binding": {"$outcome": "compare", "$evidence": "live overlap"},
+            "binding": {"$outcome": "compare", "$evidence": "positive-overlap"},
             "remedy": "Record the missing live observation for the same outcome in objective-results.json."
           }]},
           "runtime_unavailable": {"ok": false, "results": [{

@@ -146884,7 +146884,7 @@
       },
       "disposition": "PR 322 r4 against ff72d067, usage_capture.py capture_binding line 766. Share the project_binding decision for existing runs and opt-in markers. Only an untagged v1 turn or fixed entry can predate family creation. See test_first_opt_in_preserves_turn and test_automatic_replaced_checkout. Build replay covers packaging only."
     },
-    "8dad2aa8a38c8383c69c0b00876074c376805e0c9fd5589d25b3393ffcbbaa44": {
+    "5adccfa99e6ed588974ae154088d18b08437c929b6fc06a72dd4500ac8af5f47": {
       "base": {
         "argv": [
           "--check"
@@ -146901,7 +146901,7 @@
         "stdout": ""
       }
     },
-    "42bbc924bdd8012b13bc3bf03d7d8107da603cc7b32627f59cd3b013201f9705": {
+    "492c56da7b4b15a9d164c834c65b3c980d7530e5099a44265e551139680a5129": {
       "base": {
         "argv": [
           "--check"
@@ -146918,7 +146918,7 @@
         "stdout": ""
       }
     },
-    "65ebc1f9ec565a788ca12f8871368208160fd366330202f8afac36adb5542d0d": {
+    "1e414d08d56b1ff649b1a4a489a51e80b59b40908607102624a98dfb1cafff72": {
       "base": {
         "argv": [
           "--check"
@@ -146935,7 +146935,7 @@
         "stdout": ""
       }
     },
-    "1c7868f8d24fc4e90a564213e92956195c76cfe8c3bf856314a4421120703a14": {
+    "731b774f7df9375fbf47cf1c8ce045f02d1c691f3d0e5266f0e73f31755e355d": {
       "base": {
         "argv": [
           "--check"
@@ -146952,7 +146952,7 @@
         "stdout": ""
       }
     },
-    "4a181e02dc89ab01cfe41ccf457f1ee5e3366529a8cdd9f02e4c846b6dbe59db": {
+    "15c9805709c6204460bb2b6bbd1f6db4f8e98fcd260b47a781976765f81824b9": {
       "base": {
         "argv": [
           "--check"
@@ -146969,7 +146969,7 @@
         "stdout": ""
       }
     },
-    "c8a497e33e53e006fd8a6f5567e35553bccc7de0ec628c0d20ba46e47cd6186d": {
+    "bc0c51123c1563b9d33bdc798f8f96b1ad06e4b25e6a8e37fb262f78d062d6f0": {
       "base": {
         "argv": [
           "--check"
@@ -146986,7 +146986,7 @@
         "stdout": ""
       }
     },
-    "cb6c4d3cf8cc7e0eb378e9e4c219c7ae31a7c54c2787ef3cbae0329f9ace45d0": {
+    "a90a084505d1b17af34778f4985e42b339cef374d8c5403dc5533a8cedd2041e": {
       "base": {
         "argv": [
           "--check"
@@ -147003,7 +147003,7 @@
         "stdout": ""
       }
     },
-    "82085406c7800050171bdfbdeaef4d319f91313505b4cd8ab9306f08bad8653d": {
+    "1fdc783a007ad512402c00047e1e3f5b8b89fffe8236abe4dac853fbadd2244c": {
       "base": {
         "argv": [
           "--check"
@@ -147020,7 +147020,7 @@
         "stdout": ""
       }
     },
-    "6ae93c597fe452376befd1486a2f0e2f1c2b3baf3db4f9b963dd5f48fafcc83e": {
+    "53772e9c8371d7628915f15386a6d6c6823d70367aa6c5c7a17e872ab668f76d": {
       "base": {
         "argv": [
           "--check"
@@ -147037,7 +147037,7 @@
         "stdout": ""
       }
     },
-    "ec73301a600932c79a8c7e96a40081bcd94e1a680a8207a1d7efa1cbb58d016b": {
+    "68192f58723b894a1023407288ec02abf323755dc850aa66b84c70158285e0e4": {
       "base": {
         "argv": [
           "--check"
@@ -147054,7 +147054,7 @@
         "stdout": ""
       }
     },
-    "a1e7666b951fae280254a0ac1c02bea3c0fb0e8a98f94f00c554967382ca44e5": {
+    "0517c4f9c7eec66e26800a74f2fbf3d916695d33ecb4fedbd38f73e0dc07f067": {
       "base": {
         "argv": [
           "--check"
@@ -147071,7 +147071,7 @@
         "stdout": ""
       }
     },
-    "5ffca1fc25c0e25702382158dd0e21caa2455dc84b1d3830de553a5bc75aa1df": {
+    "e38078b46bccbe68f72b1b66384d68705cb608e79e6ce4d92fb5d18c762f86c1": {
       "base": {
         "argv": [
           "--check"
@@ -147088,7 +147088,75 @@
         "stdout": ""
       }
     },
-    "f52e74e181a02be0204016cd84b3cd76094d9018b623d656a4e0098f3d5cd5e2": {
+    "43d7d8d83eaa2e3556fa59ca562cdf6d106096f6fe9fb21c348f21a78d5986fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Stage verification, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 415\u2013415. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. test_spec_coverage exercises approval and test_stage_evidence exercises execution and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bdb68106961add7df30844404fb9d64d247fee51cd5e42ca5bb95566c0c3c2a6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Stage verification, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 421\u2013421. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. test_spec_coverage exercises approval and test_stage_evidence exercises execution and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bdb31cfbab28239ed34fc7ea8a051167b950abc82d809eaec4ca543f25ae0193": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Stage verification, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 423\u2013423. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. test_spec_coverage exercises approval and test_stage_evidence exercises execution and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c04c6eed4f2736601930d3d2176dc868eec3ddfae9cbe77cbd364f7fee41cb82": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Stage verification, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 426\u2013426. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. test_spec_coverage exercises approval and test_stage_evidence exercises execution and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1908418b1fa6dc78a2b364b76953ba5733fdd92d6370b485d408db7f8357c284": {
       "base": {
         "argv": [
           "--check"
@@ -147105,7 +147173,7 @@
         "stdout": ""
       }
     },
-    "507c7548de703615cc82204955b3de5858287b710f3ddf6a38ca492fec6f2c8b": {
+    "e02a84f7fe1a35996236fed40477ff4fdd774e1bfbf129c5ba7fc606c3413727": {
       "base": {
         "argv": [
           "--check"
@@ -147122,7 +147190,7 @@
         "stdout": ""
       }
     },
-    "19069e57fa692c7ac97756a8b5ec8e2131203affa9d1fa2f7cf6006a72db6d2f": {
+    "ec18051ce801f12990d5e08526e7ad05b9e3599d93c4569598abbd42d58e1999": {
       "base": {
         "argv": [
           "--check"
@@ -147139,7 +147207,7 @@
         "stdout": ""
       }
     },
-    "93432a7657f8d788d7aa233b72d84a45aacf97bc63eb197df0e79533be2743f9": {
+    "6e59c435815078861f6b2519d895eea43d4b43bcd898edcfefc0b22b32ef08ca": {
       "base": {
         "argv": [
           "--check"
@@ -147156,7 +147224,7 @@
         "stdout": ""
       }
     },
-    "5999dac67129bd87d30b8484858260b3d9ff01a0d43db8fb5cd0081c8d51bbc2": {
+    "8b99d6d5ccc7f462a5b184f0a54199d82a2d6fa7b9a60ee3818f689ae512a2b7": {
       "base": {
         "argv": [
           "--check"
@@ -147173,7 +147241,7 @@
         "stdout": ""
       }
     },
-    "8d8164db8265cc20953704b3c0858cd44f3f54ec008d19f9f2e043156f7705ca": {
+    "94cc64e036d3ee34628044b74dd032d484d7993c79d586116b281cd1f31ef125": {
       "base": {
         "argv": [
           "--check"
@@ -147190,7 +147258,7 @@
         "stdout": ""
       }
     },
-    "21729411ed4dcee9f05091c4cc268aec38cb60e779fba3f3c0f77c10b364772e": {
+    "9e9d3424ac1162a35c2913eda52a326e483fc817ad4b6d87dfbc8b7618d03019": {
       "base": {
         "argv": [
           "--check"
@@ -147207,7 +147275,7 @@
         "stdout": ""
       }
     },
-    "62d252ff2f73f56e89dfedeb818b07918f2bc72f4b15ea3c22f69c00c989bc1a": {
+    "6022ab8bfdb7299624aa358080a35da763d3152becb1d1f41e24bafb2ac3ef02": {
       "base": {
         "argv": [
           "--check"
@@ -147224,7 +147292,7 @@
         "stdout": ""
       }
     },
-    "959f1455dc839f49dc8eb91358a45805d953c726321e6eed3b1330d9bc9339e0": {
+    "82054de0f9ee637413eb8b8ef345e5a231f9e565a9e43ddc1a781fb9a16003c6": {
       "base": {
         "argv": [
           "--check"
@@ -147241,7 +147309,7 @@
         "stdout": ""
       }
     },
-    "35305f6e356ba94e7f28936b9c0c3776255ae25178c5091e4938a0e1f4871c14": {
+    "8bc4ce8965d047dbce5353dea43451691bdc0d1750537f4a511d2d4f10a7e9e0": {
       "base": {
         "argv": [
           "--check"
@@ -147258,7 +147326,7 @@
         "stdout": ""
       }
     },
-    "3c9f9b681aa069645bb408a3f51f72abc853b26fac8d557f492d724f0d24bc79": {
+    "3dba21e9ad76866227a497e9748172793d0a8a13dc4f8c2e596ebc71032f8957": {
       "base": {
         "argv": [
           "--check"
@@ -147275,7 +147343,7 @@
         "stdout": ""
       }
     },
-    "2eff4db2419ee5dd9c14affd73b0a50908e731f7341874556b3c0d0e623234fe": {
+    "38bdd48bde9f9eb8943e8b6a12eacb29b5308013fc12b84c6011e4411ac51d89": {
       "base": {
         "argv": [
           "--check"
@@ -147292,7 +147360,7 @@
         "stdout": ""
       }
     },
-    "dd6dba1ea097203aa5d068891bdf233df65caf1e8e27faf485f715182dc15942": {
+    "aaafb9eae3598b33c96d398e687b22771123aaa4cdd52890d90d74145bc1d4f3": {
       "base": {
         "argv": [
           "--check"
@@ -147309,7 +147377,7 @@
         "stdout": ""
       }
     },
-    "70b020dcab618889b48a4b884033dada0b55335f9469947860d783ba4514dbd5": {
+    "def5ddb4d1a78d8ca51f1acc14fae712cd6dd651054b409277d985114b4f544b": {
       "base": {
         "argv": [
           "--check"
@@ -147326,7 +147394,7 @@
         "stdout": ""
       }
     },
-    "72e260f345952bf04c21e0d2617ed936387cae87d53708b58f306c0f36448c4e": {
+    "ba0f588c5058764c56272213d7371bf49202dcaa789bde46cb231ea79ec4b4d5": {
       "base": {
         "argv": [
           "--check"
@@ -147343,7 +147411,7 @@
         "stdout": ""
       }
     },
-    "72b616e300907a2fc992f4e0674af9e572e67bec9f7f4b589505e83816e482ce": {
+    "a287d305941b9eb6869b4a447cca4149c00dddc84c78dd2410a5202adaedea14": {
       "base": {
         "argv": [
           "--check"
@@ -147360,7 +147428,7 @@
         "stdout": ""
       }
     },
-    "e55f89bf1174fc455b5a1d1e6d8128d7d2cdf6d08f27c5138de84c2c57255f9d": {
+    "12184d2052e7034075c16bee15057eafd47d63b3075055bd1516e343fa320802": {
       "base": {
         "argv": [
           "--check"
@@ -147377,7 +147445,7 @@
         "stdout": ""
       }
     },
-    "587cefa06e747b119715421c0ac723b002ba7554357719f7a7a19e2998717a2b": {
+    "2a28980e019631b2b6e95bc9e1552c6d6d7f2a83669a7bce7e764e9154166c6a": {
       "base": {
         "argv": [
           "--check"
@@ -147394,7 +147462,7 @@
         "stdout": ""
       }
     },
-    "c18f26da2179d8a5d0c6b089aa43229de8979627811d17eed24a0f90dd6ee673": {
+    "982641940e099693505ad43f3f0f3db01e5772b29569f3ef6f2308b8c7e7ac81": {
       "base": {
         "argv": [
           "--check"
@@ -147411,7 +147479,7 @@
         "stdout": ""
       }
     },
-    "a890811f3f6604f7b00374bf9a8d00b4f144918f6a0506d57546465b852b6567": {
+    "91ea605218ce22342c8f05a3e584f3a4bb5fde1e0966fae3ea111f35c9a6668f": {
       "base": {
         "argv": [
           "--check"
@@ -147428,7 +147496,7 @@
         "stdout": ""
       }
     },
-    "12647bf425441bf04bec1651d8c25253b4c6c9fd39c50a13969cb369941331cb": {
+    "37425fdb3feabe4807bb53b317fa92e8583a945daad7e4e022487de8e6a7b58d": {
       "base": {
         "argv": [
           "--check"
@@ -147445,7 +147513,7 @@
         "stdout": ""
       }
     },
-    "46e4a51730fb3e9abebb6d03627c080d5140d79339b9f88717f3d7d67d3d374d": {
+    "e44f585a302969cfdc929c4303fd70e913d5494f5bf16219e656b73ef099b91c": {
       "base": {
         "argv": [
           "--check"
@@ -147462,7 +147530,7 @@
         "stdout": ""
       }
     },
-    "184586feae2149035b3d738a8832ca8b56a93f278a174c79b084b6db62f24669": {
+    "e5327f50506a3df6851030afc0bae43e6428d3a7bddb4a3501d19929c6872c44": {
       "base": {
         "argv": [
           "--check"
@@ -147479,7 +147547,7 @@
         "stdout": ""
       }
     },
-    "e63b9828153d949b63007d84dadd385a9d61e7968c630b6510ac7ace3cc244ab": {
+    "a69c94cbc4a00b773665ed0761b709b8bfec182ce15626edc19fd1eebb5c14b0": {
       "base": {
         "argv": [
           "--check"
@@ -147496,7 +147564,7 @@
         "stdout": ""
       }
     },
-    "d6b499a8025358c60e342dc5c76ac8e686c913408366bd2989dfeb64b7f929d4": {
+    "136f28be519b0ce31e17443f8cd0c8046308b21b25e0d628adc685914bf31aa8": {
       "base": {
         "argv": [
           "--check"
@@ -147513,7 +147581,7 @@
         "stdout": ""
       }
     },
-    "e4b00488a0961538103e4c68c7cc13db135d4388ba6e5655ccbf2bd440fa3848": {
+    "aeac64eea8a1f08cf8af46f9decb8dd7e146a355383dba091dae39f52375d9f6": {
       "base": {
         "argv": [
           "--check"
@@ -147530,7 +147598,75 @@
         "stdout": ""
       }
     },
-    "7bd642861dbb570d93c55cbb1aa1a88e310e52a5662cef8f476405da66f1e996": {
+    "df23b294b3b412e354b44c55df70ad459c4eccefccd45bbeb30198fb348c709e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Stage verification, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 415\u2013415. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. test_spec_coverage exercises approval and test_stage_evidence exercises execution and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6ac58406c461b5459627a5925f237dda7de8fc66eb8897c78d095fc753105f0a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Stage verification, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 421\u2013421. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. test_spec_coverage exercises approval and test_stage_evidence exercises execution and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "71e15e3ceb566d1f34cad70040594723253b59919b4b8582e17cb8acd4fac434": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Stage verification, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 423\u2013423. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. test_spec_coverage exercises approval and test_stage_evidence exercises execution and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e4077221766a1a5407ba48a83940cd1542fce387738007a63209ebb208addf15": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Stage verification, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 426\u2013426. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. test_spec_coverage exercises approval and test_stage_evidence exercises execution and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a0c2a18bcadc0bbbd8176959753579a5c94cf0355dd59ec17378ab1602098f2a": {
       "base": {
         "argv": [
           "--check"
@@ -147547,7 +147683,7 @@
         "stdout": ""
       }
     },
-    "9a41fad2c5d876c6002a49b7f62d931610db5f2cacd4c7e41c319d81329d643c": {
+    "458554cd58291dc2710e43addb4b8b4e770efb3eace20a7e6b4f6003c41f3729": {
       "base": {
         "argv": [
           "--check"
@@ -147564,7 +147700,7 @@
         "stdout": ""
       }
     },
-    "582a68c7e1b8c201f163798b06a5f9746f6a2c19c9a826e480b099386dc9fd31": {
+    "cf7a7d05ca362f9b401d9eb70d72725bf14a33c057a2f9b6f38e44a71eb93e92": {
       "base": {
         "argv": [
           "--check"
@@ -147581,7 +147717,7 @@
         "stdout": ""
       }
     },
-    "14992d97f09cd2670c4277574aebec6a32718192d4777f7195c2f14b19511e6f": {
+    "33f2b0dfb35cd69240c50e15a25772daf19861f793478a8dde7afb8d900adcfd": {
       "base": {
         "argv": [
           "--check"
@@ -147598,7 +147734,7 @@
         "stdout": ""
       }
     },
-    "12b916bf0b86dc580050d87fbf4c05749a33be542d7b04fed0ea5dbc6d6690e8": {
+    "a2b65657c73b2f221eb6e90f0a6accfb94f7e48e1cc9fa2b57a4518b9a71dae7": {
       "base": {
         "argv": [
           "--check"
@@ -147615,7 +147751,7 @@
         "stdout": ""
       }
     },
-    "aa87af0fabbdc08e52a67de7df6e6da053090f17f572812873c070f02a582186": {
+    "0b52f709144c048cca677d91df8ac56885a27be4555a4ef9750e69b73c798f88": {
       "base": {
         "argv": [
           "--check"
@@ -147632,7 +147768,7 @@
         "stdout": ""
       }
     },
-    "9d0988847f97b3a77d9f6b28d6c3c169df1035a2d9a4e473555cfe46660361ca": {
+    "ed296cd1ea3620abf0fe4e242ee6db43782bca566fb6d5adce3c6298ec33b87f": {
       "base": {
         "argv": [
           "--check"
@@ -147649,7 +147785,7 @@
         "stdout": ""
       }
     },
-    "effd2241c33d5b0a9c1cbf0eb38f40a017226fbf51b5e4c61fdd34778ec3a1a3": {
+    "71de51443b40cf5828a89dffeecef07c028d40629f2c444a9a3166b1fe850d47": {
       "base": {
         "argv": [
           "--check"

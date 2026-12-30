@@ -349,6 +349,9 @@ state. Run `check --plan PATH` before requesting approval.
 
 ## Record objective results
 
+Use this procedure for active objective bindings only. Previously approved
+legacy work without a binding follows its original protocol.
+
 In [#323](https://github.com/vasiloglou/dev-tools/issues/323) a timer could
 exit 0 while a simulated comparator stood in for requested work. Run the
 approved command against the actual implementation. Capture observations
@@ -427,9 +430,18 @@ against `proposal:ALPHA` and `proposal:ZULU`. Repeat with the real comparator
 and check `lower` and `higher`. Keep separate rows and intervals for
 `proposals` and `comparisons` even when one command exercises both.
 
-**Dependency.** Only a genuine data dependency can justify serial work.
-Keep `live-overlap` and all observations. Add the optional row field
-`constraint` with exactly these three fields for exactly two items.
+**Dependency.** An unconditional request such as “Parallelize comparisons”
+requires positive overlap even if one item consumes another's output.
+Only use the serial alternative when the original clause explicitly allows
+it, for example “Parallelize comparisons unless one comparison must consume
+the previous verdict.” Before approval, add `dependency-allowed` to
+`observations` in both the `dvt-objectives` outcome and its `dvt-proof` row.
+Keep `live-overlap` and all seven observations including `positive-overlap`.
+Check the wording at review. The checker reads the declarations.
+
+For actual overlap omit `constraint`. For a permitted serial dependency,
+record exactly two items and add `constraint` to the result row with
+exactly these three fields.
 
 ```json
 {"reason":"Compare the previous verdict against the pivot","producer":"left","consumer":"right"}
@@ -438,8 +450,8 @@ Keep `live-overlap` and all observations. Add the optional row field
 Identify both items by distinct `work` IDs. The producer must finish at
 or before the consumer starts. Its `output_sha256` must equal the consumer's
 `input_sha256`. For example, compare `zulu` to get `higher`, then compare
-`higher` to get `lower`. This ordered link satisfies the schedule check.
-Both outputs still need independent checks.
+`higher` to get `lower`. Check both outputs independently. The ordered
+link can satisfy only the overlap requirement for this permitted case.
 
 **Live effect.** For `live-effect` use exactly one item. Add only
 `readback_sha256` to the four common item fields. Exercise the production
@@ -518,7 +530,12 @@ root for the current client.
 "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" --format json check --objective-evidence --phase 01 --milestone reader
 ```
 
-Exit 0 returns sorted IDs in `data.outcomes`. The check leaves state unchanged.
+Exit 0 returns all assigned IDs sorted in `data.outcomes`. The sorted subset
+in `data.constrained` identifies accepted serial dependencies. Among
+`live-overlap` outcomes, only IDs outside that subset showed positive
+overlap. A `live-effect` ID says nothing about timing.
+
+The check leaves state unchanged.
 It compares recorded observations and Git bindings. It never executes commands
 from the report. A recorder can fabricate plausible intervals, clock names,
 digests or gate output. Retain the original output and independently compare

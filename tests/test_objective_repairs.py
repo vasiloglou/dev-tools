@@ -1,4 +1,4 @@
-"""Phase 1 review regressions against both installed workflows."""
+"""Objective coverage review regressions against both installed workflows."""
 import json
 import runpy
 
@@ -558,3 +558,100 @@ def test_minimum_observation_judged_at_plan_gate(tmp_path, side, missing):
         cases.refuse(p, "objective_covered", "comparisons", "intervals", action="setup")
     else:
         assert p.unit("setup")["status"] == "plan_approved"
+
+
+def test_roadmap_evidence_crlf(phase):
+    p, _ = phase
+    cases.stage_project(p, effect=True)
+    plan = p.first
+    name = plan.relative_to(p.root).as_posix()
+    original = plan.read_bytes()
+    blob = git_in(p.root, "rev-parse", "HEAD:" + name)
+    git_in(p.root, "config", "--local", "core.autocrlf", "true")
+    plan.unlink()
+    git_in(p.root, "checkout-index", "-u", "--", name)
+    expanded = plan.read_bytes()
+    assert expanded == original.replace(b"\n", b"\r\n") != original
+    assert git_in(p.root, "rev-parse", ":" + name) == blob
+    assert not git_in(p.root, "status", "--porcelain")
+    cases.check_stage_results(p, ["report"])
+
+    # Git normalizes mixed endings too. Only the exact checkout is admissible.
+    mixed = expanded.replace(b"\r\n", b"\n", 1)
+    assert original != mixed != expanded
+    plan.write_bytes(mixed)
+    git_in(p.root, "add", "--renormalize", "--", name)
+    assert git_in(p.root, "rev-parse", ":" + name) == blob
+    assert plan.read_bytes() == mixed
+    assert not git_in(p.root, "status", "--porcelain")
+    cases.check_stage_results(p, ["report"], plan.name, "index or worktree bytes differ from committed")
+    plan.write_bytes(expanded + b"edited\r\n")
+    git_in(p.root, "add", "--", name)
+    plan.write_bytes(expanded)
+    assert plan.read_bytes() == expanded
+    assert git_in(p.root, "rev-parse", ":" + name) != blob
+    cases.check_stage_results(p, ["report"], plan.name, "index or worktree bytes differ from committed")
+
+
+def test_roadmap_evidence_global_ignore(phase):
+    p, _ = phase
+    cases.stage_project(p, effect=True)
+    # The installed caller's HOME is the disposable parent of the project.
+    config = p.root.parent / "global.gitconfig"
+    config.write_text("[core]\n    excludesFile = ~/global-ignore\n")
+    (p.root.parent / "global-ignore").write_text("*.tmp\n")
+    (p.root / "x.tmp").write_text("editor scratch\n")
+    p.env["GIT_CONFIG_GLOBAL"] = str(config)
+    cases.check_stage_results(p, ["report"])
+    p.env["GIT_CONFIG_GLOBAL"] = str(p.root.parent / "empty.gitconfig")
+    cases.check_stage_results(p, ["report"], "report", "dirty|worktree|untracked")
+
+
+def test_roadmap_evidence_plan_glob(tmp_path, side):
+    class ExtraFile(cases.RoadmapScan):
+        def plan_scan(self, **options):
+            super().plan_scan(**options)
+            self.extra = self.folder / "01-PLAN.md"
+            self.extra.write_text("Notes outside the numbered plan set.\n")
+
+    p = cases.project(tmp_path / side, side, "phase", cls=ExtraFile)
+    cases.stage_project(p, effect=True, mandatory=True)
+    name = p.extra.relative_to(p.root).as_posix()
+    assert git_in(p.root, "ls-files", "--error-unmatch", "--", name) == name
+    assert set(p.folder.glob("01-*-PLAN.md")) == {p.first, p.second}
+    assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
+
+
+@pytest.mark.parametrize("stale", [False, True])
+def test_legacy_gap_completion(phase, stale):
+    p, _ = phase
+    state = p.planning / "STATE.md"
+    with cases.old_writer(p):
+        cases.roadmap(p)
+        p.approve_scan()
+        base = git_in(p.root, "rev-parse", "HEAD")
+        first = plan_set_digest(p.first, p.second)
+        assert first in state.read_text()
+        p.run("advance", "--to", "gaps_found")
+        commit(p.root)
+        p.second.write_text(p.second.read_text() + "\nRecheck suffix filtering after the gap.\n")
+        p.run("dedup-init", "01", "--gap-plan", "01-02", "--base", base)
+        commit(p.root)
+        p.approve_scan()
+        latest = plan_set_digest(p.first, p.second)
+        approved = state.read_text()
+        assert latest != first and latest in approved
+        assert "objective_bindings:" not in approved and "dvt-objectives " not in p.context.read_text()
+        # Isolate completion as in stage_project, retaining both real approvals.
+        assert "phase_status: plan_approved" in approved
+        implemented = approved.replace("phase_status: plan_approved", "phase_status: implemented")
+        state.write_text(implemented)
+        commit(p.root)
+        verified = implemented.replace("phase_status: implemented", "phase_status: verified")
+        state.write_text(verified.replace(latest, first) if stale else verified)
+        commit(p.root)
+
+    if stale:
+        p.run("complete", "--phase", "01", error="EVIDENCE", message="01 objective evidence")
+    else:
+        assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]

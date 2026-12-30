@@ -1184,6 +1184,8 @@ def prerequisite_counts(facts, types):
         facts.update(required_evidence=[], planned_evidence=[])
     if isinstance(facts, dict) and not facts.keys() & {'expected_observation', 'recorded_observation'}:
         facts.update(expected_observation=[], recorded_observation=[])
+    if isinstance(facts, dict) and not facts.keys() & {'permitted_dependency', 'observed_dependency'}:
+        facts.update(permitted_dependency=[], observed_dependency=[])
     if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
         raise Problem('incomplete prerequisite population')
     inventories = {}
@@ -1203,6 +1205,10 @@ def prerequisite_counts(facts, types):
         raise Problem('unexpected objective evidence binding')
     if not inventories['recorded_observation'] <= inventories['expected_observation']:
         raise Problem('unexpected objective observation binding')
+    for name in ('permitted_dependency', 'observed_dependency'):
+        if (not inventories[name] <= inventories['expected_observation']
+                or any(row['evidence'] != 'positive-overlap' for row in facts[name])):
+            raise Problem(f'unexpected {name} binding')
     return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge']),
             'decision_has_application': len(facts['selected_decision']),
             'decision_uses_model': len(facts['implemented_decision']),

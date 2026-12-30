@@ -410,23 +410,10 @@ class Checkout:
         return data
 
     def crlf_checkout(self, path, data, work):
-        """Only the exact LF to CRLF expansion, without running Git filters."""
-        if b"\0" in data or b"\r" in data or work != data.replace(b"\n", b"\r\n"):
-            return False
-        fields = git(self.root, "check-attr", "-z", "text", "eol", "crlf", "filter", "ident",
-                     "working-tree-encoding", "--", path).split(b"\0")
-        text, eol, legacy, *transforms = fields[2::3]
-        if (text not in (b"set", b"auto", b"unspecified") or legacy != b"unspecified"
-                or any(v not in (b"unset", b"unspecified") for v in transforms)):
-            return False
-        if eol != b"unspecified":
-            return eol == b"crlf"
-        auto = git(self.root, "config", "--default", "false", "--get", "core.autocrlf").strip().lower()
-        if auto in (b"true", b"yes", b"on", b"1"):
-            return True
-        setting = git(self.root, "config", "--default", "native", "--get", "core.eol").strip().lower()
-        return (auto != b"input" and text != b"unspecified"
-                and (setting == b"crlf" or setting == b"native" and os.linesep == "\r\n"))
+        global _crlf_checkout
+        if "_crlf_checkout" not in globals():
+            _crlf_checkout = Milestone.companion("phase_tool.py")["_crlf_checkout"]
+        return _crlf_checkout(git, self.root, path, data, work)
 
     def unchanged(self):
         old, self.files = self.files, {}

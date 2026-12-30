@@ -1084,6 +1084,18 @@ pytest tests/test_reader.py</pre>
     proof command and implementation bytes. On the clean evidence commit
     check the active phase. This example uses milestone <code>reader</code>.</p>
   <pre class="code">phase_tool.py check --objective-evidence --phase 01 --milestone reader --format json</pre>
+  <p>For an unconditional parallel stage, even linked work must overlap.
+    Only if the original clause explicitly permits a serial dependency,
+    add <code>dependency-allowed</code> to <code>observations</code> in both
+    the plan’s <code>dvt-objectives</code> outcome and the spec’s
+    <code>dvt-proof</code> row before approval. Keep <code>live-overlap</code>
+    and all seven observations, including <code>positive-overlap</code>.
+    For the serial case <a href="phase.html#objective-results">document the
+    ordered dependency</a> between exactly two items and check both outputs.</p>
+  <p>On success <code>data.outcomes</code> lists all assigned IDs.
+    <code>data.constrained</code> lists the subset accepted on a serial dependency.
+    Only <code>live-overlap</code> IDs outside that subset showed positive overlap.
+    The file read above is a <code>live-effect</code> and makes no timing claim.</p>
   <p>The checker compares committed files and observations. It never runs
     commands from the report. Manual results can be fabricated. Retain the
     actual output and compare it independently with the implementation and

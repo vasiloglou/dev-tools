@@ -47,6 +47,14 @@
       "recorded_observation": {
         "reading": "{Outcome} has recorded {Evidence}",
         "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "permitted_dependency": {
+        "reading": "{Outcome} permits a dependency in place of {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "observed_dependency": {
+        "reading": "{Outcome} has a checked dependency for {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
       }
     }
   },
@@ -174,19 +182,31 @@
       "type": "guarded",
       "remedy": "Record the missing live observation for the same outcome in objective-results.json.",
       "antecedent": [{"fact_type": "expected_observation", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}],
-      "consequent": {"atom": {"fact_type": "recorded_observation", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}},
+      "consequent": {
+        "any_of": [
+          {"atom": {"fact_type": "recorded_observation", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}},
+          {"exists": {"atoms": [
+            {"fact_type": "permitted_dependency", "bind": {"outcome": "$outcome", "evidence": "$evidence"}},
+            {"fact_type": "observed_dependency", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}
+          ]}}
+        ]
+      },
       "examples": {
         "passes": {
           "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
           "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
-          "expected_observation": [{"outcome": "compare", "evidence": "live overlap"}, {"outcome": "compare", "evidence": "checked outputs"}],
-          "recorded_observation": [{"outcome": "compare", "evidence": "checked outputs"}, {"outcome": "compare", "evidence": "live overlap"}]
+          "expected_observation": [{"outcome": "compare", "evidence": "positive-overlap"}, {"outcome": "compare", "evidence": "outputs"}],
+          "recorded_observation": [{"outcome": "compare", "evidence": "outputs"}],
+          "permitted_dependency": [{"outcome": "compare", "evidence": "positive-overlap"}],
+          "observed_dependency": [{"outcome": "compare", "evidence": "positive-overlap"}]
         },
         "fails": {
           "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
           "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
-          "expected_observation": [{"outcome": "compare", "evidence": "live overlap"}, {"outcome": "compare", "evidence": "checked outputs"}],
-          "recorded_observation": [{"outcome": "compare", "evidence": "checked outputs"}]
+          "expected_observation": [{"outcome": "compare", "evidence": "positive-overlap"}, {"outcome": "compare", "evidence": "outputs"}],
+          "recorded_observation": [{"outcome": "compare", "evidence": "outputs"}],
+          "permitted_dependency": [],
+          "observed_dependency": [{"outcome": "compare", "evidence": "positive-overlap"}]
         }
       }
     }

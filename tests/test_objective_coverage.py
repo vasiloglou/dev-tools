@@ -575,8 +575,20 @@ print(json.dumps(observed))
 '''
 
 
-def stage_project(p, effect, *, mandatory=False):
+COMPARISON_LINK = dict(reason="Compare the previous verdict against the pivot", producer="left", consumer="right")
+
+
+def stage_project(p, effect, *, mandatory=False, allow_dependency=False):
     source, proof = declarations(effect=effect)
+    if allow_dependency:
+        comparison = source["outcomes"][-1]
+        assert comparison["id"] == proof["rows"][-1]["id"] == "comparisons"
+        source["revision"] = "owner-request-2"
+        source["clauses"]["c2"] = comparison["behavior"] = (
+            "Parallelize comparisons unless one comparison must consume the previous verdict. "
+            "In that case document the dependency and verify both results in order.")
+        comparison["observations"].append("dependency-allowed")
+        proof["rows"][-1]["observations"].append("dependency-allowed")
     if isinstance(p, RoadmapScan):
         roadmap(p)
         directory = p.evidence
@@ -622,7 +634,7 @@ def stage_project(p, effect, *, mandatory=False):
     return path, envelope, observed
 
 
-def check_stage_results(p, ids, pending=None, detail=None):
+def check_stage_results(p, ids, pending=None, detail=None, *, constrained=()):
     import re
 
     args = ["check", "--objective-evidence", "--phase", "01"]
@@ -637,6 +649,7 @@ def check_stage_results(p, ids, pending=None, detail=None):
     reply = json.loads(result.stdout)
     if pending is None:
         assert reply["ok"] is True and reply["data"]["outcomes"] == sorted(ids), reply
+        assert reply["data"]["constrained"] == sorted(constrained), reply
     else:
         assert reply["ok"] is False and reply["error"]["code"] == "EVIDENCE", reply
         message = reply["error"]["message"]
@@ -644,7 +657,7 @@ def check_stage_results(p, ids, pending=None, detail=None):
 
 
 def stage_cases(p, effect):
-    path, good, observed = stage_project(p, effect)
+    path, good, observed = stage_project(p, effect, allow_dependency=not effect)
     ids = ["report"] if effect else ["proposals", "comparisons"]
     check_stage_results(p, ids)
 
@@ -652,20 +665,20 @@ def stage_cases(p, effect):
         path.write_text(body)
         git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--only", "--", str(path.relative_to(p.root)))
 
-    def variant(detail=None, *, envelope=None, **changes):
+    def variant(detail=None, *, envelope=None, constrained=(), **changes):
         doc = deepcopy(good)
         doc["rows"][-1].update(changes)
         doc.update(envelope or {})
         replace_evidence(json.dumps(doc))
-        check_stage_results(p, ids, ids[-1] if detail else None, detail)
+        check_stage_results(p, ids, ids[-1] if detail else None, detail, constrained=constrained)
 
     row = good["rows"][-1]
     a = row["items"][0]
+    pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
+    saved = pack.read_bytes()
+    model = json.loads(saved)
+    rule = next(r for r in model["rules"] if r["id"] == "evidence_sufficient")
     if effect:
-        pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
-        saved = pack.read_bytes()
-        model = json.loads(saved)
-        rule = next(r for r in model["rules"] if r["id"] == "evidence_sufficient")
         rule["consequent"] = {"absence": rule["antecedent"][0]}
         try:
             pack.write_text(json.dumps(model))
@@ -721,12 +734,22 @@ def stage_cases(p, effect):
     variant("missing|row|pending", envelope={"rows": [proposal]})
     variant("duplicate|unique|row", envelope={"rows": [proposal, row, row]})
     chain = observed["chain"]
-    link = dict(reason="Compare the previous verdict against the pivot", producer="left", consumer="right")
-    variant(items=chain, constraint=link)
+    link = COMPARISON_LINK
+    variant(items=chain, constraint=link, constrained=["comparisons"])
+    # Requiring recorded observations alone must exclude the valid serial chain.
+    rule["consequent"] = next(branch for branch in rule["consequent"]["any_of"]
+                              if branch.get("atom", {}).get("fact_type") == "recorded_observation")
+    try:
+        pack.write_text(json.dumps(model))
+        check_stage_results(p, ids, "comparisons", "evidence_sufficient")
+    finally:
+        pack.write_bytes(saved)
+    variant(items=chain[::-1], constraint=link, constrained=["comparisons"])
     variant("overlap|intersection|constraint", items=chain)
     variant("constraint|reason|dependency", items=chain, constraint=dict(link, reason=""))
     variant("constraint|consumer|work|dependency", items=chain, constraint=dict(link, consumer="missing"))
     first, second = chain
+    variant("clock", items=[first, dict(second, clock="wall")], constraint=link)
     variant("constraint|input|output|dependency", items=[first, dict(second, input_sha256=digest("other"))],
             constraint=link)
     variant("constraint|order|interval|finish|depend|overlap", constraint=link,
@@ -753,6 +776,13 @@ def mandatory_stage_cases(p):
     def amend_report(report):
         path.write_text(json.dumps(report))
         git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--only", "--", str(path.relative_to(p.root)))
+
+    # This approval still requires unconditional overlap, even for a real dependency.
+    linked = deepcopy(good)
+    linked["rows"][-1].update(items=observed["chain"], constraint=COMPARISON_LINK)
+    amend_report(linked)
+    check_stage_results(p, ["proposals", "comparisons"], "comparisons",
+                        "pending comparisons: dependency requires explicit approved scope or live overlap")
 
     amend_report(serial)
     candidate = git_in(p.root, "rev-parse", "HEAD")

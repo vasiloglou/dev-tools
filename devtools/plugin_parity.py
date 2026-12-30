@@ -93,7 +93,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "d11648bc4ac41b9bb60a11b206a64b0a081b23c096b50ea1a01662d1edefe61c"
 # The independent case review includes owner assignments, both controls,
 # applicability, document identities and the observed answers for every probe.
-CASE_SHA256 = "1a9bcb16446e2a6fe4fdf60a20f9f157f1be37e5b5ce2c5a596d0cb6126d2aef"
+CASE_SHA256 = "e5426ca71d30d96f11a41b96bf77c771db1d74f141259abc5207c8777775fd63"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -666,7 +666,7 @@ def fixture_stage_evidence(tool, project, approved, directory, *options):
     comparisons["items"][1].update(start=4, finish=6)
     error = check(1, "--amend")["error"]
     message = error["message"]
-    detail = "comparisons: missing positive intersection or ordered constraint linking output to input"
+    detail = "comparisons: missing positive intersection"
     require("evidence_sufficient:" in message and message.endswith(detail) and "proposals: missing" not in message,
             f"wrong serial comparison refusal: {message}")
     return {"fixture-only overlap": outcomes}, [observed(error["code"], "EVIDENCE"), message[-len(detail):]]

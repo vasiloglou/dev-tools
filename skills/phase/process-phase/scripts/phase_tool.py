@@ -2079,6 +2079,8 @@ def objective_rows(rows, label, fields):
         for index, observation in enumerate(observations):
             parse_objective_text(observation, f"{where} observations[{index}]")
         dedup_require(len(set(observations)) == len(observations), f"{where}: duplicate observations")
+        dedup_require("dependency-allowed" not in observations or row["kind"] == "live-overlap",
+                      f"{where}: dependency-allowed requires live-overlap")
         yield key, row
 
 
@@ -2287,9 +2289,8 @@ def stage_observations(row, proof, implementation, seen):
                 "outputs": outputs}
 
     if "constraint" in row:
-        schedule = stage_dependency(row["constraint"], items)
-    else:
-        schedule = max(item["start"] for item in items) < min(item["finish"] for item in items)
+        dedup_require(stage_dependency(row["constraint"], items),
+                      f"{key}: constraint requires ordered intervals and producer output matching consumer input")
     inputs = {item["input_sha256"] for item in items}
     return {
         "stage": row["stage"] == key,
@@ -2297,7 +2298,7 @@ def stage_observations(row, proof, implementation, seen):
         "nonempty": empty not in inputs and len(inputs) == len(items),
         "intervals": all(item["start"] < item["finish"] for item in items),
         "common-clock": len({item["clock"] for item in items}) == 1,
-        "positive-overlap": schedule,
+        "positive-overlap": max(item["start"] for item in items) < min(item["finish"] for item in items),
         "outputs": outputs,
     }
 
@@ -2308,14 +2309,15 @@ def check_stage_results(pl, raw, head, source, outcomes, proofs, phase, implemen
     scope = f"{phase} objective-results.json {assigned}"
     selected = [dict(outcome=key) for key in assigned]
     facts = dict(selected_outcome=selected, edge_scan=selected, proposed_edge=[], failed_omission=[],
-                 approved_constraint=[], expected_observation=[], recorded_observation=[])
+                 approved_constraint=[], expected_observation=[], recorded_observation=[],
+                 permitted_dependency=[], observed_dependency=[])
     seen = {}
     context = scope
     try:
         rows = stage_report_rows(raw, head, source, assigned)
         dedup_require(proofs.keys() == set(assigned), "proof IDs must match assigned objectives")
         if not assigned:
-            return []
+            return dict(outcomes=[], constrained=[])
         for key in assigned:
             context = f"{scope}: {key}"
             outcome = outcomes[key]
@@ -2324,9 +2326,16 @@ def check_stage_results(pl, raw, head, source, outcomes, proofs, phase, implemen
             required = OBJECTIVE_OBSERVATIONS[kind]
             dedup_require(proof["id"] == key and proof["phase"] == phase and proof["kind"] == kind,
                           f"{key}: wrong proof id, phase or kind")
-            dedup_require(set(outcome["observations"]) == required == set(proof["observations"]),
-                          f"{key}: expected exactly these observations: {sorted(required)}")
+            declared = set(outcome["observations"])
+            permitted = kind == "live-overlap" and "dependency-allowed" in declared
+            expected = required | {"dependency-allowed"} if permitted else required
+            dedup_require(declared == expected == set(proof["observations"]),
+                          f"{key}: expected exactly these observations: {sorted(expected)}")
             observed = stage_observations(rows[key], proof, implementation, seen) if key in rows else {}
+            if permitted:
+                facts["permitted_dependency"].append(dict(outcome=key, evidence="positive-overlap"))
+            if key in rows and "constraint" in rows[key]:
+                facts["observed_dependency"].append(dict(outcome=key, evidence="positive-overlap"))
             for observation in sorted(required):
                 binding = dict(outcome=key, evidence=observation)
                 facts["expected_observation"].append(binding)
@@ -2344,15 +2353,45 @@ def check_stage_results(pl, raw, head, source, outcomes, proofs, phase, implemen
                  "outputs": "nonempty outputs matching expected digests",
                  "effect": "nonempty input and expected live readback",
                  "nonempty": "distinct nonempty input digests",
-                 "positive-overlap": "positive intersection or ordered constraint linking output to input"}
+                 "positive-overlap": "positive intersection"}
         missing = []
         for binding in facts["expected_observation"]:
             if binding not in facts["recorded_observation"]:
                 key, item = binding["outcome"], binding["evidence"]
+                if binding in facts["observed_dependency"]:
+                    if binding not in facts["permitted_dependency"]:
+                        missing.append(f"pending {key}: dependency requires explicit approved scope or live overlap")
+                    continue
                 detail = hints.get(item, item) if key in rows else "result row"
                 missing.append(f"{key}: missing {detail}")
         raise ValueError(f"{scope}: {details} " + ", ".join(dict.fromkeys(missing)))
-    return assigned
+    return dict(outcomes=assigned, constrained=[row["outcome"] for row in facts["observed_dependency"]])
+
+
+def checkout_git(root, *args):
+    """Consult the user's checkout configuration without refreshing the index on disk."""
+    return subprocess.run(["git", "--no-replace-objects", "--no-optional-locks", *args], cwd=root,
+                          capture_output=True, timeout=30, check=True).stdout
+
+
+def _crlf_checkout(git, root, path, data, work):
+    """Only the exact LF to CRLF expansion, without running Git filters."""
+    if b"\0" in data or b"\r" in data or work != data.replace(b"\n", b"\r\n"):
+        return False
+    fields = git(root, "check-attr", "-z", "text", "eol", "crlf", "filter", "ident",
+                 "working-tree-encoding", "--", path).split(b"\0")
+    text, eol, legacy, *transforms = fields[2::3]
+    if (text not in (b"set", b"auto", b"unspecified") or legacy != b"unspecified"
+            or any(v not in (b"unset", b"unspecified") for v in transforms)):
+        return False
+    if eol != b"unspecified":
+        return eol == b"crlf"
+    auto = git(root, "config", "--default", "false", "--get", "core.autocrlf").strip().lower()
+    if auto in (b"true", b"yes", b"on", b"1"):
+        return True
+    setting = git(root, "config", "--default", "native", "--get", "core.eol").strip().lower()
+    return (auto != b"input" and text != b"unspecified"
+            and (setting == b"crlf" or setting == b"native" and os.linesep == "\r\n"))
 
 
 class StageSnapshot:
@@ -2385,7 +2424,9 @@ class StageSnapshot:
         data = self.git("cat-file", "blob", oid.decode())
         if self.live:
             dedup_require(stage == mode + b" " + oid + b" 0\t" + filename and path.is_file()
-                          and path.stat().st_nlink == 1 and path.read_bytes() == data,
+                          and path.stat().st_nlink == 1, f"index or worktree bytes differ from committed {name}")
+            work = path.read_bytes()
+            dedup_require(work == data or _crlf_checkout(checkout_git, self.pl.root, name, data, work),
                           f"index or worktree bytes differ from committed {name}")
         return data
 
@@ -2456,9 +2497,9 @@ class StageSnapshot:
             dedup_require(head is None or tested == head, "verification head differs from tested commit")
             if self.live:
                 tracked = self.git("ls-files", "-v", "-z").split(b"\0")
-                dedup_require(all(entry.startswith(b"H ") for entry in tracked if entry)
-                              and not self.git("status", "--porcelain", "-z", "--untracked-files=all",
-                                               "--ignore-submodules=none")
+                status = checkout_git(self.pl.root, "status", "--porcelain", "-z", "--untracked-files=all",
+                                      "--ignore-submodules=none")
+                dedup_require(not status and all(entry.startswith(b"H ") for entry in tracked if entry)
                               and self.git("rev-parse", "HEAD").decode().strip() == self.rev,
                               "dirty worktree, index or changed evidence commit")
 
@@ -8239,7 +8280,7 @@ def cmd_check(pl: Planning, args) -> dict:
         other = set(vars(args)) - {"cmd", "root", "format", "expect_plugin", "objective_evidence", "phase", "milestone"}
         if args.phase is None or any(getattr(args, key) for key in other):
             raise ToolError("USAGE", "use --objective-evidence --phase NN [--milestone NAME] alone", exit_code=2)
-        return dict(outcomes=objective_evidence(pl, norm_phase(args.phase), args.milestone))
+        return objective_evidence(pl, norm_phase(args.phase), args.milestone)
     if args.prerequisites and args.phase is not None and args.milestone is not None:
         raise ToolError("USAGE", "select only one prerequisite subject", exit_code=2)
     if args.prerequisites != (args.phase is not None or args.milestone is not None):
@@ -8523,6 +8564,101 @@ def roadmap_stage_proofs(documents):
     return proofs, requirements
 
 
+def roadmap_plan_pointer(fields, nn):
+    sets = json.loads(fields.get("dedup_plan_sets", "{}"), object_pairs_hook=planning_fields)
+    dedup_require(isinstance(sets, dict), "invalid approved plan sets")
+    return sets.get(nn)
+
+
+def roadmap_stage_approval(snapshot, nn, state_path, legacy):
+    """Anchor each cycle before implementation can change its plan-set pointer."""
+    trail = retained_drafts(snapshot.pl.root, snapshot.rev, [":(literal)" + state_path])
+    approval = None
+    had_set = False
+    committed = {}
+    for rev, files in trail:
+        fields = parse_frontmatter(files.get(state_path, b"").decode())
+        if legacy:
+            committed = fields
+            dedup_require(nn not in objective_bindings(fields), f"{nn}: restore the approved objective binding")
+            had_set = had_set or roadmap_plan_pointer(fields, nn) is not None
+        if fields.get("current_phase") in (None, "", "null") or norm_phase(fields["current_phase"]) != nn:
+            continue
+        status = fields.get("phase_status")
+        if status in ("plan_approved", "implemented", "verified"):
+            if approval is None:
+                approval = rev, fields
+        else:
+            approval = None
+    if legacy:
+        ident = roadmap_plan_pointer(committed, nn)
+        dedup_require(approval and norm_phase(committed.get("current_phase")) == nn
+                      and roadmap_plan_pointer(approval[1], nn) == ident
+                      and (not had_set or (ident is not None and approval[1]["phase_status"] == "plan_approved")),
+                      f"{nn}: restore the approved objective binding")
+    return approval
+
+
+def roadmap_stage_folder(snapshot, nn):
+    base = f"{PLANNING}/phases"
+    folders = snapshot.git("ls-tree", "-d", "--name-only", "-z", snapshot.rev + ":" + base)
+    names = [name for name in folders.decode().split("\0") if name.startswith(nn + "-")]
+    dedup_require(len(names) == 1, f"{nn}: restore the unique approved phase folder")
+    folder = base + "/" + names[0]
+    if snapshot.live:
+        dirs = [p for p in (snapshot.pl.root / base).glob(nn + "-*") if p.is_dir() or p.is_symlink()]
+        dedup_require(dirs == [snapshot.pl.root / folder], f"{nn}: ambiguous phase folder")
+    return folder
+
+
+def roadmap_stage_plans(snapshot, nn, folder, ident, approved, scope):
+    context = f"{folder}/{nn}-CONTEXT.md"
+    evidence = f"{folder}/{nn}-EVIDENCE"
+    manifest = f"{evidence}/dedup/plan-sets/{ident}.json"
+    catalog = json.loads(snapshot.read(manifest).decode(), object_pairs_hook=planning_fields)
+    names = snapshot.git("ls-tree", "--name-only", "-z", snapshot.rev + ":" + folder).decode().split("\0")
+    pattern = nn + "-*-PLAN.md"
+    plans = {name for name in names if fnmatch.fnmatchcase(name, pattern)}
+    if snapshot.live:
+        dedup_require(plans == {p.name for p in (snapshot.pl.root / folder).glob(pattern)},
+                      f"{scope}: changed plan inventory")
+    inputs = [context, manifest, *(folder + "/" + name for name in sorted(plans))]
+    dedup_require(not snapshot.git("diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
+                                  approved, snapshot.rev, "--", *(":(literal)" + p for p in inputs)),
+                  f"{scope}: changed approved plans or context")
+    files = {name: snapshot.read(folder + "/" + name) for name in sorted(plans)}
+    _, hashes = roadmap_identity(files)
+    selection = catalog.get("prerequisites_sha256")
+    expected = dict(version=1, phase=nn, files=hashes)
+    if selection is not None:
+        expected["prerequisites_sha256"] = selection
+    dedup_require(catalog == expected and type(catalog["version"]) is int and plan_set_id(hashes, selection) == ident,
+                  f"{scope}: changed approved plan set")
+    return files
+
+
+def check_legacy_stage(snapshot, nn, approval, ident):
+    """A verified status edit may be local, but a replacement plan set must have its own approval."""
+    dedup_require(roadmap_plan_pointer(approval[1], nn) == ident, f"{nn}: restore the approved objective binding")
+    if ident is not None:
+        dedup_require(isinstance(ident, str) and re.fullmatch("[0-9a-f]{64}", ident),
+                      f"{nn}: missing approved plan set")
+        folder = roadmap_stage_folder(snapshot, nn)
+        dedup_require(roadmap_stage_plans(snapshot, nn, folder, ident, approval[0], nn),
+                      f"{nn}: missing approved plans")
+        raw = snapshot.read(f"{folder}/{nn}-CONTEXT.md", optional=True)
+        dedup_require(not raw or not objective_lines(raw.decode(), "dvt-objectives"),
+                      f"{nn}: missing objective binding for new objectives")
+        return
+    folder = snapshot.pl.phase_dir(nn) if snapshot.live else None
+    if folder:
+        context = folder / f"{nn}-CONTEXT.md"
+        dedup_require(context.resolve() == context, f"{nn}: unsafe objective context")
+        if context.is_file():
+            dedup_require(not objective_lines(context.read_text(encoding="utf-8"), "dvt-objectives"),
+                          f"{nn}: missing objective binding for new objectives")
+
+
 def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False, head=None, read=None):
     snapshot = StageSnapshot(pl, None if live else revision)
     dedup_require(revision is None or revision == snapshot.rev, f"{nn}: changed evidence revision")
@@ -8534,42 +8670,12 @@ def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False
     state = pl.state() if snapshot.live else parse_frontmatter(snapshot.read(state_path).decode())
     binding = objective_bindings(state).get(nn)
 
-    def pointer(fields):
-        sets = json.loads(fields.get("dedup_plan_sets", "{}"), object_pairs_hook=planning_fields)
-        dedup_require(isinstance(sets, dict), "invalid approved plan sets")
-        return sets.get(nn)
-
-    ident = pointer(state)
-    trail = retained_drafts(pl.root, snapshot.rev, [":(literal)" + state_path])
-    approval = None
-    first = None
-    for rev, files in trail:
-        fields = parse_frontmatter(files.get(state_path, b"").decode())
-        if fields.get("current_phase") in (None, "", "null") or norm_phase(fields["current_phase"]) != nn:
-            continue
-        status = fields.get("phase_status")
-        if status in ("plan_approved", "implemented", "verified"):
-            if approval is None:
-                approval = rev, fields
-                if first is None:
-                    first = fields
-        else:
-            approval = None
-    if (completing or head is not None) and original is None and legacy and binding is None:
-        # Historical starts can advance to verified without committing the status edit.
-        # A new plan set or a migration cannot inherit that exemption.
-        committed = parse_frontmatter(prerequisite_blob(pl.root, snapshot.rev, state_path).decode())
-        dedup_require(approval and pointer(first) == pointer(approval[1]) == pointer(committed) == ident
-                      and nn not in objective_bindings(committed) and nn not in objective_bindings(approval[1]),
-                      f"{nn}: restore the approved objective binding")
-        folder = pl.phase_dir(nn) if snapshot.live else None
-        if folder:
-            context = folder / f"{nn}-CONTEXT.md"
-            dedup_require(context.resolve() == context, f"{nn}: unsafe objective context")
-            if context.is_file():
-                dedup_require(not objective_lines(context.read_text(encoding="utf-8"), "dvt-objectives"),
-                              f"{nn}: missing objective binding for new objectives")
-        return []
+    ident = roadmap_plan_pointer(state, nn)
+    exempt = (completing or head is not None) and original is None and legacy and binding is None
+    approval = roadmap_stage_approval(snapshot, nn, state_path, exempt)
+    if exempt:
+        check_legacy_stage(snapshot, nn, approval, ident)
+        return dict(outcomes=[], constrained=[])
 
     current = parse_frontmatter(snapshot.read(state_path).decode())
     dedup_require(current == state and norm_phase(state.get("current_phase")) == nn
@@ -8578,14 +8684,7 @@ def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False
     if snapshot.live:
         branch = snapshot.git("branch", "--show-current").decode().strip()
         dedup_require(branch and branch == state.get("phase_branch"), f"{nn}: select the approved phase branch")
-    base = f"{PLANNING}/phases"
-    folders = snapshot.git("ls-tree", "-d", "--name-only", "-z", snapshot.rev + ":" + base)
-    names = [name for name in folders.decode().split("\0") if name.startswith(nn + "-")]
-    dedup_require(len(names) == 1, f"{nn}: restore the unique approved phase folder")
-    folder = base + "/" + names[0]
-    if snapshot.live:
-        dirs = [p for p in (pl.root / base).glob(nn + "-*") if p.is_dir() or p.is_symlink()]
-        dedup_require(dirs == [pl.root / folder], f"{nn}: ambiguous phase folder")
+    folder = roadmap_stage_folder(snapshot, nn)
     phase = "phase-" + ".".join(map(str, phase_key(nn)))
     context = f"{folder}/{nn}-CONTEXT.md"
     raw = snapshot.read(context)
@@ -8596,29 +8695,12 @@ def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False
     dedup_require(isinstance(ident, str) and re.fullmatch("[0-9a-f]{64}", ident),
                   f"{scope}: missing approved plan set")
     dedup_require(approval and approval[1].get("phase_status") == "plan_approved"
-                  and pointer(approval[1]) == ident and objective_bindings(approval[1]).get(nn) == binding
+                  and roadmap_plan_pointer(approval[1], nn) == ident
+                  and objective_bindings(approval[1]).get(nn) == binding
                   and approval[1].get("phase_branch") == state.get("phase_branch"),
                   f"{scope}: missing matching plan approval")
     evidence = f"{folder}/{nn}-EVIDENCE"
-    manifest = f"{evidence}/dedup/plan-sets/{ident}.json"
-    catalog = json.loads(snapshot.read(manifest).decode(), object_pairs_hook=planning_fields)
-    names = snapshot.git("ls-tree", "--name-only", "-z", snapshot.rev + ":" + folder).decode().split("\0")
-    plans = {name for name in names if name.startswith(nn + "-") and name.endswith("-PLAN.md")}
-    if snapshot.live:
-        dedup_require(plans == {p.name for p in (pl.root / folder).glob(nn + "-*-PLAN.md")},
-                      f"{scope}: changed plan inventory")
-    inputs = [context, manifest, *(folder + "/" + name for name in sorted(plans))]
-    dedup_require(not snapshot.git("diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
-                                  approval[0], snapshot.rev, "--", *(":(literal)" + p for p in inputs)),
-                  f"{scope}: changed approved plans or context")
-    files = {name: snapshot.read(folder + "/" + name) for name in sorted(plans)}
-    _, hashes = roadmap_identity(files)
-    selection = catalog.get("prerequisites_sha256")
-    expected = dict(version=1, phase=nn, files=hashes)
-    if selection is not None:
-        expected["prerequisites_sha256"] = selection
-    dedup_require(catalog == expected and type(catalog["version"]) is int and plan_set_id(hashes, selection) == ident,
-                  f"{scope}: changed approved plan set")
+    files = roadmap_stage_plans(snapshot, nn, folder, ident, approval[0], scope)
     proofs, requirements = roadmap_stage_proofs({name: data.decode() for name, data in files.items()})
     check_objectives(pl, outcomes, proofs, phase, requirements)
     contract = snapshot.read(f"{PLANNING}/{nn}-DVT-VERIFICATION.json", optional=True)
@@ -9952,7 +10034,8 @@ def native_adapter():
     helper = SCRIPT_DIR / "milestone_state.py"
     if helper.is_symlink() or not helper.is_file() or not helper.stat().st_size:
         raise ToolError("MISSING_HELPER", "install milestone_state.py beside phase_tool.py")
-    return runpy.run_path(str(helper), init_globals={"_declaration_lines": _declaration_lines})
+    return runpy.run_path(str(helper), init_globals={"_declaration_lines": _declaration_lines,
+                                                     "_crlf_checkout": _crlf_checkout})
 
 
 def governed_call(root, *command, private=b""):

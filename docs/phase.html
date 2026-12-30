@@ -867,16 +867,29 @@ warnings: []</pre></div>
     objective line through gaps and wave starts. Previously approved legacy
     sets may finish. Migrating one for a new approval requires review.</p>
   <h3 id="objective-results">Did the comparisons overlap?</h3>
+  <p>Use this check only for an active objective binding. Previously approved
+    legacy work without a binding follows its original completion protocol.</p>
   <p>Commit the verified state and implementation before the final run.
     Run <code>python tests/check_stages.py</code> on that clean commit.
     For <code>comparisons</code>, record distinct work IDs and nonempty,
     distinct inputs. Check each output against its expected bytes.
     Measure each worker on one monotonic clock. The latest start must
     precede the earliest finish. Touching endpoints fail.</p>
-  <p>If one item needs the other’s output, explain why. Name the producer
-    and consumer, show that the producer finished before or at the second
-    start and match its output digest to the second input. Check both results.
-    A change in scope still needs an explicit owner ruling.</p>
+  <p>“Parallelize comparisons” requires overlap even if one comparison uses
+    the other’s output. Keep the declarations above unchanged. A change in
+    scope needs an explicit owner ruling.</p>
+  <p>A different clause might say “Parallelize comparisons unless one comparison
+    must consume the previous verdict.” Only when the original clause explicitly
+    allows serial work for that dependency, add <code>dependency-allowed</code>
+    to <code>observations</code> in both the <code>dvt-objectives</code> outcome
+    and its <code>dvt-proof</code> row before approval. Keep <code>live-overlap</code>
+    and all seven observations, including <code>positive-overlap</code>.</p>
+  <p>For the permitted serial case record exactly two items. In the result
+    row’s <code>constraint</code>, give the <code>reason</code> and identify
+    <code>producer</code> and <code>consumer</code> by distinct work IDs.
+    The producer must finish at or before the consumer starts. Match its
+    output digest to the consumer’s input digest and check both outputs.
+    Omit <code>constraint</code> when the work overlaps.</p>
   <p>In the phase folder, commit <code>01-EVIDENCE/objective-results.json</code>.
     Bind each outcome to the approved declaration, tested commit, implementation
     bytes and exact command. Without a verification selection, make the report
@@ -885,6 +898,9 @@ warnings: []</pre></div>
     review of that same tested commit. Use the installed phase tool on the
     clean evidence commit.</p>
   <pre class="code">phase_tool.py check --objective-evidence --phase 01 --format json</pre>
+  <p>On success <code>data.outcomes</code> lists all assigned IDs.
+    <code>data.constrained</code> lists those accepted on a serial dependency.
+    Only <code>live-overlap</code> IDs outside that subset showed positive overlap.</p>
   <p>The check reads recorded observations. It cannot authenticate a manual
     report or tell if someone labeled a simulation as live. Keep the actual
     output and compare it with the test and report. The checker never runs
