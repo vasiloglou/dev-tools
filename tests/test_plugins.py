@@ -2147,6 +2147,17 @@ def test_paired_milestone_links(installed, side):
             assert (installed_guard in text) == (target == "process-milestone-phase")
             if name == "process-milestone":
                 assert f"`{target} PHASE MILESTONE`" in text
+                # Switching to auto after a phase-only grant must surface the
+                # remaining reviews before work starts, even without a host.
+                intake = phase.split("## Auto intake\n", 1)[1]
+                shared, routes = intake.split("**Installed milestone permission.", 1)
+                shared = " ".join(shared.split())
+                assert "switching to auto mid-milestone" in shared
+                assert "plan review, each remaining phase review and independent close review" in shared
+                assert "failed launches" in shared and "spend" in shared
+                assert "one question" in shared and "local-only" in shared
+                assert "Do not repeat" in routes.split("## Invocation and delegated approval", 1)[0]
+                assert "continue through close" in " ".join(text.split())
                 for title in ("Auto intake", "Required phase token recording"):
                     anchor = title.lower().replace(" ", "-")
                     assert f"(../{target}/SKILL.md#{anchor})" in text

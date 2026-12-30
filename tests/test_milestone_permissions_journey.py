@@ -165,6 +165,8 @@ def balances(result, local, total):
 @pytest.mark.parametrize("same", [False, True], ids=["linked", "second-ref"])
 def test_a1_fresh_delegation_and_real_actions(installed, same):
     lab = Journey(*installed)
+    # One intake covers all three review subjects through close.
+    lab.review["reviewer"]["subjects"] = ["plan", "phase", "close"]
     prompts, drivers, rulings = [], set(), set()
     first = None
     for number, name in enumerate(("first", "second"), 1):
@@ -210,6 +212,7 @@ def test_a1_fresh_delegation_and_real_actions(installed, same):
         for mode in ("resume", "nested", "handoff"):
             nested = intake(lab, name, mode, repo=repo)
             balances(nested, 3, 11-number)
+            assert "review" in nested["receipt"]["actions"] and not nested["pending"]
             prompts.extend(nested["questions"])
         if number == 1:
             first = dict(version=1, id="a"*64, authority=digest(lab.secret), provider=lab.plugin.name,

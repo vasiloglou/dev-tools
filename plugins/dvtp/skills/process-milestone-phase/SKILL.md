@@ -22,8 +22,8 @@ SessionStart is disabled. For synced routing run the trusted external source's
 `resolve --project . --harness HARNESS --requested milestone`
 with Python 3.11+ at entry. Use the current client and stop on a conflict.
 Verify the selected provider before work. If monitoring is off or permission
-is missing, ask the developer to confirm enablement without inspecting private
-settings. Stop if unresolved. Silence grants no authority or exemption from fresh evidence.
+is missing, include explicit enablement in auto intake or ask separately in
+manual mode. Do not inspect private settings. Stop if unresolved.
 
 In a project with committed `.devtools/governed-completion.json`, leave planning available. Before editing on each prompt, including hand-off, arm and check the driver as below and run the commit-checks skill's `governed.py enter`. For native start, resume, amend and wave entry also pass `--usage-stdin` with the private journal and session. The trusted launcher must supply `DVT_CURRENT_TURN` independently of the journal. Refuse a missing binding. After measured stop, run native attest with the same binding and completed run. Prepare the numbered record, run `governed.py attest --record PATH` with the full scope, then include completion.json in the record commit. Replay the public proof before reporting completion. Procedural projects follow the same entry and record checks using the approved procedural format in commit-checks.
 
@@ -515,7 +515,7 @@ After a move, inspect the effective sources with the owner using the coders skil
 
 **Check existing permission before asking, including in manual mode.** Reuse matching explicit launch permission within its scope. A grant cannot approve setup changes. Get explicit permission for any changed setup. Check the client and version, account, model, worktree, source, commands, private data paths and remaining limits. Reuse the controller state and preserve the shared budget across covered phases, resumes and repairs. Do not ask again for a replacement ledger when standing owner instructions cover the same measured work and private state. Follow the coders skill’s batch procedure. Re-arm for each phase and verify each turn without repeating the setup question. A missing turn ID calls for the approved controller when available. A journal alone proves no permission.
 
-If permission is missing, offer one bounded capture choice for the named milestone, including resumes and repairs, a phase-only choice, or **Skip setup**. Include qualification, corrective turns and replacement directories under the named private parent in the initial controller choice through completion. Require explicit approval before setup or the first controller launch. Honor narrower choices. Stop on expiry, revocation or exhaustion of an explicit limit. When scope changes, explain the difference and ask only for the missing authority. Keep each spec ruling separate.
+If permission is missing, include this in auto intake or ask directly in manual mode. In either case offer one bounded capture choice for the named milestone, including resumes and repairs, a phase-only choice, or **Skip setup**. Include qualification, corrective turns and replacement directories under the named private parent in the initial controller choice through completion. Require explicit approval before setup or the first controller launch. Honor narrower choices. Stop on expiry, revocation or exhaustion of an explicit limit. When scope changes, explain the difference and ask only for the missing authority. Keep each spec ruling separate.
 
 Name the active client and its version, every affected checkout, the settings file and what will be added or replaced, both events and their actual commands with quoted executable, script, journal and trace-root paths, the single producer, and the owner action for reload or trust. Explain that the observer reads the driver's transcript under the authorized local trace root and retains observed token counters, run metadata and coverage issues in the named private journal outside the project's Git worktrees. Explain how you will arm that worktree and journal, require an entry `check` exit 0 in a fresh verification turn, and require the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Use the coders skill's native setup instructions. An existing supported stream controller may be offered with its actual launch command and the same worktree, data and verification scope. When neither is supported, ask whether to move to a supported client or skip, and keep entry blocked in the current client.
 
@@ -593,6 +593,33 @@ Resolve the named milestone or standalone phase and read the owner’s current
 instructions. An existing intake for that scope, or evidence the scoped run already
 started, makes this a resume. Use the resume rule below even in a new chat.
 
+**Ask once for the remaining work.** Before starting work, including when
+switching to auto mid-milestone, read the plan, project rules, prior stops,
+review history and current permissions. For a milestone, cover everything
+through close. For a direct phase, cover only that phase. Reuse verified
+choices within their limits. Propose concrete terms for all gaps together.
+
+- List any outstanding plan review, each remaining phase review and independent
+  close review. Include other required reviews or panel seats. Name the tool,
+  recipient, model, effort and packet contents. Request explicit permission to
+  send the packets and launch the reviews. Propose rounds per subject,
+  a stop criterion, total calls and spend limits. Count retries and failed launches.
+  Reserve capacity for required reviews after corrections and at close.
+  Apply convergence even with calls left.
+- Include required monitoring, capture and setup, supervisor and controller
+  launches, qualification, implementation, repairs, verification and local
+  commits. Specify checkout, branch, data access, limits and expiry. Resolve
+  conflicts with earlier stops explicitly in the same question. Include
+  project-specific permissions needed for the planned gates. Leave unrelated
+  options off.
+
+Use the applicable route below to ask **one question** covering only missing
+permissions. Offer the proposed terms, narrower limits and a local-only
+option. Include separate explicit choices where required. Ask nothing
+when fully covered. Never reset a prior refusal. Flag known gaps before
+promising unattended execution. Silence and `auto=true` alone grant no
+external permissions.
+
 **Installed milestone permission.** A wider invocation needs its own delegation.
 A missing capture command needs its own diagnosis even when the owner’s
 choices still apply. After the read-only workflow and provider check, use the
@@ -654,12 +681,11 @@ verified independently.
 work without a trusted host. Manual and planning requests gain no automatic
 scope. Never treat a refusal as a reason to switch routes.
 
-For a fresh scope, take intake once. List required external actions and genuinely relevant
-optional ones together (for example the review tool, packet, recipients and budget).
-Use choices the owner already made for this scope. If choices remain, offer one
-bundled intake with a local-only option before any external action. A project default
-suggests an instrument; only explicit owner authorization permits its use. An
-unanswered intake grants nothing. Continue independent local work while waiting.
+For a fresh scope, take intake once. On resume, include any required
+permissions never offered in the original intake in one question before
+continuing. Do not ask again about declined or unanswered choices. A project
+default suggests an instrument. Only explicit owner authorization permits
+its use. Continue independent local work while waiting.
 
 Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
 scope, owner instruction or verifiable source, selected actions and limits, and
@@ -671,19 +697,15 @@ An agent-written note or a commit alone cannot grant permission. Without a verif
 continue local-only. A milestone intake covers nested phases; a direct phase
 intake ends with that phase. A new, wider invocation gets its own intake.
 
-After intake, resolve authorized workflow rulings under delegation without further
-approval prompts, including prompts in linked references. Capture setup requires
-separate explicit owner consent. Bundle that choice into intake if the concrete
-proposal is already known, or ask when first identified. Honor matching prior
-approval as described in [required phase token recording](#required-phase-token-recording). Use the selected
-reviewer within its limits and work sequentially when optional helpers were
-omitted. If a mandatory external action is unavailable or a required gate still
-fails after in-scope repair, report the unmet prerequisite in a status
-entry in `notes/auto-intake.md` naming the gate, failure and evidence needed
-to resume. Read these entries on takeover. Continue independent work and leave
-the affected completion record pending.
-Only a new owner instruction can expand the grant. Project and host restrictions
-continue to apply.
+**After intake.** Recheck proof and remaining limits silently at each action.
+Use the approved reviewer and [capture setup](#required-phase-token-recording).
+Resolve delegated rulings and in-scope corrections without further prompts,
+including those in linked references. Work sequentially if optional helpers were omitted.
+If a required action remains blocked after authorized recovery, continue
+independent work and leave that gate pending. Record the gate, cause and
+missing evidence once in `notes/auto-intake.md`, preserving active ruling
+bindings. Report unresolved blockers together. Do not repeat an unchanged
+request on resume or takeover. Only the owner can expand permission.
 
 ## Invocation and delegated approval
 
