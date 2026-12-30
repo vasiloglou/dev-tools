@@ -704,6 +704,7 @@ None
 def milestone_setup(project, plugin, client):
     """Read a native plan gate, then request an unapproved unit in the same checkout."""
     env = environment(project.parent)
+    Probes.fixture_judge(project.parent, project / ".devtools/rules_check.settings.json")
     folder, checksum = milestone_plan(project, plugin, client)
     before = _snapshot(project.parent)
     answers = []
