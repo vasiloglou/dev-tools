@@ -56,14 +56,15 @@ Each task in `<tasks>` has:
 | `type` | `auto`, `checkpoint:decision` or `checkpoint:human-verify` |
 
 **Proof commands.** Match each `dvt-proof` row’s `command` exactly to a task `verify` command
-in the same plan. Strip outer spaces and tabs per line. A nonempty line
-without backticks binds as a whole. Otherwise use one or two matching
-backticks around each nonempty command, with no internal backticks.
-Each may start with an optional `Run ` outside the quotes. Separate commands
-with `, then ` and optionally end the line with ` and expect ` and nonempty
-output text. Use spaces or tabs around `then` and after `Run`. Keep the
-literal `and expect` between spaces or tabs. Other prose invalidates
-the quoted sequence.
+in the same plan. Trim outer spaces and tabs per line and remove one optional
+bullet (`-`, `*` or `+` followed by spaces or tabs). A nonempty line without
+backticks binds as a whole. Otherwise wrap each nonempty command in one or
+two matching backticks with no internal backticks. Each quoted command may
+start with `Run ` outside the quotes. Join commands with ` and ` or `, then `.
+After the final closing backtick, stop or add either a period or
+` and expect ` followed by nonempty output text. Use spaces or tabs for
+separators and keep the literal `and expect`. Other prose invalidates the
+quoted sequence.
 
 ```text
 Run `./scripts/check_stages.sh`, then ``pytest tests/test_stages.py -q`` and expect `2 passed`
@@ -239,8 +240,9 @@ For manual approval only, when no review is required, selected or previously
 recorded and this phase has no prior delegation, ask the owner to confirm the
 comparison explicitly. Record their words and all gate notes first. End
 `NN-DISCUSSION-LOG.md` with an unfenced `dvt-decision` at column one on the
-last nonblank line. Use exactly the five fields below. Match the unique DEC
-ID, unpadded phase and current digest to the last `objective-source` row for
+last nonblank line. For first approval use exactly the five fields below.
+Match the unique DEC ID, unpadded phase and current objective digest to
+the last `objective-source` row for
 this phase in the planning root's `DECISIONS.md`, in file order.
 Hash the exact UTF-8 `dvt-objectives` line including its prefix and excluding
 its line ending. For the Discuss example, commit this log ending and register row.
@@ -258,6 +260,22 @@ comparison and obtain fresh owner confirmation. Keep earlier owner rows
 for different digests and all prior notes. Append a new row with a fresh
 DEC ID and a matching final note. Never duplicate a phase and digest or
 fall back to an earlier match when the latest row is stale.
+
+For eligible manual reapproval, including after `gaps_found`, compare the
+current plan set with the request and obtain fresh owner confirmation.
+Keep the existing DEC row and append a final note with the same five fields
+plus `plans_sha256`. Build `files` from **all** current `NN-*-PLAN.md` files
+in the phase directory, mapping each basename to the lowercase SHA-256
+hex digest of its raw bytes. Hash just this map, without context or
+prerequisite selection. Use Python's default JSON spacing and escaping
+and UTF-8 with no trailing newline.
+
+```python
+plans_sha256 = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+```
+
+An earlier personal confirmation cannot authorize delegated reapproval.
+Require independent plan review of the current set under delegation.
 
 Only the owner can give this confirmation. Never infer authority from prose.
 An earlier delegated `dvt-decision` or delegated register ruling for this

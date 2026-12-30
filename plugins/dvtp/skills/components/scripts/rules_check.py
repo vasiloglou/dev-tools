@@ -1217,7 +1217,10 @@ def prerequisite_rules(pop_path, *, as_json):
             raise Problem('incomplete installed prerequisite rules')
         gnd, available = trial_gnd_command()
         if not available:
-            raise Problem(f'prerequisite rules require GND at {GND_REVISION}')
+            install = ('uv tool install --python 3.11 "get-nick-done[synth] @ '
+                       f'git+https://github.com/vasiloglou/gnd-public@{GND_REVISION}"')
+            raise Problem(f'prerequisite rules require GND at {GND_REVISION}. '
+                          f'Command {gnd[0]!r} unavailable. Run {install}')
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             (folder / 'model.json').write_text(json.dumps(model(types, rules)), encoding='utf-8')

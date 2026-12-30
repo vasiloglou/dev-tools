@@ -5086,16 +5086,70 @@ def test_gap_plan_uses_immutable_plan_specific_base(project):
 
 
 
+def classic_objectives(project, plan, path, *, review=False):
+    """Bind the scanner outcome once, in the plan that owns its implementation."""
+    assert REAL_GND, "put the pinned GND on PATH or set GND_COMMAND"
+    settings = project / RULES_SETTINGS
+    if not settings.parent.is_dir():
+        settings = project / ".devtools/rules_check.settings.json"
+    settings.write_text(json.dumps({"gnd_command": REAL_GND}))
+    nn = plan.name.split("-")[0]
+    phase_id = "phase-" + nn.lstrip("0")
+    declaration = fixture_objectives(("list", phase_id, "List every file in the scanned folder"))
+    with plan.with_name(f"{nn}-CONTEXT.md").open("a") as context:
+        context.write("\n" + declaration + "\n")
+    proof = fixture_proof("list", phase_id, path, "REQ-CORE-001", "pytest tests/unit -q")
+    with plan.open("a") as draft:
+        draft.write("\n" + proof + "\n")
+        if review:
+            from test_review_tool import plan_selection
+            draft.write(plan_selection("codex", decision="owner selected", rounds=[1]))
+    if not review:
+        source = hashlib.sha256(declaration.encode()).hexdigest()
+        with (plan.parents[2] / "DECISIONS.md").open("a") as register:
+            register.write(f"| DEC-098 | 2026-01-01 | objective-source {phase_id} {source} "
+                           "| Confirmed the scanner request | owner approved |\n")
+        confirm_classic_source(plan, gap=False)
+
+
+def confirm_classic_source(plan, *, gap=True):
+    nn = plan.name.split("-")[0]
+    context = plan.with_name(f"{nn}-CONTEXT.md").read_text()
+    declaration, = (line for line in context.splitlines() if line.startswith("dvt-objectives "))
+    decision = dict(phase="phase-" + nn.lstrip("0"), scope="objective-source", decision="owner approved",
+                    objectives_sha256=hashlib.sha256(declaration.encode()).hexdigest(), dec="DEC-098")
+    if gap:
+        decision["plans_sha256"] = plan_set_digest(*plan.parent.glob(f"{nn}-*-PLAN.md"))
+    with plan.with_name(f"{nn}-DISCUSSION-LOG.md").open("a") as log:
+        log.write("\ndvt-decision " + json.dumps(decision) + "\n")
+
+
+def review_classic_migration(project, folder):
+    """Render the committed legacy plan set through the public plan review fixture."""
+    from types import SimpleNamespace
+    from test_review_tool import fixture_round
+
+    installed = SimpleNamespace(root=project, plugin=ROOT / "plugins/dvtp",
+                                env=dict(os.environ, DVT_PYTHON=sys.executable))
+    fixture_round(installed, folder / "01-EVIDENCE/reviews/plan-r1",
+                  files=sorted(folder.glob("01-*-PLAN.md")), subject="plan")
+    commit(project)
+
+
 def test_direct_plan_gate_publishes_receipt_and_refuses_missing_contract(project):
     plan = planned(project)
+    classic_objectives(project, plan, "src/widget/scan.py")
     commit(project)
     state(project, phase_status="tests_approved")
     args = ("advance", "--to", "plan_approved", "--override", "DEC-001")
-    assert phase(project, *args)[0] == 1
+    code, env = phase(project, *args)
+    assert code == 1 and "dedup: run dedup-init 01 before plan approval" in env["data"]["hard"], env
     assert phase(project, "dedup-init", "01")[0] == 0
-    assert phase(project, *args)[0] == 1
-    plan.write_text(PLAN.replace("external:", 'capability: {"task":"01-01-T1","target":"src/widget/scan.py",'
-                                 '"candidate":null,"verdict":"new because no scanner exists","search":"scan"}\nexternal:'))
+    code, env = phase(project, *args)
+    assert code == 1 and any("missing capability evidence" in p for p in env["data"]["hard"]), env
+    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate=None,
+               verdict="new because no scanner exists", search="scan")
+    plan.write_text(plan.read_text().replace("external:", "capability: " + json.dumps(row) + "\nexternal:"))
     settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
     settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
     folder = plan.parent
@@ -5115,6 +5169,8 @@ def test_direct_plan_gate_publishes_receipt_and_refuses_missing_contract(project
     assert json.loads(receipt.read_bytes())["rows"][0]["search"] == "scan"
     accepted_bytes = receipt.read_bytes()
     state(project, phase_status="tests_approved")
+    confirm_classic_source(plan)
+    commit(project)
     assert phase(project, "advance", "--to", "plan_approved")[0] == 0  # resume after publication
     assert receipt.read_bytes() == accepted_bytes
     commit(project)
@@ -5205,9 +5261,19 @@ def test_empty_gap_inventory_respects_legacy_dec_only(project, adopt):
     args = ("advance", "--to", "plan_approved")
     assert phase(project, *args)[0] == 1
     code, env = phase(project, *args, "--override", "DEC-001")
+    expected = "no plans in adopted phase" if adopt else "dvt-objectives"
+    assert code == 1 and any(expected in p for p in env["data"]["hard"]), env
+    # Only the historical writer could waive an empty, unadopted inventory.
+    with pre_mvp_writer(project / ".claude/skills/process-phase"):
+        assert phase(project, *args)[0] == 1
+        code, env = phase(project, *args, "--override", "DEC-001")
     assert code == int(adopt), env
     if adopt:
-        assert any(p.startswith("dedup:") for p in env["data"]["hard"])
+        assert "dedup: no plans in adopted phase" in env["data"]["hard"], env
+    else:
+        commit(project)
+        code, env = phase(project, "status")
+        assert code == 0 and env["data"]["phase_status"] == "plan_approved", env
 
 
 def test_committed_removal_cannot_readopt_phase_as_legacy(project):
@@ -5230,10 +5296,13 @@ def test_committed_removal_cannot_readopt_phase_as_legacy(project):
 @pytest.mark.parametrize("slug", ["01-scän", "01-sca\u0308n"])
 def test_legacy_unicode_phase_retains_transition_and_explicit_check_behavior(project, slug):
     path = planned(project)
+    # Keep the review inventory in the filesystem spelling on Darwin.
+    git_in(project, "config", "--local", "core.precomposeunicode", "false")
     dst = path.parent.with_name(slug)
     path.parent.rename(dst)
     plan = dst / path.name
     plan.write_text(PLAN.replace("external: none checked\n", ""))
+    classic_objectives(project, plan, "src/widget/scan.py", review=True)
     commit(project)
     rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
     state(project, phase_status="gaps_found")
@@ -5242,7 +5311,12 @@ def test_legacy_unicode_phase_retains_transition_and_explicit_check_behavior(pro
     assert phase(project, "dedup-init", "01", "--approved-rev", rev)[0] == 0
     assert phase(project, "check", "--plan", str(plan))[0] == 1
     (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
-    assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
+    commit(project)
+    # Match Planning.phase_dir even when the filesystem normalizes the slug.
+    folder, = (d for d in dst.parent.glob("01-*") if d.is_dir())
+    review_classic_migration(project, folder)
+    code, env = phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")
+    assert code == 0, env
 
 
 def test_pinned_excerpt_and_required_search_receipt(project):
@@ -5255,6 +5329,8 @@ def test_pinned_excerpt_and_required_search_receipt(project):
     row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/job.py", line=3, verdict="reuses")
     plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(row) + "\nexternal:"))
     (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    classic_objectives(project, plan, "src/widget/scan.py")
+    commit(project)
     assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
     receipt, = (plan.parent / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")
     assert json.loads(receipt.read_bytes())["rows"][0]["excerpt"] == "def submit():"
@@ -5456,6 +5532,8 @@ def admitted_project(project, parallel=False):
     commit(project)
     state(project,phase_status="tests_approved")
     (project/".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    classic_objectives(project, first, "src/widget/jobs.py")
+    commit(project)
     assert phase(project,"dedup-init","01")[0] == 0
     code, env = phase(project,"advance","--to","plan_approved","--override","DEC-001")
     assert code == 0, env
@@ -5470,6 +5548,7 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     first.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py"))
     decisions = project / ".planning/DECISIONS.md"
     decisions.write_text("| DEC-001 | Fixture waiver |\n")
+    classic_objectives(project, first, "src/widget/jobs.py")
     index_widget(project)
     commit(project)
     state(project, phase_status="tests_approved")
@@ -5497,12 +5576,17 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     state_path = project / ".planning/STATE.md"
     original_state = state_path.read_bytes()
     second = first.with_name("01-02-PLAN.md")
-    second.write_text(first.read_text().replace("01-01", "01-02").replace("wave: 1", "wave: 2"))
+    second.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py")
+                      .replace("01-01", "01-02").replace("wave: 1", "wave: 2"))
     code, env = phase(project, *implement)
     assert code == 1 and any("approved plan inventory changed" in p for p in env["data"]["hard"]), env
     code, env = phase(project, "advance", "--to", "gaps_found")
     assert code == 0, env
-    assert phase(project, *approve)[0] == 1
+    commit(project)
+    confirm_classic_source(first)
+    commit(project)
+    code, env = phase(project, *approve)
+    assert code == 1 and any("register changed plan" in p for p in env["data"]["hard"]), env
     assert phase(project, "wave-start", "01", "2")[0] == 1
     assert phase(project, "dedup-init", "01", "--gap-plan", "01-02", "--base", base)[0] == 0
     code, env = phase(project, *approve)
@@ -5529,9 +5613,12 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     assert code == 1 and "missing artifact: 01-VERIFICATION.md" in env["data"]["problems"], env
 
 
-LEGACY_REUSE = r"""import re, runpy, sys
+LEGACY_REUSE = r"""import importlib.util, re, sys
 sys.argv[0] = {script!r}
-module = runpy.run_path({script!r}, run_name="phase_tool_legacy")
+spec = importlib.util.spec_from_file_location("phase_tool_legacy", sys.argv[0])
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
 
 
 def plan_reuse_fields(text, *args, **kwargs):
@@ -5546,8 +5633,8 @@ def plan_reuse_fields(text, *args, **kwargs):
     return fields
 
 
-module["check_plan_reuse"].__globals__["plan_reuse_fields"] = plan_reuse_fields
-sys.exit(module["main"]())
+module.plan_reuse_fields = plan_reuse_fields
+sys.exit(module.main())
 """
 
 
@@ -5579,6 +5666,7 @@ def test_plan_approved_before_fenced_reuse_parsing_still_replays(project):
     first.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py")
                      .replace('"scan walk list files" (scripts/components_index.py search)', active.stem)
                      .replace("external:", "```\nsearched: " + example.stem + "\n```\nexternal:"))
+    classic_objectives(project, first, "src/widget/jobs.py")
     commit(project)
     state(project, phase_status="tests_approved")
     assert run("dedup-init", "01", old=True)[0] == 0
@@ -5596,6 +5684,7 @@ def test_plan_approved_before_fenced_reuse_parsing_still_replays(project):
     report.write_text("Verification found a missing case in jobs.\n")
     commit(project)
     assert run("advance", "--to", "gaps_found")[0] == 0
+    commit(project)
     gap = search("missing case")
     second = first.with_name("01-02-PLAN.md")
     second.write_text(PLAN.replace("01-01", "01-02").replace("wave: 1", "wave: 2")
@@ -5603,6 +5692,7 @@ def test_plan_approved_before_fenced_reuse_parsing_still_replays(project):
                       .replace('"scan walk list files" (scripts/components_index.py search)', gap.stem))
     with decisions.open("a") as register:
         register.write("| DEC-002 | Approve the gap plan |\n")
+    confirm_classic_source(first)
     commit(project)
     assert run("dedup-init", "01", "--gap-plan", "01-02", "--base", base)[0] == 0
     code, env = run(*approve)
@@ -5679,6 +5769,7 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
         receipt = search("missing case")
     first.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py")
                      .replace('"scan walk list files" (scripts/components_index.py search)', initial.stem))
+    classic_objectives(project, first, "src/widget/jobs.py")
     commit(project)
     state(project, phase_status="tests_approved")
     succeeds("dedup-init", "01")
@@ -5693,6 +5784,7 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
     report.write_text("Verification found a missing case in jobs.\n")
     commit(project)
     succeeds("advance", "--to", "gaps_found")
+    commit(project)
     if receipt_case == "overwrite":
         # The new approval binds these exact bytes, but the receipt already existed at wave 1.
         receipt.write_bytes(receipt.read_bytes() + b"\n")
@@ -5703,8 +5795,9 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
             with (project / ".git/info/exclude").open("a") as exclude:
                 exclude.write(f"\n/{receipt.relative_to(project).as_posix()}\n")
     second = first.with_name("01-02-PLAN.md")
-    second.write_text(first.read_text().replace("01-01", "01-02").replace("wave: 1", "wave: 2")
-                      .replace(initial.stem, receipt.stem))
+    second.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py")
+                      .replace("01-01", "01-02").replace("wave: 1", "wave: 2")
+                      .replace('"scan walk list files" (scripts/components_index.py search)', receipt.stem))
     if receipt_case == "unbound-crlf":
         # PR #133 review: a CRLF plan keeps its searched: receipt.
         second.write_bytes(second.read_bytes().replace(b"\n", b"\r\n"))
@@ -5716,6 +5809,7 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
         discussion.write(b"Owner approved the additional jobs plan.\n")
     with decisions.open("a") as register:
         register.write("| DEC-002 | Approve the gap plan |\n")
+    confirm_classic_source(first)
     commit(project)
     succeeds("dedup-init", "01", "--gap-plan", "01-02", "--base", base)
     succeeds(*approve)
@@ -5908,6 +6002,9 @@ def test_unadmitted_plan_can_be_amended_and_reapproved(project, amended):
     commit(project)
     code, env = phase(project, "advance", "--to", "gaps_found")
     assert code == 0, env
+    commit(project)
+    confirm_classic_source(first)
+    commit(project)
     code, env = phase(project, "dedup-init", "01", "--gap-plan", plan.name.removesuffix("-PLAN.md"), "--base", base)
     assert code == 0, env
     code, env = phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")
@@ -5951,6 +6048,7 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
         (folder / f"{plan_id}-PLAN.md").write_text(plan)
     decisions = planning / "DECISIONS.md"
     decisions.write_text("| DEC-001 | Fixture waiver |\n")
+    classic_objectives(project, folder / f"{nn}-01-PLAN.md", "src/widget/task_01.py")
     index_widget(project)
     commit(project)
     state(project, current_phase=f'"{nn}"', phase_status="tests_approved")
@@ -6240,8 +6338,10 @@ def test_deferred_consumer_requires_an_integrated_definition(project):
         .replace("external:",'capability: {"task":"01-02-T1","target":"src/widget/scan.py","candidate":'
                  '{"plan":"01-01","task":"01-01-T1","target":"src/widget/jobs.py","symbol":"submit"},"verdict":"reuses"}\nexternal:'))
     index_widget(project)
-    commit(project);state(project,phase_status="tests_approved")
     (project/".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    classic_objectives(project, first, "src/widget/jobs.py")
+    commit(project)
+    state(project, phase_status="tests_approved")
     assert phase(project,"dedup-init","01")[0] == 0
     assert phase(project,"advance","--to","plan_approved","--override","DEC-001")[0] == 0
     commit(project)
@@ -6269,7 +6369,11 @@ def test_gap_wave_then_legacy_wave_advances_in_original_scope(project):
     commit(project);state(project,phase_status="gaps_found")
     second=first.with_name("01-02-PLAN.md")
     second.write_text(second.read_text().replace("external:",'capability: {"task":"01-02-T1","target":"src/widget/work2.py","candidate":null,"search":"work","verdict":"new because no worker exists"}\nexternal:'))
-    assert phase(project,"dedup-init","01","--gap-plan","01-02","--base",g("rev-parse","HEAD"))[0] == 0
+    classic_objectives(project, second, "src/widget/work2.py", review=True)
+    base = g("rev-parse", "HEAD")
+    commit(project)
+    review_classic_migration(project, first.parent)
+    assert phase(project,"dedup-init","01","--gap-plan","01-02","--base",base)[0] == 0
     code,env=phase(project,"advance","--to","plan_approved","--override","DEC-001")
     assert code==0,env
     commit(project);base=g("rev-parse","HEAD")
@@ -7375,12 +7479,17 @@ def test_progress_roadmap_restart_and_complete(tmp_path, side):
     proof = (p.plugin / "skills/process-phase/templates/PROVE.md").read_text()
     (folder / "01-EVIDENCE/prove.md").write_text(proof.split("| G1 | | | | | | | | | | | |")[0])
     (folder / "01-01-PLAN.md").write_text(PLAN)
+    classic_objectives(root, folder / "01-01-PLAN.md", "src/widget/scan.py", review=True)
     from test_ontology_admission import verify_entry_fixture
     catalog = root / "docs/components/COMPONENTS.md"
     with catalog.open("a") as stream:
         stream.write(entry("widget.scan", "List files in a folder.", "src/widget/scan.py"))
     (root / "conftest.py").unlink()
     verify_entry_fixture(root, p.plugin / "skills/components/scripts", component="widget.scan", positive="list files")
+    commit(root)
+    # This partial installation has no milestone_state reader for manual decisions.
+    from test_review_tool import fixture_round
+    fixture_round(p, folder / "01-EVIDENCE/reviews/plan-r1", files=[folder / "01-01-PLAN.md"], subject="plan")
     commit(root)
     run("advance", "--to", "tests_approved")
     run("advance", "--to", "plan_approved")
@@ -11086,7 +11195,10 @@ class RoadmapScan(MvpProject):
             self.run(*args, error=re.compile(reason, re.I), entry=entry)
         assert git_in(self.root, "show-ref", "--head", "--heads") == before
 
-    def approve_scan(self, entry="process-phase"):
+    def approve_scan(self, entry="process-phase", *, manual_gap=False):
+        if manual_gap:
+            confirm_classic_source(self.first)
+            commit(self.root)
         self.run(*APPROVE_SCAN, entry=entry)
         commit(self.root)
 
@@ -11558,7 +11670,7 @@ def test_gnd_first_selection_T3_amended_roadmap(roadmap_scan, harness):
         p.context.write_text(original + prerequisite_line(dict(amended, **changes)))
         p.blocked("adoption", *APPROVE_SCAN)
     p.context.write_text(original + prerequisite_line(amended))
-    p.approve_scan()
+    p.approve_scan(manual_gap=True)
     future = p.folder.parent / "02-filter/02-CONTEXT.md"
     future.parent.mkdir()
     p.selector = ("--phase", "02")
@@ -11604,7 +11716,7 @@ def test_gnd_first_selection_review_legacy_catalog(roadmap_scan):
     p.run("wave-start", "01", "1")
     p.run("advance", "--to", "gaps_found")
     commit(p.root)
-    p.approve_scan()
+    p.approve_scan(manual_gap=True)
     p.run("check", "--plans", "01")
 
 
@@ -11634,7 +11746,9 @@ def test_gnd_first_selection_review_pre_catalog_approval(project):
     run("advance", "--to", "gaps_found")
     commit(project)
     run("check", "--plans", "01")
-    run(*APPROVE_SCAN, "--override", "DEC-001")
+    # Use the historical writer only for reapproval. Both wave starts use the current tool.
+    with pre_mvp_writer(project / ".claude/skills/process-phase"):
+        assert run(*APPROVE_SCAN, "--override", "DEC-001")["to"] == "plan_approved"
     commit(project)
     run("check", "--plans", "01")
     assert run("wave-start", "01", "1")["legacy"]
@@ -11897,7 +12011,7 @@ def test_gnd_first_core_review_gap_amendment(roadmap_scan):
     assert any("expected one unfenced dvt-prerequisites" in row["message"] for row in issues)
     p.blocked("expected one unfenced dvt-prerequisites", *APPROVE_SCAN)
     p.context.write_text(original + amended)
-    p.approve_scan()
+    p.approve_scan(manual_gap=True)
     p.run(*check)
     p.context.write_text(original + selected)
     p.run("wave-start", "01", "1", error="WAVE_BLOCKED", message="approved prerequisite selection changed")
@@ -12690,7 +12804,7 @@ def test_mvp_roadmap_replay_gap(roadmap_scan):
     accepted.write_text(json.dumps({k: v for k, v in result.items() if k != key}))
     p.blocked(reason, *APPROVE_SCAN)
     accepted.write_bytes(original)
-    p.approve_scan()
+    p.approve_scan(manual_gap=True)
     lock = p.lock.read_bytes()
     p.lock.write_bytes(lock + b"\n")
     p.blocked("lock", *START_FILTER)
@@ -12709,7 +12823,8 @@ def test_gate_premise_mvp_roadmap_gap_survivors(roadmap_scan):
     plan = p.first.read_text() + "\nCheck both visible names.\n"
     p.first.write_text(plan)
     p.run(*register, git_in(p.root, "rev-parse", "HEAD"))
-    p.approve_scan()
+    p.blocked("source comparison", *APPROVE_SCAN)
+    p.approve_scan(manual_gap=True)
     attempt = p.candidate()
     result = p.run(*attempt, "--run-pytest")
     accepted, = p.evidence.glob("dedup/waves/1/*/accepted.json")
@@ -12731,7 +12846,7 @@ def test_gate_premise_mvp_roadmap_gap_survivors(roadmap_scan):
         for path, data in saved.items():
             path.write_bytes(data)
     p.first.write_text(plan)
-    p.approve_scan()
+    p.approve_scan(manual_gap=True)
     assert p.run(*attempt) == result
 
 
@@ -13883,7 +13998,7 @@ def test_estimate_actual_partial_set_and_pointer(tmp_path):
     p.run("advance", "--to", "gaps_found")
     p.second.write_text(p.second.read_text().replace("[1,1]", "[1,2]"))
     p.run("dedup-init", "01", "--gap-plan", "01-02", "--base", git_in(p.root, "rev-parse", "HEAD"))
-    p.approve_scan()
+    p.approve_scan(manual_gap=True)
     base = git_in(p.root, "rev-parse", "HEAD")
     frozen = plan_set_digest(p.first, p.second)
     state = p.planning / "STATE.md"
@@ -14622,6 +14737,8 @@ def test_isolated_successor_preparation(tmp_path, side, monkeypatch):
         '"target":"src/widget/scan.py","candidate":null,"verdict":"new because no scanner exists",'
         '"search":"scan"}\nexternal:').replace("01-01", "02-01").replace(
         'phase: "01"', 'phase: "02"').replace("p01_scan", "p02_dupes"))
+    classic_objectives(p.root, folder / "02-01-PLAN.md", "src/widget/scan.py")
+    commit(p.root)
     p.run("advance", "--to", "plan_approved", "--harness", "codex")
     assert "prepared_revision" not in p.run("status", "--brief")
     commit(p.root)

@@ -8166,6 +8166,7 @@ def roadmap_verify_commands(verify):
     """Read standalone commands and explicit command sequences without normalizing paths."""
     command = re.compile(r"(?:Run[ \t]+)?(`{1,2})([^`]+)\1(?!`)")
     for line in spec_commands(verify):
+        line = re.sub(r"^[-*+][ \t]+", "", line)
         if "`" not in line:
             if line:
                 yield line
@@ -8174,10 +8175,10 @@ def roadmap_verify_commands(verify):
         while match := command.match(line):
             sequence.append(match[2])
             tail = line[match.end():]
-            if not tail or re.fullmatch(r"[ \t]+and expect[ \t]+.+", tail):
+            if tail in ("", ".") or re.fullmatch(r"[ \t]+and expect[ \t]+.+", tail):
                 yield from sequence
                 break
-            connector = re.match(r",[ \t]+then[ \t]+", tail)
+            connector = re.match(r"(?:,[ \t]+then|[ \t]+and)[ \t]+", tail)
             if not connector:
                 break
             line = tail[connector.end():]
@@ -8208,9 +8209,12 @@ def roadmap_objectives(pl, nn, folder, *, approval=None):
         dedup_require(inside(row["path"], scopes[name]), f"{key}: declare the implementation path in {name}")
     comparison = None
     if approval is not None:
-        migration = migration or (approval["phase_status"] == "gaps_found" and nn not in objective_bindings(approval))
+        gap = approval["phase_status"] == "gaps_found"
+        bound = nn in objective_bindings(approval)
+        migration = migration or (gap and not bound)
+        reapproval = gap or bound or original is not None
         paths = [folder / name for name in documents]
-        comparison = roadmap_plan_review(pl, paths, required=migration, confirmation=(nn, phase, source))
+        comparison = roadmap_plan_review(pl, paths, required=migration, confirmation=(nn, phase, source, reapproval))
     check_objectives(pl, outcomes, proofs, phase, requirements, comparison=comparison)
     return binding, migration
 
@@ -8240,8 +8244,9 @@ def check_wave_objectives(pl, nn):
     dedup_require(current == original, f"{nn}: restore the original approved objectives")
 
 
-def roadmap_source_decision(pl, folder, nn, phase, source):
+def roadmap_source_decision(pl, paths, nn, phase, source, reapproval):
     """Read a personal confirmation only when plan_approval found no selected review."""
+    folder = paths[0].parent
     native = native_adapter()
     db = native["Checkout"](pl.root, sys.modules[__name__])
     home = folder.relative_to(pl.root).as_posix()
@@ -8283,6 +8288,8 @@ def roadmap_source_decision(pl, folder, nn, phase, source):
         dedup_require(earlier.strip() == line, f"ambiguous {prior_dec} for {prior}")
     expected = dict(phase=phase, scope="objective-source", decision="owner approved",
                     objectives_sha256=source, dec=dec)
+    if reapproval:
+        expected["plans_sha256"] = plan_set_id({p.name: dedup_digest(p.read_bytes()) for p in paths}, None)
     native["decision_note"](log, expected)
     notes = list(planning_rows(log.rstrip().decode(), "dvt-decision"))
     dedup_require(notes and notes[-1] == expected,
@@ -8314,7 +8321,7 @@ def roadmap_plan_review(pl, paths, *, required=True, confirmation=None):
     if required or not confirmation:
         return "plan review: missing independent source comparison"
     try:
-        roadmap_source_decision(pl, paths[0].parent, *confirmation)
+        roadmap_source_decision(pl, paths, *confirmation)
     except (OSError, ValueError, ToolError, subprocess.SubprocessError) as exc:
         return f"plan review required for source comparison: {exc}"
     return ""
@@ -8323,12 +8330,12 @@ def roadmap_plan_review(pl, paths, *, required=True, confirmation=None):
 def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> list:
     """Check plan coverage, gap constraints, review and reuse before approval."""
     problems = []
+    marker = None
     try:
         if current:
             issues, _ = check_plans(pl, nn, prerequisites=False)
             problems.extend("plans: " + i["message"] for i in issues)
         marker, evidence = dedup_locations(pl, nn)
-        approved_objectives(pl, nn, marker.parent)
         contract = dedup_read(pl.root, marker)
         if current and not problems and pl.state()["phase_status"] == "gaps_found":
             gap_prototype(pl, nn, phase_plans(pl, nn), evidence)
@@ -8336,7 +8343,9 @@ def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> l
                 or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn))):
             dedup_require(contract, f"run dedup-init {nn} before plan approval")
             paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
-            dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
+            if not paths and "legacy" not in contract:
+                problems.append("dedup: no plans in adopted phase")
+                return problems
             for path in paths:
                 dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
                               f"invalid plan ID in {path.name}")
@@ -8346,6 +8355,11 @@ def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> l
                                 check_plan_reuse(pl.root, path.read_text(), rel(pl.root, path), accepted))
     except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
         problems.append("dedup: " + str(exc))
+    if marker is not None:
+        try:
+            approved_objectives(pl, nn, marker.parent)
+        except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
+            problems.append("dedup: " + str(exc))
     return problems
 
 

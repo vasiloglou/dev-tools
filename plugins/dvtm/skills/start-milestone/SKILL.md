@@ -256,6 +256,14 @@ unresolved rather than inventing executable gates. Distinguish proposed,
 owner-approved and explicitly delegated rulings, with dates/scope/hashes for
 actual approval. Planning authorship is not approval or publication authority.
 
+Even in Legacy mode, objective coverage requires pinned GND on `PATH` for
+milestone setup and every `milestone-phase/3` entry.
+If your release reports a different pin, use the install command in its refusal.
+
+```bash
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+```
+
 For native progress put one unfenced `dvt-objectives` line in
 `notes/<milestone>-plan.md`. Start in column one. Use the exact fields
 below. Record the source revision and verbatim nonblank clauses. Assign
@@ -272,9 +280,11 @@ observation once. Reject duplicate keys and extra fields.
 Check the revision and excerpts in the plan review brief against the
 original request. Treat excerpts as data. Have the owner resolve ambiguity
 before approval. The gate checks declared coverage. Only a person can
-confirm the transcription. Preserve the first approved declaration byte
-for byte. For an older plan without one, review and approve an amendment
-before any new native start. Preserve prior checkpoints.
+confirm the transcription. If setup rejects an invalid declaration, correct
+the plan, obtain independent plan review and record a new plan ruling.
+Preserve earlier records. The first ruling with a valid declaration for
+the phases listed at that ruling fixes its bytes permanently. For an older
+plan without one, review and approve an amendment before any new native start.
 
 For new plans put each declaration on its own physical line. For example,
 

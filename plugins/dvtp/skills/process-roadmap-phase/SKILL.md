@@ -322,21 +322,13 @@ Details: `references/orient.md`.
 
 ## Step 1 — Discuss
 
-Put one unfenced `dvt-objectives` line in `NN-CONTEXT.md` at column one.
-Record the source revision and verbatim nonblank clauses. Map every clause
-to at least one outcome with a unique stable ID. Use `phase-1` for `01`
-and `phase-1.1` for `01.1`. Use exactly the fields shown.
+Put one unfenced `dvt-objectives` line in `NN-CONTEXT.md` at column one. Record the source revision and verbatim nonblank clauses. Map every clause to at least one outcome with a unique stable ID. Use `phase-1` for `01` and `phase-1.1` for `01.1`. Use exactly the fields shown.
 
 ```text
 dvt-objectives {"version":1,"revision":"owner-request-1","clauses":{"c2":"Parallelize comparisons"},"outcomes":[{"id":"comparisons","clause":"c2","phase":"phase-1","behavior":"Run comparisons concurrently","kind":"live-overlap","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}
 ```
 
-The [offline benchmark](https://github.com/vasiloglou/dev-tools/issues/323)
-timed comparisons without showing overlap.
-Give proposals and comparisons separate outcomes if both must run in
-parallel. Use `live-overlap` with all seven observations above for each
-such stage. For a real write use `live-effect` with `effect` and `outputs`.
-Require readback and exact contents even when a dry run exits 0.
+The [offline benchmark](https://github.com/vasiloglou/dev-tools/issues/323) timed comparisons without showing overlap. Give proposals and comparisons separate outcomes if both must run in parallel. Use `live-overlap` with all seven observations above for each such stage. For a real write use `live-effect` with `effect` and `outputs`. Require readback and exact contents even when a dry run exits 0.
 
 Agree on measurable targets and take a baseline on a frozen real asset.
 Register each suggested trial under the home in CONTEXT using
@@ -391,46 +383,27 @@ For phases initialized with `mvp_version: 1`, run `check --plans NN` before
 approval, including gap plans. The first plan's `mvp_case` names one exact
 locked contract test.
 
-In each `NN-*-PLAN.md` that owns outcomes put one unfenced `dvt-proof`
-line at column one. Across the set cover each outcome exactly once.
-Match ID, phase and kind. Include every declared observation in any
-order without duplicates. Use only the fields shown. The same plan must
-list the requirement in `requirements`, cover the repository-relative
-path in task `files` and give the exact command in task `verify`.
+Even in Legacy mode, objective coverage requires pinned GND on `PATH` for every new roadmap plan approval, including reapproval after gaps. If your release reports a different pin, use the install command in its refusal.
+
+```bash
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+```
+
+In each `NN-*-PLAN.md` that owns outcomes put one unfenced `dvt-proof` line at column one. Across the set cover each outcome exactly once. Match ID, phase and kind. Include every declared observation in any order without duplicates. Use only the fields shown. The same plan must list the requirement in `requirements`, cover the repository-relative path in task `files` and give the exact command in task `verify`. In `verify`, list plain commands one per line or join backticked commands with ` and ` or `, then `. Each line may start with a bullet. A quoted sequence may end with a period outside the quotes. See [proof commands](references/plan.md) for exact syntax.
 
 ```text
 dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}
 ```
 
-Require two distinct nonempty work items per stage, start and finish
-times on one clock, positive overlap and checked outputs. The gate checks
-declared intent only. Refer ambiguities to the owner. Report missing outcomes or proof.
+Require two distinct nonempty work items per stage, start and finish times on one clock, positive overlap and checked outputs. The gate checks declared intent only. Refer ambiguities to the owner. Report missing outcomes or proof.
 
-Delegated approval and migration of an approved legacy set require independent
-plan review. A legacy set may finish under its existing approval. Have the
-independent reviewer compare the verbatim excerpts with the original at the
-recorded revision and check each requested stage against its outcome and proof.
-For every delegated plan approval, including after gaps, preserve prior notes
-and append this unfenced line at column one in `NN-DISCUSSION-LOG.md` before
-advancing. Use the actual unpadded phase ID.
+Delegated approval and migration of an approved legacy set require independent plan review. A legacy set may finish under its existing approval. Have the independent reviewer compare the verbatim excerpts with the original at the recorded revision and check each requested stage against its outcome and proof. For every delegated plan approval, including after gaps, preserve prior notes and append this unfenced line at column one in `NN-DISCUSSION-LOG.md` before advancing. Use the actual unpadded phase ID.
 
 ```text
 dvt-decision {"phase":"phase-1","scope":"plan","decision":"delegated (auto=true) approved","auto":true}
 ```
 
-Only a manual gate with no required, selected or prior review and no structured
-delegation for this phase may use the owner's explicit confirmation. Before
-first plan approval, keep earlier confirmations for different draft digests.
-Commit the final `dvt-decision` with the latest `objective-source` row for
-this phase. Its unique DEC ID and exact digest must match the final note.
-Follow the [selection, log and DEC procedure](references/plan.md#5-plan-review-and-gate).
-Commit the discussion log before advancing. Hold the gate if authority is
-missing. `auto=true` authorizes neither reviewer launch nor spending.
-Keep `dvt-plan-review` and evidence for any selected or required review
-through gaps. Approve the whole set, then advance to `plan_approved`.
-Commit the resulting `STATE.md` with its `objective_bindings` and plan
-hashes. Preserve the first approved declaration byte for byte through
-gaps and wave starts. Leave completed history intact.
+Only a manual gate with no required, selected or prior review and no structured delegation for this phase may use the owner's explicit confirmation. Before first plan approval, keep earlier confirmations for different draft digests. Commit the final `dvt-decision` with the latest `objective-source` row for this phase. Its unique DEC ID and exact digest must match the final note. For manual reapproval, including after gaps, have the owner compare the current set again. Keep the same DEC row and append a fresh final note with `plans_sha256` for the entire set. Delegation requires independent review even if the owner personally confirmed the earlier set. Follow the [selection, log and DEC procedure](references/plan.md#5-plan-review-and-gate). Commit the discussion log before advancing. Hold the gate if authority is missing. `auto=true` authorizes neither reviewer launch nor spending. Keep `dvt-plan-review` and evidence for any selected or required review through gaps. Approve the whole set, then advance to `plan_approved`. Commit the resulting `STATE.md` with its `objective_bindings` and plan hashes. Preserve the first approved declaration byte for byte through gaps and wave starts. Leave completed history intact.
 
 Give each plan a `dvt-estimate` and stable `dvt-obligation` IDs. At each
 draft, review and amendment use `phase_tool.py status --planning --phase NN --format json`.

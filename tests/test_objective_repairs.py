@@ -6,7 +6,7 @@ import pytest
 
 import test_objective_coverage as cases
 from test_review_tool import PLAN_GRANT, fixture_round, plan_selection
-from test_tools import commit, plan_text, progress_digest, triage_round
+from test_tools import commit, git_in, plan_set_digest, plan_text, progress_digest, triage_round
 
 
 @pytest.fixture(params=["dvtm", "dvtp"])
@@ -102,6 +102,13 @@ def test_decorated_duplicate(phase, marker):
     ("``{cmd}``", cases.COMMAND, "python unlisted.py"),
     ("`{cmd}`", "./scripts/check_stages.sh", "scripts/check_stages.sh"),
     ("Run `{cmd}` and expect `2 passed`", "pytest tests/test_stages.py -q", "2 passed"),
+    ("Run `{cmd}`.", "pytest tests/x.py -q", "pytest tests/x.py"),
+    ("`pytest a` and `pytest b`", "pytest a", "pytest"),
+    ("`pytest a` and `pytest b`", "pytest b", "pytest a and pytest b"),
+    ("\n  - pytest a\n  - `./scripts/check.sh`", "pytest a", "- pytest a"),
+    ("\n  - pytest a\n  - `./scripts/check.sh`", "./scripts/check.sh", "scripts/check.sh"),
+    ("\n  - ./scripts/check.sh\n  - `pytest b`", "./scripts/check.sh", "scripts/check.sh"),
+    ("Run `{cmd}` and expect `2 passed`.", "pytest a", "2 passed"),
 ])
 def test_roadmap_listed_commands(phase, verify, command, unlisted):
     check_listed_command(phase, verify.format(cmd=command), command, unlisted)
@@ -333,6 +340,53 @@ def test_roadmap_manual_source_confirmation(phase, case, reason):
         cases.refuse(p, "plan review required for source comparison", reason)
 
 
+@pytest.mark.parametrize("delegated", [False, True])
+def test_gap_confirmation_binds_all_plans(phase, delegated):
+    p, _ = phase
+    cases.roadmap(p)
+    source, digest = roadmap_request(p)
+    cases.confirm_roadmap_source(p, source)
+    cases.approve(p)
+    approved = git_in(p.root, "rev-parse", "HEAD")
+    register = p.register.read_bytes()
+    log = p.folder / "01-DISCUSSION-LOG.md"
+    prior = log.read_text()
+    p.run("advance", "--to", "gaps_found")
+    commit(p.root)
+
+    # Even unchanged plans cannot reuse the original source-only confirmation.
+    assert log.read_text() == prior
+    cases.refuse(p, "plan review required for source comparison", INVALID_NOTE)
+    decision = dict(phase=cases.PHASE, scope="objective-source", decision="owner approved",
+                    objectives_sha256=digest, dec="DEC-007")
+    plans = list(p.folder.glob("01-*-PLAN.md"))
+    assert set(plans) == {p.first, p.second}
+    stale = plan_set_digest(*plans)
+    p.second.write_text(p.second.read_text() + "\nCheck suffix filtering again after the gap.\n")
+    current = plan_set_digest(*plans)
+    assert current != stale
+    p.run("dedup-init", "01", "--gap-plan", "01-02", "--base", approved)
+    commit(p.root)
+    cases.refuse(p, "plan review required for source comparison", INVALID_NOTE)
+    log.write_text(prior + cases.line("decision", dict(decision, plans_sha256=stale)) + "\n")
+    commit(p.root)
+    cases.refuse(p, "plan review required for source comparison", INVALID_NOTE)
+
+    with log.open("a") as stream:
+        if delegated:
+            auto = dict(phase=cases.PHASE, scope="plan", decision="delegated (auto=true) approved", auto=True)
+            stream.write(cases.line("decision", auto) + "\n")
+        stream.write(cases.line("decision", dict(decision, plans_sha256=current)) + "\n")
+    if not delegated:
+        cases.refuse(p, r"commit or restore .*01-DISCUSSION-LOG\.md")
+    commit(p.root)
+    assert p.register.read_bytes() == register
+    if delegated:
+        cases.refuse(p, "plan review required for source comparison", DELEGATED_REVIEW)
+    else:
+        cases.approve(p)
+
+
 def test_receipt_directory_boundary(tmp_path, side):
     p = cases.project(tmp_path / side, side, "milestone")
     source, proof = cases.declarations()
@@ -358,6 +412,48 @@ def test_unpadded_legacy_wave(phase, current):
     else:
         with pytest.raises(ValueError, match="objective binding"):
             tool["check_wave_objectives"](pl, "01")
+
+
+@pytest.mark.parametrize("defect", ["unmapped", "missing-observation"])
+def test_first_valid_ruling_anchors_corrected_plan(tmp_path, side, defect):
+    p = cases.project(tmp_path / side, side, "milestone")
+    initial, _ = cases.declarations()
+    if defect == "unmapped":
+        initial["outcomes"].pop()
+        expected = ("map or clarify objective clauses", "c2")
+    else:
+        initial["outcomes"][1]["observations"].remove("intervals")
+        expected = ("objective_covered", "comparisons", "intervals")
+    incomplete = cases.line("objectives", initial)
+    p.declare(count=1, extra=incomplete + "\n")
+    cases.refuse(p, *expected, action="setup")
+
+    source, _ = cases.declarations()
+    complete = cases.line("objectives", source)
+    plan = p.plan.read_text().replace(incomplete, complete)
+    p.plan.write_text(plan.replace(plan_selection(p.harness), plan_selection(p.harness, **PLAN_GRANT)))
+    commit(p.root)
+    cases.check_brief(triage_round(p, 2), source)
+    p.rule(2)
+    assert p.unit("setup")["status"] == "plan_approved"
+
+    reviewed = progress_digest(p.plan)
+    source["clauses"]["c2"] = "Time comparisons offline"
+    p.plan.write_text(p.plan.read_text().replace(complete, cases.line("objectives", source)))
+    p.rule(3, delta=dict(reviewed=reviewed, ruled=progress_digest(p.plan), reason="Replace comparison scope"))
+    cases.refuse(p, "restore the original approved objective declaration", action="setup")
+
+
+def test_missing_gnd_gives_pinned_install_command(tmp_path, side):
+    p = cases.project(tmp_path / side, side, "milestone")
+    source, _ = cases.declarations()
+    p.declare(count=1, extra=cases.line("objectives", source) + "\n")
+    settings = p.root / ".devtools/rules_check.settings.json"
+    settings.write_text(json.dumps({"gnd_command": "./missing-gnd"}))
+    commit(p.root)
+    install = ('uv tool install --python 3.11 "get-nick-done[synth] @ '
+               'git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"')
+    p.unit("setup", error="COVERAGE", message=install)
 
 
 @pytest.mark.parametrize("missing", [True, False])

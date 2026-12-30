@@ -1034,6 +1034,9 @@ PY</pre>
     must exit 0. Keep the broad run or its cadence separate. Use committed
     blob digests even with a CRLF checkout.</p>
   <h3 id="objective-coverage">What will prove the requested behavior?</h3>
+  <p>Even in Legacy mode, milestone setup and every <code>milestone-phase/3</code> entry require the pinned GND executable on <code>PATH</code>.
+    If your release reports a different pin, use the install command in its refusal.</p>
+  <pre class="code">uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"</pre>
   <p>In the milestone plan, quote each request at its source revision.
     Give every clause at least one outcome and assign each outcome to a
     phase in <code>dvt-close</code>. Compare the excerpts in the review brief
@@ -1053,9 +1056,12 @@ pytest tests/test_reader.py</pre>
   <p>New native starts require <code>milestone-phase/3</code> and a matching
     <code>dvt-verification</code> line in the spec. Set <code>objectives_sha256</code>
     and <code>proof_sha256</code> to the lowercase SHA-256 digests of the respective
-    UTF-8 declaration lines, including labels and excluding line endings. Keep the
-    first approved objective line unchanged. Review and approve an amendment if
-    an older plan lacks it. Committed version 1 and 2 starts and records remain
+    UTF-8 declaration lines, including labels and excluding line endings.</p>
+  <p>If setup rejects an invalid declaration, correct the plan, obtain independent
+    plan review and record a new plan ruling. Leave earlier records intact.
+    Preserve byte for byte the first declaration valid for the phases listed
+    at its ruling. If an older plan lacks a declaration, review and approve an
+    amendment before entry. Committed version 1 and 2 starts and records remain
     readable. An old receipt alone cannot start a phase.</p>
   <p>After the selected gates and independent diff review,
     commit <code>evidence/phase-N/verification.json</code> and the round.

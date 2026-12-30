@@ -40,4 +40,8 @@ Mode: guided | fast. Batches asked: N. Date: YYYY-MM-DD.
      `dvt-decision {"phase":"phase-1","scope":"plan","decision":"delegated (auto=true) approved","auto":true}`
      Earlier delegation still requires independent review after return to manual
      control. For eligible manual confirmation, follow references/plan.md §5.
-     Append the matching objective-source decision after all other notes. -->
+     Append the matching objective-source decision after all other notes.
+     Use five fields for first approval. For manual reapproval, including after gaps,
+     obtain fresh owner confirmation, reuse the DEC row and append a new
+     decision with a sixth field, plans_sha256, for all current plans (see references/plan.md, section 5).
+     Delegated reapproval always requires independent plan review. -->

@@ -848,7 +848,7 @@ class Milestone:
         return revision, path
 
     def objective_binding(self, rev, plan, latest):
-        """Anchor to the first approved declaration, skipping pre-migration rulings only."""
+        """Anchor to the first valid declaration using the phases at its ruling."""
         if rev in self.objectives:
             return self.objectives[rev]
         db = self.git
@@ -860,10 +860,21 @@ class Milestone:
                     continue
                 gate = self.introduction(rev, f"{self.home}/{record}")
                 original = db.historical(gate, self.plan, "NO_PLAN")
-                anchor, _ = db.tool.objective_declaration(original.decode(), "dvt-objectives", optional=True)
-                if anchor is None:
+                text = original.decode()
+                if not db.tool.objective_lines(text, "dvt-objectives"):
                     continue
-                require(anchor == current[0], "COVERAGE", "restore the original approved objective declaration")
+                original_phases = close_selection(original, "BAD_PLAN")["phases"]
+                try:
+                    anchor, outcomes = db.tool.objective_source(text, original_phases)
+                except ValueError:
+                    # A later ruling can correct an invalid declaration.
+                    continue
+                if anchor != current[0]:
+                    # Only a prior declaration missing required observations can be corrected here.
+                    facts = db.tool.objective_facts(outcomes, {}, None, {})
+                    if any(row not in facts["planned_evidence"] for row in facts["required_evidence"]):
+                        continue
+                    raise Refusal("COVERAGE", "restore the original approved objective declaration")
                 if record != latest:
                     _, path = self.plan_ruling(rev, record, original)
                     self.plan_review(gate, path, False)

@@ -146884,7 +146884,7 @@
       },
       "disposition": "PR 322 r4 against ff72d067, usage_capture.py capture_binding line 766. Share the project_binding decision for existing runs and opt-in markers. Only an untagged v1 turn or fixed entry can predate family creation. See test_first_opt_in_preserves_turn and test_automatic_replaced_checkout. Build replay covers packaging only."
     },
-    "b233a72d5cc509f04555c38d0963bb7e314a8ffd24a659790c4cf5c523bdaf45": {
+    "ee26cd96b9f6c3d0276e3844a7006979ddb47bfaa5a987161ef62ab4e06b9b68": {
       "base": {
         "argv": [
           "--check"
@@ -146901,7 +146901,7 @@
         "stdout": ""
       }
     },
-    "e92178e4f702bfddff983a8fd57f8e76cf64d5d23a4f635678d26a579049d093": {
+    "93d268b48ca2185b744c926e8c0079089f9a3c5bbcdfe0b9fd2abeb2d4210966": {
       "base": {
         "argv": [
           "--check"
@@ -146918,7 +146918,7 @@
         "stdout": ""
       }
     },
-    "b909a62ce1340a9651b8b88662d136d9e99d481bf12615f7b2e79c2be5270dbb": {
+    "2a0de8c8b9924362556058fb9290bc3ce96931ef57842255264c2b82d87c5c32": {
       "base": {
         "argv": [
           "--check"
@@ -146935,7 +146935,7 @@
         "stdout": ""
       }
     },
-    "b3761d0c1edf8e92c6f4b1faccf1580f553e74daaaa5fb840d72a98b3d818dbe": {
+    "6459fdbc46345fc760393fb0b87af729f8558b4da20f24442e71efa7ce7ece36": {
       "base": {
         "argv": [
           "--check"
@@ -146952,7 +146952,7 @@
         "stdout": ""
       }
     },
-    "3c5c817b0b6c8c8b905a399e5a65d4c26da4d477de2364d2e81b473966cfb07c": {
+    "cfc070ab04da5996fb80f216ebb591a120f80c568426ce4115ae402f354a7491": {
       "base": {
         "argv": [
           "--check"
@@ -146969,7 +146969,7 @@
         "stdout": ""
       }
     },
-    "d8f9879e413dcc3afbaed7717ea09581cf36dbe97cc37044da0d278848d24be9": {
+    "17266da6a58c0133e4850b22b7f59afdc9f6feead5c4dcd216f3fe1461a753a9": {
       "base": {
         "argv": [
           "--check"
@@ -146986,7 +146986,7 @@
         "stdout": ""
       }
     },
-    "af0606458ccb5c184156aadef49c6fcad6e9d20a3c6abbea8dd23fdb37dc7eb5": {
+    "7224b29af6c91871f56f9151931ad8cec6c26ec915783a0fa9a407ec7f992184": {
       "base": {
         "argv": [
           "--check"
@@ -147003,7 +147003,7 @@
         "stdout": ""
       }
     },
-    "f6d51f214b8a27d9556e79fccd9a40fa05c41bef50b036b3efb2894e645a9629": {
+    "0a0b400f3b0c392b7de915557bc8ca64be7fd0539dd054969cfc4615203ae036": {
       "base": {
         "argv": [
           "--check"
@@ -147020,7 +147020,7 @@
         "stdout": ""
       }
     },
-    "2ce7c4cc77519325b957385905904f208dfb34b1df52d63c5540a4fbd26999b4": {
+    "e8561370525539a59894751e89420c659374332fa414cb370f7d73186d11fe85": {
       "base": {
         "argv": [
           "--check"
@@ -147037,7 +147037,7 @@
         "stdout": ""
       }
     },
-    "ae750fce0bc3761dfa023ff9835c5f5b59d6eb82eea09d35c7a2f088c3958cfd": {
+    "c8bd240bcbe3e677a5791b9504e649efcc8434617bf08426a92ef17495a02301": {
       "base": {
         "argv": [
           "--check"
@@ -147054,7 +147054,7 @@
         "stdout": ""
       }
     },
-    "e8869a0e8eaf5675ebdb3f7a2f43335499d60cefee56f725544593dfda93e13f": {
+    "e298ff893d0d0e9e40af7696202fc706838e9c51d0a12b16348c00092a4989ea": {
       "base": {
         "argv": [
           "--check"
@@ -147071,7 +147071,7 @@
         "stdout": ""
       }
     },
-    "4eea897aa7868a7d2fbf096a03fd89aaa8202e78d6a382c2e8d8936e0297e9a9": {
+    "8e73f6700d554e30c90a26c81c0d5c75a9a398fd7c8ef3939c54b046c46ab540": {
       "base": {
         "argv": [
           "--check"
@@ -147088,7 +147088,7 @@
         "stdout": ""
       }
     },
-    "1487458920f656d1eccb52aa260051b20a59a4e400e26a5c461d288f46b33ce4": {
+    "3b7dbab590ad273b77c33b2b0d80427799fea8a603366f31f66bb7a03136210a": {
       "base": {
         "argv": [
           "--check"
@@ -147105,7 +147105,7 @@
         "stdout": ""
       }
     },
-    "0324b50d4ace98bd6f2bb0ff23d9d1b2497658982636e79b5c218bf449f2b8fd": {
+    "86076b436d9a2022bcb72ed20d9da9b5d588b05a6b37b63758d634c4a6e72d23": {
       "base": {
         "argv": [
           "--check"
@@ -147122,7 +147122,7 @@
         "stdout": ""
       }
     },
-    "f81998683e25d3113a388134de987576b6da3a2c05929fed862b4665273512b8": {
+    "3621c9b00cab4f0a6b8332195c3ae90f75871d1ed6610af14d9c0a76db7e286a": {
       "base": {
         "argv": [
           "--check"
@@ -147139,7 +147139,7 @@
         "stdout": ""
       }
     },
-    "1f6adf5ac989de13734806fc911c440d4883bdba9e15db4c15955ed569d8825a": {
+    "cdd7d6a9ccfa0b8c59943339be753332aaaaf4687527484423d82472a33643d8": {
       "base": {
         "argv": [
           "--check"
@@ -147156,7 +147156,7 @@
         "stdout": ""
       }
     },
-    "68d40af538d44208d3ad7fefcca0454da823852390dc5d4803a52a05b2f7ca89": {
+    "6b6f4f66dd30804a9891c2e9dc093fb7f0e32c08166b1f0b59940a1de4665fc6": {
       "base": {
         "argv": [
           "--check"
@@ -147173,7 +147173,7 @@
         "stdout": ""
       }
     },
-    "01a1c64948f8fa3df8ed973464493f2c7e2c4d7698739379bdb9469d5ddd287e": {
+    "ba27b93b6c4ea88b0f9cfbd8cda1a831a2cb1d6368feb20e3a16b8785961a04f": {
       "base": {
         "argv": [
           "--check"
@@ -147190,7 +147190,7 @@
         "stdout": ""
       }
     },
-    "991998348ac54171dabb937a9c37b25163a73de565ce078432d0e1961b6abefd": {
+    "04265271cd6072785b045581929849f16e3dc17187bb99387a427b10ee958236": {
       "base": {
         "argv": [
           "--check"
@@ -147207,7 +147207,7 @@
         "stdout": ""
       }
     },
-    "14626a85e1c78ce883593c8638ec1370d2137eee698016991719c55597063738": {
+    "c526024cf2f6e59c239e93d100d6139c3ec34a49975b4feb1ca063c1e1913090": {
       "base": {
         "argv": [
           "--check"
@@ -147224,7 +147224,7 @@
         "stdout": ""
       }
     },
-    "ff0bb423b82d03450dd221e43a3db2b99979b304c93a8220d9a8238cb2eca8df": {
+    "76ebb3608de456c330a56aa3ca5c8b939725d83e0765b3a019a9b45afa570b70": {
       "base": {
         "argv": [
           "--check"
@@ -147241,7 +147241,7 @@
         "stdout": ""
       }
     },
-    "4182213770753ddd007c9bc44a8210afcee34f79c7717821fbb9f0d45a5e70ca": {
+    "b60acc16174e32fc5b496f580480798bdd053e376a01658db821f213c05e6813": {
       "base": {
         "argv": [
           "--check"
@@ -147258,7 +147258,7 @@
         "stdout": ""
       }
     },
-    "6491c7a500da8e5a550bc38dd9a093cd193d1d522bc2e09f2dae703b27f887b1": {
+    "68829ac3b7021306e3c7496cbb5e54070005b9b7a9e6a97ef4e5ceed06b7825f": {
       "base": {
         "argv": [
           "--check"
@@ -147275,7 +147275,7 @@
         "stdout": ""
       }
     },
-    "e1cd132e6c501cfc87b3d7c3a825cb3b966716732d952c328f8636e83d1e049f": {
+    "abaff020f562d54e86d0fd9934523c4c80be6d4bdfa995d60c9438aadd4f54d4": {
       "base": {
         "argv": [
           "--check"
@@ -147292,7 +147292,7 @@
         "stdout": ""
       }
     },
-    "a7d5909871518592d00cbaddb564b6f0e1d3d0fbeff29d74c464a0cf93616ed4": {
+    "fe8b7cb257ddcf80dd775e9a43e658c2d3314e6724b90201c470f14c330d7045": {
       "base": {
         "argv": [
           "--check"
@@ -147309,7 +147309,7 @@
         "stdout": ""
       }
     },
-    "3e9924b7bb603754d571c616abb2ba2786885ea6cdd4f4a0c96e62e316aeb308": {
+    "7c02bab3584cbd1d87f65c3cc46496d9710eba776d58daae61a9c62182bbcbbc": {
       "base": {
         "argv": [
           "--check"
@@ -147326,7 +147326,7 @@
         "stdout": ""
       }
     },
-    "f0394e66345bc2338f02da18055a8fa382442398b4a2f7b482e920ba7d4f40ce": {
+    "04aba033a0dc9808aa6cc3f3bb3b05ec4d892db84d1d802e0467131cdb37e695": {
       "base": {
         "argv": [
           "--check"
@@ -147343,7 +147343,7 @@
         "stdout": ""
       }
     },
-    "f1d9629815b6e23591a3c80c2872981d06d99319f8dc396cd4e331b8fe65ed25": {
+    "8a7c9e8ebf76b4b647a889a5482685cb4382797e6e0003d70b9c248508d3771d": {
       "base": {
         "argv": [
           "--check"
@@ -147360,7 +147360,7 @@
         "stdout": ""
       }
     },
-    "bd406d36d1adb97174d84204904ceb6e70c0927fa99f973c27eaf378ec19fb70": {
+    "6572c0a8e481d5365c210feef0480a21212a7c47c22fd67ad261ec242f2b27de": {
       "base": {
         "argv": [
           "--check"
@@ -147377,7 +147377,7 @@
         "stdout": ""
       }
     },
-    "d2316fbcbe3c0e8173feb0a31e908cfbbdbfe99547e8988ba425f6871bf821fd": {
+    "1a8f49ffccb5cf06364329fe22c2e339da3bb42a5d9c7e3a153ea33fddddd514": {
       "base": {
         "argv": [
           "--check"
@@ -147394,7 +147394,7 @@
         "stdout": ""
       }
     },
-    "c1754413fa0222aee98fd580e5330215af18b2cd8615633aca2da048bc727cad": {
+    "08cb4be4485f72b5ffd7b544096f2353522ad8e2cdad653009ff608d81ad002d": {
       "base": {
         "argv": [
           "--check"

@@ -75,6 +75,18 @@ revisions. Never strip a declaration or rewrite an approval to qualify.
 
 ### Bind the planned proof
 
+Even in Legacy mode, objective coverage requires pinned GND on `PATH` for
+milestone setup and every `milestone-phase/3` entry.
+If your release reports a different pin, use the install command in its refusal.
+
+```bash
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+```
+
+If setup rejected an invalid declaration, correct the plan and obtain a
+new independently reviewed plan ruling before entry. Preserve the first
+valid approved declaration byte for byte and leave earlier records intact.
+
 Before personal or delegated approval compare the spec with the approved
 `dvt-objectives` and the original excerpts. Put one unfenced `dvt-proof`
 line in `notes/phase-N-spec.md` at column one. Use exactly these fields.

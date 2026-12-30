@@ -1138,6 +1138,7 @@ def test_r1_roadmap_entry_and_wave(review_project):
     (folder / "01-01-PLAN.md").write_text(native.PLAN.replace("src/widget/scan.py", "src/reader.py"))
     register = p.planning / "DECISIONS.md"
     register.write_text("| DEC-001 | 2026-01-01 | Fixture artifact waiver | Fixture | Owner |\n")
+    native.classic_objectives(p.root, folder / "01-01-PLAN.md", "src/reader.py")
     approval = p.planning / "01-DVT-VERIFICATION.json"
     approval.write_text(json.dumps(dict(format="roadmap-verification/1", project=p.project, planning_dir="my plans",
         phase="01", branch="phase/01-scan", base_branch="main", base=p.project, dec="DEC-007",
@@ -1154,6 +1155,7 @@ def test_r1_roadmap_entry_and_wave(review_project):
     for index, command in enumerate((advance, advance, ("wave-start", "01", "1"))):
         if index == 1:
             p.run("advance", "--to", "gaps_found")
+            native.confirm_classic_source(folder / "01-01-PLAN.md")
             save(p.root)
         current = f"roadmap-{index}"
         private, *_ = submit(p.root, observer, "roadmap.01", "phase-01", current)

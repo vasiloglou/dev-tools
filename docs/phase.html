@@ -829,6 +829,9 @@ warnings: []</pre></div>
     the next planning decision or close. At 120 there is no question.
     Use the answer to narrow the method while keeping the promised result.</p>
   <h3 id="objective-coverage">What would prove parallel comparisons?</h3>
+  <p>Even in Legacy mode, every new roadmap plan approval, including reapproval after gaps, requires the pinned GND executable on <code>PATH</code>.
+    If your release reports a different pin, use the install command in its refusal.</p>
+  <pre class="code">uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"</pre>
   <p>An <a href="https://github.com/vasiloglou/dev-tools/issues/323">offline benchmark</a>
     timed comparisons without showing that real work overlapped. If the owner
     requests parallel proposals and parallel comparisons, give each stage its
@@ -842,11 +845,13 @@ warnings: []</pre></div>
     command under <code>verify</code>. Give each outcome one proof row across
     the plan set. Include all its observations in any order.</p>
   <p>Match the proof command exactly, including any leading <code>./</code>.
-    Trim outer spaces and tabs from each <code>verify</code> line. A line without
-    backticks supplies one whole command. Otherwise enclose each command in
-    one or two matching backticks, optionally prefix each with <code>Run</code>
-    and separate commands with <code>, then</code>. Only the last command may
-    have an <code>and expect</code> suffix.</p>
+    Trim outer spaces and tabs from each <code>verify</code> line. Remove one
+    optional bullet (<code>-</code>, <code>*</code> or <code>+</code> followed by
+    spaces or tabs). A plain line supplies one whole command. Otherwise wrap
+    each command in one or two matching backticks. Optionally prefix each with
+    <code>Run </code> and join commands with <code> and </code> or <code>, then </code>.
+    After the last closing backtick you may add a period or
+    <code> and expect </code> followed by nonempty output text.</p>
   <pre class="code">Run `./scripts/check_stages.sh`, then ``pytest tests/test_stages.py -q`` and expect `2 passed`</pre>
   <p>This lists two commands. The quoted <code>2 passed</code> is expected output.
     A command mentioned in other prose cannot supply the binding.</p>
@@ -887,9 +892,10 @@ warnings: []</pre></div>
   <p>One Full panel counts once. The <a href="milestone.html#plan-review">same
     review limits</a> apply to additional rounds, including in delegated work.</p>
   <p>For manual approval only, if no review is required, selected or previously
-    recorded, the owner can personally confirm the comparison. Commit both
-    entries below. End <code>01-DISCUSSION-LOG.md</code> with this unfenced
-    line after all other notes. Use exactly these five fields. The digest
+    recorded and the phase has no prior delegation, the owner can personally
+    confirm the comparison. For first approval commit both entries below.
+    End <code>01-DISCUSSION-LOG.md</code> with this unfenced line after all
+    other notes. Use exactly these five fields. The digest
     covers the exact UTF-8 <code>dvt-objectives</code> line above, including
     its prefix and excluding its line ending.</p>
   <pre class="code">dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner approved","objectives_sha256":"21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67","dec":"DEC-007"}</pre>
@@ -902,6 +908,16 @@ warnings: []</pre></div>
     rows for different digests and preserve the log. Append a new row with a fresh
     decision ID and a matching final log entry. A duplicate digest for this phase
     or a stale latest row blocks approval even if an earlier row matches.</p>
+  <p>For manual reapproval, including after <code>gaps_found</code>, obtain fresh
+    owner confirmation of the current set. Keep the same DEC row and append a
+    new final note with the same five fields plus <code>plans_sha256</code>.
+    Map each current <code>NN-*-PLAN.md</code> basename in the phase directory
+    to the lowercase SHA-256 hex digest of its raw bytes. Hash this entire
+    <code>files</code> map alone, excluding context and prerequisite selection.
+    Use Python's default JSON spacing and escaping and UTF-8 without a final newline.</p>
+  <pre class="code">plans_sha256 = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()</pre>
+  <p>Delegated reapproval requires independent plan review of the current set
+    even if the owner confirmed the earlier set personally.</p>
   <p>Only an explicit owner ruling permits this label. Never infer authority
     from prose. A prior structured delegation for this phase in either file
     still requires independent review, even after a return to manual control.</p>
