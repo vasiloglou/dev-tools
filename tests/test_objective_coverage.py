@@ -1178,8 +1178,184 @@ def milestone_scope(p, amended):
     assert json.loads(path.read_bytes()) == good
 
 
+# Phase 3 cases 4 and 5 only. All scope decisions belong to disposable projects.
+def scope_round(p, source, number=2):
+    from test_review_tool import PLAN_GRANT, plan_selection
+
+    old = progress_digest(p.plan)
+    plan = p.plan.read_text()
+    previous, = (s for s in plan.splitlines() if "dvt-objectives" in s)
+    selection, = (s for s in plan.splitlines(keepends=True) if s.startswith("dvt-plan-review "))
+    grant = dict(PLAN_GRANT, rounds=list(range(1, number + 1)), budget=number)
+    plan = plan.replace(previous, line("objectives", source))
+    p.plan.write_text(plan.replace(selection, plan_selection(p.harness, **grant)))
+    commit(p.root)
+    check_brief(fixtures.triage_round(p, number), source)
+    return old, progress_digest(p.plan)
+
+
+def scope_transition_case(p, case):
+    source, _ = declarations()
+    if case == "pipe":
+        source["outcomes"][1]["behavior"] = "Compare A | B outputs"
+    declare_stages(p, source)
+    reduced = deepcopy(source)
+    removed = reduced["outcomes"].pop(0 if case == "wrong-outcome" else 1)
+    del reduced["clauses"][removed["clause"]]
+    first = removal_row(removed, *scope_round(p, reduced))
+    if case == "restore":
+        p.rule(2)
+        pending_comparisons(p, "setup", "scope_change_valid|objective-change|DEC-")
+        scope_round(p, source, 3)
+        p.rule(3)
+        assert p.unit("setup")["plan_record"] == "003-plan.md"
+        return
+
+    register = p.planning / "DECISIONS.md"
+    if case == "wrong-outcome":
+        first = first.replace("objective-change proposals", "objective-change comparisons")
+    register.write_text(first.replace("A | B", r"A \| B"))
+    commit(p.root)
+    p.rule(2)
+    if case == "wrong-outcome":
+        refuse(p, "proposals", "scope_change_valid|objective-change|DEC-", action="setup")
+        return
+    assert p.unit("setup")["status"] == "plan_approved"
+    if case == "pipe":
+        return
+
+    # Keep the last decision intact while withdrawing only the intermediate one.
+    proposal, = reduced["outcomes"]
+    previous = proposal.copy()
+    proposal["behavior"] = "Parallelize proposals in pairs"
+    second = removal_row(previous, *scope_round(p, reduced, 3)).replace("DEC-009", "DEC-010")
+    second = second.replace("new: removed", "new: " + proposal["behavior"])
+    register.write_text(first + second)
+    commit(p.root)
+    p.rule(3)
+    assert p.unit("setup")["plan_record"] == "003-plan.md"
+    register.write_text(second)
+    commit(p.root)
+    pending_comparisons(p, "setup", "scope|DEC-")
+
+
+def scope_draft(p):
+    source, _ = declarations()
+    p.notes.mkdir(parents=True)
+    p.plan.write_text("# Scan\nO1 List all files.\n" + line("mvp", fixtures.MVP) + "\n"
+                      + line("close", fixtures.CLOSE) + "\n" + line("objectives", source) + "\n")
+    p.review_plan(p.plan, p.harness)
+    return source
+
+
+def corrected_ruling(p, defect="no-delta"):
+    source = scope_draft(p)
+    commit(p.root)  # Retain the completed review before editing the draft.
+    original = line("objectives", source)
+    edits = {"list": "- " + original, "comma": original[:-1] + ",}", "truncated": original[:-1],
+             "no-delta": original + "\nSpecify stable output order."}
+    p.plan.write_text(p.plan.read_text().replace(original, edits[defect]))
+    p.rule()
+    if defect == "no-delta":
+        p.unit("setup", error="PLAN_REVIEW", message="dvt-plan-delta")
+        source["outcomes"][1]["behavior"] = "Parallelize comparisons in pairs"
+    else:
+        p.unit("setup", error="COVERAGE", message="dvt-objectives")
+        del source["clauses"]["c2"]
+        source["outcomes"].pop()
+    scope_round(p, source)
+    p.rule(2)
+    if defect == "no-delta":
+        assert p.unit("setup")["status"] == "plan_approved"
+    else:
+        p.unit("setup", error="COVERAGE", message="original objective clause c2")
+
+
+def retained_ruling(p):
+    from test_review_tool import DEFECT, fixture_answer, plan_ledger, plan_row
+
+    source = scope_draft(p)
+    out = p.notes / "reviews/plan-r1"
+    reviewed = progress_digest(p.plan)
+    row = plan_row("claude" if p.harness == "codex" else "codex", Class="blocking",
+                   Action="add", Obligation="O1", Target="", Disposition="open")
+    fixture_answer(out, DEFECT, plan_ledger(row))
+    commit(p.root)
+    p.plan.write_text(p.plan.read_text() + "List both files in sorted order.\n")
+    commit(p.root)
+    repair = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "tag", "repair")
+    row.update(Disposition="fixed", Notes="test_lists_files", **{"Repaired at": "repair"})
+    ledger = out / "FINDINGS.md"
+    ledger.write_text(plan_ledger(row))
+    p.rule(delta=dict(reviewed=reviewed, ruled=progress_digest(p.plan), reason="Specify listing order"))
+    assert p.unit("setup")["status"] == "plan_approved"
+    git_in(p.root, "commit", "--allow-empty", "-qm", "Later work")
+    git_in(p.root, "tag", "-f", "repair")
+    fault = "retain reviewed drafts, classifications and repairs in order"
+    p.unit("setup", error="PLAN_REVIEW", message=fault)
+    row["Repaired at"] = repair
+    ledger.write_text(plan_ledger(row))
+    commit(p.root)
+    source["outcomes"][1].update(kind="live-effect", observations=["effect", "outputs"])
+    scope_round(p, source)
+    p.rule(2)
+    refuse(p, fault + "|pending comparisons", action="setup")
+    git_in(p.root, "tag", "-f", "repair", repair)
+    pending_comparisons(p, "setup", "scope|DEC-")
+
+
+def delegated_ranges(p):
+    roadmap(p)
+    source, proof = declarations()
+    proof["rows"][1]["observations"].remove("positive-overlap")
+    bind_confirmed(p, source, proof)
+    refuse(p, "comparisons", "positive-overlap", comparison_ready=True)
+    bind_confirmed(p, *declarations())
+    register = p.register.read_text()
+    row = "| DEC-008 | 2026-12-30 | {} | Rule | delegated (auto=true) approved |\n"
+    for target in ("for phases 1 and 2", "for phase 0 to 2", "from phase 0 onward", "for phase 0 and later",
+                   "for phase 0+"):
+        p.register.write_text(register + row.format("Approve plans " + target))
+        commit(p.root)
+        refuse(p, "delegated approval requires independent plan review")
+    p.register.write_text(register + row.format("Adopt incremental GND"))
+    commit(p.root)
+    approve(p)
+
+
+def scope_branch(p, missing):
+    roadmap(p)
+    source, proof = declarations()
+    bind_confirmed(p, source, proof)
+    state = p.planning / "STATE.md"
+    if missing:
+        git_in(p.root, "switch", "-q", "main")
+        git_in(p.root, "merge", "--ff-only", "phase/01-scan")
+        state.write_text("".join(s for s in state.read_text().splitlines(True) if not s.startswith("phase_branch:")))
+        commit(p.root)
+    approve(p)
+    if not missing:
+        branch = "phase/01-other"
+        git_in(p.root, "switch", "-qc", branch)
+        check_stage_results(p, [], "01", "select the approved phase branch")
+        assert p.run("branch", "--set", branch)["phase_branch"] == branch
+        commit(p.root)
+    stage_results(p, source, proof, p.evidence, True)
+    check_stage_results(p, ["proposals", "comparisons"])
+    assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
+
+
 def test_scope_at_close(tmp_path):
     for side in ("dvtm", "dvtp"):
+        for case in ("restore", "wrong-outcome", "intermediate", "pipe"):
+            scope_transition_case(project(tmp_path / side / case, side, "milestone"), case)
+        retained_ruling(project(tmp_path / side / "review-fault", side, "milestone"))
+        for defect in ("no-delta", "list", "comma", "truncated"):
+            corrected_ruling(project(tmp_path / side / defect, side, "milestone"), defect)
+        delegated_ranges(project(tmp_path / side / "ranges", side, "phase"))
+        for missing in (True, False):
+            scope_branch(project(tmp_path / side / f"branch-{missing}", side, "phase"), missing)
         roadmap_scope(project(tmp_path / side / "phase", side, "phase"))
         for amended in (False, True):
             home = tmp_path / side / "milestone" / ("amended" if amended else "full")

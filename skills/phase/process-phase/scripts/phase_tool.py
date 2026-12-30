@@ -2145,19 +2145,16 @@ def scope_rulings(register, descriptions, owner_row):
         return {}
     lines = register.splitlines(keepends=True)
     candidates = {}
-    for number, line, _, _ in _prove_lines(text.replace("\r\n", "\n").replace("\r", "\n"), 1):
-        if not line.startswith("|"):
-            continue
-        cells = decision_cells(line)
-        if len(cells) >= 3 and cells[2].strip() in descriptions:
-            candidates.setdefault(cells[2].strip(), []).append((number, line))
+    for number, line, cells, _ in _prove_lines(text.replace("\r\n", "\n").replace("\r", "\n"), 1):
+        if cells and len(cells) >= 3 and cells[2] in descriptions:
+            candidates.setdefault(cells[2], []).append((number, line, cells))
     rulings = {}
     for marker, matches in candidates.items():
         if len(matches) != 1:
             continue
-        number, line = matches[0]
+        number, line, cells = matches[0]
         match = DEC_ROW.match(line)
-        if not match:
+        if not match or len(cells) != 5:
             continue
         try:
             row = owner_row(sys.modules[__name__], register, match[1], marker)
@@ -2165,9 +2162,13 @@ def scope_rulings(register, descriptions, owner_row):
             continue
         physical = lines[number - 1]
         if (row.encode() == physical.rstrip(b"\r\n") and row.rstrip() == line
-                and decision_cells(row)[3].strip() == descriptions[marker]):
+                and cells[3] == descriptions[marker]):
             rulings[marker] = physical
     return rulings
+
+
+class MissingScopeRuling(ValueError):
+    """The original register lacked authority for the proposed transition."""
 
 
 def check_scope_change(pl, old_source, new_source, old_digest, new_digest, register, current_register):
@@ -2206,7 +2207,10 @@ def check_scope_change(pl, old_source, new_source, old_digest, new_digest, regis
     if findings:
         details = " ".join(f"{row['rule']}: {row['message']}" for row in findings)
         missing = ", ".join(key for key in changes if key not in retained)
-        raise ValueError(f"pending {missing or pending}: {details} Restore the original ruling or {remedy}.")
+        message = f"pending {missing or pending}: {details} Restore the original ruling or {remedy}."
+        if original.keys() < descriptions.keys() and all(row["rule"] == "scope_change_valid" for row in findings):
+            raise MissingScopeRuling(message)
+        raise ValueError(message)
     return retained
 
 
@@ -8987,15 +8991,27 @@ ROADMAP_DELEGATION_TOKEN = re.compile(r"\bdelegated\b|\bauto\s*=\s*true\b", re.I
 
 
 def roadmap_delegation_applies(target, nn):
-    """Only a single, unambiguously different phase can exempt a delegated plan."""
-    target = str(target).strip()
-    if re.fullmatch(PHASE_ID, target):
-        return norm_phase(target) == nn
-    match = re.search(rf"\bphase[- ]+({PHASE_ID})\b", target, re.I)
-    if not match:
-        return True
-    rest = target[:match.start()] + " " + target[match.end():]
-    return norm_phase(match[1]) == nn or bool(re.search(r"\d|\b(?:all|every|phases?)\b", rest, re.I))
+    """Exempt only phase selections that unambiguously exclude this phase."""
+    if isinstance(target, list):
+        return not target or any(roadmap_delegation_applies(item, nn) for item in target)
+    target = str(target).strip().lower().removesuffix(".")
+    target = re.sub(r"^(?:objective-source|approve(?: (?:the )?plans?)?|(?:delegate )?plan approvals?)\s+",
+                    "", target)
+    target = re.sub(r"^for\s+|\s+(?:plans?|plan approval|only)$", "", target)
+    phase = rf"(?:phases?[-\s]+)?({PHASE_ID})"
+    current = phase_key(nn)
+    onward = re.fullmatch(rf"(?:from\s+)?{phase}\s*(?:\+|(?:(?:and|or)\s+)?(?:onwards?|later))", target)
+    if onward:
+        return current >= phase_key(onward[1])
+    for part in re.split(r"\s*(?:,\s*(?:and\s+)?|&|\band\b|\bor\b)\s*", target):
+        span = re.fullmatch(rf"{phase}(?:\s*(?:[-–—]|to|through)\s*{phase})?", part)
+        if not span:
+            return True
+        start = phase_key(span[1])
+        end = phase_key(span[2]) if span[2] else start
+        if end < start or start <= current <= end:
+            return True
+    return False
 
 
 def roadmap_source_candidates(register, nn, missing):
@@ -9015,7 +9031,8 @@ def roadmap_source_candidates(register, nn, missing):
                 continue
             dedup_require(match and decision not in candidates, missing)
             candidates[decision] = (match[1], line, delegated)
-        elif match and delegated and roadmap_delegation_applies(decision, nn):
+        elif (match and delegated and re.search(r"\b(?:plans?|approv(?:e[ds]?|ing|als?))\b", decision, re.I)
+              and roadmap_delegation_applies(decision, nn)):
             raise ValueError("delegated approval requires independent plan review")
     dedup_require(candidates, missing)
     return candidates

@@ -3518,6 +3518,10 @@ def plan_convergence(history):
     return dict(reports=reports, stop=bool(reason) if series else None, reason=reason, seats=series)
 
 
+class UnapprovedPlan(Stop):
+    """The committed draft or ruling itself failed approval at introduction."""
+
+
 def plan_require(ok, message):
     if not ok:
         raise Stop("plan review: " + message)
@@ -4086,14 +4090,18 @@ class PlanHistory:
         number = self.retained(rounds, out)
         draft, settings = self.draft(self.rev)
         data = b"\n".join(draft.values())
-        plan_require(number, "missing plan-r1")
+        if not number:
+            raise UnapprovedPlan("plan review: missing plan-r1")
         if self.live:
             self.check_live(draft)
             if self.number:
                 paths = (self.root / self.folder).glob(self.pattern)
                 plan_require({str(p.relative_to(self.root)) for p in paths} == draft.keys(), "changed plan set")
         if out is None:
-            plan_grant(data, number, self.number)
+            try:
+                plan_grant(data, number, self.number)
+            except (Stop, json.JSONDecodeError) as exc:
+                raise UnapprovedPlan(str(exc)) from exc
             if self.live and (self.rev == "HEAD" or self.rev == self.git("rev-parse", "HEAD").decode().strip()):
                 plan_require(settings == load_runtime_settings(self.root), "use committed review settings")
         history, prior, last = self.history(rounds, settings, replay=True)
@@ -4103,13 +4111,18 @@ class PlanHistory:
         if out is None:
             question = objective_question(self.root, draft, self.rev)
             latest = plan_object(rounds[f"plan-r{number}"][-1][1]["brief.json"])
-            plan_require(question == objective_question(self.root, last, latest["head"]),
-                         "review the current objective declaration before approval")
+            if question != objective_question(self.root, last, latest["head"]):
+                raise UnapprovedPlan("plan review: review the current objective declaration before approval")
             if self.live:
                 plan_require(latest["question"].endswith(question), "review the safely quoted objective excerpts")
             if self.live and self.number:
                 plan_require(question == objective_question(self.root, draft), "restore the reviewed objective context")
-            self.check_delta(last, draft, self.roadmap_ruling() if self.number else ruling)
+            if self.number:
+                ruling = self.roadmap_ruling()
+            try:
+                self.check_delta(last, draft, ruling)
+            except (Stop, json.JSONDecodeError) as exc:
+                raise UnapprovedPlan(str(exc)) from exc
         else:
             plan_require(not measured["stop"], "stop: " + measured.get("reason", ""))
             self.launch(out, number, prior, draft, settings, reviewer, run, panel)
@@ -4142,6 +4155,8 @@ def plan_approval(root, path, rev, live, ruling=b"", *, crlf=None, report=None, 
             report["seats"] = [{seat: dict(count=n, highest=CLASSES[-level] if level else None)
                                 for seat, (n, level) in row.items()} for row in measured["seats"]]
     except Stop as error:
+        if report is not None and isinstance(error, UnapprovedPlan):
+            report["unapproved"] = True
         return "plan review: " + str(error).removeprefix("plan review: ")
     except PLAN_ERRORS:
         return "plan review: check retained brief, replies, ledger, settings and history"

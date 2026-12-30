@@ -1,23 +1,19 @@
-"""Offline installed milestone from one automatic grant through verified close.
-
-The companion supplies owner = Owner(tmp_path / "rights", side, p) after project
-initialization and before planning. owner.allow(stage) checks the same project
-before plan, phase-1, phase-1-retry, phase-2 and close. owner.finish() returns
-the total number of prompts. The paired runner bounds the entire scenario.
-"""
+"""Offline installed milestone from one automatic grant through verified close."""
+from functools import partial
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
+from unittest.mock import patch
 
 import pytest
 
 from test_auto_close_runner import Owner
 from test_objective_coverage import amend_report, check_stage_results, digest, line, project
-from test_review_tool import fixture_round
+from test_review_tool import plan_selection
 from test_tools import (CLOSE, MVP, MvpProject, commit, fixture_objectives, fixture_result_proof,
                         git_in, progress_digest, verification_fixture)
-from test_usage_capture import fixture_driver
 
 
 COMMAND = "python tests/test_scan.py"
@@ -47,6 +43,13 @@ def decision(path, scope, verdict, **fields):
 class AutoProject(MvpProject):
     """Keep each earlier delegation intact when the next spec is approved."""
 
+    def __init__(self, home, side, workflow):
+        # Match Journey's disposable install without changing the shared fixture or validator.
+        ignore = shutil.ignore_patterns("__pycache__", ".DS_Store")
+        with patch("test_tools.shutil", wraps=shutil) as installer:
+            installer.copytree = partial(shutil.copytree, ignore=ignore)
+            super().__init__(home, side, workflow)
+
     def decide(self, notes, receipt):
         assert receipt["decision"] == DELEGATED and receipt["format"] == "milestone-phase/3"
         scope = {k: receipt[k] for k in ("project", "planning_dir", "milestone", "phase",
@@ -62,18 +65,19 @@ class AutoProject(MvpProject):
                                               delegation_sha256=grant))
 
 
-def plan(p):
+def plan(p, owner):
     p.notes.mkdir(parents=True, exist_ok=True)
-    # Record the phase exceptions from the single fixture answer before any review.
-    (p.notes / "auto-intake.md").write_text(INITIAL_GRANT)
+    (p.notes / "auto-intake.md").write_bytes(owner.history(INITIAL_GRANT.encode()))
     p.objectives = True
     p.scan_source = fixture_objectives(("O1", "phase-1", "Write and read back the first report"),
                                        ("O2", "phase-2", "Write and read back the uppercase summary"))
     core = dict(MVP, outcome="Write the first report", requirement="READ", command=COMMAND,
                 expected="Read back report:alpha")
     close = dict(CLOSE, phases=["phase-1", "phase-2"], requirements={"exit": COMMAND})
-    p.plan.write_text("\n".join(["# Reports", p.scan_source, line("mvp", core), line("close", close), ""]))
-    p.review_plan(p.plan, p.harness)
+    p.plan.write_text("\n".join(["# Reports", p.scan_source, line("mvp", core), line("close", close),
+                                 plan_selection(p.harness)]))
+    commit(p.root)
+    owner.review("plan", [p.plan])
     scope = dict(project=p.project, planning_dir=p.planning.name, milestone="reader",
                  scope="plan", plan_sha256=progress_digest(p.plan))
     decision(p.notes / "auto-intake.md", scope, GRANT)
@@ -170,9 +174,9 @@ def check_review(p, scope, reviewed, attested=None):
     return folder
 
 
-def phase_run(p, number, records, allow):
+def phase_run(p, number, records, owner):
     phase = f"phase-{number}"
-    allow(phase)
+    owner.allow(phase)
     first = number == 1
     p.approve(phase, "READ" if first else "SUMMARY", COMMAND, None if first else records[-1], delegated=True)
     spec, approval, progress = [p.notes / f"{phase}-{name}" for name in ("spec.md", "approval.json", "progress.json")]
@@ -189,13 +193,12 @@ def phase_run(p, number, records, allow):
     tested = implement(p, number)
     folder = p.notes.parent / "evidence" / phase
     report = folder / "objective-results.json"
-    review = p.notes / "reviews" / f"{phase}-r1"
-    fixture_round(p, review, active["review_base"], [spec], driver=p.harness)
+    owner.review(phase, [spec], base=active["review_base"])
     output = verify(p, approval, folder)
     proof = evidence(p, spec, approval, tested, output)
     report.write_text(json.dumps(dict(proof, rows=[]) if first else proof))
     commit(p.root)
-    private = fixture_driver(p, phase=phase, harness=p.harness)
+    private = owner.driver
 
     def attest(token, **options):
         return p.run("milestone", "attest", "--name", "reader", "--phase", phase, "--harness", p.harness,
@@ -209,7 +212,7 @@ def phase_run(p, number, records, allow):
         attest(before["token"], error="EVIDENCE", message=failure)
         assert p.unit("status", phase=phase) == before and head(p) == before["head"]
         assert not (folder / "attestation.json").exists()
-        allow("phase-1-retry")
+        owner.allow("phase-1-retry")
         # Correct only the report. Rewriting verification.json here would select the failed evidence commit.
         amend_report(p, report, proof)
         assert head(p) != before["head"] and git_in(p.root, "rev-parse", "HEAD^") == tested
@@ -236,15 +239,14 @@ def phase_run(p, number, records, allow):
     return failure, check_review(p, phase, tested, done["verification"])
 
 
-def close_run(p, records):
+def close_run(p, records, owner):
     folder = p.notes.parent / "evidence/close"
     tested = head(p)
     output = verify(p, p.plan, folder, sweep={"Who archives the result?": {"answer": "The project owner."}})
     commit(p.root)
     reviewed = head(p)
     prior = [p.plan, p.gate, *records, folder / "verification.json"]
-    review = p.notes / "reviews/close-r1"
-    fixture_round(p, review, files=prior, driver=p.harness)
+    review = owner.review("close", prior)
     commit(p.root)
     terminal = p.unit("status", phase="phase-2")
     assert terminal["status"] == "complete"
@@ -277,21 +279,17 @@ def test_auto_close(tmp_path, side, monkeypatch):
     p = project(tmp_path / "installation", side, "milestone", AutoProject)
     p.env["TMPDIR"] = str(tmp_path)
     owner = Owner(tmp_path / "rights", side, p)
-    stages, records = [], []
-
-    def allow(stage):
-        owner.allow(stage)
-        stages.append(stage)
-
-    allow("plan")
-    reviews = {plan(p)}
-    failure, first = phase_run(p, 1, records, allow)
-    _, second = phase_run(p, 2, records, allow)
-    allow("close")
-    sha, revision, last = close_run(p, records)
+    records = []
+    owner.allow("plan")
+    reviews = {plan(p, owner)}
+    failure, first = phase_run(p, 1, records, owner)
+    _, second = phase_run(p, 2, records, owner)
+    owner.allow("close")
+    sha, revision, last = close_run(p, records, owner)
     reviews.update((first, second, last))
     prompts = owner.finish()
     assert prompts == 1 and len(reviews) == 4 and failure
+    stages = owner.stages
     assert stages == ["plan", "phase-1", "phase-1-retry", "phase-2", "close"]
     if os.environ.get("DVT_AUTO_REPORT"):
         report = dict(version=1, provider=side, prompts=prompts, stages=stages, coverage_failure=failure,

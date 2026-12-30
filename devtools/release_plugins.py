@@ -50,8 +50,8 @@ SPEC.loader.exec_module(build_plugins)
 PREFIX = "plugins-v"
 RELEASE_BRANCH = "main"
 AUTO_CLOSE = "devtools/auto_close.py"
-AUTO_CLOSE_SHA256 = "6cf2ef751edabf65a6b156415551097bae94fc403036ffd5a2b8969f72f00e2f"
-AUTO_CLOSE_DEPS_SHA256 = "0789b8eb8074a3c71e110dd8d2ecb2a1af4b9465192fe472b6b1931f527c160c"
+AUTO_CLOSE_SHA256 = "85ddaa75125a923ba3e022a3d08312d30f4c1b48297c0f5b4a42d87d801e58d1"
+AUTO_CLOSE_DEPS_SHA256 = "5b08302b2fa7562c632cf3fc3dc2940f4465c698869aae372a164dffe9b16a7d"
 AUTO_CLOSE_SUMMARY = "auto close: dvtm dvtp, 1 prompt each, 4 reviews each, 2 verified, 0 skipped"
 # What a plugin is built from: a change here changes plugins/.
 SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", build_plugins.INVENTORY, "devtools/PLUGIN_VERSION",
@@ -268,6 +268,9 @@ def check_behavior(head: str) -> None:
         scenario[name] = (data, 0o644)
     if build_plugins.fingerprint(dependencies) != AUTO_CLOSE_DEPS_SHA256:
         raise Stop("auto close: unreviewed committed dependencies")
+    # Export the pin declarations as data outside the manifest they cover.
+    release = "devtools/release_plugins.py"
+    scenario[release] = (committed_blob(head, release, "auto close"), 0o644)
 
     with tempfile.TemporaryDirectory() as folder:
         materialize(Path(folder), exports)

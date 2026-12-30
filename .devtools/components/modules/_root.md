@@ -8,12 +8,13 @@ Run the two installed offline auto-close cases against this checkout or release 
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `unique_fields(pairs)` | function | 43 | (no docstring) |
-| `validate_receipt(provider, receipt)` | function | 52 | Raise ValueError for anything short of the fixture's complete verified close. |
-| `validate_reports(folder)` | function | 68 | (no docstring) |
-| `validate_junit(path)` | function | 84 | (no docstring) |
-| `exercise(base)` | function | 99 | (no docstring) |
-| `main()` | function | 124 | (no docstring) |
+| `unique_fields(pairs)` | function | 45 | (no docstring) |
+| `validate_receipt(provider, receipt)` | function | 54 | Raise ValueError for anything short of the fixture's complete verified close. |
+| `validate_reports(folder)` | function | 70 | (no docstring) |
+| `validate_junit(path)` | function | 86 | (no docstring) |
+| `validate_pins()` | function | 101 | Read the reviewed pins without executing the release script. |
+| `exercise(base)` | function | 118 | (no docstring) |
+| `main()` | function | 143 | (no docstring) |
 
 ## devtools.build_plugins — `devtools/build_plugins.py`
 Components: plugins.build
@@ -346,11 +347,11 @@ Release the Claude Code plugins in plugins/ (dvtp, dvtm).
 | `auto_close_inputs(source) -> tuple[str, ...]` | function | 203 | Read the reviewed manifest without importing candidate code. |
 | `check_auto_close(exports) -> None` | function | 220 | (no docstring) |
 | `check_behavior(head) -> None` | function | 236 | Exercise only committed files, without checkout filters, ignored replacements or release credentials. |
-| `release_build(tags, release) -> dict[Path, bytes]` | function | 285 | Validate the render before changing the version, generated files or refs. |
-| `cmd_bump(args) -> int` | function | 299 | (no docstring) |
-| `notes(previous, version) -> str` | function | 311 | The commits since the last release that touched what the plugins are built from. The first |
-| `cmd_tag(args) -> int` | function | 320 | (no docstring) |
-| `main(argv) -> int` | function | 365 | (no docstring) |
+| `release_build(tags, release) -> dict[Path, bytes]` | function | 288 | Validate the render before changing the version, generated files or refs. |
+| `cmd_bump(args) -> int` | function | 302 | (no docstring) |
+| `notes(previous, version) -> str` | function | 314 | The commits since the last release that touched what the plugins are built from. The first |
+| `cmd_tag(args) -> int` | function | 323 | (no docstring) |
+| `main(argv) -> int` | function | 368 | (no docstring) |
 
 ## devtools.sync — `devtools/sync.py`
 Components: sync.copies

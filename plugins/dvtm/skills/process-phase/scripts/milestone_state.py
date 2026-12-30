@@ -771,20 +771,24 @@ class Milestone:
         require(unchanged or optional, code, "only the unchanged legacy plan and ruling at the pin may omit dvt-mvp")
         return unchanged
 
-    def plan_review(self, revision, path, live):
+    def plan_review(self, revision, path, live, *, historical=False):
         """Verify the ruling at introduction. Later evidence cannot backfill it."""
         db = self.git
         key = revision, path
         if db.plan_reviews.get(key) or not live and key in db.plan_reviews:
-            return
+            return True
         script = safe(db.tool.PLUGIN, "skills/process-phase/scripts/review_tool.py")
         require(script.is_file(), "MISSING_HELPER", "install review_tool.py for plan review")
         helper = runpy.run_path(str(script))
         ruling = self.read(revision, path, "BAD_RECORD")
+        report = {} if historical else self.review_report
         problem = helper["plan_approval"](db.root, db.root / self.plan, revision, live, ruling,
-                                          crlf=db.crlf_checkout, report=self.review_report)
+                                          crlf=db.crlf_checkout, report=report)
+        if historical and report.get("unapproved"):
+            return False
         require(not problem, "PLAN_REVIEW", problem)
         db.plan_reviews[key] = live
+        return True
 
     def ancestor(self, before, after):
         message = "the legacy pin must establish pre-upgrade ancestry"
@@ -915,15 +919,11 @@ class Milestone:
         """Replay authority and review at introduction, even for an unchanged declaration."""
         try:
             revision, path = self.plan_ruling(gate, record, plan)
-            self.plan_review(revision, path, False)
         except Refusal as exc:
-            code, message = exc.args
-            if code in {"PLAN_GATE", "BAD_APPROVAL"}:
-                return False
-            if (code, message) == ("PLAN_REVIEW", "plan review: missing plan-r1"):
+            if exc.args[0] in {"PLAN_GATE", "BAD_APPROVAL"}:
                 return False
             raise
-        return True
+        return self.plan_review(revision, path, False, historical=True)
 
     def objective_plan(self, plan):
         tool = self.git.tool
@@ -971,31 +971,50 @@ class Milestone:
             require(document(approval, "COVERAGE").get("format") == "milestone-phase/3",
                     "COVERAGE", f"pending {key}: cannot assign an objective to legacy {phase}")
 
-    def scope_transition(self, rev, gate, old, new, used):
+    def no_scope_progress(self, rev, gate, successor):
+        """Include the ruling commits and any intervening checkpoints, even if later removed."""
+        until = self.introduction(rev, f"{self.home}/{successor}")
+        root = self.git.root
+        return (git(root, "merge-base", gate, until).decode().strip() == gate
+                and not git(root, "log", "--full-history", "--no-renames", "-1", "--format=%H",
+                            f"{gate}^1..{until}", "--",
+                            f":(glob){self.notes}/phase-*-progress.json",
+                            f":(glob){self.home}/[0-9][0-9][0-9]-phase-*.md"))
+
+    def scope_transition(self, rev, gate, old, new, used, *, successor=None):
         if old.declaration_sha256 == new.declaration_sha256:
-            return
+            return new
         db, tool = self.git, self.git.tool
         changes = tool.scope_changes(old.source, new.source)
         remedy = "restore the original approved objective declaration"
         require(changes, "COVERAGE", remedy)
-        for key in changes:
-            for phase in {plan.outcomes[key]["phase"] for plan in (old, new) if key in plan.outcomes}:
-                self.scope_assignment(gate, key, phase)
         pending = ", ".join(changes)
         args = (tool.Planning(db.root), old.source, new.source, old.plan_sha256, new.plan_sha256)
         try:
             # The ruling commit cannot grant itself permission. Retain the same physical rows.
             prior = self.scope_register(gate + "^1")
             approved = self.scope_register(gate)
-            tool.check_scope_change(*args, prior, approved)
+            try:
+                tool.check_scope_change(*args, prior, approved)
+            except tool.MissingScopeRuling:
+                if successor and self.no_scope_progress(rev, gate, successor):
+                    return old
+                raise
+            for key in changes:
+                for phase in {plan.outcomes[key]["phase"] for plan in (old, new) if key in plan.outcomes}:
+                    self.scope_assignment(gate, key, phase)
+            # Once authorized, a transition must retain its proof at every replay.
             rows = tool.check_scope_change(*args, approved, self.scope_register(rev))
             if rev == db.head and db.scope_head != rev:
                 tool.check_scope_change(*args, approved, self.scope_register(db.scope_head))
+        except Refusal:
+            raise
         except ValueError as exc:
             raise Refusal("COVERAGE", f"pending {pending}: {remedy} or restore committed scope rulings: {exc}") from exc
         require(rows.keys() == changes.keys() and used.isdisjoint(rows.values()), "COVERAGE",
                 f"pending {pending}: supply a separate owner DEC for each scope change")
         used.update(rows.values())
+        return new
 
     def check_deferrals(self, text, outcomes):
         for row in self.git.tool.planning_rows(text, "dvt-obligation"):
@@ -1017,9 +1036,8 @@ class Milestone:
     def objective_history(self, rev, latest, current):
         """Keep the source floor until the first eligible ruling, then replay every transition."""
         floor, used, previous = {}, set(), None
-        for record in self.inventory(rev):
-            if record[4:] != "plan.md":
-                continue
+        records = [name for name in self.inventory(rev) if name[4:] == "plan.md"]
+        for index, record in enumerate(records):
             gate = self.introduction(rev, f"{self.home}/{record}")
             original = self.git.historical(gate, self.plan, "NO_PLAN")
             if previous is None and not self.original_fields_match(original, floor, latest=record == latest):
@@ -1037,9 +1055,10 @@ class Milestone:
             candidate = self.historical_objective_anchor(gate, record, original, first=previous is None)
             if candidate is None:
                 continue
-            if previous is not None:
-                self.scope_transition(rev, gate, previous, candidate, used)
-            previous = candidate
+            if previous is None:
+                previous = candidate
+            else:
+                previous = self.scope_transition(rev, gate, previous, candidate, used, successor=records[index + 1])
         raise Refusal("COVERAGE", "obtain a reviewed objective migration before phase entry")
 
     def check_plan_outcomes(self, rev):

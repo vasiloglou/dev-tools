@@ -1,5 +1,7 @@
 """Run the two installed offline auto-close cases against this checkout or release export."""
 
+import ast
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -96,6 +98,23 @@ def validate_junit(path):
         raise ValueError(f"missing, duplicate or unsuccessful auto-close cases: {ids}")
 
 
+def validate_pins():
+    """Read the reviewed pins without executing the release script."""
+    release = ast.parse((ROOT / "devtools/release_plugins.py").read_bytes())
+    digests = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in INPUTS}
+    if "devtools/auto_close.py" not in digests:
+        raise ValueError("missing devtools/auto_close.py in INPUTS")
+    runner = digests.pop("devtools/auto_close.py")
+    # Match build_plugins.fingerprint exactly, including JSON's default separators.
+    dependencies = hashlib.sha256(json.dumps(digests, sort_keys=True).encode()).hexdigest()
+    for name, actual in (("AUTO_CLOSE_SHA256", runner), ("AUTO_CLOSE_DEPS_SHA256", dependencies)):
+        values = [node.value for node in release.body
+                  if isinstance(node, ast.Assign) and len(node.targets) == 1
+                  and isinstance(node.targets[0], ast.Name) and node.targets[0].id == name]
+        if len(values) != 1 or not isinstance(values[0], ast.Constant) or values[0].value != actual:
+            raise ValueError(f"expected one matching {name} in devtools/release_plugins.py")
+
+
 def exercise(base):
     home, reports = base / "home", base / "reports"
     home.mkdir(mode=0o700)
@@ -123,12 +142,13 @@ def exercise(base):
 
 def main():
     try:
+        validate_pins()
         with TemporaryDirectory(prefix="dvt-auto-") as tmp:
             exercise(Path(tmp).resolve())
     except subprocess.TimeoutExpired:
         print("auto close: pytest timed out after 720 seconds", file=sys.stderr)
         return 1
-    except (OSError, ValueError, ET.ParseError) as error:
+    except (OSError, SyntaxError, ValueError, ET.ParseError) as error:
         print(f"auto close: {error}", file=sys.stderr)
         return 1
     print(SUMMARY)

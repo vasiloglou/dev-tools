@@ -308,8 +308,11 @@ refreshing its runner pin, then review the runner and refresh both caller pins.
    `shasum -a 256 devtools/plugin_parity.py tests/fixtures/plugin-parity/cells.json`.
    Run the PR command and the focused parity tests, including the disposable
    release fixtures. Keep the PR step unconditional and required.
-6. After refreshing any parity pins, review `devtools/auto_close.py`, its
-   `INPUTS` and the refusal cases in `tests/test_auto_close_runner.py`.
+6. Whenever any file listed in `devtools/auto_close.py` under `INPUTS`
+   changes, including `tests/test_tools.py`, refresh the affected pin.
+   Review the runner, its inputs and the refusal cases in
+   `tests/test_auto_close_runner.py`. Phase checks and the release gate
+   verify both pins before running the scenarios.
    In `devtools/release_plugins.py` set `AUTO_CLOSE_SHA256` to the runner's
    SHA-256 from `shasum -a 256 devtools/auto_close.py`. For every other
    `INPUTS` path, including `devtools/plugin_parity.py`, map its exact path
