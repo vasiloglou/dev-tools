@@ -176,6 +176,10 @@
         The audit inspects direct calls and can locate a multiline
         regex in a reader or a second parse in the consumer. Keep a focused
         example for runtime behavior and review indirect calls separately.</p>
+      <p>During repairs, start with the failing case and its affected callers.
+        Follow the <a href="milestone.html#repair-verification">shared rules
+        for repeat checks</a>. Carry elapsed time and any review stop across
+        resumes. Retain the selected final regression on the tested revision.</p>
       <p>For an installed plugin, an owner can select extra completion checks
         in <code>NN-DVT-VERIFICATION.json</code> under the planning root.
         Bind its digest in the phase decision. Keep the focused results and

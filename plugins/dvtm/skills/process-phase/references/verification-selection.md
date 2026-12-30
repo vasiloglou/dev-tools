@@ -172,8 +172,9 @@ what the phase is and is not claiming.
    changed production code, schemas, package data, build rules, shared helpers,
    fixtures, or generated artifacts. Test selection follows dependencies and
    contracts, not filename vintage.
-4. **Record the selected gate, not an implicit full-suite replay.** On each
-   edit, run the direct tests and affected consumers. A phase record's `gate`
+4. **Record the selected gate, not an implicit full-suite replay.** During
+   repairs, [schedule checks by impact](#verification-during-repairs).
+   A phase record's `gate`
    (or `gates`, when several were selected) names the exact selected command
    and its exit. Use the reduced
    selection above. A full default or broad-lane run requires
@@ -201,6 +202,63 @@ for a refusal. Pair the syntax check with a valid input and a mutation that
 the reader must refuse. An empty or unsupported inspection leaves the
 obligation open for the owner.
 
+## Verification during repairs
+
+Apply this procedure before the first check, after each finding and on resume.
+Use the existing selection ledger and attempt history. Keep the approved
+commands, locks and cadence intact.
+
+1. **Separate diagnosis from acceptance.** Mark each launch in the justification
+   as required by a named gate or diagnostic for a named failure or risk.
+   Reproduce the failure on the reviewed bytes. Run that case on the repair
+   and check affected callers. For a shared fixture, trace every consumer,
+   including indirect users, and run their affected cases. A neighbouring
+   file alone gives no reason to expand. If impact is uncertain, identify
+   the missing assurance and follow the selection rules above.
+2. **Account for each repeat.** Compare the last successful command, input
+   boundary, dependencies, policy and execution environment under
+   [inheritance and invalidation](#inheritance-and-invalidation). Cite the
+   prior result when permitted. Otherwise name the changed or unknown input,
+   earlier failure or freshness requirement and rerun the affected check.
+   A metadata-only commit can preserve a diagnostic if its inputs exclude
+   Git state. It cannot move a result to a new tested head.
+3. **Schedule expensive gates once per required revision.** When timing is
+   flexible, finish related repairs and commit the stable candidate before
+   running the installed acceptance matrix. Skip the duplicate pre-commit
+   matrix. Run every required fresh gate on the exact reviewed revision,
+   even after a ledger-only commit. Preserve earlier mandatory checkpoints.
+   A failed affected caller or missing proof keeps completion pending.
+4. **Carry elapsed time forward.** Use the project's or owner's phase
+   verification budget in minutes. If neither sets one, use the first
+   complete focused run's duration as the checkpoint for *additional*
+   discretionary work. Record the limit and its source with the selection.
+   Keep start and end times for checks including failures, retries and
+   interrupted attempts. Merge overlapping intervals before adding elapsed
+   time. Report review waits separately and count concurrent time only once
+   in the overall duration. Restore prior attempts and decisions on resume.
+   Unknown time stays unknown. Reconcile gaps before expanding diagnostics.
+5. **At the limit**, continue authorized mandatory checks. Before expanding
+   discretionary work, report elapsed time, outstanding obligations and the
+   cheapest check that could resolve each. Get an explicit owner decision
+   to expand, with a revised limit or named checks. Otherwise stop optional
+   work. Never infer a waiver or reset the clock on a new commit or resume.
+
+For example, checks at minutes 0–6 and 4–9 cost nine elapsed minutes.
+A review at 5–12 took seven minutes, three beyond those checks. With a
+nine-minute phase budget, a resume starts at the limit.
+
+**Before another review**, run `review_tool.py status ROUND` for a single
+phase review. Check the returned answer for repeated IDs immediately, even
+while dispositions are pending. Resolve missing or extra ledger rows against
+the original answer. Keep a malformed answer verbatim and follow authorized
+recovery. Never renumber the reviewer’s findings. For a panel use its required
+gate. Carry the round budget, seat history and
+[convergence stop](review-convergence.md#the-stop-rule) across resumes.
+If three of four findings attack the previous repair, stop discretionary
+rounds. Focus any authorized follow-up on unresolved blockers, repairs and
+affected callers. Keep the full original diff available and preserve required
+independent review of the final revision. Leave the phase pending if that
+review is unavailable.
 
 ## Exhaustive historical replays — explicit request only
 

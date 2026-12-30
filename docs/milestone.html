@@ -1034,6 +1034,22 @@ PY</pre>
     in order, including red runs. The latest attempt for each selected command
     must exit 0. Keep the broad run or its cadence separate. Use committed
     blob digests even with a CRLF checkout.</p>
+  <h3 id="repair-verification">Which checks need to run again?</h3>
+  <p>Reproduce the failure, then check the repair and affected callers.
+    A shared fixture change can affect several callers. A change confined to
+    review notes can leave diagnostic inputs intact. Record why each check
+    reruns or which unchanged inputs justify reuse. When timing permits,
+    run the installed acceptance matrix once on the committed candidate.
+    A gate tied to a revision always needs evidence for that revision.</p>
+  <p>Set a phase verification budget in minutes. Without an explicit limit,
+    the first complete focused run sets the allowance for additional diagnostics.
+    Carry elapsed check time across retries and resumes, count overlaps once
+    and report review waits separately. At the limit, ask the owner before
+    adding discretionary work. Required checks and blockers remain in force.</p>
+  <p>Run <code>review_tool.py status ROUND</code> when a phase review arrives.
+    It flags duplicate IDs and differences between the answer and ledger
+    before attestation. Keep the original answer and the review stop across
+    resumes. A required final independent review still applies.</p>
   <h3 id="objective-coverage">What will prove the requested behavior?</h3>
   <p>In the milestone plan, quote each request at its source revision.
     Give every clause at least one outcome and assign each outcome to a

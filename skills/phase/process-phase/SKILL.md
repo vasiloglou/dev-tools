@@ -439,6 +439,14 @@ delegation is not a mandatory extra round. Reuse trustworthy results rather than
 having every role rerun them. After a merge, run tests for changed integration
 seams, not entire earlier phases by default. Do not run the full suite here.
 
+Before repeating checks or resuming, use the installed
+`process-phase/references/verification-selection.md#verification-during-repairs`.
+For a standalone roadmap sync, start with the failing case and affected
+callers. Reuse unchanged diagnostic evidence only within its proven inputs.
+Carry forward elapsed check time, limits and review stops. At the phase
+budget, obtain the owner's decision before expanding optional work.
+Keep every required fresh gate and review on its selected revision.
+
 If handwritten changes grow materially or the owner asks to simplify, look
 for what can be removed. If a repair introduces a blocker or the same faulty
 decision recurs, [reconsider the method](references/implement.md#24-corrective-work)

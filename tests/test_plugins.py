@@ -2308,3 +2308,18 @@ def test_automatic_attribution_build(tmp_path, claude_build, name):
     model.write_bytes(original)
     assert run(tmp_path, builder).returncode == 0
     assert all(p.read_bytes() == frozen for p in outputs)
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_installed_repair_selection(side):
+    skills = ROOT / "plugins" / side / "skills"
+    for entry in ("process-milestone-phase", "process-phase"):
+        folder = skills / entry
+        guide = (folder / "references/verification-selection.md").read_text()
+        assert "On each\n   edit, run the direct tests" not in guide
+        repair = guide.split("## Verification during repairs\n", 1)[1].split("\n## ", 1)[0]
+        for term in ("shared fixture", "metadata-only", "reviewed revision",
+                     "overlapping intervals", "owner decision", "three of four", "resume"):
+            assert term in " ".join(repair.split()), (side, entry, term)
+    for entry in ("process-milestone-phase", "process-roadmap-phase"):
+        assert "verification-selection.md#verification-during-repairs" in (skills / entry / "SKILL.md").read_text()

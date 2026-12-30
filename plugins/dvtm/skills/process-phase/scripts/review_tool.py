@@ -80,6 +80,7 @@ import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -3424,6 +3425,25 @@ def declarations(answer):
     return labels + [fid for fid in summaries if fid not in declared]
 
 
+def finding_id_problems(answer, rows):
+    """Match declared IDs to the ledger before repair and at native verification."""
+    try:
+        declared = Counter(declarations(answer))
+    except ValueError as exc:
+        return [str(exc)]
+    recorded = Counter(row.get("Id", "") for row in rows)
+    problems = []
+    for name, counts in (("review.md", declared), ("FINDINGS.md", recorded)):
+        for label, count in counts.items():
+            if count > 1:
+                problems.append(f"{name}: repeated finding {label} ({count} times)")
+    for label in sorted(declared.keys() - recorded.keys()):
+        problems.append(f"FINDINGS.md: missing finding {label}")
+    for label in sorted(recorded.keys() - declared.keys()):
+        problems.append(f"FINDINGS.md: undeclared finding {label}")
+    return problems
+
+
 def numbered_findings(answer, headings=None):
     """Read direct numbered headings and keep them out of list recognition."""
     section = previous = None
@@ -4300,6 +4320,8 @@ def cmd_status(args, settings) -> int:
             elif sha256(review) not in (run.get("review_sha256"), run.get("sanitized_sha256")):
                 problems.append("review.md is not the reviewer's output: its SHA-256 matches neither run.json "
                                 "digest")
+            elif brief.get("subject") == "phase":
+                problems.extend(finding_id_problems(review.read_text(encoding="utf-8", errors="replace"), rows))
             if not (out / "BRIEF.md").is_file() or sha256(out / "BRIEF.md") != run.get("brief_sha256"):
                 problems.append("BRIEF.md changed after the review read it")
             if run.get("packet_brief_sha256") and (

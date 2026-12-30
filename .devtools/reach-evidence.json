@@ -1,5 +1,39 @@
 {
   "rows": {
+    "f35e8243e3915e86c7cab982f68754697fa5283a0cb1658221443392076f8771": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#335 phase_verification.py findings, base line 141. The shared helper still reads the original answer through declarations and matches one ledger row per ID. test_verified_native_declarations exercises attestation and test_phase_status_surfaces_repeated_ids_before_attestation exercises status. Build replay covers packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e772fc069208c5fee7c0292d1df157ea618b6de45aaefe191334b6f3a1857a13": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#335 phase_verification.py findings, base line 143. Ambiguous numbering still refuses with FINDINGS. The shared helper returns the parser diagnostic to both consumers. test_verified_native_declarations exercises attestation and test_phase_status_surfaces_repeated_ids_before_attestation exercises status. Build replay covers packaging only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "088aa96824076dd75c8c1169606d41af32d01cb65bbfe8c681b1c19e9da325d5": {
       "base": {
         "argv": [

@@ -148,6 +148,11 @@ in `slow`. This declaration grants no permission to run it. Retain the
 selection across amendments. Commit any numbered SAFETY and REACH start
 files under `notes/` with the checkpoint. Keep their original Git refs.
 
+Before running checks and on resume, follow
+[verification during repairs](references/verification-selection.md#verification-during-repairs).
+Carry the phase budget and convergence stop across rounds. Check finding IDs
+before starting repairs or repeating the installed matrix.
+
 1. Commit the tested work, including selected locks and wave evidence.
    On this clean revision, use the installed review helper's
    `brief notes/reviews/phase-N-r1 --subject phase --base BASE --file SPEC --question QUESTION`
@@ -885,6 +890,8 @@ named consumers before acceptance. Keep the approved scope on resume.
   fixes. Keep the approved scope and required checks.
 - The section 9 row runs as written. Its clauses are the gate, not a summary of
   the gate.
+- Apply [verification during repairs](references/verification-selection.md#verification-during-repairs)
+  before each repeat and on resume. Separate diagnostics from fresh gates.
 - Run the verification-selection ledger from the approved spec. Select tests by
   changed inputs and downstream contracts, not by age or runtime, and apply the
   inheritance, invalidation, cadence, and isolation rules in

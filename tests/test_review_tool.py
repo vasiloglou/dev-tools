@@ -3477,6 +3477,37 @@ def fixture_answer(out, answer, ledger="No findings.\n"):
         run.write_text(json.dumps(dict(data, review_sha256=sha(out / "review.md"))))
 
 
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_phase_status_surfaces_repeated_ids_before_attestation(tmp_path, side):
+    from test_tools import ProgressProject
+
+    p = ProgressProject(tmp_path, side, "milestone")
+    (p.root / "reader.py").write_text("value = 1\n")
+    commit(p.root, "implement reader")
+    out = p.root / "reviews/phase-1-r1"
+    fixture_round(p, out, base=p.project)
+    command = [sys.executable, p.plugin / "skills/process-phase/scripts/review_tool.py",
+               "status", "reviews", "--format", "json"]
+    ledger = finding_ledger("deferred").replace("blocking", "hardening")
+    reference = "Earlier F1 was resolved.\n### F1: Narrow case\n"
+    for answer, rows, expected in (
+        (reference, ledger, ""),
+        (reference + "- **F1.** Other case\n", ledger, "review.md"),
+        (reference, ledger + ledger.splitlines(keepends=True)[-1], "FINDINGS.md"),
+        (reference + "F2: Missing disposition\n", ledger, "F2"),
+        ("No findings.\n", ledger, "undeclared finding F1"),
+        ("2. **Unclear number**\n", ledger, "ambiguous numbered findings"),
+        ("No findings.\n", "No findings.\n", ""),
+    ):
+        fixture_answer(out, answer + "VERDICT: APPROVE\n", rows)
+        result = subprocess.run(command, cwd=p.root, env=p.env, capture_output=True, text=True)
+        assert result.returncode == int(bool(expected)), (result.stdout, result.stderr)
+        report = json.loads(result.stdout)
+        assert report["ok"] == (not expected)
+        if expected:
+            assert expected in " ".join(report["rounds"][0]["problems"]), report
+
+
 DEFECT = "**F1. Wrong answer** in reader.py:1\nVERDICT: CHANGES_REQUESTED\n"
 
 
@@ -4114,7 +4145,7 @@ def test_verified_native_raw_patch(tmp_path, side, content):
 def test_verified_native_declarations(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest
     from test_usage_capture import fixture_driver
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
     _, _, out = verified_candidate(p)
     private = fixture_driver(p)
     for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "1. **Missing row**",
@@ -4123,6 +4154,11 @@ def test_verified_native_declarations(tmp_path, side):
         fixture_answer(out, answer + "\nVERDICT: APPROVE\n")
         commit(p.root, "inconsistent approval")
         attest(p, private, error="FINDINGS")
+    ledger = finding_ledger("deferred").replace("blocking", "hardening")
+    fixture_answer(out, "F1: First\n## F1: Second\nVERDICT: APPROVE\n",
+                   ledger + ledger.splitlines(keepends=True)[-1])
+    commit(p.root, "matching duplicates still invalidate the review")
+    attest(p, private, error="FINDINGS")
     fixture_answer(out, "**VERDICT: APPROVE**\nNo findings. The F1 score and F401 are unchanged.\n"
                         "Round 1's F2 is resolved.\nVERDICT: APPROVE\n")
     commit(p.root, "prose and repeated summary")
@@ -4293,7 +4329,7 @@ def test_verified_native_public_replay(tmp_path, side, case):
 def test_verified_native_repair_history(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, git_in, verification_fixture
     from test_usage_capture import fixture_driver
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
     notes, path, out = verified_candidate(p)
     private = fixture_driver(p)
     brief = json.loads((out / "brief.json").read_bytes())
