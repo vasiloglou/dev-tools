@@ -1,16 +1,16 @@
 {
-  "head": "79cfe8b647667e7a87405ae95f8206a6f0b9fe15",
+  "head": "5ed49decea80e1eb55c839fdc5899fe4846d4140",
   "approval_sha256": "2ec5217ab457a8da0e13cb569c5106d966f10b47b31095bbeb5a864ebd3fc25d",
   "gates": [
     {
       "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_repairs.py::test_completed_version_one_replay",
       "exit": 0,
-      "output": "10 passed in 53.61s"
+      "output": "10 passed in 72.52s (0:01:12)"
     },
     {
       "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_case_runner",
       "exit": 0,
-      "output": "1 passed in 3.49s"
+      "output": "1 passed in 2.30s"
     }
   ],
   "slow": {
@@ -22,5 +22,5 @@
     "decision": "none needed",
     "reason": "None needed. The replay rule sits in the one function both workflows already use to judge a report. The three close tests now share one case runner instead of three nested loops. The test helpers for a version 1 proof and for stage verification and for roadmap verification are shared by old and new cases."
   },
-  "round": 2
+  "round": 3
 }
