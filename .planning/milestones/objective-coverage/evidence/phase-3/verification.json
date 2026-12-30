@@ -1,0 +1,21 @@
+{
+  "head": "20d79d138c49266eab5a62c98a06665a96107ea2",
+  "approval_sha256": "6bbab092fc7fb94dae5d1cea22354ff0f5a28c25d16ca21b8b760efa1686dd2e",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_scope_at_close",
+      "exit": 0,
+      "output": "1 passed in 1189.14s (0:19:49)"
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "trigger": "After regeneration and at close on beast-3",
+    "reason": "Verify generated plugin contents against shared source"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "One timing test now serves matching and judging of witnessed calls. One closed reader decides whether a delegated decision reaches this phase, in place of three rounds of vocabulary matching. Hook exceptions, wave decisions and objective rulings share one marker reader. The roadmap guide keeps short actions and links to the reference that holds the detail. Reported timing remains in a separate reader only to replay version 1 history."
+  },
+  "round": 5
+}
