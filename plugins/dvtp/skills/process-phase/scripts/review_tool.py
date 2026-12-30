@@ -4127,8 +4127,10 @@ class PlanHistory:
             latest = plan_object(rounds[f"plan-r{number}"][-1][1]["brief.json"])
             if question != objective_question(self.root, last, latest["head"]):
                 raise UnapprovedPlan("plan review: review the current objective declaration before approval")
-            if self.live:
-                plan_require(latest["question"].endswith(question), "review the safely quoted objective excerpts")
+            if self.live and not latest["question"].endswith(question):
+                # Released briefs omitted the outcomes line but bound the full declaration by SHA-256.
+                released = objective_question(self.root, draft, self.rev, include_outcomes=False)
+                plan_require(latest["question"].endswith(released), "review the safely quoted objective excerpts")
             if self.live and self.number:
                 plan_require(question == objective_question(self.root, draft), "restore the reviewed objective context")
             if self.number:

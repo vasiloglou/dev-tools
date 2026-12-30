@@ -1769,19 +1769,19 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `PlanHistory.check_delta(self, last, draft, ruling)` | method | 4084 | (no docstring) |
 | `PlanHistory.roadmap_ruling(self)` | method | 4091 | Read the selected roadmap's ruling at the same revision as the plan set. |
 | `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 4103 | (no docstring) |
-| `PlanHistory.digest(self, blobs)` | method | 4145 | (no docstring) |
-| `plan_approval(root, path, rev, live, ruling, *, crlf, report, required)` | function | 4156 | Return an approval diagnostic without changing the project or coordinator. |
-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4180 | Refuse before preconditions, and again at the actual launch boundary. |
-| `panel_plan_problem(packet, grant)` | function | 4198 | (no docstring) |
-| `plan_rows(text, rows, answers, obligations)` | function | 4213 | Compare each seat separately, even when a synthesis groups duplicate reports. |
-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4266 | (no docstring) |
-| `check_ledger(root, text, finished, *, plan_answers, obligations, ref_problems) -> tuple[list[dict],…` | function | 4273 | Use the same ledger checks on a live file and its retained Git blob. |
-| `cmd_status(args, settings) -> int` | function | 4316 | (no docstring) |
-| `run_gh(args) -> str` | function | 4414 | (no docstring) |
-| `pr_view(number) -> dict` | function | 4424 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 4430 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 4476 | (no docstring) |
-| `main(argv, *, pending, launch) -> int` | function | 4506 | (no docstring) |
+| `PlanHistory.digest(self, blobs)` | method | 4147 | (no docstring) |
+| `plan_approval(root, path, rev, live, ruling, *, crlf, report, required)` | function | 4158 | Return an approval diagnostic without changing the project or coordinator. |
+| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4182 | Refuse before preconditions, and again at the actual launch boundary. |
+| `panel_plan_problem(packet, grant)` | function | 4200 | (no docstring) |
+| `plan_rows(text, rows, answers, obligations)` | function | 4215 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4268 | (no docstring) |
+| `check_ledger(root, text, finished, *, plan_answers, obligations, ref_problems) -> tuple[list[dict],…` | function | 4275 | Use the same ledger checks on a live file and its retained Git blob. |
+| `cmd_status(args, settings) -> int` | function | 4318 | (no docstring) |
+| `run_gh(args) -> str` | function | 4416 | (no docstring) |
+| `pr_view(number) -> dict` | function | 4426 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 4432 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 4478 | (no docstring) |
+| `main(argv, *, pending, launch) -> int` | function | 4508 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.dispatch — `skills/milestone/process-roadmap/scripts/dispatch.py`
 Components: milestone.preview
@@ -2939,19 +2939,19 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `PlanHistory.check_delta(self, last, draft, ruling)` | method | 4084 | (no docstring) |
 | `PlanHistory.roadmap_ruling(self)` | method | 4091 | Read the selected roadmap's ruling at the same revision as the plan set. |
 | `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 4103 | (no docstring) |
-| `PlanHistory.digest(self, blobs)` | method | 4145 | (no docstring) |
-| `plan_approval(root, path, rev, live, ruling, *, crlf, report, required)` | function | 4156 | Return an approval diagnostic without changing the project or coordinator. |
-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4180 | Refuse before preconditions, and again at the actual launch boundary. |
-| `panel_plan_problem(packet, grant)` | function | 4198 | (no docstring) |
-| `plan_rows(text, rows, answers, obligations)` | function | 4213 | Compare each seat separately, even when a synthesis groups duplicate reports. |
-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4266 | (no docstring) |
-| `check_ledger(root, text, finished, *, plan_answers, obligations, ref_problems) -> tuple[list[dict],…` | function | 4273 | Use the same ledger checks on a live file and its retained Git blob. |
-| `cmd_status(args, settings) -> int` | function | 4316 | (no docstring) |
-| `run_gh(args) -> str` | function | 4414 | (no docstring) |
-| `pr_view(number) -> dict` | function | 4424 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 4430 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 4476 | (no docstring) |
-| `main(argv, *, pending, launch) -> int` | function | 4506 | (no docstring) |
+| `PlanHistory.digest(self, blobs)` | method | 4147 | (no docstring) |
+| `plan_approval(root, path, rev, live, ruling, *, crlf, report, required)` | function | 4158 | Return an approval diagnostic without changing the project or coordinator. |
+| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4182 | Refuse before preconditions, and again at the actual launch boundary. |
+| `panel_plan_problem(packet, grant)` | function | 4200 | (no docstring) |
+| `plan_rows(text, rows, answers, obligations)` | function | 4215 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4268 | (no docstring) |
+| `check_ledger(root, text, finished, *, plan_answers, obligations, ref_problems) -> tuple[list[dict],…` | function | 4275 | Use the same ledger checks on a live file and its retained Git blob. |
+| `cmd_status(args, settings) -> int` | function | 4318 | (no docstring) |
+| `run_gh(args) -> str` | function | 4416 | (no docstring) |
+| `pr_view(number) -> dict` | function | 4426 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 4432 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 4478 | (no docstring) |
+| `main(argv, *, pending, launch) -> int` | function | 4508 | (no docstring) |
 
 ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
 Components: phase.test_selection

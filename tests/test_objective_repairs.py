@@ -64,6 +64,60 @@ def test_review_quotes_multiline_excerpt(phase):
         "Declaration SHA-256 " + cases.digest(declaration)]
 
 
+@pytest.mark.parametrize("workflow", ["milestone", "phase"])
+@pytest.mark.parametrize("form,reason", [
+    ("released", None),
+    ("altered", "include the original objective excerpts"),
+    ("legacy", "review the safely quoted objective excerpts"),
+])
+def test_released_plan_brief(tmp_path, side, workflow, form, reason):
+    p = cases.project(tmp_path / side, side, workflow)
+    source, proof = cases.declarations()
+    excerpt = "Parallelize\ncomparisons"
+    source["clauses"]["c2"] = excerpt
+    if workflow == "milestone":
+        p.notes.mkdir(parents=True)
+        p.plan.write_text("# Scan\n" + cases.line("mvp", cases.fixtures.MVP) + "\n"
+                          + cases.line("close", cases.fixtures.CLOSE) + "\n"
+                          + cases.line("objectives", source) + "\n")
+        p.review_plan(p.plan, p.harness)
+        out = p.notes / "reviews/plan-r1"
+    else:
+        cases.roadmap(p)
+        cases.bind(p, source, proof)
+        p.first.write_text(p.first.read_text() + plan_selection(p.harness, decision="owner selected", rounds=[1]))
+        commit(p.root)
+        out = p.evidence / "reviews/plan-r1"
+        fixture_round(p, out, files=[p.first, p.second], driver=p.harness, subject="plan")
+
+    review = installed(p, "review_tool")
+    brief = json.loads((out / "brief.json").read_bytes())
+    question, marker, _ = brief["question"].partition("\n> Outcomes (JSON) | ")
+    quoted = "> c2 (JSON) | " + json.dumps(excerpt)
+    assert marker and question.endswith(quoted)
+    if form == "altered":
+        question = question.replace("comparisons", "simulations")
+    elif form == "legacy":
+        question = question.removesuffix(quoted) + "> c2 | " + excerpt
+    brief["question"] = question
+    review["write_json"](out / "brief.json", brief)
+    (out / "BRIEF.md").write_text(review["brief_text"](p.root, out, brief))
+    run = json.loads((out / "run.json").read_bytes())
+    run["brief_sha256"] = progress_digest(out / "BRIEF.md")
+    review["write_json"](out / "run.json", run)
+
+    if workflow == "milestone":
+        p.rule()
+    else:
+        commit(p.root)
+    if reason:
+        cases.refuse(p, reason, action="setup")
+    elif workflow == "milestone":
+        assert p.unit("setup")["status"] == "plan_approved"
+    else:
+        cases.approve(p)
+
+
 def reviewed_amendment(p, plan, source, number, ruling):
     previous = plan_selection(p.harness, **(PLAN_GRANT if number == 3 else {}))
     grant = dict(PLAN_GRANT, rounds=list(range(1, number + 1)), budget=number)
