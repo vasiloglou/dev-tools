@@ -831,4 +831,4 @@ def roadmap_replay(db, pl, nn, path):
             BAD, "commit the attestation with the verified roadmap transition")
     for source in check.proof:
         require(db.read(source, BAD) == db.historical(parent, source, BAD), BAD, "changed roadmap evidence")
-    return result
+    return check.command_output(verification=result)

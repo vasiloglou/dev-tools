@@ -571,6 +571,8 @@ def test_spec_coverage(tmp_path):
     assert seen == {("dvtm", "phase"), ("dvtm", "milestone"), ("dvtp", "phase"), ("dvtp", "milestone")}
 
 
+# The plan's exit command selects test_scan.py. Rerun the same live assertions there.
+STAGE_EXIT_TEST = "import runpy\n\ndef test_stages():\n    runpy.run_path('tests/check_stages.py')\n"
 STAGE_IMPLEMENTATION = '''
 from time import monotonic_ns
 
@@ -950,6 +952,7 @@ def proof_history(p, source, proof, directory):
         else:
             finish_stages(p, path, report, None, 2)
     replay = p.run("evidence-check", "--phase", "01") if roadmap_phase else p.unit("complete")
+    assert "unjudged_outcomes" not in replay
     assert replay["verification"]["evidence"][path.relative_to(p.root).as_posix()] == progress_digest(path)
     git_in(p.root, "reset", "--hard", draft)
 
@@ -1283,7 +1286,7 @@ def scope_receipts(p, source, proof):
         git_in(p.root, "reset", "--hard", base)
 
 
-def close_stages(p, record, number, amended):
+def close_stages(p, record, number, amended, *, unjudged=None):
     from test_review_tool import fixture_round
 
     home = p.notes.parent
@@ -1323,8 +1326,13 @@ def close_stages(p, record, number, amended):
     commit(p.root)
     closed = p.unit("close")
     assert closed["status"] == "closed" and closed["record_sha256"] == progress_digest(close)
-    assert closed["verification"] == json.loads(receipt.read_bytes())
-    assert "unjudged_outcomes" not in result and "unjudged_outcomes" not in closed
+    raw = receipt.read_bytes()
+    assert b'"unjudged_outcomes"' not in raw
+    assert closed["verification"] == json.loads(raw)
+    if unjudged is None:
+        assert "unjudged_outcomes" not in result and "unjudged_outcomes" not in closed
+    else:
+        assert result["unjudged_outcomes"] == closed["unjudged_outcomes"] == unjudged
     if amended:
         saved = register.read_bytes()
         for changed in (saved.replace(b"2026-12-30", b"2026-12-29"), b""):
@@ -1363,8 +1371,7 @@ def milestone_scope(p, amended):
     p.transition("resume")
     assert p.unit("status")["status"] == "active"
 
-    # The plan's exit command selects test_scan.py. Rerun the same live assertions there.
-    p.tests.write_text("import runpy\n\ndef test_stages():\n    runpy.run_path('tests/check_stages.py')\n")
+    p.tests.write_text(STAGE_EXIT_TEST)
     path, good, observed = stage_results(p, source, proof, p.notes.parent / "evidence/phase-1", True)
     ids = ["proposals"] if amended else ["proposals", "comparisons"]
     assert [row["id"] for row in good["rows"]] == ids

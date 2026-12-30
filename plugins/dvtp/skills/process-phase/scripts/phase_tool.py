@@ -10360,7 +10360,7 @@ def cmd_evidence_check(pl: Planning, args) -> dict:
     if nn in phase_list(state.get("completed_phases", "")):
         verified = roadmap_verification(pl, nn, state, args, replay=True)
         if verified is not None:
-            data["verification"] = verified
+            data.update(verified)
     return data
 
 

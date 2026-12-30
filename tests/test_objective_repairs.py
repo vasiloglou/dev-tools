@@ -145,6 +145,7 @@ def released_completion(p, source, proof):
         cases.milestone(p, source)
         cases.bind(p, source, proof)
         p.transition("start")
+        p.tests.write_text(cases.STAGE_EXIT_TEST)
         cases.stage_inputs(p, True)
         directory = p.notes.parent / "evidence/phase-1"
         _, verification = cases.stage_verification(p, directory, p.observe(cases.COMMAND))
@@ -168,8 +169,11 @@ def test_completed_version_one_replay(tmp_path, side, case):
         else:
             done = p.unit("complete")
             assert done["status"] == "complete" and done["record_sha256"] == progress_digest(record)
-            assert done["unjudged_outcomes"] == ["comparisons", "proposals"]
+        expected = ["comparisons", "proposals"]
+        assert done["unjudged_outcomes"] == expected
         assert done["verification"] == json.loads(saved) and receipt.read_bytes() == saved
+        if case == "completed":
+            cases.close_stages(p, record, 3, amended=False, unjudged=expected)
         return
 
     cases.milestone(p, source)
