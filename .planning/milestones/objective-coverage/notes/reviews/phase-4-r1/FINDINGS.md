@@ -15,7 +15,7 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | A version 1 phase that is still open can complete without outcome evidence when an earlier release attested it | yes | hardening | open | — | The candidate refuses to start or attest a version 1 phase. Only a phase started and attested by 0.3.21 to 0.3.26, or by hand, reaches the branch. The upgrade guide tells users to finish such work on its original release. |
-| F2 | The replay case runs only on history the candidate wrote for itself | yes | completeness | open | — | Use the real 0.3.26 writer. |
-| F3 | Nothing reads the mark that says no report was judged | yes | hardening | open | — | Show the unjudged outcomes in the completion and close output. |
-| F4 | Three weaker diagnostics in the parallel tests | yes | completeness | open | — | The cases still fail and are named. |
+| F1 | A version 1 phase that is still open can complete without outcome evidence when an earlier release attested it | yes | hardening | rejected | — | Accepted limit under the delegated ruling. The candidate refuses to start or attest a version 1 phase. Reaching the branch needs a phase started and attested by 0.3.21 to 0.3.26, or a receipt written by hand, and a hand can write any committed receipt. No committed fact separates the two dates. The output now names the unjudged outcomes. The maintainer is told at close. |
+| F2 | The replay case runs only on history the candidate wrote for itself | yes | completeness | fixed | 6b998b17 | test_completed_version_one_replay now uses the real 0.3.26 writer in the milestone and roadmap workflows of both plugins. The candidate also reports phase 3 of this milestone as complete. |
+| F3 | Nothing reads the mark that says no report was judged | yes | hardening | fixed | 6b998b17 | test_completed_version_one_replay checks unjudged_outcomes. It failed at 9e2077ed with a missing key and exits 0 now. |
+| F4 | Three weaker diagnostics in the parallel tests | yes | completeness | rejected | — | Every failed case still fails the test and is named. The weaker messages are accepted for the shorter run. |
