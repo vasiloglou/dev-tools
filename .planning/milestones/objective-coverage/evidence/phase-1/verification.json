@@ -1,0 +1,21 @@
+{
+  "head": "f2e457c6a1f18ef77fb8cf9e7cacbf5707f9d770",
+  "approval_sha256": "7e5fe6fdcb0b8e6f7a52c87abe953b69a55357800aa9a1378a3d316b00da4626",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_spec_coverage",
+      "exit": 0,
+      "output": "1 passed in 591.12s (0:09:51)"
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "trigger": "After regeneration and at close on beast-3",
+    "reason": "Verify generated plugin contents against shared source"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Extracted the roadmap source comparison fixture from the plan approval exercise so that the refusal and confirmation share one committed plan and a single test lock. Kept the historical command parser available to standalone readers and exercised both installed entry points. Separated historical eligibility, source retention and assignment checks. Use one six-field manual confirmation format. Phase 3 will distinguish missing review evidence from replay failures and consolidate attempted declaration handling when it implements scope history."
+  },
+  "round": 5
+}
