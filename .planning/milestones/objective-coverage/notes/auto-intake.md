@@ -29,3 +29,7 @@ The two owner instructions relayed to this active #323 session on 2026-12-30 are
 2026-12-30. The owner authorized plan round 2 with a total budget of two. Stop plan reviews after this round. Repair findings and proceed if permitted. Include the uninterrupted intake journey and the standing PR and release check under auto=true. No external publication or owner intent changes.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","scope":"plan","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","decision":"owner delegated (auto=true)"}
+
+2026-12-30. The owner authorized all repairs and all remaining phases through close under auto=true. Preserve owner-only scope decisions and keep commits local.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"96d44ee55c6a4e1dccde8c177cd9ccbd0a6b009b307008f1bf4a3bb160913020","decision":"owner delegated (auto=true)"}

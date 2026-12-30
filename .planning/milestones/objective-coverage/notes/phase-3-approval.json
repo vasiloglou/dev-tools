@@ -1,0 +1,110 @@
+{
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "objective-coverage",
+  "phase": "phase-3",
+  "plan_sha256": "db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666",
+  "spec_sha256": "96d44ee55c6a4e1dccde8c177cd9ccbd0a6b009b307008f1bf4a3bb160913020",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "c9ea1a5d93615896974d8be172c1c1cf96ad8402465f89e4452037ff976b4dc3",
+  "hook_exception": null,
+  "format": "milestone-phase/3",
+  "branch": "codex/objective-coverage-run",
+  "base_branch": "main",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "005-plan.md",
+  "plan_record_sha256": "bc58a539e81df9a6d6efc854ac0e4e58172c7cb25c9549f1813c741f13e22475",
+  "ruling_sha256": "3a709c619211aa230b528243909aacb04ac1a8241ee517a5e03336db33af3da7",
+  "previous": null,
+  "dependencies": {
+    "phase-2": "623cd42b25e98e63fddc0e4bd0b34da2db95a853c39f07ac8a8e1e3d72f26b72"
+  },
+  "paths": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/components/references/phase-prerequisite-rules.json",
+    "skills/milestone/start-milestone/SKILL.md",
+    "skills/milestone/process-phase/SKILL.md",
+    "skills/phase/process-phase/SKILL.md",
+    "tests/test_objective_coverage.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/fixtures/plugin-parity/documents.json",
+    "devtools/plugin_inventory.json",
+    "devtools/PLUGIN_VERSION",
+    "docs/phase.html",
+    "docs/milestone.html",
+    ".devtools/components",
+    ".devtools/reach-evidence.json",
+    "plugins/dvtm",
+    "plugins/dvtp",
+    "devtools/plugin_parity.py",
+    "skills/coders/references/gnd-decisions.json",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "tests/test_governed_completion.py",
+    "tests/test_objective_repairs.py",
+    "tests/test_tools.py",
+    "skills/milestone/process-phase/references/review-convergence.md",
+    "skills/phase/process-phase/references/plan.md",
+    "skills/phase/process-phase/templates/CONTEXT.md",
+    "skills/phase/process-phase/templates/DISCUSSION-LOG.md",
+    "skills/phase/process-phase/templates/PLAN.md",
+    "tests/test_wave_index_proof.py",
+    "skills/milestone/process-milestone/SKILL.md",
+    "skills/milestone/process-phase/scripts/milestone_intake.py",
+    "skills/milestone/process-phase/scripts/milestone_permissions.py",
+    "tests/test_review_tool.py",
+    "tests/test_auto_scope.py",
+    "tests/test_auto_close_runner.py",
+    "tests/test_ontology_admission.py",
+    "tests/test_usage_capture.py",
+    "devtools/auto_close_runner.py",
+    "tests/test_milestone_permissions_journey.py",
+    "tests/test_plugins.py",
+    "tests/test_auto_close.py",
+    "tests/test_ci_local.py",
+    "tests/test_release_plugins.py",
+    "tests/test_plugin_parity.py",
+    "devtools/ci_local.sh",
+    "devtools/release_plugins.py",
+    "devtools/auto_close.py",
+    ".github/workflows/gates.yml",
+    "CONTRIBUTING.md"
+  ],
+  "obligations": {
+    "coverage-replay": [
+      "continuity"
+    ],
+    "evidence-replay": [
+      "continuity"
+    ],
+    "continuity": [
+      "continuity"
+    ],
+    "installed-scope": [
+      "continuity"
+    ],
+    "auto-close": [
+      "continuity"
+    ],
+    "standing-check": [
+      "continuity"
+    ]
+  },
+  "requirements": {
+    "continuity": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_scope_at_close"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "trigger": "After regeneration and at close on beast-3",
+      "reason": "Verify generated plugin contents against shared source"
+    }
+  },
+  "objectives_sha256": "faf954badb2791269ccf2bf8e33878decdadc32cda2d9f806283680b0a7fba5b",
+  "proof_sha256": "17431ce0469d363855ef4f6423f65eafca9fdecc56677c57fac57af498ef3410"
+}
