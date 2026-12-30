@@ -635,7 +635,7 @@ def decision_note(raw, expected, *, decisions=None):
 
 
 def verification():
-    return Milestone.companion("phase_verification.py", record_header=record_header,
+    return Milestone.companion("phase_verification.py", record_header=record_header, literal_path=literal_path,
                                check_sections=check_sections, Milestone=Milestone, PHASE=PHASE,
                                run_command=run_command, close_selection=close_selection, declaration=declaration)
 
@@ -1342,6 +1342,29 @@ class Milestone:
                 "new starts require a reviewed objective migration and milestone-phase/3")
         return State(binding, receipt, latest, status, checkpoint, start, activation, frozenset(clarified))
 
+    def stage_results(self, state, rev, *, head=None, read=None):
+        """Use the approval at the evidence revision even when replaying a later numbered record."""
+        db, tool = self.git, self.git.tool
+        require(state.status == "active" and state.start and state.receipt["format"] == "milestone-phase/3",
+                "EVIDENCE", "expected an active phase with approved objective bindings")
+        live = db.live and rev == db.head
+        if live:
+            require(db.branch == state.receipt["branch"], "EVIDENCE", "select the approved milestone branch")
+        snapshot = tool.StageSnapshot(tool.Planning(db.root), None if live else rev)
+        plan = snapshot.read(self.plan)
+        require(snapshot.rev == rev and digest(snapshot.read(self.approval)) == state.approval
+                and digest(plan) == state.receipt["plan_sha256"],
+                "EVIDENCE", "restore the active approval and plan at the evidence commit")
+        spec = snapshot.read(self.spec)
+        require(digest(spec) == state.receipt["spec_sha256"], "EVIDENCE", "restore the approved phase spec")
+        source, outcomes = tool.objective_source(plan.decode(), close_selection(plan, "BAD_PLAN")["phases"])
+        digests, proofs = tool.objective_proofs({self.spec: spec.decode()})
+        require(source == state.receipt["objectives_sha256"] and digests.get(self.spec) == state.receipt["proof_sha256"],
+                "EVIDENCE", f"{sorted(proofs)}: restore approved objectives and proofs")
+        return snapshot.results(f"{self.home}/evidence/{self.phase}", f"{self.notes}/reviews/{self.phase}", state.approval,
+                                self.phase, source, outcomes, proofs, head=head, read=read,
+                                selected=state.receipt["requirements"].values())
+
     def matches_previous(self, parent, path, previous):
         if not self.git.tree(parent, path):
             return previous is None
@@ -1434,6 +1457,16 @@ class Milestone:
 
     def publish_note(self, path, value, create, prefix=".acceptance-"):
         self.git.publish_note(path, value, create, prefix, self)
+
+
+def objective_evidence(pl, tool, name, nn):
+    phase = "phase-" + ".".join(map(str, tool.phase_key(nn)))
+    require(re.fullmatch(NAME, name) and re.fullmatch(PHASE, phase), "EVIDENCE", "invalid milestone or phase")
+    db = Checkout(pl.root, tool)
+    m = Milestone(db, tool.PLANNING, name, phase)
+    require(not any(record[4:] == phase + ".md" for record in m.inventory(db.head)),
+            "EVIDENCE", "expected an active milestone phase")
+    return m.stage_results(m.state(db.head), db.head)
 
 
 def observe(pl, args, tool):

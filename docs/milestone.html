@@ -1069,8 +1069,27 @@ pytest tests/test_reader.py</pre>
   <p>If an older plan lacks a declaration, review and approve an amendment
     before entry. Committed version 1 and 2 starts and records remain readable.
     An old receipt alone cannot start a phase.</p>
-  <p>After the selected gates and independent diff review,
-    commit <code>evidence/phase-N/verification.json</code> and the round.
+  <h3 id="objective-results">What did the test observe?</h3>
+  <p>In <a href="https://github.com/vasiloglou/dev-tools/issues/323">#323</a>
+    a timer could exit 0 with simulated comparisons. Record live work for
+    each requested stage. For the reader above, run <code>pytest tests/test_reader.py</code>
+    on the clean implementation commit. Read a real file through
+    <code>src/reader.py</code>. For <code>O1</code> record one item with the
+    nonempty input digest and matching SHA-256 digests of the expected bytes,
+    output and actual readback. Check line order. No timing is required.</p>
+  <p>For assigned outcomes commit <code>evidence/phase-N/objective-results.json</code>
+    with the required <code>evidence/phase-N/verification.json</code> and
+    independent review round. Use the exact tested commit for both
+    <code>head</code> fields and the review. Bind each row to the approved
+    proof command and implementation bytes. On the clean evidence commit
+    check the active phase. This example uses milestone <code>reader</code>.</p>
+  <pre class="code">phase_tool.py check --objective-evidence --phase 01 --milestone reader --format json</pre>
+  <p>The checker compares committed files and observations. It never runs
+    commands from the report. Manual results can be fabricated. Retain the
+    actual output and compare it independently with the implementation and
+    test. Keep missing outcomes pending. A review exception cannot change scope.</p>
+  <p>Attestation checks the report again and records its digest. Cite it in
+    the numbered record and keep its exact bytes for replay.
     Use <code>milestone attest --expect TOKEN --usage-stdin</code> with
     the same unit selectors and the <a href="coders.html#verification">private
     driver check</a>. Resolve every blocking finding, retain the refactoring

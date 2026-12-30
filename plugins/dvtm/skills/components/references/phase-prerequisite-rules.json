@@ -39,6 +39,14 @@
       "planned_evidence": {
         "reading": "{Outcome} specifies {Evidence}",
         "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "expected_observation": {
+        "reading": "{Outcome} expects {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "recorded_observation": {
+        "reading": "{Outcome} has recorded {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
       }
     }
   },
@@ -157,6 +165,28 @@
           "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
           "required_evidence": [{"outcome": "compare", "evidence": "observation intervals"}, {"outcome": "compare", "evidence": "observation outputs"}],
           "planned_evidence": [{"outcome": "compare", "evidence": "observation outputs"}]
+        }
+      }
+    },
+    {
+      "id": "evidence_sufficient",
+      "owner_quote": "Distinguish measurement from implementation and simulated from live evidence. For concurrency, require observed overlap per eligible stage or a documented constraint.",
+      "type": "guarded",
+      "remedy": "Record the missing live observation for the same outcome in objective-results.json.",
+      "antecedent": [{"fact_type": "expected_observation", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}],
+      "consequent": {"atom": {"fact_type": "recorded_observation", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}},
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "expected_observation": [{"outcome": "compare", "evidence": "live overlap"}, {"outcome": "compare", "evidence": "checked outputs"}],
+          "recorded_observation": [{"outcome": "compare", "evidence": "checked outputs"}, {"outcome": "compare", "evidence": "live overlap"}]
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "expected_observation": [{"outcome": "compare", "evidence": "live overlap"}, {"outcome": "compare", "evidence": "checked outputs"}],
+          "recorded_observation": [{"outcome": "compare", "evidence": "checked outputs"}]
         }
       }
     }

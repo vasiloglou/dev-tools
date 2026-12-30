@@ -166,9 +166,9 @@ files under `notes/` with the checkpoint. Keep their original Git refs.
    with repository-relative paths including the milestone folder, the full
    `review_base` from status and the approved spec. Obtain the independently
    authorized review. Keep the brief, patch, answer and completed ledger.
-2. Follow the [verification contract](references/verification-selection.md#installed-verification).
-   Commit `evidence/phase-N/verification.json` and the round. After the
-   measured driver stops, run the same milestone command with
+2. For assigned v3 outcomes, [record objective results](../process-roadmap-phase/references/plan.md#record-objective-results) in `evidence/phase-N/objective-results.json`. Bind each live stage or effect to the clean reviewed commit. Retain actual output for independent comparison.
+   Commit `evidence/phase-N/verification.json`, the final round and any required report together. Follow the [verification contract](references/verification-selection.md#installed-verification). For active v3 work run `phase_tool.py check --objective-evidence --phase NN --milestone NAME` before attestation. Keep missing outcomes pending.
+   After the measured driver stops, run the same milestone command with
    `attest --expect TOKEN --usage-stdin` and fresh status. Supply the private
    check on stdin. Use `--safety-python PYTHON` for the project interpreter
    when needed. This reads existing observations and runs configured safety

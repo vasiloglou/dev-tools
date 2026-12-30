@@ -486,3 +486,325 @@ def test_spec_coverage(tmp_path):
                 legacy_authority(home / "authority", p.plugin)
             seen.add((side, workflow))
     assert seen == {("dvtm", "phase"), ("dvtm", "milestone"), ("dvtp", "phase"), ("dvtp", "milestone")}
+
+
+STAGE_IMPLEMENTATION = '''
+from time import monotonic_ns
+
+
+def proposals(value):
+    return b"proposal:" + value.upper()
+
+
+def comparisons(value):
+    return b"higher" if value > b"m" else b"lower"
+
+
+def worker(operation, work, value, barrier=None):
+    start = monotonic_ns()
+    if barrier is not None:
+        barrier.wait(timeout=10)
+    output = operation(value)
+    return work, value, output, start, monotonic_ns()
+
+
+def report(path, value):
+    content = b"report:" + value
+    path.write_bytes(content)
+    return content, path.read_bytes()
+'''
+
+
+STAGE_ASSERTIONS = '''
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Barrier
+from time import monotonic_ns
+
+sys.path.insert(0, str(Path("src").resolve()))
+from scan import comparisons, proposals, report, worker
+
+
+def checked(work, value, output, expected):
+    assert work and value and output == expected
+    return dict(work=work, input_sha256=sha256(value).hexdigest(),
+                expected_sha256=sha256(expected).hexdigest(), output_sha256=sha256(output).hexdigest())
+
+
+def trace(events, expected, overlap):
+    items = []
+    for (work, value, output, start, finish), want in zip(events, expected, strict=True):
+        assert start < finish
+        items.append(dict(checked(work, value, output, want), clock="monotonic_ns", start=start, finish=finish))
+    assert len({i["work"] for i in items}) == len({i["input_sha256"] for i in items}) == 2
+    intersection = min(i["finish"] for i in items) - max(i["start"] for i in items)
+    assert (intersection > 0) == overlap
+    return items
+
+
+def parallel(operation, expected):
+    barrier = Barrier(2)
+    with ThreadPoolExecutor(2) as pool:
+        jobs = [pool.submit(worker, operation, key, value, barrier) for key, value in inputs]
+        return trace([job.result() for job in jobs], expected, True)
+
+
+inputs = [("left", b"alpha"), ("right", b"zulu")]
+answers = [b"lower", b"higher"]
+observed = dict(proposals=parallel(proposals, [b"proposal:ALPHA", b"proposal:ZULU"]),
+                comparisons=parallel(comparisons, answers))
+observed["serial"] = trace([worker(comparisons, *pair) for pair in inputs], answers, False)
+first = worker(comparisons, "left", b"zulu")
+second = worker(comparisons, "right", first[2])
+assert first[4] <= second[3]
+observed["chain"] = trace([first, second], answers[::-1], False)
+start = monotonic_ns()
+observed["simulated"] = parallel({b"alpha": b"lower", b"zulu": b"higher"}.__getitem__, answers)
+observed["elapsed"] = monotonic_ns() - start
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "result"
+    output, readback = report(path, b"alpha")
+    assert readback == path.read_bytes() == b"report:alpha"
+    observed["report"] = [dict(checked("write", b"alpha", output, b"report:alpha"),
+                               readback_sha256=sha256(readback).hexdigest())]
+print(json.dumps(observed))
+'''
+
+
+def stage_project(p, effect, *, mandatory=False):
+    source, proof = declarations(effect=effect)
+    if isinstance(p, RoadmapScan):
+        roadmap(p)
+        directory = p.evidence
+    else:
+        milestone(p, source)
+        directory = p.notes.parent / "evidence/phase-1"
+    bind_confirmed(p, source, proof)
+    approve(p)
+    p.scanner.parent.mkdir(exist_ok=True)
+    p.scanner.write_text(STAGE_IMPLEMENTATION)
+    (p.root / "tests/check_stages.py").write_text(STAGE_ASSERTIONS)
+    if mandatory:
+        if isinstance(p, RoadmapScan):
+            # Isolate complete after real plan approval, without optional verification selection.
+            state = p.planning / "STATE.md"
+            assert "phase_status: plan_approved" in state.read_text()
+            state.write_text(state.read_text().replace("phase_status: plan_approved", "phase_status: verified"))
+            p.index_scanner("phase")
+        else:
+            p.index_scanner("milestone")
+    commit(p.root)
+    head = git_in(p.root, "rev-parse", "HEAD")
+    output = p.observe(COMMAND)
+    observed = json.loads(output)
+    if mandatory and not isinstance(p, RoadmapScan):
+        from test_review_tool import fixture_round
+
+        assert json.loads(p.receipt.read_bytes())["format"] == "milestone-phase/3"
+        fixture_round(p, p.notes / "reviews/phase-1-r1", p.review_base, [p.spec], driver=p.harness)
+        fixtures.verification_fixture(p, p.receipt, directory / "verification.json", (),
+                                      gates=[dict(command=COMMAND, exit=0, output=output)])
+    rows = []
+    for proof_row in proof["rows"]:
+        row = {k: proof_row[k] for k in ("id", "phase", "kind", "path", "command")}
+        assert p.root / row["path"] == p.scanner and row["command"] == COMMAND
+        rows.append(dict(row, stage=row["id"], mode="live", exit=0, implementation_sha256=progress_digest(p.scanner),
+                         items=observed[row["id"]]))
+    envelope = dict(version=1, head=head, objectives_sha256=digest(line("objectives", source)), rows=rows)
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / "objective-results.json"
+    path.write_text(json.dumps(envelope))
+    commit(p.root)
+    return path, envelope, observed
+
+
+def check_stage_results(p, ids, pending=None, detail=None):
+    import re
+
+    args = ["check", "--objective-evidence", "--phase", "01"]
+    if not isinstance(p, RoadmapScan):
+        args.extend(["--milestone", "reader"])
+    tool = p.plugin / "skills/process-phase/scripts/phase_tool.py"
+    before = fixtures.progress_files(p.root)
+    result = subprocess.run([p.plugin / "bin/dvt-python", tool, "--format", "json", *args],
+                            cwd=p.root, env=p.env, text=True, capture_output=True, timeout=30)
+    assert fixtures.progress_files(p.root) == before
+    assert result.returncode == int(pending is not None), (args, result.stdout, result.stderr)
+    reply = json.loads(result.stdout)
+    if pending is None:
+        assert reply["ok"] is True and reply["data"]["outcomes"] == sorted(ids), reply
+    else:
+        assert reply["ok"] is False and reply["error"]["code"] == "EVIDENCE", reply
+        message = reply["error"]["message"]
+        assert pending in message and re.search(detail, message, re.I), (detail, message)
+
+
+def stage_cases(p, effect):
+    path, good, observed = stage_project(p, effect)
+    ids = ["report"] if effect else ["proposals", "comparisons"]
+    check_stage_results(p, ids)
+
+    def replace_evidence(body):
+        path.write_text(body)
+        git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--only", "--", str(path.relative_to(p.root)))
+
+    def variant(detail=None, *, envelope=None, **changes):
+        doc = deepcopy(good)
+        doc["rows"][-1].update(changes)
+        doc.update(envelope or {})
+        replace_evidence(json.dumps(doc))
+        check_stage_results(p, ids, ids[-1] if detail else None, detail)
+
+    row = good["rows"][-1]
+    a = row["items"][0]
+    if effect:
+        pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
+        saved = pack.read_bytes()
+        model = json.loads(saved)
+        rule = next(r for r in model["rules"] if r["id"] == "evidence_sufficient")
+        rule["consequent"] = {"absence": rule["antecedent"][0]}
+        try:
+            pack.write_text(json.dumps(model))
+            check_stage_results(p, ids, "report", "evidence_sufficient")
+        finally:
+            pack.write_bytes(saved)
+        variant("live|mode|effect", mode="dry-run")
+        variant("item|effect|output|readback", items=[])
+        variant("readback|output|missing|field", items=[{k: v for k, v in a.items() if k != "readback_sha256"}])
+        variant("readback|output|expected", items=[dict(a, readback_sha256=digest("preview"))])
+        variant("live|mode|effect", mode="simulated")
+        for field, stale, detail in (("head", git_in(p.root, "rev-parse", "HEAD^^"), "head|revision|commit"),
+                                     ("objectives_sha256", digest("stale"), "objective|digest|sha256")):
+            variant(detail, envelope={field: stale})
+        replace_evidence(json.dumps(good).replace('"exit": 0', '"exit": 0, "exit": 0'))
+        check_stage_results(p, ids, "report", "duplicate|json|key")
+        variant()
+        path.write_text(path.read_text() + " ")
+        check_stage_results(p, ids, "report", "commit|stale|chang|match|dirty|byte|worktree")
+        path.write_text(json.dumps(good))
+        p.scanner.write_text(STAGE_IMPLEMENTATION + "# changed after the run\n")
+        check_stage_results(p, ids, "report", "implementation|stale|chang|match|dirty|worktree")
+        return
+
+    b = row["items"][1]
+    proposal = good["rows"][0]
+    variant(envelope={"rows": [row, proposal]})
+    variant(items=[b, a])
+    variant("overlap|intersection", items=observed["serial"])
+    variant("live|mode|simulat", mode="simulated")
+    variant("live|mode|simulat", mode="simulated", items=observed["simulated"])
+    variant("stage|borrow|trace", stage=proposal["stage"], items=proposal["items"])
+    variant("borrowed trace item", items=proposal["items"])
+    variant("item|observ|overlap|elapsed|field|key", items=[], elapsed=observed["elapsed"])
+    variant("item|observ|overlap|parallel|field|key", items=[], parallel=True)
+    variant("item|work|two|overlap", items=[])
+    variant("item|work|two|overlap", items=[a])
+    variant("work|item|missing|field", items=[a, {k: v for k, v in b.items() if k != "work"}])
+    variant("work|item|empty", items=[a, dict(b, work="")])
+    variant("work|distinct|duplicate", items=[a, dict(b, work=a["work"])])
+    for key in ("input_sha256", "expected_sha256", "output_sha256"):
+        variant("empty|digest|sha256|input|output|expected", items=[a, dict(b, **{key: digest("")})])
+    variant("interval|duration|finish|positive|overlap", items=[a, dict(b, finish=b["start"])])
+    variant("overlap|intersection", items=[a, dict(b, start=a["finish"], finish=a["finish"] + 1)])
+    variant("clock", items=[a, dict(b, clock="wall")])
+    variant("output|expected|result", items=[a, dict(b, output_sha256=digest("wrong"))])
+    variant("stage|borrow|trace", stage=proposal["stage"])
+    variant("implementation|sha256|digest", implementation_sha256=digest("other code"))
+    variant("path|relative", path="../scan.py")
+    variant("command", command="python -V")
+    variant("exit|integer", exit=False)
+    variant("exit", exit=1)
+    variant("missing|row|pending", envelope={"rows": [proposal]})
+    variant("duplicate|unique|row", envelope={"rows": [proposal, row, row]})
+    chain = observed["chain"]
+    link = dict(reason="Compare the previous verdict against the pivot", producer="left", consumer="right")
+    variant(items=chain, constraint=link)
+    variant("overlap|intersection|constraint", items=chain)
+    variant("constraint|reason|dependency", items=chain, constraint=dict(link, reason=""))
+    variant("constraint|consumer|work|dependency", items=chain, constraint=dict(link, consumer="missing"))
+    first, second = chain
+    variant("constraint|input|output|dependency", items=[first, dict(second, input_sha256=digest("other"))],
+            constraint=link)
+    variant("constraint|order|interval|finish|depend|overlap", constraint=link,
+            items=[first, dict(second, start=first["finish"] - 1)])
+    for i in range(2):
+        incorrect = deepcopy(chain)
+        incorrect[i]["output_sha256"] = digest("incorrect")
+        variant("expected|output|result", items=incorrect, constraint=link)
+    variant("constraint|item|two", items=chain + [dict(second, work="third")], constraint=link)
+    variant("constraint|reason|dependency", items=chain, constraint=link["reason"])
+    variant("review|exception|field|key|overlap|unexpected", items=chain, review_exception=True)
+    variant("item|work|two|constraint|effect", items=[first], constraint=link)
+
+
+def mandatory_stage_cases(p):
+    from test_usage_capture import fixture_driver
+
+    path, good, observed = stage_project(p, False, mandatory=True)
+    serial = deepcopy(good)
+    comparison = serial["rows"][-1]
+    assert comparison["stage"] == "comparisons" and comparison["exit"] == 0
+    comparison["items"] = observed["serial"]
+
+    def amend_report(report):
+        path.write_text(json.dumps(report))
+        git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--only", "--", str(path.relative_to(p.root)))
+
+    amend_report(serial)
+    candidate = git_in(p.root, "rev-parse", "HEAD")
+    refusal = dict(error="EVIDENCE", message="comparisons: missing positive intersection")
+    if isinstance(p, RoadmapScan):
+        assert not (p.planning / "01-DVT-VERIFICATION.json").exists()
+        args = ("complete", "--phase", "01")
+        p.run(*args, **refusal)
+        assert git_in(p.root, "rev-parse", "HEAD") == candidate
+        amend_report(good)
+        assert p.run(*args)["completed_phases"] == ["01"]
+        return
+
+    private = fixture_driver(p, harness=p.harness)
+
+    def attest_candidate(**options):
+        token = p.unit("status")["token"]
+        return p.run("milestone", "attest", "--name", "reader", "--phase", PHASE, "--harness", p.harness,
+                     "--expect", token, "--usage-stdin", private=private, **options)
+
+    attest_candidate(**refusal)
+    assert git_in(p.root, "rev-parse", "HEAD") == candidate
+    amend_report(good)
+    result = attest_candidate()
+    assert result["tested"] == good["head"] and result["approval_sha256"] == progress_digest(p.receipt)
+    name = path.relative_to(p.root).as_posix()
+    assert result["evidence"][name] == progress_digest(path)
+
+    # Replay the selected command and its actual stdout with every retained public artifact.
+    verification = path.with_name("verification.json")
+    gate, = json.loads(verification.read_bytes())["gates"]
+    files = [p.spec, p.receipt, p.notes / "phase-1-progress.json", p.root / result["attestation"]]
+    files.extend(p.root / source for source in sorted(result["evidence"]))
+    record = p.record("reader", PHASE, 2, COMMAND, files, output=gate["output"])
+    commit(p.root)
+    done = p.unit("complete")
+    assert done["record_sha256"] == progress_digest(record)
+    assert done["verification"]["evidence"][name] == progress_digest(path)
+    path.write_text(json.dumps(serial))
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD", message="changed phase evidence: " + name)
+
+
+def test_stage_evidence(tmp_path):
+    seen = set()
+    for side in ("dvtm", "dvtp"):
+        for workflow in ("phase", "milestone"):
+            mandatory_stage_cases(project(tmp_path / side / workflow / "mandatory", side, workflow))
+            for effect in (False, True):
+                home = tmp_path / side / workflow / ("effect" if effect else "stages")
+                p = project(home, side, workflow)
+                stage_cases(p, effect)
+                seen.add((side, workflow, effect))
+    assert seen == {(side, workflow, effect) for side in ("dvtm", "dvtp")
+                    for workflow in ("phase", "milestone") for effect in (False, True)}

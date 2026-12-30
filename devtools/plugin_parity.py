@@ -93,7 +93,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "d11648bc4ac41b9bb60a11b206a64b0a081b23c096b50ea1a01662d1edefe61c"
 # The independent case review includes owner assignments, both controls,
 # applicability, document identities and the observed answers for every probe.
-CASE_SHA256 = "e513b9a8465103e1b103fa070cbd021000319f899d444488545ba6d8b8944deb"
+CASE_SHA256 = "1a9bcb16446e2a6fe4fdf60a20f9f157f1be37e5b5ce2c5a596d0cb6126d2aef"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -621,6 +621,55 @@ def stage_proof(path, requirement, command, weak):
     if weak:
         rows[1]["observations"].remove("intervals")
     return "dvt-proof " + json.dumps(dict(version=1, rows=rows))
+
+
+def fixture_stage_evidence(tool, project, approved, directory, *options):
+    """Synthetic fixture-only observations exercise the installed verifier offline."""
+    proof, = [line.removeprefix("dvt-proof ") for line in approved.read_text().splitlines()
+              if line.startswith("dvt-proof ")]
+    rows = []
+    for declaration in json.loads(proof)["rows"]:
+        row = {key: declaration[key] for key in ("id", "phase", "kind", "path", "command")}
+        stage = row["id"]
+        source = project / row["path"]
+        if not source.exists():
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text("# Fixture-only implementation\nvalue = 1\n")
+        items = []
+        for start in (1, 2):
+            work = f"fixture-only-{stage}-{start}"
+            output = digest(work.upper().encode())
+            items.append(dict(work=work, clock="fixture-only-monotonic", start=start, finish=start + 2,
+                              input_sha256=digest(work.encode()), expected_sha256=output, output_sha256=output))
+        rows.append(dict(row, stage=stage, mode="live", exit=0, items=items,
+                         implementation_sha256=digest(source.read_bytes())))
+    close_git(project, "add", "--", ".")
+    close_git(project, "commit", "-qm", "Fixture-only tested inputs")
+    report = dict(version=1, head=close_git(project, "rev-parse", "HEAD"),
+                  objectives_sha256=digest(OBJECTIVES.encode()), rows=rows)
+    directory.mkdir(parents=True, exist_ok=True)
+    result = directory / "objective-results.json"
+
+    def check(code, *commit_options):
+        result.write_text(json.dumps(report))
+        close_git(project, "add", "--", result)
+        close_git(project, "commit", "-qm", "Fixture-only synthetic observations", *commit_options)
+        before = _snapshot(project)
+        reply = json.loads(command(tool, "check", "--objective-evidence", "--phase", "01",
+                                   *options, "--format", "json", code=code)[0])
+        require(before == _snapshot(project), "objective evidence check changed files")
+        observed(reply["ok"], code == 0)
+        return reply
+
+    outcomes = observed(check(0)["data"]["outcomes"], sorted(STAGES))
+    comparisons, = [row for row in rows if row["id"] == "comparisons"]
+    comparisons["items"][1].update(start=4, finish=6)
+    error = check(1, "--amend")["error"]
+    message = error["message"]
+    detail = "comparisons: missing positive intersection or ordered constraint linking output to input"
+    require("evidence_sufficient:" in message and message.endswith(detail) and "proposals: missing" not in message,
+            f"wrong serial comparison refusal: {message}")
+    return {"fixture-only overlap": outcomes}, [observed(error["code"], "EVIDENCE"), message[-len(detail):]]
 
 
 def missing_intervals(message):
@@ -3353,8 +3402,7 @@ sys.exit(code)
         confirm_draft()
         return confirm_draft
 
-    def roadmap_approval(self, path, project):
-        """Check unclaimed tests, weak proof and approval under one test lock."""
+    def _init_roadmap_approval(self, path, project):
         # Preserve the explicit Legacy adoption policy for the task coverage control.
         (project / ".devtools/gnd-adoption.json").write_text('{"version":1,"mode":"legacy"}')
         self.fixture_judge(project.parent, project / ".devtools/rules_check.settings.json")
@@ -3362,7 +3410,7 @@ sys.exit(code)
         invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
                "commit", "-qm", "Before planning", "--allow-empty")
         state = project / ".planning/STATE.md"
-        state.write_text('---\ncurrent_phase: "01"\nphase_status: tests_approved\nbase_branch: main\n---\n')
+        state.write_text('---\ncurrent_phase: "01"\nphase_status: tests_approved\nbase_branch: main\nphase_branch: main\n---\n')
         before = _snapshot(project)
         init = ("init", "--phase", "01", "--format", "json")
         held = json.loads(command(path, *init, code=3)[0])
@@ -3372,6 +3420,10 @@ sys.exit(code)
         require(before == _snapshot(project), "held roadmap initialization changed files")
         self.verify_catalog(self.plugin / "skills/components/scripts/components_index.py", "phase", "01")
         folder = project / json.loads(command(path, *init)[0])["data"]["phase_dir"]
+        return state, folder
+
+    @staticmethod
+    def _roadmap_testlock(path, project, folder):
         tests = project / "tests/acceptance/p01_scan/test_scan.py"
         tests.parent.mkdir(parents=True)
         cases = ["test_lists_files", "test_skips_hidden"]
@@ -3396,6 +3448,22 @@ sys.exit(code)
         binding = json.loads((folder / "01-TESTLOCK.json").read_bytes())["premises_sha256"]
         require(re.fullmatch("[0-9a-f]{64}", binding), "missing premise binding")
         command(path, "dedup-init", "01")
+        return context, nodes, refused_lock
+
+    def _roadmap_observations(self, path, project, state, plan):
+        approved_plan = plan.read_bytes()
+        measured, unbound = self.planning_probe(path, project, plan)
+        # The advisory probe leaves its unapproved draft at HEAD.
+        plan.write_bytes(approved_plan)
+        bindings = json.loads(load(path)["parse_frontmatter"](state.read_text())["objective_bindings"])
+        binding = observed(bindings["01"], dict(version=1, objectives_sha256=digest(OBJECTIVES.encode())))
+        outcomes, serial = fixture_stage_evidence(path, project, plan, plan.parent / "01-EVIDENCE")
+        return [binding["version"], outcomes, *measured], [serial, unbound]
+
+    def roadmap_approval(self, path, project):
+        """Check unclaimed tests, weak proof and approval under one test lock."""
+        state, folder = self._init_roadmap_approval(path, project)
+        context, nodes, refused_lock = self._roadmap_testlock(path, project, folder)
         plan = folder / "01-01-PLAN.md"
         approve = ("advance", "--to", "plan_approved", "--format", "json")
 
@@ -3411,20 +3479,18 @@ sys.exit(code)
         write_plan(nodes)
         confirm_draft = self._confirm_roadmap_source(path, project, folder, context, plan, approve)
 
-        write_plan(nodes[:1])
-        confirm_draft()
-        before = _snapshot(project)
-        denied = json.loads(command(path, *approve, code=1)[0])
-        require(before == _snapshot(project), "unclaimed test changed approval state")
-        reason, = denied["data"]["hard"]
+        def refused_draft(claims, control, weak=False):
+            write_plan(claims, weak=weak)
+            confirm_draft()
+            before = _snapshot(project)
+            reply = json.loads(command(path, *approve, code=1)[0])
+            require(before == _snapshot(project), f"{control} changed approval state")
+            problem, = reply["data"]["hard"]
+            return reply["error"]["code"], problem
 
-        write_plan(nodes, weak=True)
-        confirm_draft()
-        before = _snapshot(project)
-        blocked = json.loads(command(path, *approve, code=1)[0])
-        require(before == _snapshot(project), "weak proof changed approval state")
-        observed(blocked["error"]["code"], "GATE_BLOCKED")
-        problem, = blocked["data"]["hard"]
+        denied, reason = refused_draft(nodes[:1], "unclaimed test")
+        blocked, problem = refused_draft(nodes, "weak proof", weak=True)
+        observed(blocked, "GATE_BLOCKED")
         missing = missing_intervals(problem)
 
         write_plan(nodes)
@@ -3433,11 +3499,9 @@ sys.exit(code)
         receipt = folder / "01-EVIDENCE/dedup/accepted/01-01" / (digest(plan.read_bytes()) + ".json")
         require(receipt.is_file() and "phase_status: plan_approved" in state.read_text(), "missing plan approval")
         refusal = observed(refused_lock["error"]["code"], "BAD_PREMISE")
-        measured, unbound = self.planning_probe(path, project, plan)
-        bindings = json.loads(load(path)["parse_frontmatter"](state.read_text())["objective_bindings"])
-        binding = observed(bindings["01"], dict(version=1, objectives_sha256=digest(OBJECTIVES.encode())))
-        return ([approved["data"]["to"], binding["version"], *measured],
-                [denied["error"]["code"], reason, refusal, missing, unbound])
+        positive, negative = self._roadmap_observations(path, project, state, plan)
+        return ([approved["data"]["to"], *positive],
+                [denied, reason, refusal, missing, *negative])
 
     def _exposure(self, path, project):
         """Exercise preview and comparison in both clients on separate sibling histories."""
@@ -4013,12 +4077,13 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             (project / CONFIG).write_text(json.dumps(route))
             with chdir(project):
                 tool = path.with_name("phase_tool.py")
-                ready, stages, refusal, missing_proof = self.premise_approval(tool, project, client, receipt, spec)
+                ready, stages, refusal, missing_proof, outcomes, serial = self.premise_approval(
+                    tool, project, client, receipt, spec, state["encode"])
                 route["workflow"] = "phase" if path.parents[1].name == "process-roadmap-phase" else "milestone"
                 (project / CONFIG).write_text(json.dumps(route))
                 inspected, regex = self.reader_audit(tool, project)
-        return ([good, first.contracts[db.head]["requirement"], ready, stages, sections, inspected],
-                [duplicate, missing, refusal, missing_proof, ambiguous, regex])
+        return ([good, first.contracts[db.head]["requirement"], ready, stages, outcomes, sections, inspected],
+                [duplicate, missing, refusal, missing_proof, serial, ambiguous, regex])
 
     def reader_audit(self, tool, project):
         source = project / "outline.py"
@@ -4046,7 +4111,8 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed([denied["data"]["function"], denied["data"]["line"]], ["headings", 3])
         return inspected, observed(denied["error"]["message"], "outline.py:3 (headings): regex call in structured reader")
 
-    def premise_approval(self, tool, project, client, receipt, spec):
+    def _premise_rulings(self, project, client, receipt, spec):
+        """Present each committed ruling to the installed reader before amending it."""
         # Background packing after a fixture commit can change .git/objects
         # during the read. Keep the full snapshot stable in this disposable repo.
         invoke(project, "git", "config", "--local", "maintenance.auto", "false")
@@ -4065,9 +4131,8 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         receipt = dict(receipt, format="milestone-phase/3", objectives_sha256=digest(OBJECTIVES.encode()),
                        requirements=dict(receipt["requirements"], STAGES=check),
                        obligations=receipt["obligations"] | {name: ["STAGES"] for name in STAGES})
-        results = []
-        for decision, error in ((assumption, "BAD_PREMISE"), (measured, "COVERAGE"), (measured, None)):
-            code = int(error is not None)
+        cases = ((assumption, "BAD_PREMISE"), (measured, "COVERAGE"), (measured, None))
+        for index, (decision, error) in enumerate(cases):
             evidence = stage_proof("src/sample.py", "STAGES", check, error == "COVERAGE")
             body = spec + decision + proof + evidence + "\n"
             (notes / "phase-1-spec.md").write_text(body)
@@ -4084,24 +4149,51 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             (notes / "phase-1-approval.json").write_text(json.dumps(row))
             invoke(project, "git", "add", ".planning", "inside.txt")
             invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
-                   "commit", "-qm", "Fixture ruling", *([] if not results else ["--amend"]))
-            before = _snapshot(project)
-            reply = json.loads(command(tool, "milestone", "check", "--name", "sample", "--phase", "phase-1",
-                                       "--harness", client, "--format", "json", code=code)[0])
-            after = _snapshot(project)
-            if before != after:
-                changed = sorted(str(p) for p in before.keys() | after.keys() if before.get(p) != after.get(p))
-                raise ValueError(f"reading the spec changed the project: {changed}")
+                   "commit", "-qm", "Fixture ruling", *([] if not index else ["--amend"]))
+            yield notes, row, error
+
+    @staticmethod
+    def _read_premise_approval(tool, project, client, code):
+        before = _snapshot(project)
+        reply = json.loads(command(tool, "milestone", "check", "--name", "sample", "--phase", "phase-1",
+                                   "--harness", client, "--format", "json", code=code)[0])
+        after = _snapshot(project)
+        if before != after:
+            changed = sorted(str(p) for p in before.keys() | after.keys() if before.get(p) != after.get(p))
+            raise ValueError(f"reading the spec changed the project: {changed}")
+        return reply
+
+    @staticmethod
+    def _milestone_observations(tool, project, notes, row, data, encode):
+        observed(data["approval_sha256"], digest((notes / "phase-1-approval.json").read_bytes()))
+        observed(data["obligations"], row["obligations"])
+        stages = sorted(key for key, ids in data["obligations"].items() if "STAGES" in ids)
+        ready = observed(data["status"], "ready")
+        # Seed the fixture-only active checkpoint from the unchanged installed approval.
+        checkpoint = {key: row[key] for key in ("project", "planning_dir", "milestone", "phase")}
+        checkpoint.update(action="start", previous=None, head=data["head"],
+                          approval_sha256=data["approval_sha256"])
+        progress = project / data["checkpoint"]
+        progress.write_bytes(encode(checkpoint))
+        close_git(project, "add", "--", progress)
+        close_git(project, "commit", "-qm", "Fixture-only start checkpoint")
+        outcomes, serial = fixture_stage_evidence(
+            tool, project, notes / "phase-1-spec.md", notes.parent / "evidence/phase-1",
+            "--milestone", "sample")
+        return ready, stages, outcomes, serial
+
+    def premise_approval(self, tool, project, client, receipt, spec, encode):
+        results = []
+        for notes, row, error in self._premise_rulings(project, client, receipt, spec):
+            reply = self._read_premise_approval(tool, project, client, int(error is not None))
             if error:
                 results.append(observed(reply["error"]["code"], error))
                 if error == "COVERAGE":
                     missing = missing_intervals(reply["error"]["message"])
-            else:
-                data = reply["data"]
-                observed(data["approval_sha256"], digest((notes / "phase-1-approval.json").read_bytes()))
-                observed(data["obligations"], receipt["obligations"])
-                stages = sorted(key for key, ids in data["obligations"].items() if "STAGES" in ids)
-                return observed(data["status"], "ready"), stages, results[0], [results[1], missing]
+                continue
+            ready, stages, outcomes, serial = self._milestone_observations(
+                tool, project, notes, row, reply["data"], encode)
+            return ready, stages, results[0], [results[1], missing], outcomes, serial
 
     def coder_pool(self, path):
         tool = load(path)

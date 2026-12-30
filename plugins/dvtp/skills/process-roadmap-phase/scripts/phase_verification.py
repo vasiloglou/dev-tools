@@ -4,6 +4,7 @@ Only installed helpers read private state. Gate commands, answers, decisions and
 observations are data. The numbered record retains the public proof at its parent.
 """
 
+from functools import partial
 import json
 from pathlib import Path
 import re
@@ -15,7 +16,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from milestone_state import (Milestone, PHASE, Refusal, check_sections, decision_note, declaration, digest,
-                                 document, encode, git, record_header, require, run_command, safe)
+                                 document, encode, git, literal_path, record_header, require, run_command, safe)
 
 
 BAD = "BAD_VERIFICATION"
@@ -221,7 +222,8 @@ class Verification:
     """Bind both structures to their own selection, tested revision and retained artifacts."""
 
     def __init__(self, db, unit, approval, scope, base, folder, reviews, selection, required, files,
-                 branch, anchor_prefix, handoff_source=None):
+                 branch, anchor_prefix, handoff_source=None, *, stages=None):
+        self.stages = stages
         self.handoff_source = handoff_source
         self.db, self.unit, self.approval = db, unit, approval
         self.scope, self.base, self.folder, self.reviews = scope, base, folder, reviews
@@ -235,8 +237,11 @@ class Verification:
 
     def read(self, path, code=BAD):
         db = self.db
-        safe(db.root, path)
-        data = db.read(path, code) if self.rev == db.head else db.historical(self.rev, path, code)
+        if db.live and self.rev == db.head:
+            data = db.read(path, code)
+        else:
+            literal_path(db.root, path)
+            data = db.historical(self.rev, path, code)
         require(data.strip(), code, "restore non-empty verification evidence")
         self.proof[path] = digest(data)
         return data
@@ -519,10 +524,19 @@ class Verification:
         else:
             require(self.row["round"] is None, REVIEW, "use null for an unselected round")
         delta = changes(db, self.head, rev, history=True)
-        require(delta <= self.proof.keys() and not any(p.rpartition("/")[0] in self.prior_rounds for p in delta)
+        prospective = {self.folder + "/objective-results.json"} if self.stages is not None else set()
+        require(delta - prospective <= self.proof.keys()
+                and not any(p.rpartition("/")[0] in self.prior_rounds for p in delta)
                 and db.tree(self.head, self.path) != db.tree(rev, self.path),
                 STALE, "only the selected verification and review may follow the tested revision")
         gates = self.policy_checks(policy_base, target)
+        if self.stages is not None:
+            try:
+                self.stages(rev, head=self.head, read=self.read)
+            except (self.db.tool.ToolError, ValueError, OSError, KeyError, TypeError, AttributeError,
+                    IndexError, RecursionError, subprocess.SubprocessError) as exc:
+                raise Refusal("EVIDENCE", f"{self.scope} objective evidence: {exc}") from exc
+            require(delta <= self.proof.keys(), STALE, "retain the objective report in the verified evidence")
         receipt = dict(format="phase-verification/1", **self.unit, scope=self.scope, approval_sha256=self.approval,
                        revision=rev, tested=self.head, base=self.base, policy_base=policy_base, evidence=self.proof,
                        driver=self.selection["driver"], reviewer=reviewer, panel=panel, checks=gates)
@@ -597,7 +611,9 @@ def phase_check(m, state):
     selection = dict(state.receipt["verification"], review=True, capture=True, refactoring=True)
     return Verification(m.git, m.unit, state.approval, m.phase, state.activation, f"{m.home}/evidence/{m.phase}",
                         m.notes + "/reviews", selection, state.receipt["requirements"], [m.spec],
-                        state.receipt["base_branch"], f"{m.notes}/{m.phase}", m.spec)
+                        state.receipt["base_branch"], f"{m.notes}/{m.phase}", m.spec,
+                        stages=(partial(m.stage_results, state)
+                                if state.receipt["format"] == "milestone-phase/3" else None))
 
 
 def replay(m, state, rev, path, citations):
@@ -761,7 +777,8 @@ def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
     return Verification(db, unit, digest(raw), "phase-" + nn, selection["base"], evidence,
                         evidence + "/reviews", dict(selection, slow=None),
                         dict(selection["requirements"], regression=selection["regression"]), [],
-                        state["base_branch"], folder.relative_to(db.root).as_posix() + "/" + nn, context)
+                        state["base_branch"], folder.relative_to(db.root).as_posix() + "/" + nn, context,
+                        stages=partial(tool.roadmap_stage_results, pl, nn, live=db.live and rev == db.head))
 
 
 def roadmap(db, pl, args, nn, state, path):

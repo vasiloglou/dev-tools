@@ -1182,6 +1182,8 @@ def prerequisite_counts(facts, types):
         facts.update(implemented_decision=[], modeled_decision=[])
     if isinstance(facts, dict) and not facts.keys() & {'required_evidence', 'planned_evidence'}:
         facts.update(required_evidence=[], planned_evidence=[])
+    if isinstance(facts, dict) and not facts.keys() & {'expected_observation', 'recorded_observation'}:
+        facts.update(expected_observation=[], recorded_observation=[])
     if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
         raise Problem('incomplete prerequisite population')
     inventories = {}
@@ -1199,10 +1201,13 @@ def prerequisite_counts(facts, types):
         raise Problem('missing selected outcome')
     if not inventories['planned_evidence'] <= inventories['required_evidence']:
         raise Problem('unexpected objective evidence binding')
+    if not inventories['recorded_observation'] <= inventories['expected_observation']:
+        raise Problem('unexpected objective observation binding')
     return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge']),
             'decision_has_application': len(facts['selected_decision']),
             'decision_uses_model': len(facts['implemented_decision']),
-            'objective_covered': len(facts['required_evidence'])}
+            'objective_covered': len(facts['required_evidence']),
+            'evidence_sufficient': len(facts['expected_observation'])}
 
 
 def prerequisite_rules(pop_path, *, as_json):

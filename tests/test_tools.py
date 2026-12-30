@@ -1171,6 +1171,7 @@ def test_closing_out_of_order_goes_back_to_the_skipped_phase(project):
     setup_widget_roadmap(project)
     (project / ".planning/ROADMAP.md").write_text(ROADMAP)
     state(project, current_phase='"03"', completed_phases='"01"', phase_status="verified")
+    commit(project)
     code, env = phase(project, "complete", "--phase", "3")
     assert code == 0, env
     assert env["data"]["completed_phases"] == ["01", "03"] and env["data"]["current_phase"] == "02"
@@ -1208,6 +1209,7 @@ def test_a_phase_added_after_the_roadmap_was_finished_becomes_the_current_one(pr
     road = project / ".planning/ROADMAP.md"
     road.write_text(ROADMAP.replace("- **Status:** not_started", "- **Status:** complete", 3))
     state(project, current_phase='"04"', completed_phases='"01,02,03"', phase_status="verified")
+    commit(project)
     code, env = phase(project, "complete", "--phase", "4")
     assert code == 0 and env["data"]["current_phase"] == "04", "there is no later phase to move on to"
     assert "phase_status: complete" in (project / ".planning/STATE.md").read_text()
@@ -1218,7 +1220,9 @@ def test_a_phase_added_after_the_roadmap_was_finished_becomes_the_current_one(pr
     assert env["data"]["current_phase"] == "05" and env["data"]["phase_status"] == "not_started"
     assert env["data"]["next_step"] == "discuss"
     assert phase(project, "check", "--roadmap", "--state")[0] == 0
-    phase(project, "init", "--phase", "5")
+    commit(project)
+    code, env = phase(project, "init", "--phase", "5")
+    assert code == 0 and env["data"]["phase"] == "05", env
     with (project / ".planning/DECISIONS.md").open("a") as log:
         log.write("| DEC-099 | 2026-01-01 | Proceed without a hook (`hook-exception 05`). | Fixture | Owner |\n")
     code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
@@ -5108,6 +5112,16 @@ def classic_objectives(project, plan, path, *, review=False):
         confirm_classic_source(plan, initial=True)
 
 
+def commit_classic_results(root, folder, nn):
+    commit(root)  # The verified state belongs to the tested revision.
+    head = git_in(root, "rev-parse", "HEAD")
+    context = (folder / f"{nn}-CONTEXT.md").read_text()
+    source, = (line for line in context.splitlines() if line.startswith("dvt-objectives "))
+    proof = fixture_result_proof(folder / f"{nn}-01-PLAN.md")
+    fixture_effect_result(root, folder / f"{nn}-EVIDENCE", head, hashlib.sha256(source.encode()).hexdigest(), proof)
+    commit(root)
+
+
 def confirm_classic_source(plan, *, initial=False):
     nn = plan.name.split("-")[0]
     context = plan.with_name(f"{nn}-CONTEXT.md").read_text()
@@ -6136,6 +6150,7 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     code, result = phase(project, "complete", "--phase", nn)
     assert code == 1 and "tracked evidence" in result["error"]["message"], result
     receipt.write_bytes(content)
+    commit_classic_results(project, folder, nn)
     code, result = phase(project, "complete", "--phase", nn)
     assert code == 0 and nn in result["data"]["completed_phases"], result
 
@@ -7428,6 +7443,7 @@ def test_selected_close_and_resume(tmp_path, side):
         if current == "01":
             assert p.run("status", "--brief")["downstream"] == ["03", "02"]
             p.run("complete", "--phase", current, "--phases", "1,3", error="BAD_SELECTION")
+        commit(p.root)
         closed = p.run("complete", "--phase", current)
         assert closed["current_phase"] == expected
         resumed = p.run("status", entry="process-roadmap-phase")
@@ -7513,6 +7529,7 @@ def test_progress_roadmap_restart_and_complete(tmp_path, side):
     run("advance", "--to", "implemented")
     commit(root)
     run("advance", "--to", "verified")
+    commit_classic_results(root, folder, "01")
     assert run("complete", "--phase", "1")["completed_phases"] == ["01"]
     assert run("req-coverage")["pct"] == 100
 
@@ -10366,12 +10383,50 @@ CLOSE = dict(phases=["phase-1"], questions=["Who archives the result?"], require
 REFACTOR = dict(decision="none needed", reason="None needed for a Git observation.")
 
 
+def fixture_result_proof(spec):
+    line, = (line for line in spec.read_text().splitlines() if line.startswith("dvt-proof "))
+    proof, = json.loads(line.removeprefix("dvt-proof "))["rows"]
+    return proof
+
+
+def fixture_effect_result(root, folder, head, source, proof):
+    """Compare the tested Git blob with the bytes read back from the fixture's implementation."""
+    assert proof["kind"] == "live-effect"
+    name = proof["path"]
+    expected = subprocess.check_output([GIT, "cat-file", "blob", f"{head}:{name}"], cwd=root)
+    output = (root / name).read_bytes()
+    assert expected and output == expected
+    digest = hashlib.sha256(output).hexdigest()
+    item = dict(work=name, input_sha256=hashlib.sha256(name.encode()).hexdigest(),
+                expected_sha256=hashlib.sha256(expected).hexdigest(), output_sha256=digest,
+                readback_sha256=progress_digest(root / name))
+    row = {key: proof[key] for key in ("id", "phase", "kind", "path", "command")}
+    row.update(stage=proof["id"], mode="live", exit=0, implementation_sha256=digest, items=[item])
+    report = folder / "objective-results.json"
+    report.write_text(json.dumps(dict(version=1, head=head, objectives_sha256=source, rows=[row])))
+    return report
+
+
 def verification_fixture(project, approval, path, commands=(FOCUSED,), **extra):
     path.parent.mkdir(parents=True, exist_ok=True)
     gates = [dict(command=cmd, exit=0, output=git_in(project.root, *cmd.split()[1:])) for cmd in commands]
     doc = dict(head=git_in(project.root, "rev-parse", "HEAD"), approval_sha256=progress_digest(approval),
                gates=gates, round=1, refactoring=REFACTOR, slow=SLOW_SELECTION)
     path.write_text(json.dumps(doc | extra))
+    # Custom gates supply their own observations. Close selections are Markdown plans.
+    if approval.name != "phase-1-approval.json" or commands != (FOCUSED,) or "gates" in extra:
+        return
+    receipt = json.loads(approval.read_bytes())
+    source = fixture_objectives(("O1", "phase-1", "Read Git state"))
+    if (receipt.get("format") != "milestone-phase/3"
+            or receipt["objectives_sha256"] != hashlib.sha256(source.encode()).hexdigest()):
+        return
+    spec = approval.with_name("phase-1-spec.md")
+    proof = fixture_result_proof(spec)
+    standard = fixture_proof("O1", "phase-1", proof["path"], "REQ-1", FOCUSED)
+    if (standard in spec.read_text().splitlines()
+            and receipt["proof_sha256"] == hashlib.sha256(standard.encode()).hexdigest()):
+        fixture_effect_result(project.root, path.parent, doc["head"], receipt["objectives_sha256"], proof)
 
 
 def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION, notes=None):
@@ -10408,8 +10463,9 @@ def verified_record(p, notes, path, result, extra=()):
     assert receipt.name == "attestation.json"
     record = p.record("reader", "phase-1", 2, FOCUSED, [
         notes / "phase-1-spec.md", notes / "phase-1-approval.json", notes / "phase-1-progress.json",
-        path, receipt, *extra, *sorted(f for f in notes.glob("reviews/phase-1-r*/*")
-                                     if f.name != "review.log")], output="true")
+        path, *path.parent.glob("objective-results.json"), receipt, *extra,
+        *sorted(f for f in notes.glob("reviews/phase-1-r*/*")
+                   if f.name != "review.log")], output="true")
     record.write_text(record.read_text().replace("None.\n\n## Refactoring", "Keep the fixture?\n\n## Refactoring"))
     return record
 
@@ -10587,6 +10643,12 @@ class MvpProject(ProgressProject):
             fixture_round(self, review, self.review_base, files[:1], driver=self.harness)
             path = folder / "verification.json"
             verification_fixture(self, files[1], path, (), gates=[dict(command=command, exit=0, output=output)])
+            receipt = json.loads(files[1].read_bytes())
+            if receipt["format"] == "milestone-phase/3":
+                proof = fixture_result_proof(files[0])
+                assert proof["command"] == command and code == 0
+                files.append(fixture_effect_result(self.root, folder, json.loads(path.read_bytes())["head"],
+                                                   receipt["objectives_sha256"], proof))
             commit(self.root)
             token = self.unit("status", phase=phase)["token"]
             result = self.run("milestone", "attest", "--name", "reader", "--phase", phase, "--harness", self.harness,
@@ -13465,6 +13527,16 @@ print('handoff-result ' + json.dumps(dict(entry='job.py', mode='default', offlin
     doc = json.loads(path.read_bytes())
     gate = dict(command=DRIVER_CHECK, exit=0, output=output)
     doc["gates"].append(gate)
+    original = git_in(p.root, "rev-parse", "HEAD")
+
+    def save_handoff():
+        path.write_text(json.dumps(doc))
+        # Each variant has one verification commit on the same tested head.
+        if workflow == "milestone":
+            git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--", str(path))
+        else:
+            commit(p.root)
+
     fault = observation["unanswered"]
     for change, reason in [(None, "handoff-result"), (dict(mode="offline-only"), "mode"),
                            (dict(control=dict(observation["control"], status="halted")), "control"),
@@ -13472,13 +13544,11 @@ print('handoff-result ' + json.dumps(dict(entry='job.py', mode='default', offlin
                            (dict(unanswered=dict(fault, recovery="")), "decision"),
                            (dict(unanswered=dict(fault, spent=True)), "preserve completed")]:
         gate["output"] = "CLI reachable" if change is None else "handoff-result " + json.dumps(observation | change)
-        path.write_text(json.dumps(doc))
-        commit(p.root)
+        save_handoff()
         finish(error="BAD_VERIFICATION", message=reason)
-        git_in(p.root, "reset", "--hard", "HEAD~")
+        git_in(p.root, "reset", "--hard", original)
     gate["output"] = output
-    path.write_text(json.dumps(doc))
-    commit(p.root)
+    save_handoff()
     finish()
 
 
@@ -13572,7 +13642,7 @@ def test_verified_native_record_blocks(native_progress, part):
     data = json.loads(path.read_bytes())
     data["gates"][0]["output"] = focused
     path.write_text(json.dumps(dict(data, slow=slow)))
-    commit(p.root)
+    git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--", str(path))
     record = verified_record(p, notes, path, attest(p, fixture_driver(p)))
     prefix, _, rest = record.read_text().partition("slow_cadence:")
     if part == "focused":

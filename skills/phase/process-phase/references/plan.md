@@ -346,3 +346,200 @@ with the full reachable commit containing the approved plans. For each new
 or changed gap plan run `dedup-init NN --gap-plan NN-MM --base COMMIT`.
 Commit the phase contract, plan and acceptance receipts with the planning
 state. Run `check --plan PATH` before requesting approval.
+
+## Record objective results
+
+In [#323](https://github.com/vasiloglou/dev-tools/issues/323) a timer could
+exit 0 while a simulated comparator stood in for requested work. Run the
+approved command against the actual implementation. Capture observations
+inside each stage. Keep timing summaries separate from the functional checks.
+
+### Choose the tested commit
+
+Use the approved branch and the project's planning root. Keep the pinned
+GND executable on PATH. Commit the implementation, tests, index updates
+and all other inputs first. Use ordinary tracked files with no links.
+Keep the index and worktree identical to Git, including line endings.
+Keep run logs outside the checkout. Keep private traces outside Git.
+
+- Roadmap. Preserve the approved `NN-CONTEXT.md`, plan set, manifest and
+  `STATE.md` bindings. The check accepts an active phase at `plan_approved`,
+  `implemented` or `verified`. For completion, finish the usual verification
+  report and commit the transition to `verified` before the final run.
+  Use `phases/NN-slug/NN-EVIDENCE/objective-results.json`.
+- Milestone. Use the active `milestone-phase/3` approval after the latest
+  start checkpoint and before the numbered phase record. Preserve the plan,
+  spec and receipt including both declaration digests. Use
+  `milestones/NAME/evidence/phase-N/objective-results.json`.
+
+Save the full lowercase commit ID from `git rev-parse HEAD` as `head`.
+Run each authorized proof command on that clean commit. Save its actual exit,
+output and per-item observations. If review applies, have the independent
+reviewer examine the full diff at this exact clean commit against the approved
+base. Keep all earlier rounds in order. Prepare the evidence after testing.
+
+### Write the report
+
+Use one UTF-8 JSON object with exactly the fields below. Reject duplicate
+keys and extra fields. Use nonblank strings without NUL for names and reasons.
+For every `*_sha256` use 64 lowercase hex digits from SHA-256 of the exact
+bytes, for example `hashlib.sha256(data).hexdigest()`. Preserve any final
+newline in file and payload bytes.
+
+- `version` is the integer `1`. `head` is the tested commit above.
+- `objectives_sha256` hashes the entire approved unfenced `dvt-objectives`
+  line in the roadmap context or milestone plan. Include the label and
+  every space in UTF-8. Exclude the line ending. Reserializing JSON can
+  change this digest. Match the saved objective binding.
+- `rows` is an array with one object per outcome assigned to this phase.
+  Omit other phases. Order is immaterial. A phase with no assigned outcomes
+  can omit the report.
+
+For each row copy only `id`, `phase`, `kind`, `path` and `command` from
+the corresponding approved `dvt-proof` row. Keep the exact command and
+repository-relative path. Phase `01` uses `phase-1`. Add these fields.
+
+- `stage` equals `id`. Set `mode` to `"live"` only for real execution.
+  Record `exit` as integer `0` only if the command exited 0.
+- `implementation_sha256` hashes the nonempty Git blob contents at
+  `head` for `path`. For example, hash the bytes returned by
+  `subprocess.check_output(["git", "cat-file", "blob", f"{head}:{path}"])`.
+  The Git object ID and mode must remain unchanged through verification.
+- `items` is an array of observations in any order. Each has a `work` ID,
+  `input_sha256` for the actual nonempty input, `expected_sha256` for the
+  independently expected bytes and `output_sha256` for the actual output.
+  Assert equality of expected and actual nonempty bytes for every item
+  (`outputs`). Never reuse an item from another outcome.
+
+**Live overlap.** For `live-overlap`, collect at least two items in each
+`stage`. Use distinct `work` values (`work-ids`) and distinct nonempty
+input digests (`nonempty`). Add `clock`, `start` and `finish` to each item.
+Use the same monotonic clock and units throughout the stage (`common-clock`).
+Record its name, for example `monotonic_ns`, and integer readings inside
+each worker with `start < finish` (`intervals`). Require
+`max(starts) < min(finishes)` across all items (`positive-overlap`).
+Touching endpoints fail. No speed threshold applies.
+
+For example, run `python tests/check_stages.py` against `src/scan.py`.
+Start workers `left` and `right` with bytes `alpha` and `zulu`. Place a
+barrier after each worker starts and before either finishes. Check proposals
+against `proposal:ALPHA` and `proposal:ZULU`. Repeat with the real comparator
+and check `lower` and `higher`. Keep separate rows and intervals for
+`proposals` and `comparisons` even when one command exercises both.
+
+**Dependency.** Only a genuine data dependency can justify serial work.
+Keep `live-overlap` and all observations. Add the optional row field
+`constraint` with exactly these three fields for exactly two items.
+
+```json
+{"reason":"Compare the previous verdict against the pivot","producer":"left","consumer":"right"}
+```
+
+Identify both items by distinct `work` IDs. The producer must finish at
+or before the consumer starts. Its `output_sha256` must equal the consumer's
+`input_sha256`. For example, compare `zulu` to get `higher`, then compare
+`higher` to get `lower`. This ordered link satisfies the schedule check.
+Both outputs still need independent checks.
+
+**Live effect.** For `live-effect` use exactly one item. Add only
+`readback_sha256` to the four common item fields. Exercise the production
+path and read back the actual bytes (`effect`). For example, write the report
+for `alpha`, reopen the file and compare its contents with `report:alpha`.
+The readback, output and expected digests must agree. Omit timing and
+`constraint`. A preview or simulated readback leaves the outcome pending.
+
+For example, if the approved command emits a JSON object keyed by stage
+with these item arrays, assemble the report from its captured output.
+Here `proof_rows` contains only this phase's approved rows, `source_line`
+is the exact declaration without its line ending, and `run` is the completed
+process for the one shared command. Use the corresponding run for each row
+when commands differ.
+
+```python
+import hashlib
+import json
+import subprocess
+
+run.check_returncode()
+observed = json.loads(run.stdout)
+rows = []
+for proof in proof_rows:
+    row = {k: proof[k] for k in ("id", "phase", "kind", "path", "command")}
+    data = subprocess.check_output(["git", "cat-file", "blob", head + ":" + row["path"]])
+    row.update(stage=row["id"], mode="live", exit=run.returncode,
+               implementation_sha256=hashlib.sha256(data).hexdigest(),
+               items=observed[row["id"]])
+    rows.append(row)
+report = dict(version=1, head=head, rows=rows,
+              objectives_sha256=hashlib.sha256(source_line.encode("utf-8")).hexdigest())
+report_path.write_text(json.dumps(report) + "\n", encoding="utf-8")
+```
+
+Use this example only for confirmed live execution with no dependency.
+Set `report_path` to the appropriate path above as a `pathlib.Path`.
+
+### Commit and check
+
+Without `verification.json`, commit only `objective-results.json` directly
+on the tested commit. That commit must be the evidence commit's sole parent.
+This suffices for the objective check and for the objective part of roadmap
+completion without a verification selection. Omit `verification.json` on
+that route. The usual roadmap gates still apply.
+
+Milestone attestation always requires `verification.json` beside the report.
+Roadmap completion requires it when the planning root has a committed
+`NN-DVT-VERIFICATION.json` selection. Preserve that selection. A report-only
+check can run before attestation but cannot discharge selected verification.
+
+- Use the same `head` in both files. Set `approval_sha256` in
+  `verification.json` from the committed bytes of `notes/phase-N-approval.json`
+  or the roadmap selection. Include every proof command in the selection.
+  In `gates` give each distinct selected command once with `command`, integer
+  `exit` 0 and nonempty actual `output`. Include the roadmap regression.
+  Follow the verification contract for `slow`, `refactoring` and `round`.
+- Commit both results and the required final review round together on the
+  tested commit. The reader also accepts a linear sequence from that commit
+  with each path changed only once. If the report is already committed
+  directly on the tested parent, leave it intact when adding verification.
+  Only the two results and selected final round files may change. No empty
+  commits, merges, unrelated changes or reverts may intervene.
+- Keep the latest authorized round under milestone `notes/reviews/phase-N-rK`
+  or roadmap `NN-EVIDENCE/reviews/phase-NN-rK`. Retain `brief.json`, `BRIEF.md`,
+  `diff.patch`, `review.md`, `FINDINGS.md` and applicable `run.json` or
+  `panel-round.json`. Use null for an unselected roadmap round unless policy
+  requires a panel. Keep private logs and driver journals out of the report.
+
+From the project root choose one read-only check for the committed evidence.
+These examples use phase 01 and milestone `reader`. Use the installed plugin
+root for the current client.
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" --format json check --objective-evidence --phase 01
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" --format json check --objective-evidence --phase 01 --milestone reader
+```
+
+Exit 0 returns sorted IDs in `data.outcomes`. The check leaves state unchanged.
+It compares recorded observations and Git bindings. It never executes commands
+from the report. A recorder can fabricate plausible intervals, clock names,
+digests or gate output. Retain the original output and independently compare
+the test, exercised implementation, inputs and results with the report.
+
+On exit 1 with `EVIDENCE`, report the pending outcome and missing proof.
+Inspect the named binding or item. Restore any accidental checkout drift.
+For changed work, commit repairs and any prior findings ledger before testing
+a fresh clean commit. Collect fresh results and obtain the next required
+authorized review. Repeat the check. Preserve accepted evidence. A dependency,
+review exception or deferral cannot waive scope. Keep changed behavior
+pending for an explicit owner ruling.
+
+Roadmap `complete --phase 01` checks objectives before deferrals even without
+a selection. For selected verification supply the required harness and any
+selected private check. Commit the returned attestation with the state
+transition. Use `evidence-check --phase 01` to replay selected verification.
+
+For milestones follow the native `milestone attest` procedure. Cite every
+returned evidence path including the report, copy gate results and the
+refactoring rationale, and commit the attestation with the numbered record
+directly on the verified evidence commit. Run `milestone complete` for that
+unit. Replay checks the retained public bytes against the attestation.
+Changing a retained report breaks replay.

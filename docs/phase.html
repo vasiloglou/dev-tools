@@ -866,6 +866,32 @@ warnings: []</pre></div>
     Commit the resulting <code>STATE.md</code> and preserve the first approved
     objective line through gaps and wave starts. Previously approved legacy
     sets may finish. Migrating one for a new approval requires review.</p>
+  <h3 id="objective-results">Did the comparisons overlap?</h3>
+  <p>Commit the verified state and implementation before the final run.
+    Run <code>python tests/check_stages.py</code> on that clean commit.
+    For <code>comparisons</code>, record distinct work IDs and nonempty,
+    distinct inputs. Check each output against its expected bytes.
+    Measure each worker on one monotonic clock. The latest start must
+    precede the earliest finish. Touching endpoints fail.</p>
+  <p>If one item needs the other’s output, explain why. Name the producer
+    and consumer, show that the producer finished before or at the second
+    start and match its output digest to the second input. Check both results.
+    A change in scope still needs an explicit owner ruling.</p>
+  <p>In the phase folder, commit <code>01-EVIDENCE/objective-results.json</code>.
+    Bind each outcome to the approved declaration, tested commit, implementation
+    bytes and exact command. Without a verification selection, make the report
+    the only change in a commit whose sole parent is the tested commit.
+    With a selection, include <code>verification.json</code> and any required
+    review of that same tested commit. Use the installed phase tool on the
+    clean evidence commit.</p>
+  <pre class="code">phase_tool.py check --objective-evidence --phase 01 --format json</pre>
+  <p>The check reads recorded observations. It cannot authenticate a manual
+    report or tell if someone labeled a simulation as live. Keep the actual
+    output and compare it with the test and report. The checker never runs
+    recorded commands. Fix missing evidence before continuing.
+    <code>phase_tool.py complete --phase 01</code> checks objectives before
+    deferrals even without optional verification. For selected verification
+    add the required harness and retain the report for replay.</p>
   <h3>Who compares the plan with the request?</h3>
   <p>Delegated approval and legacy migration require independent plan review.
     Record the owner's instruction, phase and permissions in <code>NN-DISCUSSION-LOG.md</code>.

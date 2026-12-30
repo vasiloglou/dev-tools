@@ -451,6 +451,8 @@ Details: `references/implement.md`; template: `templates/SUMMARY.md`.
 
 ## Step 5 — Verify
 
+For active objectives, [record objective results](references/plan.md#record-objective-results) in `NN-EVIDENCE/objective-results.json`. Commit the index and verified state before the final objective run. Bind each live stage or effect to that tested commit. Keep actual output for independent comparison.
+
 Use the current session, or hand off the existing results without making a fresh
 verifier mandatory. Follow the approved regression schedule above.
 Reuse focused/acceptance results and default-suite coverage; run only required
@@ -468,9 +470,9 @@ Details: `references/verify.md`, `references/gates.md`; template:
 
 ## Step 6 — Close
 
-Close uses the completed verification results; it does not repeat tests or
-replays. Use `complete --phase NN`, record concise lessons and commit the
-bookkeeping, including the component index (assign new modules, update changed
+Run `phase_tool.py check --objective-evidence --phase NN` on the clean evidence commit. Completion checks the report before deferrals even without optional verification. Keep missing outcomes pending.
+Use `complete --phase NN` with the completed results. Record concise lessons and commit the
+bookkeeping. Keep the component index current (assign new modules, update changed
 subsystem flows, regenerate, the strict check and the `changed` check clean). Manifesto changes, merge to the base branch and release to main
 retain their existing explicit human gates. Push/PR only when authorized.
 
