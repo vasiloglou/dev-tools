@@ -2,4 +2,14 @@
 
 2026-12-30. Approve the five cases at SHA-256 6fe20db4aea1cf7ed9ab072586eec61bf25e22577dfd5d84aeb6e2817581f436 and matching spec under auto=true. Prerequisites and the commit checkout readiness inspector exited 0. The separate test mirror has no commit hook and is used for focused verification only. Require measured implementation and independent review.
 
+2026-12-30. Retain PR 336 and the released PR 337 replay fixes in the current candidate without changing the original approval evidence or merging a further branch. Cover the upstream files and their focused controls under the owner-requested integration. Use installed 0.3.24, retain the approved version floor and bump the local packages above it. No scope reduction.
+
+- docs/adopt.html
+- skills/commit-checks/scripts/reach_changes.py
+- skills/commit-checks/scripts/reach_gate.py
+- tests/test_reach_changes.py
+- tests/test_reach_gate.py
+- skills/milestone/process-phase/references/review-tool.md
+- skills/milestone/process-phase/references/verification-selection.md
+
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"96d44ee55c6a4e1dccde8c177cd9ccbd0a6b009b307008f1bf4a3bb160913020","decision":"delegated (auto=true) approved","delegation_sha256":"c9ea1a5d93615896974d8be172c1c1cf96ad8402465f89e4452037ff976b4dc3","hook_exception":null}

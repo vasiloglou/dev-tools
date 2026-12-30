@@ -14,8 +14,8 @@
   "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
   "plan_record": "005-plan.md",
   "plan_record_sha256": "bc58a539e81df9a6d6efc854ac0e4e58172c7cb25c9549f1813c741f13e22475",
-  "ruling_sha256": "3a709c619211aa230b528243909aacb04ac1a8241ee517a5e03336db33af3da7",
-  "previous": null,
+  "ruling_sha256": "a79fd52fecd44a83b9478ea6a9ca1d3c6e729b6f42a0264202411d33d989ca1a",
+  "previous": "da30ebea8866f0c6ae046f3be161d71bee4550fbf865deef32fe20e312661583",
   "dependencies": {
     "phase-2": "623cd42b25e98e63fddc0e4bd0b34da2db95a853c39f07ac8a8e1e3d72f26b72"
   },
@@ -72,7 +72,14 @@
     "devtools/release_plugins.py",
     "devtools/auto_close.py",
     ".github/workflows/gates.yml",
-    "CONTRIBUTING.md"
+    "CONTRIBUTING.md",
+    "docs/adopt.html",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "tests/test_reach_changes.py",
+    "tests/test_reach_gate.py",
+    "skills/milestone/process-phase/references/review-tool.md",
+    "skills/milestone/process-phase/references/verification-selection.md"
   ],
   "obligations": {
     "coverage-replay": [
