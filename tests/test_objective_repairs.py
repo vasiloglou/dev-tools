@@ -622,8 +622,70 @@ def test_roadmap_evidence_plan_glob(tmp_path, side):
     assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
 
 
-@pytest.mark.parametrize("stale", [False, True])
-def test_legacy_gap_completion(phase, stale):
+def test_r2_binding_context_append(phase, monkeypatch):
+    p, _ = phase
+    approve = cases.approve
+    note = b"\nWave 1 retained the original report format.\n"
+
+    def approve_and_append(project):
+        approve(project)
+        approved = project.context.read_bytes()
+        with project.context.open("ab") as context:
+            context.write(note)
+        assert project.context.read_bytes() == approved + note
+
+    monkeypatch.setattr(cases, "approve", approve_and_append)
+    cases.stage_project(p, effect=True, mandatory=True)
+    assert p.context.read_bytes().endswith(note)
+    assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
+
+
+def test_r2_binding_crlf_at_approval(phase, monkeypatch):
+    p, _ = phase
+    confirm = cases.confirm_roadmap_source
+
+    def confirm_expanded(project, source):
+        # The public confirmation must name the same worktree bytes as advance.
+        git_in(project.root, "config", "--local", "core.autocrlf", "true")
+        for plan in (project.first, project.second):
+            name = plan.relative_to(project.root).as_posix()
+            original = plan.read_bytes()
+            git_in(project.root, "add", "--", name)
+            plan.unlink()
+            git_in(project.root, "checkout-index", "-u", "--", name)
+            assert plan.read_bytes() == original.replace(b"\n", b"\r\n") != original
+        confirm(project, source)
+
+    monkeypatch.setattr(cases, "confirm_roadmap_source", confirm_expanded)
+    cases.stage_project(p, effect=True)
+    assert plan_set_digest(p.first, p.second) in (p.planning / "STATE.md").read_text()
+    cases.check_stage_results(p, ["report"])
+
+
+def test_r2_binding_no_committed_approval(phase):
+    p, _ = phase
+    p.lock_scan()
+    state = p.planning / "STATE.md"
+    assert "phase_status: context_approved" in state.read_text()
+    state.write_text(state.read_text().replace("phase_status: context_approved", "phase_status: verified"))
+    p.blocked(r"01 objective evidence:.*committed (?:[^\r\n]*/)?STATE\.md", "complete", "--phase", "01")
+
+
+@pytest.mark.parametrize("extra", ["latency", "dependency-allowed"])
+def test_r2_binding_unsupported_observation(phase, extra):
+    p, _ = phase
+    cases.roadmap(p)
+    source, proof = cases.declarations()
+    if extra == "latency":
+        source["outcomes"][1]["observations"].append(extra)
+    proof["rows"][1]["observations"].append(extra)
+    cases.bind_confirmed(p, source, proof)
+    cases.refuse(p, "comparisons", "observation|" + extra, comparison_ready=True)
+
+
+@pytest.mark.parametrize("change", ["append", "late-manifest", "stale"])
+def test_legacy_gap_completion(phase, change):
+    stale = change == "stale"
     p, _ = phase
     state = p.planning / "STATE.md"
     with cases.old_writer(p):
@@ -637,8 +699,18 @@ def test_legacy_gap_completion(phase, stale):
         p.second.write_text(p.second.read_text() + "\nRecheck suffix filtering after the gap.\n")
         p.run("dedup-init", "01", "--gap-plan", "01-02", "--base", base)
         commit(p.root)
-        p.approve_scan()
+        if change == "late-manifest":
+            p.run(*cases.APPROVE_SCAN)
+            git_in(p.root, "commit", "-qm", "Record gap approval", "--only",
+                   state.relative_to(p.root).as_posix())
+            commit(p.root)
+        else:
+            p.approve_scan()
         latest = plan_set_digest(p.first, p.second)
+        if change == "append":
+            with p.context.open("a") as context:
+                context.write("\nWave 2 retained the suffix filter.\n")
+            commit(p.root)
         approved = state.read_text()
         assert latest != first and latest in approved
         assert "objective_bindings:" not in approved and "dvt-objectives " not in p.context.read_text()

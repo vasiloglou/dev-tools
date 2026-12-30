@@ -349,8 +349,15 @@ state. Run `check --plan PATH` before requesting approval.
 
 ## Record objective results
 
-Use this procedure for active objective bindings only. Previously approved
-legacy work without a binding follows its original protocol.
+Use this procedure only for active objective bindings. For unbound legacy
+work, skip the standalone check. Completion requires committed `STATE.md`
+history showing this phase active under its pre-upgrade approval at
+`plan_approved`, `implemented` or `verified`. A plan set requires a committed
+`plan_approved` with the matching plan-set pointer for the current cycle.
+The matching manifest may land later. A local `verified` edit alone cannot
+establish approval. If the gate requests committed history, restore the
+original approval commits or migrate with `dvt-objectives`, `dvt-proof`,
+independent plan review and a new committed plan approval.
 
 In [#323](https://github.com/vasiloglou/dev-tools/issues/323) a timer could
 exit 0 while a simulated comparator stood in for requested work. Run the
@@ -362,11 +369,15 @@ inside each stage. Keep timing summaries separate from the functional checks.
 Use the approved branch and the project's planning root. Keep the pinned
 GND executable on PATH. Commit the implementation, tests, index updates
 and all other inputs first. Use ordinary tracked files with no links.
-Keep the index and worktree identical to Git, including line endings.
+Keep the index identical to Git. The worktree may differ only by Git's
+configured exact LF-to-CRLF expansion. Retain the plan hashes recorded
+from the checkout at approval.
 Keep run logs outside the checkout. Keep private traces outside Git.
 
-- Roadmap. Preserve the approved `NN-CONTEXT.md`, plan set, manifest and
-  `STATE.md` bindings. The check accepts an active phase at `plan_approved`,
+- Roadmap. Preserve the plan set, manifest and `STATE.md` bindings. Keep
+  the approved `NN-CONTEXT.md` bytes intact. You may append wave notes
+  and commit them before testing. Later edits require a fresh run.
+  The check accepts an active phase at `plan_approved`,
   `implemented` or `verified`. For completion, finish the usual verification
   report and commit the transition to `verified` before the final run.
   Use `phases/NN-slug/NN-EVIDENCE/objective-results.json`.
@@ -436,7 +447,10 @@ Only use the serial alternative when the original clause explicitly allows
 it, for example “Parallelize comparisons unless one comparison must consume
 the previous verdict.” Before approval, add `dependency-allowed` to
 `observations` in both the `dvt-objectives` outcome and its `dvt-proof` row.
-Keep `live-overlap` and all seven observations including `positive-overlap`.
+Mirror the exact observation set in both lists, without duplicates or extras.
+For `live-overlap` keep `stage`, `work-ids`, `nonempty`, `intervals`,
+`common-clock`, `positive-overlap` and `outputs` even with this permission.
+For `live-effect` use only `effect` and `outputs`.
 Check the wording at review. The checker reads the declarations.
 
 For actual overlap omit `constraint`. For a permitted serial dependency,

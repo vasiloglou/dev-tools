@@ -377,7 +377,7 @@ Even in Legacy mode, objective coverage requires pinned GND on `PATH` for every 
 uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
 ```
 
-In each `NN-*-PLAN.md` that owns outcomes put one unfenced `dvt-proof` line at column one. Across the set cover each outcome exactly once. Match ID, phase and kind. Include every declared observation in any order without duplicates. Use only the fields shown. The same plan must list the requirement in `requirements`, cover the repository-relative path in task `files` and give the exact command in task `verify`. In `verify`, list plain commands one per line or join backticked commands with ` and ` or `, then `. Each line may start with a bullet. A quoted sequence may end with a period outside the quotes. See [proof commands](references/plan.md) for exact syntax.
+In each `NN-*-PLAN.md` that owns outcomes put one unfenced `dvt-proof` line at column one. Across the set cover each outcome exactly once. Match ID, phase and kind. Mirror the exact observation set in any order without duplicates. Only if the original clause permits a serial dependency, add `dependency-allowed` to both `live-overlap` lists alongside the seven required observations. Use only the fields shown. The same plan must list the requirement in `requirements`, cover the repository-relative path in task `files` and give the exact command in task `verify`. In `verify`, list plain commands one per line or join backticked commands with ` and ` or `, then `. Each line may start with a bullet. A quoted sequence may end with a period outside the quotes. See [proof commands](references/plan.md) for exact syntax.
 
 ```text
 dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}
@@ -385,7 +385,7 @@ dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"liv
 
 Require two distinct nonempty work items per stage, start and finish times on one clock, positive overlap and checked outputs. The gate checks declared intent only. Refer ambiguities to the owner. Report missing outcomes or proof.
 
-Delegated approval and migration of an approved legacy set require independent plan review. A legacy set may finish under its existing approval. Have the independent reviewer compare the verbatim excerpts with the original at the recorded revision and check each requested stage against its outcome and proof. For every delegated plan approval, including after gaps, preserve prior notes and append this unfenced line at column one in `NN-DISCUSSION-LOG.md` before advancing. Use the actual unpadded phase ID.
+Delegated approval and migration of an approved legacy set require independent plan review. Legacy completion requires committed approval history (Step 6). Have the independent reviewer compare the verbatim excerpts with the original at the recorded revision and check each requested stage against its outcome and proof. For every delegated plan approval, including after gaps, preserve prior notes and append this unfenced line at column one in `NN-DISCUSSION-LOG.md` before advancing. Use the actual unpadded phase ID.
 
 ```text
 dvt-decision {"phase":"phase-1","scope":"plan","decision":"delegated (auto=true) approved","auto":true}
@@ -471,7 +471,7 @@ Details: `references/verify.md`, `references/gates.md`; template:
 ## Step 6 — Close
 
 Only for an active objective binding, run `phase_tool.py check --objective-evidence --phase NN` on the clean evidence commit. Completion checks the report before deferrals even without optional verification. Keep missing outcomes pending.
-Previously approved legacy work without a binding follows its original completion protocol. Skip the standalone objective check.
+Skip the standalone check for unbound legacy work. Completion requires committed `STATE.md` showing this phase active under its pre-upgrade approval (`plan_approved` with the matching pointer for a plan set). Restore the original history or migrate through independent plan review and commit the new approval.
 Use `complete --phase NN` with the completed results. Record concise lessons and commit the
 bookkeeping. Keep the component index current (assign new modules, update changed
 subsystem flows, regenerate, the strict check and the `changed` check clean). Manifesto changes, merge to the base branch and release to main

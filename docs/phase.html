@@ -843,7 +843,9 @@ warnings: []</pre></div>
   <p>In the responsible <code>01-01-PLAN.md</code> include the requirement in
     <code>requirements</code>, the path under task <code>files</code> and the
     command under <code>verify</code>. Give each outcome one proof row across
-    the plan set. Include all its observations in any order.</p>
+    the plan set. Mirror the exact observation set in any order, without
+    duplicates or extras. Only the dependency permission below may supplement
+    the seven <code>live-overlap</code> observations.</p>
   <p>Match the proof command exactly, including any leading <code>./</code>.
     Trim outer spaces and tabs from each <code>verify</code> line. Remove one
     optional bullet (<code>-</code>, <code>*</code> or <code>+</code> followed by
@@ -864,12 +866,19 @@ warnings: []</pre></div>
     brief. Ask the owner about ambiguity. Advancing to <code>plan_approved</code>
     checks declared coverage. It cannot verify transcription or execution.
     Commit the resulting <code>STATE.md</code> and preserve the first approved
-    objective line through gaps and wave starts. Previously approved legacy
-    sets may finish. Migrating one for a new approval requires review.</p>
+    objective line through gaps and wave starts.</p>
   <h3 id="objective-results">Did the comparisons overlap?</h3>
-  <p>Use this check only for an active objective binding. Previously approved
-    legacy work without a binding follows its original completion protocol.</p>
-  <p>Commit the verified state and implementation before the final run.
+  <p>Use this check only for an active objective binding. For unbound legacy
+    work, completion requires committed <code>STATE.md</code> history showing
+    this phase active under its pre-upgrade approval at <code>plan_approved</code>,
+    <code>implemented</code> or <code>verified</code>. A plan set requires
+    <code>plan_approved</code> with the matching plan-set pointer for this cycle.
+    If that history is missing, restore the original approval commits or
+    migrate through independent plan review and commit the new approval.</p>
+  <p>Keep the approved context intact. You may append wave notes before testing.
+    Commit the notes, verified state and implementation before the final run.
+    The index must match Git. The checkout may differ only by Git’s configured
+    exact LF-to-CRLF expansion. Keep the plan hashes recorded at approval.
     Run <code>python tests/check_stages.py</code> on that clean commit.
     For <code>comparisons</code>, record distinct work IDs and nonempty,
     distinct inputs. Check each output against its expected bytes.

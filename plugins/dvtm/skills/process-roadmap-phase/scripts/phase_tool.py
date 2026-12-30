@@ -2084,6 +2084,11 @@ def objective_rows(rows, label, fields):
         yield key, row
 
 
+def check_observation_extras(row, allowed):
+    extra = set(row["observations"]) - set(allowed)
+    dedup_require(not extra, f"{row['id']}: unsupported observations {sorted(extra)}")
+
+
 def objective_source(text, phases):
     digest, source = objective_declaration(text, "dvt-objectives")
     objective_fields(source, {"version", "revision", "clauses", "outcomes"}, "dvt-objectives")
@@ -2100,6 +2105,7 @@ def objective_source(text, phases):
         dedup_require(row["phase"] in phases, f"{key}: unknown phase {row['phase']}")
         kind = row["kind"]
         dedup_require(kind in OBJECTIVE_OBSERVATIONS, f"{key}: clarify unresolved proof kind {kind} with the owner")
+        check_observation_extras(row, OBJECTIVE_OBSERVATIONS[kind] | {"dependency-allowed"})
         outcomes[key] = row
     unmapped = clauses.keys() - {row["clause"] for row in outcomes.values()}
     dedup_require(not unmapped, f"map or clarify objective clauses with the owner: {sorted(unmapped)}")
@@ -2193,6 +2199,9 @@ def check_objectives(pl, plan, spec, phase, requirements, *, comparison=None):
         if comparison:
             missing.append(comparison)
         raise ValueError(f"{scope}: objective coverage: {details} " + ", ".join(missing))
+    # Let GND explain missing minima and wrong proof kinds before checking extras.
+    for key, (_, proof) in spec.items():
+        check_observation_extras(proof, plan[key]["observations"])
 
 
 def stage_report_rows(raw, head, source, assigned):
@@ -2326,6 +2335,7 @@ def check_stage_results(pl, raw, head, source, outcomes, proofs, phase, implemen
             required = OBJECTIVE_OBSERVATIONS[kind]
             dedup_require(proof["id"] == key and proof["phase"] == phase and proof["kind"] == kind,
                           f"{key}: wrong proof id, phase or kind")
+            check_observation_extras(proof, outcome["observations"])
             declared = set(outcome["observations"])
             permitted = kind == "live-overlap" and "dependency-allowed" in declared
             expected = required | {"dependency-allowed"} if permitted else required
@@ -8570,6 +8580,12 @@ def roadmap_plan_pointer(fields, nn):
     return sets.get(nn)
 
 
+def legacy_approval_needed(nn):
+    return (f"{nn}: legacy completion requires committed STATE.md showing plan_approved, implemented or verified "
+            "for this phase (plan_approved for a plan set). Restore the approval history or migrate through "
+            "independent plan review with dvt-objectives and dvt-proof and commit the new plan approval.")
+
+
 def roadmap_stage_approval(snapshot, nn, state_path, legacy):
     """Anchor each cycle before implementation can change its plan-set pointer."""
     trail = retained_drafts(snapshot.pl.root, snapshot.rev, [":(literal)" + state_path])
@@ -8592,10 +8608,10 @@ def roadmap_stage_approval(snapshot, nn, state_path, legacy):
             approval = None
     if legacy:
         ident = roadmap_plan_pointer(committed, nn)
-        dedup_require(approval and norm_phase(committed.get("current_phase")) == nn
+        dedup_require(approval and norm_phase(committed.get("current_phase", "00")) == nn
                       and roadmap_plan_pointer(approval[1], nn) == ident
                       and (not had_set or (ident is not None and approval[1]["phase_status"] == "plan_approved")),
-                      f"{nn}: restore the approved objective binding")
+                      legacy_approval_needed(nn))
     return approval
 
 
@@ -8611,6 +8627,13 @@ def roadmap_stage_folder(snapshot, nn):
     return folder
 
 
+def check_context_append(pl, context, approved, current):
+    before = StageSnapshot(pl, approved).read(context, optional=True)
+    after = StageSnapshot(pl, current).read(context, optional=True)
+    dedup_require(before is None or (after is not None and after.startswith(before)),
+                  f"{context}: restore the approved context and append wave notes only")
+
+
 def roadmap_stage_plans(snapshot, nn, folder, ident, approved, scope):
     context = f"{folder}/{nn}-CONTEXT.md"
     evidence = f"{folder}/{nn}-EVIDENCE"
@@ -8622,12 +8645,17 @@ def roadmap_stage_plans(snapshot, nn, folder, ident, approved, scope):
     if snapshot.live:
         dedup_require(plans == {p.name for p in (snapshot.pl.root / folder).glob(pattern)},
                       f"{scope}: changed plan inventory")
-    inputs = [context, manifest, *(folder + "/" + name for name in sorted(plans))]
-    dedup_require(not snapshot.git("diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
-                                  approved, snapshot.rev, "--", *(":(literal)" + p for p in inputs)),
-                  f"{scope}: changed approved plans or context")
+    check_context_append(snapshot.pl, context, approved, snapshot.rev)
     files = {name: snapshot.read(folder + "/" + name) for name in sorted(plans)}
-    _, hashes = roadmap_identity(files)
+    # The committed pointer binds approval-time checkout hashes, even on replay elsewhere.
+    dedup_require(isinstance(catalog, dict), f"{scope}: invalid plan-set catalog")
+    hashes = catalog.get("files")
+    dedup_require(isinstance(hashes, dict) and hashes.keys() == files.keys(), f"{scope}: changed plan inventory")
+    for name, data in files.items():
+        if dedup_digest(data) != hashes[name]:
+            dedup_require(b"\0" not in data and b"\r" not in data
+                          and dedup_digest(data.replace(b"\n", b"\r\n")) == hashes[name],
+                          f"{scope}: changed approved plan {name}")
     selection = catalog.get("prerequisites_sha256")
     expected = dict(version=1, phase=nn, files=hashes)
     if selection is not None:
@@ -8639,7 +8667,7 @@ def roadmap_stage_plans(snapshot, nn, folder, ident, approved, scope):
 
 def check_legacy_stage(snapshot, nn, approval, ident):
     """A verified status edit may be local, but a replacement plan set must have its own approval."""
-    dedup_require(roadmap_plan_pointer(approval[1], nn) == ident, f"{nn}: restore the approved objective binding")
+    dedup_require(roadmap_plan_pointer(approval[1], nn) == ident, f"{nn}: restore the approved plan-set pointer")
     if ident is not None:
         dedup_require(isinstance(ident, str) and re.fullmatch("[0-9a-f]{64}", ident),
                       f"{nn}: missing approved plan set")
@@ -8671,7 +8699,8 @@ def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False
     binding = objective_bindings(state).get(nn)
 
     ident = roadmap_plan_pointer(state, nn)
-    exempt = (completing or head is not None) and original is None and legacy and binding is None
+    exempt = (completing or head is not None) and original is None and binding is None
+    dedup_require(not exempt or legacy, legacy_approval_needed(nn))
     approval = roadmap_stage_approval(snapshot, nn, state_path, exempt)
     if exempt:
         check_legacy_stage(snapshot, nn, approval, ident)

@@ -1065,7 +1065,10 @@ pytest tests/test_reader.py</pre>
     the declaration byte for byte. It has valid approval, full independent plan
     review and a valid <code>dvt-close</code>. Each outcome belongs to a listed phase with
     no prior start or completion. Every clause maps to an outcome and each
-    outcome specifies the required proof kind and observations.</p>
+    outcome specifies the required proof kind and observations. Mirror the
+    exact observation set in the proof row, including any permitted
+    <code>dependency-allowed</code> flag for <code>live-overlap</code>.
+    Use only <code>effect</code> and <code>outputs</code> for <code>live-effect</code>.</p>
   <p>If an older plan lacks a declaration, review and approve an amendment
     before entry. Committed version 1 and 2 starts and records remain readable.
     An old receipt alone cannot start a phase.</p>
