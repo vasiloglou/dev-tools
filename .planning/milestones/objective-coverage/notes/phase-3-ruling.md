@@ -20,3 +20,12 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 - tests/test_objective_witness.py
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"697f4a6ccd83d3ec156085012a696edf8d2498803249e9b85451b497f7ef6652","decision":"delegated (auto=true) approved","hook_exception":null,"delegation_sha256":"ec6b72d891796adb8fde3674af242dc25849859181b06b2afd35ce191350230e"}
+
+2026-12-30. Approve the delivery consumer repairs under auto=true. Prefer one entry in the existing script list to a new discovery rule because the list deliberately refuses unknown scripts. The five approved cases, the plan declaration and all requirements stay unchanged.
+
+- skills/components/scripts/components_index.py
+- tests/test_own_index.py
+- tests/test_toolchain.py
+- tests/test_sync.py
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"eb8a127a8596366ac23c4ed5a7a93afe30c8d4b19802a571ac17f3ac34e8b052","decision":"delegated (auto=true) approved","hook_exception":null,"delegation_sha256":"a508a1ce14d6ffb3decd54f751058fe9bc4322adb38315c2ac6af05e0f5ee023"}

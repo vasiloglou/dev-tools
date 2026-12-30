@@ -73,6 +73,16 @@ Reproduced on beast-3 in both plugins on 2026-12-30.
 - F2 completeness. The guard holds when a checkpoint intervenes. Add the missing control.
 - F3 hardening. An approval committed under a refused ruling keeps the phase pending after correction. Keep that receipt in the chain as void. It can never authorize a start. The current receipt still needs full validation.
 
+### Delivery consumers found by the affected suites (2026-12-30)
+
+Focused runs on beast-3 at 447d3bb8, at main c70c1852 and at the parent of c88ed1fd separate these causes.
+
+- The component index names every delivered script in SYNC_SCRIPTS. It refused objective_witness.py as ambiguous_scope in synced copies and stopped phase work there. Add the module to that list and keep the refusal of unknown scripts.
+- The entry inventory, own index and paired catalog tests name the delivered modules. Add the new module.
+- Since phase 1 of this milestone 23 native review tests start work without objectives and stop before their own assertions. Give them current approvals so that they exercise their original refusals again. Two paired invocation and two startup wording tests expect sentences that later work replaced. Assert the current guarantee.
+- The milestone guide links to the roadmap guide's evidence section. That link is broken when only the milestone skills are synced. Use a target that works in the plugin and in both synced workflows.
+- Four adoption hook tests in tests/test_sync.py already fail before this milestone with missing_proof. They are outside this phase and stay disclosed.
+
 ## 7. Decisions
 
 Use existing owner labels and committed history. The labels do not authenticate the speaker. Never infer consent from automatic approval, a residual, a reviewer, a clarification or a dependency report. Keep errors specific to the outcome and the missing evidence. Keep the owner in control of actual changes. The positive example uses a disposable fixture.
