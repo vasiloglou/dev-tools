@@ -15,10 +15,10 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Phase-specific delegation without an approval verb | yes | blocking | open | — | An explicit phase gate allowed manual confirmation. Replace the verb filter with structural phase scope. Retain manual confirmation for unrelated decisions. |
-| F2 | Restore scope after a superseded rejected transition | yes | blocking | open | — | The reformat and altered-row cases remained pending after restoration. Separate eligibility at introduction from subsequent proof retention. Keep the decision rule and restore contextual errors on empty register replay. |
-| F3 | Premature ruling before ledger classification | yes | hardening | open | — | A later correction still reported missing classification. Distinguish immutable introduction errors from subsequently lost evidence. |
-| F4 | Pipes within code spans in scope rows | yes | hardening | open | — | Scope and authority readers disagreed on a code span. Use the same table grammar for both. |
+| F1 | Phase-specific delegation without an approval verb | yes | blocking | fixed | 44ed264402e7d831cd81552575eaf7100c94e38d | An explicit phase gate allowed manual confirmation. Replace the verb filter with structural phase scope. Retain manual confirmation for unrelated decisions. Regression in delegated_ranges. |
+| F2 | Restore scope after a superseded rejected transition | yes | blocking | fixed | 44ed264402e7d831cd81552575eaf7100c94e38d | The reformat and altered-row cases remained pending after restoration. Separate eligibility at introduction from subsequent proof retention. Keep the decision rule and restore contextual errors on empty register replay. Regression in scope_transition_case reformat and altered-row. |
+| F3 | Premature ruling before ledger classification | yes | hardening | fixed | 44ed264402e7d831cd81552575eaf7100c94e38d | A later correction still reported missing classification. Distinguish immutable introduction errors from subsequently lost evidence. Regression in early_ruling and retained_ruling. |
+| F4 | Pipes within code spans in scope rows | yes | hardening | fixed | 44ed264402e7d831cd81552575eaf7100c94e38d | Scope and authority readers disagreed on a code span. Use the same table grammar for both. Regression in scope_transition_case code-pipe. |
 
 ## Review convergence
 
