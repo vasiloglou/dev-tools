@@ -308,6 +308,22 @@ Details: `references/orient.md`.
 
 ## Step 1 — Discuss
 
+Put one unfenced `dvt-objectives` line in `NN-CONTEXT.md` at column one.
+Record the source revision and verbatim nonblank clauses. Map every clause
+to at least one outcome with a unique stable ID. Use `phase-1` for `01`
+and `phase-1.1` for `01.1`. Use exactly the fields shown.
+
+```text
+dvt-objectives {"version":1,"revision":"owner-request-1","clauses":{"c2":"Parallelize comparisons"},"outcomes":[{"id":"comparisons","clause":"c2","phase":"phase-1","behavior":"Run comparisons concurrently","kind":"live-overlap","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}
+```
+
+The [offline benchmark](https://github.com/vasiloglou/dev-tools/issues/323)
+timed comparisons without showing overlap.
+Give proposals and comparisons separate outcomes if both must run in
+parallel. Use `live-overlap` with all seven observations above for each
+such stage. For a real write use `live-effect` with `effect` and `outputs`.
+Require readback and exact contents even when a dry run exits 0.
+
 Agree on measurable targets and take a baseline on a frozen real asset.
 Register each suggested trial under the home in CONTEXT using
 `phase_tool.py trial --new`. Run zero-cost trials with a default two-hour
@@ -347,7 +363,7 @@ Details: `references/specify.md`.
 ## Step 3 — Plan
 
 At a real design choice, prefer the simplest approach that meets the locked
-tests and project requirements. [Compare before optional review](references/plan.md#5-plan-review-and-gate).
+tests and project requirements. [Compare before review](references/plan.md#5-plan-review-and-gate).
 
 Reuse existing capabilities: search the component index (`components`
 skill) with `--workflow phase --target NN` for every capability a task builds, including the project's dependencies, and record
@@ -359,9 +375,36 @@ outcome. Plan independent tracks where useful. Plans do not add replay, review
 or repeated-full-suite requirements contrary to the validation policy above.
 For phases initialized with `mvp_version: 1`, run `check --plans NN` before
 approval, including gap plans. The first plan's `mvp_case` names one exact
-locked contract test. Independent plan review defaults to zero rounds.
-If selected, keep `dvt-plan-review` and evidence for the whole set through
-gaps. Approve the whole set, then advance to `plan_approved`.
+locked contract test.
+
+In each `NN-*-PLAN.md` that owns outcomes put one unfenced `dvt-proof`
+line at column one. Across the set cover each outcome exactly once.
+Match ID, phase and kind. Include every declared observation in any
+order without duplicates. Use only the fields shown. The same plan must
+list the requirement in `requirements`, cover the repository-relative
+path in task `files` and give the exact command in task `verify`.
+
+```text
+dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}
+```
+
+Require two distinct nonempty work items per stage, start and finish
+times on one clock, positive overlap and checked outputs. The gate checks
+declared intent only. Refer ambiguities to the owner. Report missing outcomes or proof.
+
+Delegated approval and migration of an approved legacy set require independent
+plan review. A legacy set may finish under its existing approval. Have the
+independent reviewer compare the verbatim excerpts with the original at the
+recorded revision and check each requested stage against its outcome and proof.
+Only a manual gate with no required, selected or prior review may use explicit
+owner confirmation instead. Follow the [selection, log and DEC procedure](references/plan.md#5-plan-review-and-gate).
+Commit the discussion log before advancing. Hold the gate if authority is
+missing. `auto=true` authorizes neither reviewer launch nor spending.
+Keep `dvt-plan-review` and evidence for any selected or required review
+through gaps. Approve the whole set, then advance to `plan_approved`.
+Commit the resulting `STATE.md` with its `objective_bindings` and plan
+hashes. Preserve the first approved declaration byte for byte through
+gaps and wave starts. Leave completed history intact.
 
 Give each plan a `dvt-estimate` and stable `dvt-obligation` IDs. At each
 draft, review and amendment use `phase_tool.py status --planning --phase NN --format json`.

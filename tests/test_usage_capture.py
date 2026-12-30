@@ -97,11 +97,11 @@ class CaptureTest(unittest.TestCase):
         notes = home / "notes"
         notes.mkdir(parents=True)
         (notes / "reader-plan.md").write_text("plan")
-        def approve(phase):
+        def approve(phase, version):
             spec = notes / f"{phase}-spec.md"
             spec.write_text("approved")
             (notes / f"{phase}-approval.json").write_text(json.dumps(dict(
-                format="milestone-phase/2", milestone="reader", phase=phase, branch=branch,
+                format=f"milestone-phase/{version}", milestone="reader", phase=phase, branch=branch,
                 project=git(self.repo, "rev-list", "--max-parents=0", "HEAD").decode().strip(),
                 planning_dir=".planning", decision="owner approved", base_branch="other",
                 plan_sha256=hashlib.sha256(b"plan").hexdigest(),
@@ -114,9 +114,9 @@ class CaptureTest(unittest.TestCase):
             row, = run["observations"]
             self.assertEqual((row["scope"], row["milestone"], row["phase"]), expected)
             self.assertEqual((run["role"], row["role"]), ("unknown", "unknown"))
-        approve("phase-1")
+        approve("phase-1", 2)
         self.hook("codex", "UserPromptSubmit")
-        approve("phase-2")
+        approve("phase-2", 3)
         finish("turn-a", ("phase", "reader", "phase-1"))
         self.hook("codex", "UserPromptSubmit", turn="both")
         finish("both", ("milestone", "reader", None))
@@ -127,7 +127,7 @@ class CaptureTest(unittest.TestCase):
         self.hook("codex", "UserPromptSubmit", turn="changed")
         finish("changed", ("project", None, None))
         (home / "004-close.md").write_text("closed")
-        approve("phase-2")
+        approve("phase-2", 3)
         self.hook("codex", "UserPromptSubmit", turn="closed")
         finish("closed", ("project", None, None))
         self.assertNotIn(SECRET, self.journal.read_text())

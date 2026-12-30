@@ -146883,6 +146883,533 @@
         "stdout": ""
       },
       "disposition": "PR 322 r4 against ff72d067, usage_capture.py capture_binding line 766. Share the project_binding decision for existing runs and opt-in markers. Only an untagged v1 turn or fixed entry can predate family creation. See test_first_opt_in_preserves_turn and test_automatic_replaced_checkout. Build replay covers packaging only."
+    },
+    "28e0071401b500afd726c37df5416db9acb4aee0f2311ecd70a890b3772bb741": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 3954\u20133978. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7dbb6121fecd87263c4ef13755066bc0dbc961f4a820259fb9e527cecb8eec17": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 3975\u20133976. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6288793d4c524fdf0b05a8c91e164c3f8787783f8811c833072248a3e7983eda": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.roadmap_approval base lines 3314\u20133325. Keep the unclaimed test refusal and check that missing intervals prevent a roadmap approval under the same test lock in the installed phase_tool probe. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e0d6c922d995abb58d8b17fecd9f9d8bb322ccee0b827cb089e040b32b408aa2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.roadmap_approval base lines 3322\u20133325. Keep the unclaimed test refusal and check that missing intervals prevent a roadmap approval under the same test lock in the installed phase_tool probe. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f916ea1b371f24c17e0032d30ea4660ca0771e921c0350b7cf0504be06db6789": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/coders/scripts/usage_capture.py branch_scopes base lines 593\u2013593. Recognize milestone-phase/3 alongside historical approval formats when attributing open branches. The mixed-version CaptureTest checks ambiguity. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ac6a6132cc9a37d23e04e16711442fdce3d5862446a3e17af41c06d8eb91114a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/commit-checks/scripts/governed.py retain base lines 503\u2013503. Protect v3 rulings in addition to v2 on subsequent changes. Both retention cases reject removal and replacement. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5965be8b8cbf25f0a4d95e8da0e9d488f41b0a0fa6e22d99be1bebe6c800ecf0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4014\u20134016. Keep historical review validation while including the objective question for new reviews. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dbf2b550414337df2e413d702445203f07ca58f500ebd4e881a6801e67e3db96": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4022\u20134022. Keep historical review validation while including the objective question for new reviews. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "59202bb66bbda754127688558b5d921a26ccb96ff64c70560dc4c98eb3666cfd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py cmd_brief base lines 590\u2013593. Preserve the existing brief inputs and add verbatim source text for review. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3fe43a6524b166d160425ef5e0110edaacf2e8a129c53214cee4acf06af4e6fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py cmd_brief base lines 617\u2013617. Preserve the existing brief inputs and add verbatim source text for review. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2a944dcdc03a85bf835e078ee12b30611b71a8b7e3107dfa429e9bfc96f4b36c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py plan_approval base lines 4044\u20134048. Retain approval history checks and allow the caller to require objective review for new starts. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "139bae3678774127ac0f23090efe79e135b885242fb37699d341cfedd092a6d2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py plan_approval base lines 4048\u20134048. Retain approval history checks and allow the caller to require objective review for new starts. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "87d914862c19e41b57daa6e45306be83b8e59d4bf52fbbc2db3f6468b354836e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.binding base lines 845\u2013847. Split plan loading from binding so historical replay retains the original checks. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "455c078b8fde1776621d3d1f14c60da822ed66cc064f07b8d161cd94dcceda82": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.binding base lines 853\u2013853. Split plan loading from binding so historical replay retains the original checks. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b7d7f35985d9819eb6fa7c9e4a785a28db510928189341712494781c40f5f13a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1318\u20131320. Surface missing objective coverage before a new milestone approval and retain replay for an existing checkpoint. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f52761e2f7c39479a9dddfd7b824b2b3208ffff7aac4227a19dfbe37b42e7531": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1322\u20131323. Surface missing objective coverage before a new milestone approval and retain replay for an existing checkpoint. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6a810c942ab2e464e84daee0b19e6b92fa6f4ed6f3202f8df9d95eb9bf92875c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1351\u20131359. Surface missing objective coverage before a new milestone approval and retain replay for an existing checkpoint. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "80406038c35f7cd6b4c4adf2d41cc3cdfc1d85e5e0f244b6630b80076de42b8d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1363\u20131367. Surface missing objective coverage before a new milestone approval and retain replay for an existing checkpoint. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "771abd4bc97cd2aff7793aa4ca28c7b07489adfbd125472c9422c326a3e01927": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1386\u20131389. Surface missing objective coverage before a new milestone approval and retain replay for an existing checkpoint. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4f73e2c9f672a8522406969bdcf9662b01ef8943f94c204fa13124354e858961": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1396\u20131396. Surface missing objective coverage before a new milestone approval and retain replay for an existing checkpoint. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "143e8a9dcbd02cdbedf496f6dcd44c6c8000b8643b748ac47240411c6bdb9615": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py _plan_approval_problems base lines 7927\u20137927. Require an independent source comparison unless a committed manual owner confirmation applies. The roadmap comparison tests exercise both paths. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f7799853b15c91b2d97e65fdab5006dd5617e823cadb6ad3a176630eb5f3d6f3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py advance_locked base lines 8079\u20138079. Check roadmap outcome coverage before accepting plan approval and preserve refusal without writes. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6ee2adab9de5395dd49c3e08b68f776081d192b5916618d6d55d6d1bf7ad0da7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py advance_locked base lines 8100\u20138108. Check roadmap outcome coverage before accepting plan approval and preserve refusal without writes. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "05214c55a0d8615c8301aa9020e84b7370fe7dc56b719e7da2516bffb0a1d9dc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py cmd_wave base lines 7600\u20137641. Check each wave objective before accepting the wave. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "817f5eaf50c5e6045082c12325446658265497d5705be9e39e7ff9e046b3b84d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py growth_view base lines 920\u2013924. Include objective problems in the planning signals. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4e6eac363997febbb6862e2be7ac57b16c111a16ae66b8ce4c42c6d5a60162ab": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4014\u20134016. Keep historical review validation while including the objective question for new reviews. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "67fe9747287c21b5e06a03f6b6c730595cc60435840bf55ae766001fa2eb4c5c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4022\u20134022. Keep historical review validation while including the objective question for new reviews. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "067b76e675ba64fc840ff9c8c6bee5abfd9940902f38058ef07c7e9de3563940": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py cmd_brief base lines 590\u2013593. Preserve the existing brief inputs and add verbatim source text for review. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0c2a3ebd085d75124c6e1c11519f605df6c5c5c38cb664fc10da63976f8dd86b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py cmd_brief base lines 617\u2013617. Preserve the existing brief inputs and add verbatim source text for review. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8aa0f1b1766c916c90c2bdf77b5d248075bb0f1ac6c909edf95af8ec7ac1e082": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py plan_approval base lines 4044\u20134048. Retain approval history checks and allow the caller to require objective review for new starts. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "624283db9f6cc18360f5cebd5d38622366b800d054f6565c6803dac91337f9c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py plan_approval base lines 4048\u20134048. Retain approval history checks and allow the caller to require objective review for new starts. Replay checks packaging only. test_spec_coverage exercises installed approval and refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
     }
   },
   "version": 1

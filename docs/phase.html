@@ -110,7 +110,7 @@
     <li>
       <h3>Plan <span class="gate">you approve</span></h3>
       <p>When several designs fit, compare the simplest against the locked tests
-        and project requirements. This happens even if you skip plan review.</p>
+        and project requirements before choosing a design.</p>
       <p>Before approving new plans, run <code>phase_tool.py adoption</code> to see
         the project mode and its source. For Incremental or Native, include the
         affected decision IDs, first consumer and requested application action in
@@ -828,16 +828,59 @@ warnings: []</pre></div>
     lines against a set ceiling of 60, carry <code>cost-source</code> into
     the next planning decision or close. At 120 there is no question.
     Use the answer to narrow the method while keeping the promised result.</p>
-  <h3>Optional plan review</h3>
-  <p>Roadmaps start with zero independent plan reviews. If you select one, put
-    <code>dvt-plan-review</code> in the first plan and review the committed set in
-    filename order. Retain the brief, replies and classifications in
+  <h3 id="objective-coverage">What would prove parallel comparisons?</h3>
+  <p>An <a href="https://github.com/vasiloglou/dev-tools/issues/323">offline benchmark</a>
+    timed comparisons without showing that real work overlapped. If the owner
+    requests parallel proposals and parallel comparisons, give each stage its
+    own outcome. This example covers the comparison request alone.</p>
+  <p>In <code>01-CONTEXT.md</code> record the source revision and exact wording.
+    Map every clause to at least one outcome. Use <code>phase-1</code> for phase
+    <code>01</code>. Start each declaration in column one on a single unfenced line.</p>
+  <pre class="code">dvt-objectives {"version":1,"revision":"owner-request-1","clauses":{"c2":"Parallelize comparisons"},"outcomes":[{"id":"comparisons","clause":"c2","phase":"phase-1","behavior":"Run comparisons concurrently","kind":"live-overlap","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}</pre>
+  <p>In the responsible <code>01-01-PLAN.md</code> include the requirement in
+    <code>requirements</code>, the path under task <code>files</code> and the
+    command under <code>verify</code>. Give each outcome one proof row across
+    the plan set. Include all its observations in any order.</p>
+  <pre class="code">dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}</pre>
+  <p>Require two distinct nonempty work items in the same stage. Record start
+    and finish on one clock, assert positive overlap and check both outputs.
+    For a file write use <code>live-effect</code> with <code>effect</code> and
+    <code>outputs</code>. Write the file and check its exact contents on readback.</p>
+  <p>Compare the excerpts with the original before approval and in any review
+    brief. Ask the owner about ambiguity. Advancing to <code>plan_approved</code>
+    checks declared coverage. It cannot verify transcription or execution.
+    Commit the resulting <code>STATE.md</code> and preserve the first approved
+    objective line through gaps and wave starts. Previously approved legacy
+    sets may finish. Migrating one for a new approval requires review.</p>
+  <h3>Who compares the plan with the request?</h3>
+  <p>Delegated approval and legacy migration require independent plan review.
+    Record the owner's instruction, phase and permissions in <code>NN-DISCUSSION-LOG.md</code>.
+    Commit the current mode and the gate decision with its artifact digest before
+    advancing. <code>auto=true</code> gives no permission to launch a reviewer
+    or spend money. If authorization is missing, hold approval.</p>
+  <p>Once the owner selects the round, put this line only in the first plan,
+    using the actual driver. Commit the context and all plans.</p>
+  <pre class="code">dvt-plan-review {"driver":"codex","decision":"owner selected","rounds":[1]}</pre>
+  <p>Give the independent reviewer the original request at its recorded revision.
+    Compare the brief's verbatim clauses with that original and trace every
+    requested stage to its outcome and proof across all plans in filename order.
+    Retain the brief, replies and classifications in
     <code>NN-EVIDENCE/reviews/plan-r1</code> before editing. The approval check
     covers the entire set again after gaps. For a repair, commit both set
     digests and the owner's reason in <code>NN-EVIDENCE/plan-ruling.md</code>.
     At approval the index and working tree must match that regular file.</p>
   <p>One Full panel counts once. The <a href="milestone.html#plan-review">same
     review limits</a> apply to additional rounds, including in delegated work.</p>
+  <p>For manual approval only, if no review is required, selected or previously
+    recorded, the owner can personally confirm the comparison. Record the
+    confirmation in the phase log. If the owner revoked delegation, append
+    <code>auto=false</code> to preserve that change. Commit the log with one unique row in the
+    planning root's <code>DECISIONS.md</code>. For the comparison example above,
+    the SHA-256 covers the exact UTF-8 <code>dvt-objectives</code> line without
+    its line ending.</p>
+  <pre class="code">| DEC-007 | 2026-12-29 | objective-source phase-1 21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67 | Confirmed comparisons against the request | owner approved |</pre>
+  <p>The gate trusts the existing <code>owner approved</code> label. Use it only
+    for an explicit owner decision. It cannot replace delegated review.</p>
   <h2>Your project's own rules</h2>
   <p>The shared skill knows nothing about your product. Rules that only make sense in your project (an invariant that must never break, an extra check before release, the command that runs your tests) go in one file your project owns, <code>references/project.md</code>, beside the skill. The agent reads it in Orient, and it wins over the shared text on anything project-specific. Updating the shared skill never touches it.</p>
   <h2 id="review-usage">Account for a review round</h2>

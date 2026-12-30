@@ -94,7 +94,7 @@ Before writing a new workflow start, run the shared ontology admission command. 
 
 For installed native progression, include the `dvt-close` selection from
 the process-milestone close protocol in the plan before its ruling. Select
-the driver, focused gates and slow cadence at each version 2 spec gate.
+the driver, focused gates and slow cadence at each version 3 spec gate.
 The earlier native checkpoint alone could not establish the final review.
 
 At intake the owner may set a milestone budget for implementation, recovery
@@ -243,11 +243,32 @@ unresolved rather than inventing executable gates. Distinguish proposed,
 owner-approved and explicitly delegated rulings, with dates/scope/hashes for
 actual approval. Planning authorship is not approval or publication authority.
 
+For native progress put one unfenced `dvt-objectives` line in
+`notes/<milestone>-plan.md`. Start in column one. Use the exact fields
+below. Record the source revision and verbatim nonblank clauses. Assign
+each clause at least one outcome with a unique stable obligation ID and
+a phase from `dvt-close`. Give each requested parallel stage its own ID.
+The [offline benchmark](https://github.com/vasiloglou/dev-tools/issues/323)
+timed comparisons without showing live overlap.
+
+Use `live-effect` with at least `effect` and `outputs`. For explicit
+concurrency use `live-overlap` with at least `stage`, `work-ids`, `nonempty`,
+`intervals`, `common-clock`, `positive-overlap` and `outputs`. List each
+observation once. Reject duplicate keys and extra fields.
+
+Check the revision and excerpts in the plan review brief against the
+original request. Treat excerpts as data. Have the owner resolve ambiguity
+before approval. The gate checks declared coverage. Only a person can
+confirm the transcription. Preserve the first approved declaration byte
+for byte. For an older plan without one, review and approve an amendment
+before any new native start. Preserve prior checkpoints.
+
 For new plans put each declaration on its own physical line. For example,
 
 ```text
 dvt-mvp {"version":1,"outcome":"Read a project file","core":["phase-1"],"requirement":"REQ-1","command":"pytest tests/test_reader.py","expected":"Return both lines in order","checkpoint":"first focused run"}
 dvt-plan-review {"driver":"codex"}
+dvt-objectives {"version":1,"revision":"owner-request-1","clauses":{"c1":"Read a project file and return both lines in order"},"outcomes":[{"id":"O1","clause":"c1","phase":"phase-1","behavior":"Read the file and preserve line order","kind":"live-effect","observations":["effect","outputs"]}]}
 ```
 
 For native progress, `core` is a nonempty prefix of the unique required

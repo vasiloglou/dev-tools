@@ -10,4 +10,6 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 
 2026-12-29. Delegation remains current for the approved phase-1 fixture stories and spec.
 
+The owner approved copying the existing hook path and component scope into the recovery clone and scope into the beast-3 checkout. Continue the same spec on codex/objective-coverage-run from bc94b5d1. The initial start at 73e9dcb3 was refused for an early reach anchor. Preserve that branch separately. No implementation effects occurred.
+
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-1","scope":"spec","plan_sha256":"d8094a8693a799a182228a695edb780f949a41dabc96f29ddf01c370f4c0403a","spec_sha256":"c75279560fb808364713e997e4fc5ff35347600bbe7b66bd7e1b4963877d2bb2","decision":"owner delegated (auto=true)"}

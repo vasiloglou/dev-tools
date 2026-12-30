@@ -1,6 +1,6 @@
 {
   "types": {
-    "values": {"outcome": "String", "prerequisite": "String", "decision": "String", "action": "String"},
+    "values": {"outcome": "String", "prerequisite": "String", "decision": "String", "action": "String", "evidence": "String"},
     "facts": {
       "selected_outcome": {"reading": "{Outcome} is selected", "roles": [["outcome", "outcome"]]},
       "edge_scan": {"reading": "{Outcome} has a completed edge scan", "roles": [["outcome", "outcome"]]},
@@ -31,6 +31,14 @@
       "approved_constraint": {
         "reading": "{Outcome} has a scoped ruling for {Prerequisite}",
         "roles": [["outcome", "outcome"], ["requires", "prerequisite"]]
+      },
+      "required_evidence": {
+        "reading": "{Outcome} requires {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "planned_evidence": {
+        "reading": "{Outcome} specifies {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
       }
     }
   },
@@ -127,6 +135,28 @@
           "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
           "implemented_decision": [{"outcome": "list", "decision": "include"}],
           "modeled_decision": []
+        }
+      }
+    },
+    {
+      "id": "objective_covered",
+      "owner_quote": "Trace each owner outcome to a phase, implementation evidence and acceptance test. Flag missing or weakened coverage before delegated approval.",
+      "type": "guarded",
+      "remedy": "Bind every required proof item to the same objective in dvt-proof.",
+      "antecedent": [{"fact_type": "required_evidence", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}],
+      "consequent": {"atom": {"fact_type": "planned_evidence", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}},
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "required_evidence": [{"outcome": "compare", "evidence": "observation intervals"}, {"outcome": "compare", "evidence": "observation outputs"}],
+          "planned_evidence": [{"outcome": "compare", "evidence": "observation outputs"}, {"outcome": "compare", "evidence": "observation intervals"}]
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "compare"}], "edge_scan": [{"outcome": "compare"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "required_evidence": [{"outcome": "compare", "evidence": "observation intervals"}, {"outcome": "compare", "evidence": "observation outputs"}],
+          "planned_evidence": [{"outcome": "compare", "evidence": "observation outputs"}]
         }
       }
     }
