@@ -272,20 +272,23 @@ def shared_runs():
     return replay
 
 
-def header_lines(tree):
-    """Find lines a compound statement's header shares with its body. A hit there may be the header alone."""
-    shared = set()
+def ambiguous_bodies(tree):
+    """Find bodies that start on the line of a header able to skip them. A hit there may be the header alone."""
+    spans = set()
     for node in ast.walk(tree):
-        body = getattr(node,"body",None)
-        if not isinstance(body,list) or not body or isinstance(node,(ast.Module,ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
+        if isinstance(node,ast.match_case):
+            skips = node.guard or not isinstance(node.pattern,ast.MatchAs) or node.pattern.pattern
+        elif isinstance(node,ast.ExceptHandler):
+            skips = node.type
+        else:
+            skips = isinstance(node,(ast.If,ast.While,ast.For,ast.AsyncFor))
+        if not skips:
             continue
-        ends = [getattr(node,"lineno",0)]
-        for part in ast.iter_child_nodes(node):
-            if not isinstance(part,(ast.stmt,ast.excepthandler)):
-                ends += [n.end_lineno for n in ast.walk(part) if hasattr(n,"end_lineno")]
-        if body[0].lineno == max(ends):
-            shared.add(body[0].lineno)
-    return shared
+        header = [n.end_lineno for part in ast.iter_child_nodes(node) if not isinstance(part,ast.stmt)
+                  for n in ast.walk(part) if hasattr(n,"end_lineno")]
+        if node.body[0].lineno == max(header):
+            spans.add((node.body[0].lineno,node.body[-1].end_lineno))
+    return spans
 
 
 def removal_outcome(info, record):
@@ -504,7 +507,8 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
                         if side == "base":
                             points = set(info["base"]["hits"].get(row["path"], []))
                             if row["kind"] in ("removed_arm","removed_lines"):
-                                points -= header_lines(old.tree(row["path"]))
+                                points -= {start for start,end in ambiguous_bodies(old.tree(row["path"]))
+                                           if row["kind"] == "removed_lines" or [start,end] == span}
                             info["base_span_observed"] = (any(a["line"] in points for a in row["anchors"])
                                 if row["kind"] == "removed_lines" else any(span[0] <= n <= span[1] for n in points))
                         facts["observed"].append(fact)
