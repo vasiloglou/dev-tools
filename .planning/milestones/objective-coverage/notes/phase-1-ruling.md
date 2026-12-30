@@ -29,4 +29,10 @@ At the reviewed checkpoint 8493b773, the planning comparison counted 2629 source
 - skills/phase/process-phase/templates/DISCUSSION-LOG.md
 - skills/phase/process-phase/templates/PLAN.md
 
+2026-12-29. The owner requested repairs for F1 through F5 in phase-1-r3 and one further independent review. Keep the original approval scope, command and estimate. Include the legacy wave proof fixtures in the compatibility checks. The GSD conversion check also exposed two synced skills above its 500-line limit. Reflow the coder guide without changing its words. The roadmap guide is already in scope. Keep the original GSD assertions and the line limit. Supply a verified catalog and check the default prerequisite refusal before exercising the original missing-plan check under committed Legacy adoption in its disposable project. Require a new manual confirmation bound to the full plan set on reapproval and retain independent comparison for delegation.
+
+- skills/coders/SKILL.md
+- tests/test_from_gsd.py
+- tests/test_wave_index_proof.py
+
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-1","scope":"spec","plan_sha256":"d8094a8693a799a182228a695edb780f949a41dabc96f29ddf01c370f4c0403a","spec_sha256":"c75279560fb808364713e997e4fc5ff35347600bbe7b66bd7e1b4963877d2bb2","decision":"delegated (auto=true) approved","delegation_sha256":"214651e8af674cc23df31c0cc93a101261d6780713f70ee39d66b6dcfd726142","hook_exception":null}
