@@ -15,9 +15,9 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Broad delegated gate wording may omit independent comparison | yes | blocking | open | — | Both phrases reached plan_approved in both plugins on 2026-12-30. The explicit plan approval control was refused. Third wording gap, so replace the matcher rather than extend it. |
-| F2 | Coverage of recovery after intervening progress | yes | completeness | open | — | The new control was refused in both plugins, so the guard holds. The missing case is the defect. |
-| F3 | An intervening phase approval may prevent recovery | yes | hardening | open | — | Setup accepted 003-plan.md while check stayed pending in both plugins. The control without the early approval was ready. |
+| F1 | Broad delegated gate wording may omit independent comparison | yes | blocking | fixed | 398d16855026 | Both phrases reached plan_approved in both plugins on 2026-12-30. The explicit plan approval control was refused. Third wording gap, so replace the matcher rather than extend it. Closed rule. Regression: delegated_ranges in test_scope_at_close. |
+| F2 | Coverage of recovery after intervening progress | yes | completeness | fixed | 398d16855026 | The new control was refused in both plugins, so the guard holds. The missing case is the defect. Regression: the checkpoint case of scope_transition_case in test_scope_at_close. |
+| F3 | An intervening phase approval may prevent recovery | yes | hardening | fixed | 398d16855026 | Setup accepted 003-plan.md while check stayed pending in both plugins. The control without the early approval was ready. Regression: the void-receipt and void-checkpoint cases of scope_transition_case in test_scope_at_close. |
 
 ## Supervisor observation
 
