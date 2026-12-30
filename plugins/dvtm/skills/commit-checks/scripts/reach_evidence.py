@@ -272,6 +272,22 @@ def shared_runs():
     return replay
 
 
+def header_lines(tree):
+    """Find lines a compound statement's header shares with its body. A hit there may be the header alone."""
+    shared = set()
+    for node in ast.walk(tree):
+        body = getattr(node,"body",None)
+        if not isinstance(body,list) or not body or isinstance(node,(ast.Module,ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
+            continue
+        ends = [getattr(node,"lineno",0)]
+        for part in ast.iter_child_nodes(node):
+            if not isinstance(part,(ast.stmt,ast.excepthandler)):
+                ends += [n.end_lineno for n in ast.walk(part) if hasattr(n,"end_lineno")]
+        if body[0].lineno == max(ends):
+            shared.add(body[0].lineno)
+    return shared
+
+
 def removal_outcome(info, record):
     """Say what a removal's replay showed. An unexercised removal is not proof of dead code."""
     reason = record.get("unexercised")
@@ -369,7 +385,7 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
     worker = worker_path()
     bindings = [hashlib.sha256(p.read_bytes()).hexdigest() for p in
                 (worker,worker.with_suffix(".orm.json"),HERE / "reach_evidence.orm.json",Path(__file__), HERE/"reach_probe.py")]
-    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered","removal","acknowledged")}
+    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered","removal","acknowledged","unsupplied")}
     reports, errors, growth_seen = [], [], set()
     replay = shared_runs()
     with tempfile.TemporaryDirectory() as tmp:
@@ -464,6 +480,7 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
                                  "context_limit":"bounded","output_limit":"bounded","ambiguous_definitions":"bounded","retired_root":"bounded"}[code]
                         facts[route].append(fact)
                         if removal and route != "witness" and not {"base","head"} & set(record):
+                            facts["unsupplied"].append(fact)
                             continue
                         if not record:
                             raise ValueError("supply a disposition and replay scenario")
@@ -485,7 +502,9 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
                             info["retirement"] = observed
                         info["head"] = run
                         if side == "base":
-                            points = info["base"]["hits"].get(row["path"], [])
+                            points = set(info["base"]["hits"].get(row["path"], []))
+                            if row["kind"] in ("removed_arm","removed_lines"):
+                                points -= header_lines(old.tree(row["path"]))
                             info["base_span_observed"] = (any(a["line"] in points for a in row["anchors"])
                                 if row["kind"] == "removed_lines" else any(span[0] <= n <= span[1] for n in points))
                         facts["observed"].append(fact)
@@ -514,7 +533,8 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
                     errors.append({"id":info["id"],"reason":"head replay must hit a changed statement or verify changed metadata"})
         decision = execute(python_for_gnd(),Path(__file__),{"worker":str(worker),"facts":facts},d,"--judge")
         explained = {error["id"] for error in errors}
-        errors += [{"id":fact["id"],"reason":"the base replay never ran the removed code; exercise it or give an unexercised reason"}
+        errors += [{"id":fact["id"],"reason":"the base replay never ran the removed code; exercise it or give an unexercised reason"
+                    if fact in facts["disposition"] else "supply a disposition"}
                    for fact in decision["missing"] if fact in facts["removal"] and fact["id"] not in explained]
         return dict(version=1,ok=not errors and not decision["missing"],obligations=(history["obligations"] if history else []) + reports,errors=errors,
                     missing=decision["missing"],policy_proofs=(history["policy_proofs"] if history else []) + decision["certificates"],diagnostic=decision["diagnostic"])

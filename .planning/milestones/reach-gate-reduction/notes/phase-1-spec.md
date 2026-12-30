@@ -186,3 +186,14 @@ analyzer cannot follow. An optional import bound at module level is one example,
 while repairing those fixtures. In the history, replays ran the old code of 9 removals.
 The analyzer had proved 5 of them reachable. The new rule reports the other kind as
 `unexercised` and accepts it. The old rule accepted it too, after any successful replay.
+
+**Review.** Gemini could not launch because of local `agy` settings, so the owner chose
+Claude Fable for the one round. It asked for changes. All three findings were reproduced
+and repaired, each with a test:
+
+1. A one-line `if x: return 1` counted as exercised when only the condition ran. A line
+   that a header shares with its body no longer counts.
+2. The model called an obligation satisfied while the gate refused it for a failed supplied
+   scenario. The model now needs `unsupplied` or `observed`, so it has three new facts and
+   five new rules, not two and three.
+3. A missing disposition was reported as code that never ran. The error now names it.

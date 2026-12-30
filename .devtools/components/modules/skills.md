@@ -779,21 +779,22 @@ Collect and verify revision-bound Python reachability evidence.
 | `changed_calls(row, snap, old)` | function | 176 | Identify calls on added lines absent from the corresponding old function. |
 | `run_case(snap, entry, case, row)` | function | 239 | (no docstring) |
 | `shared_runs()` | function | 257 | Launch each distinct replay once. Callers judge their own lines against the result. |
-| `removal_outcome(info, record)` | function | 275 | Say what a removal's replay showed. An unexercised removal is not proof of dead code. |
-| `load_worker(path)` | function | 283 | Load the trusted source worker without importing GND. |
-| `judge(req)` | function | 291 | (no docstring) |
-| `replacement_anchored(old, new, before, after)` | function | 324 | (no docstring) |
-| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 341 | (no docstring) |
-| `retired_outcome(snap, entry)` | function | 523 | (no docstring) |
-| `literal_covers(snap, row, record, run)` | function | 531 | (no docstring) |
-| `observe_console(repo, *, trusted_base, revision, scenario)` | function | 552 | Observe one explicitly authorized console invocation at a pinned revision. |
-| `console_cli(argv)` | function | 636 | Run the opt-in observation command without changing the gate CLI. |
-| `joined_target_ids(report)` | function | 655 | Return ordered definition identities without their lane-specific verdicts. |
-| `console_binding_available(report, key)` | function | 673 | (no docstring) |
-| `unbound_console_report(report)` | function | 680 | (no docstring) |
-| `console_lane_details(observed, analyzed)` | function | 692 | (no docstring) |
-| `join_console(observed, analyzed)` | function | 703 | Reconcile reports of the same pinned invocation without rerunning either lane. |
-| `join_console_cli(argv)` | function | 757 | (no docstring) |
+| `header_lines(tree)` | function | 275 | Find lines a compound statement's header shares with its body. A hit there may be the header alone. |
+| `removal_outcome(info, record)` | function | 291 | Say what a removal's replay showed. An unexercised removal is not proof of dead code. |
+| `load_worker(path)` | function | 299 | Load the trusted source worker without importing GND. |
+| `judge(req)` | function | 307 | (no docstring) |
+| `replacement_anchored(old, new, before, after)` | function | 340 | (no docstring) |
+| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 357 | (no docstring) |
+| `retired_outcome(snap, entry)` | function | 543 | (no docstring) |
+| `literal_covers(snap, row, record, run)` | function | 551 | (no docstring) |
+| `observe_console(repo, *, trusted_base, revision, scenario)` | function | 572 | Observe one explicitly authorized console invocation at a pinned revision. |
+| `console_cli(argv)` | function | 656 | Run the opt-in observation command without changing the gate CLI. |
+| `joined_target_ids(report)` | function | 675 | Return ordered definition identities without their lane-specific verdicts. |
+| `console_binding_available(report, key)` | function | 693 | (no docstring) |
+| `unbound_console_report(report)` | function | 700 | (no docstring) |
+| `console_lane_details(observed, analyzed)` | function | 712 | (no docstring) |
+| `join_console(observed, analyzed)` | function | 723 | Reconcile reports of the same pinned invocation without rerunning either lane. |
+| `join_console_cli(argv)` | function | 777 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
 Components: commits.check

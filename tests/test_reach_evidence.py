@@ -104,6 +104,60 @@ def test_reachable_removal_runs_the_old_code(comparison):
     assert not ev.verify(repo,base,head,policy,evidence=evidence)["ok"]
 
 
+@pytest.mark.parametrize(("before","skipped","ran"), [
+    ("def root(x):\n    if x: return 1\n    return 0\n", (0,0), (5,1)),
+    ("def root(x):\n    if (x and\n        x): return 1\n    return 0\n", (0,0), (5,1)),
+    ("def root(x):\n    n = 0\n    for i in range(x): n += i\n    return n\n", (0,0), (3,3)),
+    ("def root(x):\n    match x:\n        case 5: return 1\n    return 0\n", (0,0), (5,1)),
+    ("def root(x):\n    try:\n        return 1 // x\n    except KeyError: return 7\n    except ZeroDivisionError:\n        return 0\n",
+     (0,0), None),
+])
+def test_header_line_does_not_exercise_its_arm(comparison, before, skipped, ran):
+    """A line shared by a condition and its body cannot show that the body ran."""
+    repo, _, _, policy = comparison
+    base = commit_file(repo,"app.py",before)
+    head = commit_file(repo,"app.py","def root(x):\n    return {0:0,3:3,5:1}[x]\n")
+    policy["threshold"] = 30
+    rows = ev.verify(repo,base,head,policy)["obligations"]
+    for case in filter(None,(skipped,ran)):
+        scenario = {"args":[case[0]],"expect":case[1]}
+        evidence = receipts(rows,base=scenario,head=scenario)
+        report = ev.verify(repo,base,head,policy,evidence=evidence)
+        lines = [r["outcome"] for r in report["obligations"] if r["subject"]["span"][0] == r["subject"]["span"][1]]
+        assert lines and not report["ok"] and "unexercised" in lines
+        for spec in evidence["rows"].values():
+            spec["unexercised"] = "The condition and body share a line"
+        assert ev.verify(repo,base,head,policy,evidence=evidence)["ok"]
+
+
+def test_body_on_its_own_line_and_one_line_function_count(comparison):
+    repo, _, _, policy = comparison
+    base = commit_file(repo,"app.py","def helper(): return 1\ndef root(x):\n    if x:\n        if x > 1: return 3\n        return helper()\n    return 0\n")
+    head = commit_file(repo,"app.py","def root(x):\n    return x\n")
+    policy["threshold"] = 30
+    rows = ev.verify(repo,base,head,policy)["obligations"]
+    scenario = {"args":[1],"expect":1}
+    report = ev.verify(repo,base,head,policy,evidence=receipts(rows,base=scenario,head=scenario))
+    outcomes = {(r["subject"]["kind"],*r["subject"]["span"]):r["outcome"] for r in report["obligations"]}
+    assert outcomes[("deleted_definition",1,1)] == "exercised"
+    assert outcomes[("removed_arm",4,5)] == "exercised"
+    assert outcomes[("removed_arm",4,4)] == "unexercised"
+
+
+def test_missing_disposition_is_named(comparison):
+    repo, _, _, policy = comparison
+    base = commit_file(repo,"app.py","def helper(): return 1\ndef root(x): return helper()\n")
+    head = commit_file(repo,"app.py","def root(x): return 1\n")
+    policy["threshold"] = 30
+    rows = ev.verify(repo,base,head,policy)["obligations"]
+    evidence = receipts(rows,base={"args":[1],"expect":1},head={"args":[1],"expect":1})
+    for spec in evidence["rows"].values():
+        del spec["disposition"]
+    report = ev.verify(repo,base,head,policy,evidence=evidence)
+    assert not report["ok"] and {r["outcome"] for r in report["obligations"]} == {"exercised"}
+    assert [e["reason"] for e in report["errors"]] == ["supply a disposition"] * len(rows)
+
+
 @pytest.fixture
 def probes(monkeypatch):
     """Record each replay the verifier launches."""
@@ -130,8 +184,11 @@ def test_unreached_removal_is_reported_without_a_replay(comparison, probes, befo
     assert report["ok"], report["errors"]
     assert [(r["static"]["code"],r["outcome"]) for r in report["obligations"]] == [(code,"unexercised")]
     assert probes == []
-    evidence = receipts(report["obligations"],base={"args":[2],"expect":2},head={"args":[2],"expect":3})
-    assert not ev.verify(repo,base,head,policy,evidence=evidence)["ok"]
+    rows = report["obligations"]
+    evidence = receipts(rows,base={"args":[2],"expect":2},head={"args":[2],"expect":3})
+    failed = ev.verify(repo,base,head,policy,evidence=evidence)
+    assert not failed["ok"] and failed["errors"]
+    assert [m["id"] for m in failed["missing"]] == [r["id"] for r in rows] and not failed["policy_proofs"]
     for spec in evidence["rows"].values():
         spec["head"]["expect"] = 2
     supplied = ev.verify(repo,base,head,policy,evidence=evidence)
@@ -246,7 +303,7 @@ def test_unsupported_method_requires_behavior(comparison):
 def test_policy_certificate_rejects_tamper(tmp_path):
     fact = {"root":"r","id":"id"}
     facts = {name:[fact] for name in ("obligation","disposition","witness","observed","covered")}
-    facts.update(fallback=[],bounded=[],removal=[],acknowledged=[])
+    facts.update(fallback=[],bounded=[],removal=[],acknowledged=[],unsupplied=[])
     out = ev.execute(ev.python_for_gnd(),Path(ev.__file__),
                      {"worker":str(ev.worker_path()),"facts":facts},tmp_path,"--judge")
     cert = out["certificates"][0]
