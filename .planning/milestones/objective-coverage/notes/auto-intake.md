@@ -49,3 +49,7 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 2026-12-30. Shown that the close review requested changes, the owner chose “Fix both” in the active session. That covers the upgrade repair, running the main gate in parallel, a small plan addition for phase 4, one rerun of the close commands and one more close review. The owner also wrote “please don't run long tests again”. Use small targeted checks until that single rerun. Publication, merge, tag and GitHub writes stay excluded.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","scope":"plan","plan_sha256":"591f2170a86b97533ab8c70b2c72c0945bc0913cecbd181ab40136129596dfe9","decision":"owner delegated (auto=true)"}
+
+2026-12-30. The delegation above covers the phase 4 spec. Codex stays the measured implementation driver and Claude Code the independent reviewer.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-4","scope":"spec","plan_sha256":"591f2170a86b97533ab8c70b2c72c0945bc0913cecbd181ab40136129596dfe9","spec_sha256":"b116c10205420a655665b9f72fc4effc297de3ecd664ec9db7f18608ff2d7b47","decision":"owner delegated (auto=true)"}

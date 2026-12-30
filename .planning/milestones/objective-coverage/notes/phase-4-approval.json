@@ -1,0 +1,63 @@
+{
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "objective-coverage",
+  "phase": "phase-4",
+  "plan_sha256": "591f2170a86b97533ab8c70b2c72c0945bc0913cecbd181ab40136129596dfe9",
+  "spec_sha256": "b116c10205420a655665b9f72fc4effc297de3ecd664ec9db7f18608ff2d7b47",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "4c0b70b35be14f8fb22702939044f14a50a330101b641a811f98698757566c6d",
+  "hook_exception": null,
+  "format": "milestone-phase/3",
+  "branch": "codex/objective-coverage-run",
+  "base_branch": "main",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "007-plan.md",
+  "plan_record_sha256": "75847ce691cc53c617f264bcf44b33d980eff017ba8fb1b5a6201bc4e5aa44d5",
+  "ruling_sha256": "bc3639b62d3507a36ac80357efa91a5b61c90fb3d43f8d9424c189f4040dd0f9",
+  "previous": null,
+  "dependencies": {
+    "phase-3": "922f02c78090f333d0b4221daf50cf939ebc59af2317c9e602d4ae0595dce71e"
+  },
+  "paths": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "tests/test_objective_coverage.py",
+    "tests/test_objective_repairs.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "devtools/plugin_inventory.json",
+    "devtools/release_plugins.py",
+    "devtools/auto_close.py",
+    "tests/test_release_plugins.py",
+    "devtools/ci_local.sh",
+    "tests/test_ci_local.py",
+    ".github/workflows/gates.yml",
+    ".devtools/components",
+    ".devtools/reach-evidence.json",
+    "plugins/dvtm",
+    "plugins/dvtp"
+  ],
+  "obligations": {
+    "history-replay": [
+      "replay"
+    ],
+    "parallel-gates": [
+      "runner"
+    ]
+  },
+  "requirements": {
+    "replay": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_repairs.py::test_completed_version_one_replay",
+    "runner": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_case_runner"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "trigger": "After regeneration and at close on beast-3",
+      "reason": "Verify generated plugin contents against shared source"
+    }
+  },
+  "objectives_sha256": "faf954badb2791269ccf2bf8e33878decdadc32cda2d9f806283680b0a7fba5b",
+  "proof_sha256": "9382448c3ae7b1280979435b27d83fa4128c2be84d8c10e262833fa3a8d872de"
+}
