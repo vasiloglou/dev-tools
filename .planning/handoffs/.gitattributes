@@ -1,4 +1,0 @@
-*.md text eol=lf
-*.inventory.json text eol=lf
-*.population.json text eol=lf
-*.population.extraction.json text eol=lf
