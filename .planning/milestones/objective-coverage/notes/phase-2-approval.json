@@ -1,0 +1,73 @@
+{
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "objective-coverage",
+  "phase": "phase-2",
+  "plan_sha256": "d8094a8693a799a182228a695edb780f949a41dabc96f29ddf01c370f4c0403a",
+  "spec_sha256": "167c734e1cf344dfb2543eecfc61e13fcc44791634a1860f708f3a63fefda835",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "69dc51342ce5a5deb76a6e17d337ef158d3335f4311b5b9c71e0926e442bd15e",
+  "hook_exception": null,
+  "format": "milestone-phase/2",
+  "branch": "codex/objective-coverage-run",
+  "base_branch": "main",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "002-plan.md",
+  "plan_record_sha256": "80fccc1a894c696ffca4edabd59b508d8cd92e8342ccb0dc8f0362810464b6a3",
+  "ruling_sha256": "f59e00a9bf5a7faae043437e291bea73911ccc423994639968318d2a9962b23c",
+  "previous": null,
+  "dependencies": {
+    "phase-1": "8de4e1bcec63ae3d0c17f534e7f0b5f3f61f111f9bbb6b6f5c371744529448dc"
+  },
+  "paths": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/components/references/phase-prerequisite-rules.json",
+    "skills/milestone/start-milestone/SKILL.md",
+    "skills/milestone/process-phase/SKILL.md",
+    "skills/phase/process-phase/SKILL.md",
+    "tests/test_objective_coverage.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/fixtures/plugin-parity/documents.json",
+    "devtools/plugin_inventory.json",
+    "devtools/PLUGIN_VERSION",
+    "docs/phase.html",
+    "docs/milestone.html",
+    ".devtools/components",
+    ".devtools/reach-evidence.json",
+    "plugins/dvtm",
+    "plugins/dvtp",
+    "devtools/plugin_parity.py",
+    "skills/coders/references/gnd-decisions.json",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "tests/test_governed_completion.py",
+    "tests/test_objective_repairs.py",
+    "tests/test_tools.py",
+    "skills/milestone/process-phase/references/review-convergence.md",
+    "skills/phase/process-phase/references/plan.md",
+    "skills/phase/process-phase/templates/CONTEXT.md",
+    "skills/phase/process-phase/templates/DISCUSSION-LOG.md",
+    "skills/phase/process-phase/templates/PLAN.md",
+    "tests/test_wave_index_proof.py"
+  ],
+  "obligations": {
+    "evidence": [
+      "evidence"
+    ]
+  },
+  "requirements": {
+    "evidence": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_stage_evidence"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "trigger": "After regeneration and at close on beast-3",
+      "reason": "Verify generated plugin contents against shared source"
+    }
+  }
+}
