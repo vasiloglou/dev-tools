@@ -124,9 +124,12 @@ def bind(p, source, proof, *, version=3, stale=None, prose="", duplicate=False):
     git_in(p.root, "commit", "-qa", "--amend", "--no-edit")
 
 
-def refuse(p, *terms, action="check", **options):
+def refuse(p, *terms, action="check", comparison_ready=False, **options):
     # The public fixture also checks exit 1, the error envelope and every worktree byte.
     pattern = "".join(f"(?=.*(?:{term}))" for term in terms)
+    if comparison_ready:
+        # A reversed rule can name "source comparison" as evidence even with valid approval.
+        pattern = r"\A(?!.*(?:plan review|needs source comparison))" + pattern
     if isinstance(p, RoadmapScan):
         p.blocked("(?s)" + pattern, *APPROVE_SCAN)
     else:
@@ -156,23 +159,27 @@ def confirm_roadmap_source(p, source):
 
 
 def proof_cases(p, source, proof):
+    if isinstance(p, RoadmapScan):
+        bind(p, source, proof)
+        confirm_roadmap_source(p, source)
+
     def reject(terms, **changes):
         bad = deepcopy(proof)
         bad["rows"][1].update(changes)
         bind(p, source, bad, prose="Require live overlapping comparisons and assert each output.")
-        refuse(p, "comparisons", *terms)
+        refuse(p, "comparisons", *terms, comparison_ready=True)
 
     timed = deepcopy(proof)
     timed["rows"][1].update(kind="offline-timer", observations=["elapsed"])
     bind(p, source, timed, prose="Time comparisons with a fake comparator offline.")
-    refuse(p, "comparisons", "live.overlap|live interval", "interval", "output")
+    refuse(p, "comparisons", "live.overlap|live interval", "interval", "output", comparison_ready=True)
     for item in OVERLAP:
         reject([item], observations=[v for v in OVERLAP if v != item])
     for field in ("command", "path", "observations", "requirement", "kind"):
         bad = deepcopy(proof)
         del bad["rows"][1][field]
         bind(p, source, bad)
-        refuse(p, "comparisons", field)
+        refuse(p, "comparisons", field, comparison_ready=True)
     reject(["command"], command="python -V")
     reject(["path"], path="")
     reject(["requirement"], requirement="unknown")
@@ -181,15 +188,15 @@ def proof_cases(p, source, proof):
     reject(["duplicate|distinct|unique"], observations=OVERLAP + ["outputs"])
     reject(["extra|unknown|unexpected|keys|fields"], timer=True)
     bind(p, source, dict(proof, rows=proof["rows"][:1]))
-    refuse(p, "comparisons", "proof|row|missing")
+    refuse(p, "comparisons", "proof|row|missing", comparison_ready=True)
     bind(p, source, dict(proof, rows=proof["rows"] + proof["rows"][1:]))
-    refuse(p, "comparisons", "duplicate|distinct|unique")
+    refuse(p, "comparisons", "duplicate|distinct|unique", comparison_ready=True)
     bind(p, source, dict(proof, extra=True))
-    refuse(p, "proof", "extra|unknown|unexpected|keys|fields")
+    refuse(p, "proof", "extra|unknown|unexpected|keys|fields", comparison_ready=True)
     bind(p, source, proof, duplicate=True)
-    refuse(p, "proof", "one|duplicate|multiple")
+    refuse(p, "proof", "one|duplicate|multiple", comparison_ready=True)
     bind(p, source, None)
-    refuse(p, "proof")
+    refuse(p, "proof", comparison_ready=True)
     if not isinstance(p, RoadmapScan):
         for field in ("proof_sha256", "objectives_sha256"):
             bind(p, source, proof, stale=field)
@@ -199,8 +206,6 @@ def proof_cases(p, source, proof):
     bind(p, source, dict(proof, rows=proof["rows"][::-1]),
          prose="For each stage assert distinct nonempty work IDs, positive intersection of start and finish "
                "intervals on one clock, and the exact outputs.")
-    if isinstance(p, RoadmapScan):
-        confirm_roadmap_source(p, source)
     approve(p)
 
 
@@ -220,15 +225,15 @@ def invalid_sources():
 
 
 def intake(home, side, workflow):
-    if workflow == "phase":
-        p = project(home, side, workflow)
-        roadmap(p)
     for i, (source, proof, reason) in enumerate(invalid_sources()):
+        p = project(home / str(i), side, workflow)
         if workflow == "phase":
+            roadmap(p)
             bind(p, source, proof)
-            refuse(p, reason)
+            if source is not None:
+                confirm_roadmap_source(p, source)
+            refuse(p, reason, comparison_ready=True)
         else:
-            p = project(home / str(i), side, workflow)
             p.declare(count=1, extra=line("objectives", source) + "\n")
             refuse(p, reason, action="setup")
 
@@ -239,11 +244,22 @@ def effect_case(p):
         roadmap(p)
     else:
         milestone(p, source)
+    intent = "Write the report, read it back and assert exact contents."
+    if isinstance(p, RoadmapScan):
+        bind(p, source, proof, prose=intent)
+        confirm_roadmap_source(p, source)
     dry = deepcopy(proof)
     dry["rows"][0].update(kind="dry-run", observations=["outputs"])
     bind(p, source, dry, prose="Preview the write without touching the file.")
-    refuse(p, "report", "effect|write")
-    bind(p, source, proof, prose="Write the report, read it back and assert exact contents.")
+    refuse(p, "report", "effect|write", comparison_ready=True)
+    bind(p, source, proof, prose=intent)
+    if isinstance(p, RoadmapScan):
+        # Replay the same first approval with only the installed rule changed.
+        before = git_in(p.root, "rev-parse", "HEAD")
+        approve(p)
+        git_in(p.root, "reset", "--hard", before)
+    else:
+        assert p.unit("check")["status"] == "ready"
     pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
     saved = pack.read_bytes()
     model = json.loads(saved)
@@ -251,11 +267,9 @@ def effect_case(p):
     rule["consequent"] = {"absence": rule["antecedent"][0]}
     try:
         pack.write_text(json.dumps(model))
-        refuse(p, "objective_covered|report", "objective|coverage|proof")
+        refuse(p, "objective_covered", "report", comparison_ready=True)
     finally:
         pack.write_bytes(saved)
-    if isinstance(p, RoadmapScan):
-        confirm_roadmap_source(p, source)
     approve(p)
 
 
@@ -286,6 +300,7 @@ def refuse_old_start(p):
 def check_brief(out, source):
     # Transcription accuracy remains a human review decision.
     brief = (out / "BRIEF.md").read_text()
+    assert "> Outcomes (JSON) | " + json.dumps(source["outcomes"], sort_keys=True) in brief.splitlines()
     for text in (source["revision"], *source["clauses"].values()):
         assert text in brief, (text, brief)
 

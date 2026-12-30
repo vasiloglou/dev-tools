@@ -8251,9 +8251,10 @@ def roadmap_source_decision(pl, folder, nn, phase, source):
     register = db.read((pl.dir / "DECISIONS.md").relative_to(pl.root).as_posix())
     log = db.read(f"{home}/{nn}-DISCUSSION-LOG.md")
     marker = f"objective-source {phase} {source}"
-    candidates = []
+    missing = f"need one owner DEC for {marker}"
+    candidates = {}
     for _, line, _, _ in _prove_lines(register.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
-        if not DEC_ROW.match(line):
+        if not line.startswith("|"):
             continue
         cells = decision_cells(line)
         if len(cells) < 3:
@@ -8262,17 +8263,26 @@ def roadmap_source_decision(pl, folder, nn, phase, source):
         phases = re.findall(r"\bphase[- ]+([0-9]+(?:\.[0-9]+){0,3})\b", decision, re.I)
         if nn not in {norm_phase(value) for value in phases}:
             continue
+        match = DEC_ROW.match(line)
+        delegated = len(cells) >= 5 and re.search(r"\bdelegated\b|\bauto\s*=\s*true\b", cells[4], re.I)
         if re.match(r"objective-source\b", decision, re.I):
-            candidates.append(line)
-        elif len(cells) >= 5 and re.search(r"\bdelegated\b|\bauto\s*=\s*true\b", cells[4], re.I):
+            dedup_require(match and decision not in candidates, missing)
+            candidates[decision] = (match[1], line, delegated)
+        elif match and delegated:
             raise ValueError("delegated approval requires independent plan review")
-    dedup_require(len(candidates) == 1, f"need one owner DEC for {marker}")
-    match = DEC_ROW.match(candidates[0])
-    dedup_require(match, f"expected DEC-NNN for {marker}")
-    row = native["Milestone"].owner_row(db.tool, register, match[1], marker)
-    dedup_require(row.strip() == candidates[0], f"ambiguous {match[1]} for {marker}")
+    dedup_require(candidates, missing)
+    # Register order controls supersession. Only the final row can confirm this draft.
+    _, (dec, final, _) = candidates.popitem()
+    owner_row = native["Milestone"].owner_row
+    row = owner_row(db.tool, register, dec, marker)
+    dedup_require(row.strip() == final, f"ambiguous {dec} for {marker}")
+    for prior, (prior_dec, line, delegated) in candidates.items():
+        dedup_require(not delegated, "delegated approval requires independent plan review")
+        dedup_require(re.fullmatch(rf"objective-source {re.escape(phase)} [0-9a-f]{{64}}", prior), missing)
+        earlier = owner_row(db.tool, register, prior_dec, prior)
+        dedup_require(earlier.strip() == line, f"ambiguous {prior_dec} for {prior}")
     expected = dict(phase=phase, scope="objective-source", decision="owner approved",
-                    objectives_sha256=source, dec=match[1])
+                    objectives_sha256=source, dec=dec)
     native["decision_note"](log, expected)
     notes = list(planning_rows(log.rstrip().decode(), "dvt-decision"))
     dedup_require(notes and notes[-1] == expected,

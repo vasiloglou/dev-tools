@@ -867,6 +867,12 @@ warnings: []</pre></div>
     Commit the current mode and the gate decision with its artifact digest before
     advancing. <code>auto=true</code> gives no permission to launch a reviewer
     or spend money. If authorization is missing, hold approval.</p>
+  <p>For every delegated plan approval, including after gaps, complete the
+    independent source comparison first. Preserve all earlier notes in
+    <code>NN-DISCUSSION-LOG.md</code>. Append this unfenced line at column one
+    using the actual unpadded phase ID. Commit it before advancing to
+    <code>plan_approved</code>.</p>
+  <pre class="code">dvt-decision {"phase":"phase-1","scope":"plan","decision":"delegated (auto=true) approved","auto":true}</pre>
   <p>Once the owner selects the round, put this line only in the first plan,
     using the actual driver. Commit the context and all plans.</p>
   <pre class="code">dvt-plan-review {"driver":"codex","decision":"owner selected","rounds":[1]}</pre>
@@ -887,10 +893,15 @@ warnings: []</pre></div>
     covers the exact UTF-8 <code>dvt-objectives</code> line above, including
     its prefix and excluding its line ending.</p>
   <pre class="code">dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner approved","objectives_sha256":"21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67","dec":"DEC-007"}</pre>
-  <p>Use the same decision ID, unpadded phase and SHA-256 in the single
-    <code>objective-source</code> row for this phase in the planning root's
-    <code>DECISIONS.md</code>.</p>
+  <p>Match the unique decision ID, unpadded phase and current SHA-256 to the
+    last <code>objective-source</code> row for this phase in the planning root's
+    <code>DECISIONS.md</code>. File order determines which row is current.</p>
   <pre class="code">| DEC-007 | 2026-12-29 | objective-source phase-1 21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67 | Confirmed comparisons against the request | owner approved |</pre>
+  <p>If the declaration changes before first plan approval, repeat the comparison
+    and obtain fresh owner confirmation for the revised draft. Keep earlier owner
+    rows for different digests and preserve the log. Append a new row with a fresh
+    decision ID and a matching final log entry. A duplicate digest for this phase
+    or a stale latest row blocks approval even if an earlier row matches.</p>
   <p>Only an explicit owner ruling permits this label. Never infer authority
     from prose. A prior structured delegation for this phase in either file
     still requires independent review, even after a return to manual control.</p>

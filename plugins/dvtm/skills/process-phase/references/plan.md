@@ -225,12 +225,23 @@ in the index and working tree at approval. A Full panel counts once. Even in
 auto mode another round requires explicit owner selection, remaining budget,
 a stop criterion and sufficient evidence that no stop has fired.
 
+For every delegated plan approval, including after gaps, complete the
+independent comparison first. Preserve all prior notes. Alongside the gate
+notes in item 4, append this unfenced line at column one in
+`NN-DISCUSSION-LOG.md` and commit it before advancing to `plan_approved`.
+Use the actual unpadded phase ID. Prose alone cannot record delegation.
+
+```text
+dvt-decision {"phase":"phase-1","scope":"plan","decision":"delegated (auto=true) approved","auto":true}
+```
+
 For manual approval only, when no review is required, selected or previously
-recorded, ask the owner to confirm the comparison explicitly. Record their
-words and all gate notes first. End `NN-DISCUSSION-LOG.md` with one unfenced
-`dvt-decision` at column one on the last nonblank line. Use exactly the five
-fields below. Match the DEC ID, unpadded phase and digest to the unique
-`objective-source` row for this phase in the planning root's `DECISIONS.md`.
+recorded and this phase has no prior delegation, ask the owner to confirm the
+comparison explicitly. Record their words and all gate notes first. End
+`NN-DISCUSSION-LOG.md` with an unfenced `dvt-decision` at column one on the
+last nonblank line. Use exactly the five fields below. Match the unique DEC
+ID, unpadded phase and current digest to the last `objective-source` row for
+this phase in the planning root's `DECISIONS.md`, in file order.
 Hash the exact UTF-8 `dvt-objectives` line including its prefix and excluding
 its line ending. For the Discuss example, commit this log ending and register row.
 
@@ -241,6 +252,12 @@ dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner app
 ```text
 | DEC-007 | 2026-12-29 | objective-source phase-1 21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67 | Confirmed comparisons against the request | owner approved |
 ```
+
+Before first plan approval, if the draft declaration changes, repeat the
+comparison and obtain fresh owner confirmation. Keep earlier owner rows
+for different digests and all prior notes. Append a new row with a fresh
+DEC ID and a matching final note. Never duplicate a phase and digest or
+fall back to an earlier match when the latest row is stale.
 
 Only the owner can give this confirmation. Never infer authority from prose.
 An earlier delegated `dvt-decision` or delegated register ruling for this

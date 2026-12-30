@@ -32,3 +32,12 @@ Mode: guided | fast. Batches asked: N. Date: YYYY-MM-DD.
 <!-- Ideas raised during discussion that were routed elsewhere (later phase or .planning/todos/). -->
 | Idea | Routed to |
 |---|---|
+
+<!-- Preserve all prior notes. For every delegated plan approval, including after
+     gaps, require independent source comparison. Before advancing, append and
+     commit the following line unfenced at column one outside this comment,
+     using the actual unpadded phase ID.
+     `dvt-decision {"phase":"phase-1","scope":"plan","decision":"delegated (auto=true) approved","auto":true}`
+     Earlier delegation still requires independent review after return to manual
+     control. For eligible manual confirmation, follow references/plan.md §5.
+     Append the matching objective-source decision after all other notes. -->

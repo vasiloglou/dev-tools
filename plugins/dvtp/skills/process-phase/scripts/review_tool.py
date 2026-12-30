@@ -3567,7 +3567,7 @@ def objective_excerpt(value, *, legacy=False):
     return json.dumps(value)
 
 
-def objective_question(root, paths, revision=None, *, legacy=False):
+def objective_question(root, paths, revision=None, *, legacy=False, include_outcomes=True):
     """Keep the source inside the question shared by Markdown and packet reviewers."""
     sources = set()
     for name in paths:
@@ -3608,6 +3608,8 @@ def objective_question(root, paths, revision=None, *, legacy=False):
                     if not legacy and isinstance(excerpt, str) and not excerpt.isprintable():
                         label += " (JSON)"
                     lines.append(f"> {label} | {objective_excerpt(excerpt, legacy=legacy)}")
+            if include_outcomes and not legacy and "outcomes" in source:
+                lines.append("> Outcomes (JSON) | " + json.dumps(source["outcomes"], sort_keys=True))
     return "\n".join(lines)
 
 
@@ -3933,8 +3935,10 @@ class PlanHistory:
         inventory = [dict(path=p, sha256=panel_digest(data)) for p, data in sorted(blobs.items())]
         question = objective_question(self.root, blobs, head)
         if historical and not brief["question"].endswith(question):
-            # Reconstruct the exact former suffix only for retained rounds.
-            question = objective_question(self.root, blobs, head, legacy=True)
+            # Retained rounds may predate outcomes or safe excerpt quoting.
+            question = objective_question(self.root, blobs, head, include_outcomes=False)
+            if not brief["question"].endswith(question):
+                question = objective_question(self.root, blobs, head, legacy=True)
         plan_require(brief["question"].endswith(question), "include the original objective excerpts in the question")
         plan_require(brief["subject"] == "plan" and brief["version"] == 1 and brief["dirty"] is False
                      and brief["pr"] is brief["base"] is brief["base_commit"] is None

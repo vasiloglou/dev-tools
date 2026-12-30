@@ -26,11 +26,16 @@ autonomous: true
 
 # Plan {{PHASE}}-01: <title> (Phase {{PHASE}}: {{TITLE}})
 
-<!-- Independent review defaults to zero rounds. If selected, put the owner's
-     dvt-plan-review line in NN-01 only. See references/plan.md §5. -->
+<!-- Delegated approval, prior delegation and legacy migration require independent
+     plan review and source comparison. Obtain owner selection and authorization.
+     Put the selected dvt-plan-review line in NN-01 only. See references/plan.md §5. -->
 
 ## Objective
 <!-- What this plan delivers, in one paragraph, and which acceptance tests it turns green. -->
+<!-- If this plan owns outcomes, replace this comment with one unfenced dvt-proof
+     JSON line at column one. Use the version 1 example in SKILL.md under Plan.
+     Give each assigned outcome one row with its actual requirement, task file,
+     exact verify command and required observations. -->
 
 ## Obligations and estimated additions
 <!-- Replace the examples with one line per stable ID and one dvt-estimate for this plan.
@@ -64,8 +69,9 @@ Proven method: <prove.md section this plan automates, with its measured cost, ti
 - **files:** `src/<package>/<pkg>/<module>.py`
 - **adds:** []
 - **action:** <concrete change>
-- **verify:** `.venv/bin/python -m pytest tests/unit/<pkg>/test_<topic>.py -q` plus directly affected acceptance ids
+- **verify:** `.venv/bin/python -m pytest tests/unit/<pkg>/test_<topic>.py -q`
 - **acceptance:**
+  - Run all directly affected acceptance ids and check the results.
   - <checkable statement>
 - **done:** [ ]
 

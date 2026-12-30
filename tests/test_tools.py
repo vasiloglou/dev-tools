@@ -7678,7 +7678,7 @@ def test_progress_ignored_checkpoint(native_progress):
 
 def test_progress_cross_project_and_plan_gate(native_progress, tmp_path):
     p = native_progress
-    notes = p.prepare()
+    notes = p.prepare(verification=VERIFICATION)
     second = ProgressProject(tmp_path / "unrelated", p.plugin.name, "milestone")
     git_in(second.root, "switch", "-q", "main")
     (second.root / "project.txt").write_text("Another history")
@@ -8338,7 +8338,7 @@ def test_progress_r1_delegated_history(native_progress):
 
 def test_progress_r1_plan_delegation(native_progress):
     p = native_progress
-    notes = p.prepare()
+    notes = p.prepare(verification=VERIFICATION)
     plan = notes / "reader-plan.md"
     command = f"ruling: delegated (auto=true) amended {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
     p.record("reader", "plan", 2, command, [plan], '"n/a -- ruling"')
@@ -8356,20 +8356,25 @@ def test_progress_r1_plan_delegation(native_progress):
 
 def test_progress_r1_exact_command(native_progress):
     p = native_progress
-    notes = p.prepare()
+    # Keep the objective and MVP command intact so only the exact-line check can refuse.
+    notes = p.prepare(verification=VERIFICATION, handoff=True)
     path = notes / "phase-1-approval.json"
     row = json.loads(path.read_bytes())
-    for command in ("git", "rev-parse --is-inside-work-tree", "git rev-parse", "O1 covers", "git\n"):
-        row["requirements"]["REQ-1"] = command
+    assert p.unit("check")["requirements"]["driver"] == DRIVER_CHECK
+    for command in ("git", "rev-parse --is-inside-work-tree", "git rev-parse", "O1 covers", "git\n",
+                    "python", "tests/probe.py", DRIVER_CHECK + "\n"):
+        row["requirements"]["driver"] = command
         path.write_text(json.dumps(row))
         git_in(p.root, "add", "--", str(path))
         git_in(p.root, "commit", "-q", "--amend", "--no-edit")
-        p.unit("check", error="COVERAGE")
+        p.unit("check", error="COVERAGE", message="missing spec requirement or exact command line: driver")
 
 
 def test_progress_r1_crlf(native_progress):
+    from test_usage_capture import fixture_driver
+
     p = native_progress
-    notes = p.prepare()
+    notes = p.prepare(verification=VERIFICATION)
     git_in(p.root, "config", "core.autocrlf", "true")
     project = p.planning / "PROJECT.md"
     original = project.read_bytes()
@@ -8388,12 +8393,11 @@ def test_progress_r1_crlf(native_progress):
         spec.write_bytes(edit)
         p.unit("check", error="UNCOMMITTED")
     spec.write_bytes(clean)
-    p.legacy_start()
-    record = p.finish(notes)
-    for path in (spec, notes / "phase-1-approval.json"):
-        blob = subprocess.check_output([GIT, "cat-file", "blob", f"HEAD:{path.relative_to(p.root)}"], cwd=p.root)
-        record.write_text(record.read_text().replace(progress_digest(path), hashlib.sha256(blob).hexdigest()))
+    # Start on the CRLF checkout. The review and record cite the committed LF bytes.
+    _, path, _ = verified_candidate(p, notes=notes, change=lambda _: spec.write_bytes(clean.replace(b"\r\n", b"\n")))
+    verified_record(p, notes, path, attest(p, fixture_driver(p)))
     commit(p.root)
+    spec.write_bytes(clean)
     assert p.unit("complete")["status"] == "complete"
     git_in(p.root, "config", "core.autocrlf", "false")
     p.unit("setup", error="UNCOMMITTED")
@@ -10004,7 +10008,8 @@ def test_execution_r1_portable_history(native_progress, adopt):
     prior = json.loads((p.notes / "phase-1-approval.json").read_bytes())
     del prior["execution"]
     p.successor(p.notes, record, template=prior)
-    assert p.unit("status", phase="phase-2")["status"] == "ready"
+    p.unit("status", phase="phase-2", error="COVERAGE", message="milestone-phase/3")
+    assert p.legacy_start(phase="phase-2")["status"] == "active"
     assert not (p.root.parent / "unauthorized").exists()
 
 
@@ -10392,7 +10397,7 @@ class MvpProject(ProgressProject):
             extra += self.scan_objectives(close["phases"], listing=listing, historical=historical)
         self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line + extra +
                              "dvt-close " + json.dumps(close) + "\n")
-        if declaration is not None:
+        if declaration is not None or self.objectives:
             self.review_plan(self.plan, self.harness)
         self.rule()
 
@@ -10761,7 +10766,7 @@ def test_mvp_first_pin_prose(mvp):
     project = p.planning / "PROJECT.md"
     old = "dvt-legacy-base is not configured.\n"
     project.write_text(old)
-    p.prepare(unmarked=True)
+    p.historical_start(p.prepare(unmarked=True))
     base = git_in(p.root, "rev-parse", "HEAD")
     pin = "dvt-legacy-base " + json.dumps({"commit": base})
     project.write_text(old + pin + "\n")
@@ -10769,7 +10774,7 @@ def test_mvp_first_pin_prose(mvp):
     assert p.unit("check")["legacy"]
     project.write_text(old + pin + " \n")
     commit(p.root)
-    p.refuse("setup", error="LEGACY", message="original dvt-legacy-base pin changed")
+    p.refuse("check", error="LEGACY", message="original dvt-legacy-base pin changed")
 
 
 def test_mvp_first_compatibility(mvp):
@@ -10794,10 +10799,15 @@ def test_mvp_first_compatibility(mvp):
     done = p.unit("complete")
     assert done["record_revision"] == base and done["record_sha256"] == progress_digest(record)
     assert progress_files(p.root) == before
-    p.transition("start", name="pending")
+    p.refuse("check", name="pending", error="COVERAGE", message="milestone-phase/3")
+    p.refuse("start", name="pending", expect="unused", error="COVERAGE", message="milestone-phase/3")
+    with prior_progress_writer(p):
+        assert p.unit("setup", "pending")["legacy"] is True
+        p.transition("start", name="pending")
+    pending = p.unit("check", "pending")
+    assert pending["legacy"] is True and pending["status"] == "active"
     p.transition("pause", name="active")
     p.transition("resume", name="active")
-    assert p.unit("setup", "pending")["legacy"] is True
     p.plan.write_text("Revised\n" + "dvt-mvp " + json.dumps(MVP) + "\ndvt-close " + json.dumps(CLOSE) + "\n")
     p.amend()
     assert p.unit("complete")["record_revision"] == base
@@ -10806,15 +10816,14 @@ def test_mvp_first_compatibility(mvp):
 @pytest.mark.parametrize("defect", ["fresh", "edit", "ruling", "nonancestor", "pin", "downgrade"])
 def test_mvp_first_compatibility_refusal(mvp, defect):
     p = mvp
-    p.declare(MVP if defect == "downgrade" else None)
+    if defect != "fresh":
+        p.declare(MVP if defect == "downgrade" else None)
     base = git_in(p.root, "rev-parse", "HEAD")
     if defect == "nonancestor":
         base = git_in(p.root, "commit-tree", "HEAD^{tree}", "-m", "Same files, unrelated history")
     pin_legacy(p, base)
     if defect == "fresh":
-        p.prepare("fresh", close=CLOSE, unmarked=True)
-        p.refuse("setup", "legacy|dvt-mvp|pin", name="fresh")
-        return
+        p.declare(None)  # Neither the plan nor its ruling existed at the pin.
     if defect == "pin":
         pin_legacy(p, git_in(p.root, "rev-parse", "HEAD"))
     if defect in ("edit", "ruling", "downgrade"):
@@ -10823,20 +10832,24 @@ def test_mvp_first_compatibility_refusal(mvp, defect):
         if defect == "downgrade":
             p.plan.write_text(p.plan.read_text().replace("dvt-mvp " + json.dumps(MVP) + "\n", ""))
         p.rule(2)
-    p.refuse("setup", "legacy|dvt-mvp|pin|ancestor")
+    message = {"pin": "the original dvt-legacy-base pin changed",
+               "nonancestor": "the legacy pin must establish pre-upgrade ancestry"}.get(
+                   defect, "only the unchanged legacy plan and ruling at the pin may omit dvt-mvp")
+    p.refuse("setup", error="LEGACY", message=message)
 
 
-def triage_draft(tmp_path, side="dvtm", *, marker=True, **grant):
+def triage_draft(tmp_path, side="dvtm", *, marker=True, objectives=True, **grant):
     from test_review_tool import plan_selection
 
-    p = MvpProject(tmp_path, side, "milestone", objectives=True)
+    p = MvpProject(tmp_path, side, "milestone", objectives=objectives)
     p.harness = "codex" if side == "dvtm" else "claude"
     p.notes = p.planning / "milestones/reader/notes"
     p.notes.mkdir(parents=True)
     p.plan = p.notes / "reader-plan.md"
     p.scanner = p.root / "src/scan.py"
     selection = plan_selection(p.harness, **grant) if marker else ""
-    p.plan.write_text("# Scan\nO1 List all files.\n" + selection + p.scan_objectives(["phase-1"])
+    source = p.scan_objectives(["phase-1"]) if objectives else ""
+    p.plan.write_text("# Scan\nO1 List all files.\n" + selection + source
                       + "dvt-mvp " + json.dumps(MVP) + "\ndvt-close " + json.dumps(CLOSE) + "\n")
     commit(p.root)
     return p
@@ -10946,11 +10959,13 @@ def test_plan_triage_repair(tmp_path, damage):
 
 @pytest.mark.parametrize("side", ["dvtm"])
 def test_plan_triage_amendment_and_pin(tmp_path, side):
-    p = triage_draft(tmp_path, side)
+    p = triage_draft(tmp_path, side, objectives=False)
     p.rule()
     pin_legacy(p, git_in(p.root, "rev-parse", "HEAD"))
-    assert p.unit("setup")["status"] == "plan_approved"  # An MVP declaration can predate plan review.
-    p.plan.write_text(p.plan.read_text() + "Keep the listing as a regression.\n")
+    with prior_progress_writer(p):
+        assert p.unit("setup")["status"] == "plan_approved"  # An MVP declaration can predate plan review.
+    p.refuse("setup", error="COVERAGE", message="dvt-objectives")
+    p.plan.write_text(p.plan.read_text() + "Keep the listing as a regression.\n" + p.scan_objectives(["phase-1"]))
     commit(p.root)
     out = triage_round(p)
     p.rule(2)

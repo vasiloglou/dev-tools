@@ -187,8 +187,10 @@ Record the owner's instruction, exact phase and any external permissions in
 after a manual gate, reuse an explicit grant for this phase that you can trace
 to the owner's instruction. Prior progress or an agent-written note alone grants
 no authority. At each routine gate inspect the required artifacts and checks,
-record **delegated approval** with the artifact revision or digest in the log,
-then advance without a confirmation prompt. These rules govern routine approval
+record **delegated approval** with the artifact revision or digest in the log.
+At the Plan gate, complete the independent source comparison and commit the structured
+decision below before advancing. Advance without a confirmation prompt once
+the gate requirements are met. These rules govern routine approval
 wording in the step references and checklists. Honor stricter project rules.
 
 Settle any outstanding external choices together at entry. Use only the actions,
@@ -408,9 +410,19 @@ Delegated approval and migration of an approved legacy set require independent
 plan review. A legacy set may finish under its existing approval. Have the
 independent reviewer compare the verbatim excerpts with the original at the
 recorded revision and check each requested stage against its outcome and proof.
+For every delegated plan approval, including after gaps, preserve prior notes
+and append this unfenced line at column one in `NN-DISCUSSION-LOG.md` before
+advancing. Use the actual unpadded phase ID.
+
+```text
+dvt-decision {"phase":"phase-1","scope":"plan","decision":"delegated (auto=true) approved","auto":true}
+```
+
 Only a manual gate with no required, selected or prior review and no structured
-delegation for this phase may use the owner's explicit confirmation. Commit
-the final `dvt-decision` and matching `objective-source` row together.
+delegation for this phase may use the owner's explicit confirmation. Before
+first plan approval, keep earlier confirmations for different draft digests.
+Commit the final `dvt-decision` with the latest `objective-source` row for
+this phase. Its unique DEC ID and exact digest must match the final note.
 Follow the [selection, log and DEC procedure](references/plan.md#5-plan-review-and-gate).
 Commit the discussion log before advancing. Hold the gate if authority is
 missing. `auto=true` authorizes neither reviewer launch nor spending.

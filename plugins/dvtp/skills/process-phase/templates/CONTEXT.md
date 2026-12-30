@@ -13,6 +13,10 @@ trial_home: {{TRIAL_HOME}}
 ## Concrete Intent
 <!-- One paragraph: what exists at the end of this phase that does not exist now. Cite the ROADMAP Goal. -->
 
+<!-- Replace this comment with one unfenced dvt-objectives JSON line at column one.
+     Use the actual source revision, verbatim clauses and outcomes for every clause.
+     Follow the version 1 example in SKILL.md under Discuss. -->
+
 ## First result
 <!-- Frozen input, public action, expected result, focused check, first checkpoint and smallest recovery on a miss. -->
 
