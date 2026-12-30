@@ -150,8 +150,10 @@ files under `notes/` with the checkpoint. Keep their original Git refs.
 
 Before running checks and on resume, follow
 [verification during repairs](references/verification-selection.md#verification-during-repairs).
-Carry the phase budget and convergence stop across rounds. Check finding IDs
-before starting repairs or repeating the installed matrix.
+Carry the phase budget and convergence stop across rounds. For a single
+reviewer ask for unique `F1: description` labels and run
+`review_tool.py status ROUND --finding-ids` before starting repairs or
+repeating the installed matrix.
 
 1. Commit the tested work, including selected locks and wave evidence.
    On this clean revision, use the installed review helper's

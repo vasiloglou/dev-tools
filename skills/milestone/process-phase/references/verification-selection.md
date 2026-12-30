@@ -205,10 +205,10 @@ obligation open for the owner.
 ## Verification during repairs
 
 Apply this procedure before the first check, after each finding and on resume.
-Use the existing selection ledger and attempt history. Keep the approved
+Consult the approved selection and keep attempts in the private log below. Keep the approved
 commands, locks and cadence intact.
 
-1. **Separate diagnosis from acceptance.** Mark each launch in the justification
+1. **Separate diagnosis from acceptance.** Describe each launch in the log
    as required by a named gate or diagnostic for a named failure or risk.
    Reproduce the failure on the reviewed bytes. Run that case on the repair
    and check affected callers. For a shared fixture, trace every consumer,
@@ -228,37 +228,77 @@ commands, locks and cadence intact.
    matrix. Run every required fresh gate on the exact reviewed revision,
    even after a ledger-only commit. Preserve earlier mandatory checkpoints.
    A failed affected caller or missing proof keeps completion pending.
-4. **Carry elapsed time forward.** Use the project's or owner's phase
-   verification budget in minutes. If neither sets one, use the first
-   complete focused run's duration as the checkpoint for *additional*
-   discretionary work. Record the limit and its source with the selection.
-   Keep start and end times for checks including failures, retries and
-   interrupted attempts. Merge overlapping intervals before adding elapsed
-   time. Report review waits separately and count concurrent time only once
-   in the overall duration. Restore prior attempts and decisions on resume.
-   Unknown time stays unknown. Reconcile gaps before expanding diagnostics.
-5. **At the limit**, continue authorized mandatory checks. Before expanding
-   discretionary work, report elapsed time, outstanding obligations and the
-   cheapest check that could resolve each. Get an explicit owner decision
-   to expand, with a revised limit or named checks. Otherwise stop optional
-   work. Never infer a waiver or reset the clock on a new commit or resume.
+4. **Carry elapsed time forward.** Keep the driver's private attempt log at
+   the path printed by `git rev-parse --git-path devtools/NAME/PHASE-attempts.md`
+   (use the milestone name or `roadmap` and full phase ID). Use prose. Keep it
+   outside the approved spec, verification JSON and controller journals.
+   Record the limit and its source, start and end times on a common clock,
+   command, purpose, result and input identity for each attempt. Append starts
+   before launch and outcomes on return. Include retries and interruptions.
+   Record review waits, round and seat counts, findings attributed to repairs,
+   stops and owner decisions there too. Transfer the log privately on hand-off.
+   On resume reconcile it with retained results, active work and round ledgers.
+   If the log is missing or incomplete, hold optional work until reconstructed
+   or the owner resolves the gap. Never reset a limit or stop on resume.
+5. **Compute the limit.** Use minutes set by the owner for the phase or
+   the project's default in `.devtools/project.md`. Charge all checks from
+   phase entry, merging overlapping intervals. Without either limit, the
+   first complete focused selection sets an allowance equal to its elapsed
+   check time. Charge only additional diagnostics after that selection
+   finishes, clipping overlaps at its finish. Until then keep to required
+   checks and their smallest reproducers. Report all check time and review
+   waits separately. Count concurrent time once in the overall duration.
+   The milestone grant's elapsed time, spend and attempt limits still apply
+   independently. No phase allowance extends them.
+6. **At or above the limit**, report elapsed time, outstanding obligations
+   and the cheapest useful check for each. Even with `auto=true`, only the
+   owner can authorize extra diagnostics at the limit. Honor a recorded
+   extension within its named checks or revised limit. Otherwise skip optional
+   work and continue authorized mandatory checks without another prompt.
+   If a required result cannot be obtained, leave completion pending.
 
-For example, checks at minutes 0–6 and 4–9 cost nine elapsed minutes.
-A review at 5–12 took seven minutes, three beyond those checks. With a
-nine-minute phase budget, a resume starts at the limit.
+For a current native phase or close review, ask for `F1: description` once per
+finding. Put style after the colon and refer to earlier findings in prose.
+Run `review_tool.py status ROUND --finding-ids` on that single round as soon
+as the answer arrives and again after dispositions. Check repeated IDs even
+while the ledger is open. Resolve missing or extra rows against the answer.
+Keep malformed answers verbatim and follow authorized recovery. Use plain
+status for historical rounds and the required gate for panels.
 
-**Before another review**, run `review_tool.py status ROUND` for a single
-phase review. Check the returned answer for repeated IDs immediately, even
-while dispositions are pending. Resolve missing or extra ledger rows against
-the original answer. Keep a malformed answer verbatim and follow authorized
-recovery. Never renumber the reviewer’s findings. For a panel use its required
-gate. Carry the round budget, seat history and
-[convergence stop](review-convergence.md#the-stop-rule) across resumes.
-If three of four findings attack the previous repair, stop discretionary
-rounds. Focus any authorized follow-up on unresolved blockers, repairs and
-affected callers. Keep the full original diff available and preserve required
-independent review of the final revision. Leave the phase pending if that
-review is unavailable.
+Restore the [convergence stop](review-convergence.md#the-stop-rule) before
+another review. Stop discretionary review when more than half the findings
+concern the previous repair or another convergence criterion fires. Keep the
+full original diff and focus authorized follow-up on blockers, repairs and
+affected callers. Preserve required independent final review. Leave the phase
+pending if it is unavailable.
+
+### Worked repair and resume
+
+Here D runs the reader diagnostic and M runs both reader and label checks.
+The notes-only commit leaves diagnostic inputs unchanged but requires fresh
+acceptance. Changing the shared fixture from `42` to `042` preserves the
+integer and breaks the label. Both schedules must catch both failures.
+
+| Revision | Repeat on edit | By impact | Expected |
+|---|---|---|---|
+| Base | D | D | Reader fails |
+| Repair | D M | D | Reader fixed |
+| Notes | D M | M | Fresh acceptance |
+| Shared | M | M | Label fails |
+| Fixed | M | M | Both succeed |
+
+Resume after a first focused selection and an overlapping diagnostic.
+The last column considers only the previous repair's share of findings.
+A stop or hold survives resume. Neither authorizes a missing gate.
+
+| Minutes | First | Diagnostic | Share | Charged | Diagnostics | Review |
+|---|---|---|---|---|---|---|
+| default | 0-6 | 4-9 | 1/2 | 3 | continue | continue |
+| 9 | 0-6 | 4-9 | 3/4 | 9 | hold | stop |
+| default | 0-6 | 4-12 | 2/3 | 6 | hold | stop |
+
+With checks at minutes 0–6 and 4–9 and a review at 5–12, report nine minutes
+of checks and seven of review, twelve overall.
 
 ## Exhaustive historical replays — explicit request only
 

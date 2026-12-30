@@ -1041,12 +1041,16 @@ PY</pre>
     reruns or which unchanged inputs justify reuse. When timing permits,
     run the installed acceptance matrix once on the committed candidate.
     A gate tied to a revision always needs evidence for that revision.</p>
-  <p>Set a phase verification budget in minutes. Without an explicit limit,
-    the first complete focused run sets the allowance for additional diagnostics.
-    Carry elapsed check time across retries and resumes, count overlaps once
-    and report review waits separately. At the limit, ask the owner before
-    adding discretionary work. Required checks and blockers remain in force.</p>
-  <p>Run <code>review_tool.py status ROUND</code> when a phase review arrives.
+  <p>Set a phase limit in minutes directly or in <code>.devtools/project.md</code>.
+    It counts all checks, merging overlaps. By default, the first complete
+    focused run sets an equal allowance for diagnostics after it ends.
+    Keep times, limits and review stops in the private attempt log under
+    <code>git rev-parse --git-path devtools/NAME/PHASE-attempts.md</code>.
+    Restore it on resume. Report review waits separately. At the limit,
+    skip optional work unless the owner explicitly extends it, even in auto
+    mode. Required checks, blockers and milestone limits stay in force.</p>
+  <p>Run <code>review_tool.py status ROUND --finding-ids</code> when a native
+    phase or close review arrives. Use plain status for historical rounds.
     It flags duplicate IDs and differences between the answer and ledger
     before attestation. Keep the original answer and the review stop across
     resumes. A required final independent review still applies.</p>

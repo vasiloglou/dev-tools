@@ -3478,17 +3478,29 @@ def fixture_answer(out, answer, ledger="No findings.\n"):
 
 
 @pytest.mark.parametrize("side", ["dvtm", "dvtp"])
-def test_phase_status_surfaces_repeated_ids_before_attestation(tmp_path, side):
+@pytest.mark.parametrize("subject", ["phase", "close"])
+def test_phase_status_surfaces_repeated_ids_before_attestation(tmp_path, side, subject):
     from test_tools import ProgressProject
 
     p = ProgressProject(tmp_path, side, "milestone")
     (p.root / "reader.py").write_text("value = 1\n")
     commit(p.root, "implement reader")
     out = p.root / "reviews/phase-1-r1"
-    fixture_round(p, out, base=p.project)
+    if subject == "phase":
+        fixture_round(p, out, base=p.project)
+    else:
+        out = out.with_name("close-r1")
+        fixture_round(p, out, files=(p.root / "reader.py",), subject="close")
     command = [sys.executable, p.plugin / "skills/process-phase/scripts/review_tool.py",
                "status", "reviews", "--format", "json"]
     ledger = finding_ledger("deferred").replace("blocking", "hardening")
+    # A historical brief did not require native ID syntax. Folder status
+    # must still accept its style label and references to older findings.
+    for legacy in ("**F1 (style). Wrong answer**", "F1: Current\nWhat I checked\n- **F1:** prior repair"):
+        fixture_answer(out, legacy + "\nVERDICT: APPROVE\n", ledger)
+        result = subprocess.run(command, cwd=p.root, env=p.env, capture_output=True, text=True)
+        assert result.returncode == 0 and json.loads(result.stdout)["ok"], result.stdout
+    command.extend(["--finding-ids"])
     reference = "Earlier F1 was resolved.\n### F1: Narrow case\n"
     for answer, rows, expected in (
         (reference, ledger, ""),

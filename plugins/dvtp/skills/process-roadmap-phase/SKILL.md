@@ -455,8 +455,11 @@ Before repeating checks or resuming, use the installed
 `process-phase/references/verification-selection.md#verification-during-repairs`.
 For a standalone roadmap sync, start with the failing case and affected
 callers. Reuse unchanged diagnostic evidence only within its proven inputs.
-Carry forward elapsed check time, limits and review stops. At the phase
-budget, obtain the owner's decision before expanding optional work.
+Keep the attempt history and review stops in the private log at
+`git rev-parse --git-path devtools/roadmap/PHASE-attempts.md`. Restore
+before resuming. Stop optional work on gaps or at the limit unless the
+owner explicitly extends it, even in auto mode. For a selected native
+single review use `review_tool.py status ROUND --finding-ids` before repairs.
 Keep every required fresh gate and review on its selected revision.
 
 If handwritten changes grow materially or the owner asks to simplify, look

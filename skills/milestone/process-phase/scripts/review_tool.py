@@ -4320,7 +4320,7 @@ def cmd_status(args, settings) -> int:
             elif sha256(review) not in (run.get("review_sha256"), run.get("sanitized_sha256")):
                 problems.append("review.md is not the reviewer's output: its SHA-256 matches neither run.json "
                                 "digest")
-            elif brief.get("subject") == "phase":
+            elif args.finding_ids and brief.get("subject") in ("phase", "close"):
                 problems.extend(finding_id_problems(review.read_text(encoding="utf-8", errors="replace"), rows))
             if not (out / "BRIEF.md").is_file() or sha256(out / "BRIEF.md") != run.get("brief_sha256"):
                 problems.append("BRIEF.md changed after the review read it")
@@ -4500,6 +4500,8 @@ def main(argv=None, *, pending=b"", launch=None) -> int:
     run.add_argument("--attempt", help="unique reviewer attempt within the launch scope")
     status = sub.add_parser("status", help="report rounds, ledgers and unreviewed files")
     status.add_argument("paths", nargs="+")
+    status.add_argument("--finding-ids", action="store_true",
+                        help="also compare native phase and close finding IDs with their ledger rows")
     status.add_argument("--format", choices=("text", "json"), default="text")
     post = sub.add_parser("post", help="post a round's review on its PR")
     post.add_argument("dir")

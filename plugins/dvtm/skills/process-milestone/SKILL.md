@@ -285,7 +285,10 @@ accepted residual, or all three of `deferred`, `owner` and `target`.
 Use one question per line. Record new product work in a phase before
 the close checks. Leave no unanswered question in the close record.
 Give the distinct `close-r1` round `--subject close` and one `--file` for
-the plan, every earlier numbered record and the verification file. Commit
+the plan, every earlier numbered record and the verification file. Ask for
+unique `F1: description` labels. For a single reviewer run
+`review_tool.py status ROUND --finding-ids` on this round before accepting
+the ledger. Use the required panel gate for a panel. Commit
 the finished round under `notes/reviews/`. Run `milestone attest-close`
 with the same selectors and a fresh `--expect TOKEN`. It reads existing
 review evidence. It grants no authority.
