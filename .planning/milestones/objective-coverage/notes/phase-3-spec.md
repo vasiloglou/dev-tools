@@ -83,6 +83,8 @@ Focused runs on beast-3 at 447d3bb8, at main c70c1852 and at the parent of c88ed
 - The milestone guide links to the roadmap guide's evidence section. That link is broken when only the milestone skills are synced. Use a target that works in the plugin and in both synced workflows.
 - Four adoption hook tests in tests/test_sync.py already fail before this milestone with missing_proof. They are outside this phase and stay disclosed.
 
+Three native cases in tests/test_python_safety_workflow.py and one in tests/test_usage_capture.py have the same cause as the 23 review tests. Repair them the same way. The remaining failures in the adoption hook, GSD conversion, round check, rehearsal and automatic reach tests exist at the parent of c88ed1fd. They predate this milestone and stay disclosed.
+
 ## 7. Decisions
 
 Use existing owner labels and committed history. The labels do not authenticate the speaker. Never infer consent from automatic approval, a residual, a reviewer, a clarification or a dependency report. Keep errors specific to the outcome and the missing evidence. Keep the owner in control of actual changes. The positive example uses a disposable fixture.

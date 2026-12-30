@@ -41,3 +41,7 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 2026-12-30. The owner wrote “keep going until the milestone is closed”. The recorded auto=true authority covers in-scope repairs through close. Renew the spec for the delivery consumers of the new module and the tests this milestone left failing. Keep commits local. The component scope digest remains the owner's own approval.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"eb8a127a8596366ac23c4ed5a7a93afe30c8d4b19802a571ac17f3ac34e8b052","decision":"owner delegated (auto=true)"}
+
+2026-12-30. The owner approved component scope digest 7272e819d9902578a32ceff4ce1b8e29aa34b0b220eef3c39be201514e0ec473 for this clone in the active session, together with later digests until the milestone closes when only the devtools/ci_local.sh row changes. The recorded auto=true authority covers the remaining test repair. Keep commits local.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"d4467006cbe4a00e1099a09a6627e8b69cc894b6264df3cd554339060615173e","decision":"owner delegated (auto=true)"}

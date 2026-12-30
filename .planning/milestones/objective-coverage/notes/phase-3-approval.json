@@ -4,9 +4,9 @@
   "milestone": "objective-coverage",
   "phase": "phase-3",
   "plan_sha256": "db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666",
-  "spec_sha256": "eb8a127a8596366ac23c4ed5a7a93afe30c8d4b19802a571ac17f3ac34e8b052",
+  "spec_sha256": "d4467006cbe4a00e1099a09a6627e8b69cc894b6264df3cd554339060615173e",
   "decision": "delegated (auto=true) approved",
-  "delegation_sha256": "a508a1ce14d6ffb3decd54f751058fe9bc4322adb38315c2ac6af05e0f5ee023",
+  "delegation_sha256": "a768c0709a49eaad6c70c102a2be5aa885f4d69fa95c06ef8e4259d5285dc08e",
   "hook_exception": null,
   "format": "milestone-phase/3",
   "branch": "codex/objective-coverage-run",
@@ -14,8 +14,8 @@
   "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
   "plan_record": "005-plan.md",
   "plan_record_sha256": "bc58a539e81df9a6d6efc854ac0e4e58172c7cb25c9549f1813c741f13e22475",
-  "ruling_sha256": "6ad119ff105db2a2d2c1b98f274b403b982234426aa8967d635a532d41e364a9",
-  "previous": "75143072d5fafe3d7574af9527c3fb951dda7cab4a4eb6bd9a2034709d56d923",
+  "ruling_sha256": "8152b584247992a3eb0bc5bfccac5006a2836e91da4aa5c71920648b5f698d1e",
+  "previous": "5c0483e1b1c82ce0e115335d2215e84d67c28047a1a9905e4812ae7ee6bc8bf6",
   "dependencies": {
     "phase-2": "623cd42b25e98e63fddc0e4bd0b34da2db95a853c39f07ac8a8e1e3d72f26b72"
   },
@@ -85,7 +85,8 @@
     "skills/components/scripts/components_index.py",
     "tests/test_own_index.py",
     "tests/test_toolchain.py",
-    "tests/test_sync.py"
+    "tests/test_sync.py",
+    "tests/test_python_safety_workflow.py"
   ],
   "obligations": {
     "coverage-replay": [

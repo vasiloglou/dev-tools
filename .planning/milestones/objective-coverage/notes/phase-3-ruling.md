@@ -29,3 +29,9 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 - tests/test_sync.py
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"eb8a127a8596366ac23c4ed5a7a93afe30c8d4b19802a571ac17f3ac34e8b052","decision":"delegated (auto=true) approved","hook_exception":null,"delegation_sha256":"a508a1ce14d6ffb3decd54f751058fe9bc4322adb38315c2ac6af05e0f5ee023"}
+
+2026-12-30. Approve the same repair for the native safety cases under auto=true. The five approved cases, the plan declaration and all requirements stay unchanged.
+
+- tests/test_python_safety_workflow.py
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"d4467006cbe4a00e1099a09a6627e8b69cc894b6264df3cd554339060615173e","decision":"delegated (auto=true) approved","hook_exception":null,"delegation_sha256":"a768c0709a49eaad6c70c102a2be5aa885f4d69fa95c06ef8e4259d5285dc08e"}
