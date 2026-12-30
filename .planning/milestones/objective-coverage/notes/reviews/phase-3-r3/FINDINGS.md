@@ -15,6 +15,10 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Broad delegated gate wording may omit independent comparison | no | hardening | open | — | Reported by inspection. Reproduce Approve all gates through close first and treat confirmed loss of independent comparison as blocking. |
-| F2 | Coverage of recovery after intervening progress | no | completeness | open | — | Inspect the missing negative control before disposition. |
-| F3 | An intervening phase approval may prevent recovery | no | hardening | open | — | Compare setup and status after the proposed sequence. No reproduction attempted before hand-off. |
+| F1 | Broad delegated gate wording may omit independent comparison | yes | blocking | open | — | Both phrases reached plan_approved in both plugins on 2026-12-30. The explicit plan approval control was refused. Third wording gap, so replace the matcher rather than extend it. |
+| F2 | Coverage of recovery after intervening progress | yes | completeness | open | — | The new control was refused in both plugins, so the guard holds. The missing case is the defect. |
+| F3 | An intervening phase approval may prevent recovery | yes | hardening | open | — | Setup accepted 003-plan.md while check stayed pending in both plugins. The control without the early approval was ready. |
+
+## Supervisor observation
+
+The review accepted the evidence contract. A separate run at 7bfe9fb9 then showed that simulated comparisons labeled live were accepted in both plugins and both workflows. The reviewer did not report it. The owner directed the repair. It is specified in phase-3-spec.md under Observed execution.
