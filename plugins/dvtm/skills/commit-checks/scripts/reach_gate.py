@@ -253,7 +253,9 @@ def main():
             for key in ("cumulative","local"):
                 if key in result and "obligations" in result[key]:
                     report = result[key]
-                    print(f"{result['status']} {key}: {len(report['obligations'])} obligations, {len(report['missing'])} missing")
+                    unexercised = sum(row.get("outcome") == "unexercised" for row in report["obligations"])
+                    print(f"{result['status']} {key}: {len(report['obligations'])} obligations, {len(report['missing'])} missing, "
+                          f"{unexercised} removals not exercised")
                     for row in report["errors"]:
                         print(row["id"],row.get("subject",""),row["reason"])
         else:

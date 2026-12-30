@@ -49,6 +49,16 @@ def project(tmp_path):
     return tmp_path
 
 
+def use_when_present(repo, module, name):
+    """Let the published root call a module that only the phase adds."""
+    git(repo,"switch","-q","main")
+    (repo/"app.py").write_text(f"def public(x):\n    try:\n        from {module} import {name}\n        {name}()\n"
+                               "    except ImportError:\n        pass\n    return x\n")
+    commit(repo)
+    git(repo,"switch","-q","feature")
+    git(repo,"merge","-q","--ff-only","main")
+
+
 def test_cumulative_phase_pr(project):
     repo = project
     anchor = "phase-start.json"
@@ -75,6 +85,7 @@ def test_phase_replays_partial_publication(project, side):
     repo = project
     script = SCRIPTS.parents[2] / "plugins" / side / "skills/commit-checks/scripts/reach_gate.py"
     index = repo / "index.json"
+    use_when_present(repo, "earlier", "earlier")
     index.write_text("original\n")
     shared = commit(repo)
     index.write_text("phase\n")
@@ -105,6 +116,7 @@ def test_phase_replays_partial_publication(project, side):
 
 def test_local_deletion_only(project):
     repo = project
+    use_when_present(repo,"new","previous")
     (repo/"new.py").write_text("def previous(): return 1\n")
     start = commit(repo)
     anchor = "start.json"
