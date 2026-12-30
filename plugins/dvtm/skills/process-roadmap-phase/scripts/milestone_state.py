@@ -727,11 +727,19 @@ class Milestone:
         return self.owner_row(self.git.tool, register, dec, marker)
 
     @staticmethod
-    def owner_row(tool, register, dec, marker):
+    def owner_row(tool, register, dec, marker, *, scope=False):
         code = "NEEDS_DEC"
         require(isinstance(dec, str) and tool.DEC_ID.fullmatch(dec), code, "expected DEC-NNN")
         rows = [line for line in register.decode().splitlines() if tool.DEC_ROW.findall(line) == [dec]]
-        cells = [s.strip() for s in tool.decision_cells(rows[0])] if len(rows) == 1 else []
+        cells = []
+        if len(rows) == 1:
+            if scope:
+                # Use the same Markdown cells as scope_rulings, including literal code spans.
+                _, parsed, _, _ = tool._inline_row(rows[0], 1, 0)
+                if rows[0].rstrip().endswith("|"):
+                    cells = [*parsed, ""]
+            else:
+                cells = [s.strip() for s in tool.decision_cells(rows[0])]
         require(len(cells) == 6 and cells[1] and cells[2] == marker and cells[3]
                 and cells[4:] == ["owner approved", ""], code, f"need one human-approved {dec} row for {marker}")
         return rows[0]
@@ -981,38 +989,51 @@ class Milestone:
                             f":(glob){self.notes}/phase-*-progress.json",
                             f":(glob){self.home}/[0-9][0-9][0-9]-phase-*.md"))
 
+    def scope_introduction(self, gate, old, new, changes, used, args):
+        """Decide eligibility using only the ruling, its parent and previously accepted decisions."""
+        tool = self.git.tool
+        require(changes, "COVERAGE", "the declaration changed without an outcome change")
+        prior = self.scope_register(gate + "^1")
+        approved = self.scope_register(gate)
+        try:
+            rows = tool.check_scope_change(*args, prior, approved)
+        except tool.MissingScopeRuling as exc:
+            raise Refusal("COVERAGE", str(exc)) from exc
+        if rows.keys() != changes.keys():
+            raise ValueError("scope judgment omitted a required owner decision")
+        require(used.isdisjoint(rows.values()), "COVERAGE", "supply a separate owner DEC for each scope change")
+        for key in changes:
+            for phase in {plan.outcomes[key]["phase"] for plan in (old, new) if key in plan.outcomes}:
+                self.scope_assignment(gate, key, phase)
+        return approved, rows
+
     def scope_transition(self, rev, gate, old, new, used, *, successor=None):
         if old.declaration_sha256 == new.declaration_sha256:
             return new
         db, tool = self.git, self.git.tool
         changes = tool.scope_changes(old.source, new.source)
-        remedy = "restore the original approved objective declaration"
-        require(changes, "COVERAGE", remedy)
-        pending = ", ".join(changes)
         args = (tool.Planning(db.root), old.source, new.source, old.plan_sha256, new.plan_sha256)
         try:
-            # The ruling commit cannot grant itself permission. Retain the same physical rows.
-            prior = self.scope_register(gate + "^1")
-            approved = self.scope_register(gate)
             try:
-                tool.check_scope_change(*args, prior, approved)
-            except tool.MissingScopeRuling:
-                if successor and self.no_scope_progress(rev, gate, successor):
+                approved, rows = self.scope_introduction(gate, old, new, changes, used, args)
+            except Refusal as exc:
+                if exc.args[0] == "COVERAGE" and successor and self.no_scope_progress(rev, gate, successor):
                     return old
                 raise
-            for key in changes:
-                for phase in {plan.outcomes[key]["phase"] for plan in (old, new) if key in plan.outcomes}:
-                    self.scope_assignment(gate, key, phase)
-            # Once authorized, a transition must retain its proof at every replay.
-            rows = tool.check_scope_change(*args, approved, self.scope_register(rev))
+            # Lost proof of an accepted transition can never turn it into a rejected attempt.
+            snapshots = [rev]
             if rev == db.head and db.scope_head != rev:
-                tool.check_scope_change(*args, approved, self.scope_register(db.scope_head))
-        except Refusal:
-            raise
+                snapshots.append(db.scope_head)
+            for snapshot in snapshots:
+                retained = tool.check_scope_change(*args, approved, self.scope_register(snapshot))
+                require(retained == rows, "COVERAGE", "retain the exact approved owner decisions")
         except ValueError as exc:
-            raise Refusal("COVERAGE", f"pending {pending}: {remedy} or restore committed scope rulings: {exc}") from exc
-        require(rows.keys() == changes.keys() and used.isdisjoint(rows.values()), "COVERAGE",
-                f"pending {pending}: supply a separate owner DEC for each scope change")
+            if isinstance(exc, Refusal) and exc.args[0] != "COVERAGE":
+                raise
+            reason = exc.args[1] if isinstance(exc, Refusal) else str(exc)
+            pending = ", ".join(changes or old.outcomes)
+            raise Refusal("COVERAGE", f"pending {pending}: restore the original approved objective declaration "
+                          f"or restore committed scope rulings in DECISIONS.md: {reason}") from exc
         used.update(rows.values())
         return new
 

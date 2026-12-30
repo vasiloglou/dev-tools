@@ -1179,7 +1179,7 @@ def milestone_scope(p, amended):
 
 
 # Phase 3 cases 4 and 5 only. All scope decisions belong to disposable projects.
-def scope_round(p, source, number=2):
+def scope_round(p, source, number=2, *, reformat=False):
     from test_review_tool import PLAN_GRANT, plan_selection
 
     old = progress_digest(p.plan)
@@ -1187,7 +1187,8 @@ def scope_round(p, source, number=2):
     previous, = (s for s in plan.splitlines() if "dvt-objectives" in s)
     selection, = (s for s in plan.splitlines(keepends=True) if s.startswith("dvt-plan-review "))
     grant = dict(PLAN_GRANT, rounds=list(range(1, number + 1)), budget=number)
-    plan = plan.replace(previous, line("objectives", source))
+    declaration = "dvt-objectives " + json.dumps(source, sort_keys=True) if reformat else line("objectives", source)
+    plan = plan.replace(previous, declaration)
     p.plan.write_text(plan.replace(selection, plan_selection(p.harness, **grant)))
     commit(p.root)
     check_brief(fixtures.triage_round(p, number), source)
@@ -1198,20 +1199,32 @@ def scope_transition_case(p, case):
     source, _ = declarations()
     if case == "pipe":
         source["outcomes"][1]["behavior"] = "Compare A | B outputs"
+    elif case == "code-pipe":
+        source["outcomes"][1]["behavior"] = "Stream `producer | consumer` output"
     declare_stages(p, source)
-    reduced = deepcopy(source)
-    removed = reduced["outcomes"].pop(0 if case == "wrong-outcome" else 1)
-    del reduced["clauses"][removed["clause"]]
-    first = removal_row(removed, *scope_round(p, reduced))
-    if case == "restore":
+    register = p.planning / "DECISIONS.md"
+    if case == "reformat":
+        scope_round(p, source, reformat=True)
+    else:
+        reduced = deepcopy(source)
+        removed = reduced["outcomes"].pop(0 if case == "wrong-outcome" else 1)
+        del reduced["clauses"][removed["clause"]]
+        first = removal_row(removed, *scope_round(p, reduced))
+    if case in ("restore", "reformat", "altered-row"):
+        if case == "altered-row":
+            register.write_text(first)
+            commit(p.root)
+            register.write_text(first.replace("2026-12-30", "2026-12-29"))
         p.rule(2)
-        pending_comparisons(p, "setup", "scope_change_valid|objective-change|DEC-")
+        if case == "reformat":
+            p.unit("setup", error="COVERAGE", message="restore the original approved objective declaration")
+        else:
+            pending_comparisons(p, "setup", "scope_change_valid|objective-change|DEC-")
         scope_round(p, source, 3)
         p.rule(3)
         assert p.unit("setup")["plan_record"] == "003-plan.md"
         return
 
-    register = p.planning / "DECISIONS.md"
     if case == "wrong-outcome":
         first = first.replace("objective-change proposals", "objective-change comparisons")
     register.write_text(first.replace("A | B", r"A \| B"))
@@ -1221,7 +1234,7 @@ def scope_transition_case(p, case):
         refuse(p, "proposals", "scope_change_valid|objective-change|DEC-", action="setup")
         return
     assert p.unit("setup")["status"] == "plan_approved"
-    if case == "pipe":
+    if case in ("pipe", "code-pipe"):
         return
 
     # Keep the last decision intact while withdrawing only the intermediate one.
@@ -1271,6 +1284,30 @@ def corrected_ruling(p, defect="no-delta"):
         p.unit("setup", error="COVERAGE", message="original objective clause c2")
 
 
+def early_ruling(p):
+    import runpy
+
+    scope_draft(p)
+    out = p.notes / "reviews/plan-r1"
+    ledger = out / "FINDINGS.md"
+    classified = ledger.read_bytes()
+    review = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))
+    ledger.write_text(review["ledger_text"](out, plan=True))
+    p.rule()
+    p.unit("setup", error="PLAN_REVIEW", message="retain a classification on the draft")
+    ledger.write_bytes(classified)
+    p.rule(2)
+    assert p.unit("setup")["plan_record"] == "002-plan.md"
+
+    settings = p.root / ".devtools/review_tool.settings.json"
+    settings.write_text(json.dumps(dict(timeout_minutes=30)))
+    p.rule(3)
+    p.unit("setup", error="PLAN_REVIEW", message="review settings changed before approval")
+    settings.unlink()
+    p.rule(4)
+    assert p.unit("setup")["plan_record"] == "004-plan.md"
+
+
 def retained_ruling(p):
     from test_review_tool import DEFECT, fixture_answer, plan_ledger, plan_row
 
@@ -1313,13 +1350,16 @@ def delegated_ranges(p):
     refuse(p, "comparisons", "positive-overlap", comparison_ready=True)
     bind_confirmed(p, *declarations())
     register = p.register.read_text()
-    row = "| DEC-008 | 2026-12-30 | {} | Rule | delegated (auto=true) approved |\n"
-    for target in ("for phases 1 and 2", "for phase 0 to 2", "from phase 0 onward", "for phase 0 and later",
-                   "for phase 0+"):
-        p.register.write_text(register + row.format("Approve plans " + target))
+    row = "| DEC-{:03d} | 2026-12-30 | {} | Rule | delegated (auto=true) approved |\n"
+    for decision in ("Approve plans for phases 1 and 2", "Approve plans for phase 0 to 2",
+                     "Approve plans from phase 0 onward", "Approve plans for phase 0 and later",
+                     "Approve plans for phase 0+", "Delegate phase 1 gates", "Delegate plan approval"):
+        p.register.write_text(register + row.format(8, decision))
         commit(p.root)
         refuse(p, "delegated approval requires independent plan review")
-    p.register.write_text(register + row.format("Adopt incremental GND"))
+    p.register.write_text(register + row.format(8, "Adopt incremental GND")
+                          + row.format(9, "Approve the release checklist")
+                          + row.format(10, "Delegate phases 2-4 and 6 gates"))
     commit(p.root)
     approve(p)
 
@@ -1348,8 +1388,9 @@ def scope_branch(p, missing):
 
 def test_scope_at_close(tmp_path):
     for side in ("dvtm", "dvtp"):
-        for case in ("restore", "wrong-outcome", "intermediate", "pipe"):
+        for case in ("restore", "reformat", "altered-row", "wrong-outcome", "intermediate", "pipe", "code-pipe"):
             scope_transition_case(project(tmp_path / side / case, side, "milestone"), case)
+        early_ruling(project(tmp_path / side / "early-ruling", side, "milestone"))
         retained_ruling(project(tmp_path / side / "review-fault", side, "milestone"))
         for defect in ("no-delta", "list", "comma", "truncated"):
             corrected_ruling(project(tmp_path / side / defect, side, "milestone"), defect)

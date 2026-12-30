@@ -3522,6 +3522,12 @@ class UnapprovedPlan(Stop):
     """The committed draft or ruling itself failed approval at introduction."""
 
 
+def ruling_require(ok, message):
+    """Only for conditions fixed by the committed bytes, independent of current refs and live state."""
+    if not ok:
+        raise UnapprovedPlan("plan review: " + message)
+
+
 def plan_require(ok, message):
     if not ok:
         raise Stop("plan review: " + message)
@@ -3848,8 +3854,12 @@ def plan_answers(root, out, files, brief, blobs, reviewer, settings, *, supersed
 
 
 def plan_ledger(root, data, answers, obligations, finished):
-    rows, problems = check_ledger(root, data.decode(), finished, plan_answers=answers, obligations=obligations)
-    plan_require(not problems, ", ".join(problems))
+    # Ref resolution is a replay check. A missing tag cannot invalidate the original classification.
+    ref_problems = []
+    rows, problems = check_ledger(root, data.decode(), finished, plan_answers=answers, obligations=obligations,
+                                  ref_problems=ref_problems)
+    plan_require(not ref_problems, ", ".join(ref_problems))
+    ruling_require(not problems, ", ".join(problems))
     return {(row["Seat"], row["Id"]): row for row in rows}
 
 
@@ -3902,14 +3912,19 @@ class PlanHistory:
                 stream.read(1)
         return {str(path): self.cache[oid] for path, (_, oid) in entries.items()}
 
-    def draft(self, rev):
+    def draft(self, rev, *, ruling=False):
         configs = [self.settings] if self.synced is None else [self.settings, self.synced]
         entries = {path: (mode, oid) for path, mode, oid in self.tree(rev, self.folder if self.number else self.path,
                                                                      *configs)
                    if path in configs or path.parent == self.folder and path.match(self.pattern)}
         blobs = self.blobs(entries)
-        settings = load_runtime_settings(self.root, project_raw=blobs.pop(str(self.settings), b"{}"),
-                                         synced_raw=blobs.pop(str(self.synced), b"{}") if self.synced else None)
+        try:
+            settings = load_runtime_settings(self.root, project_raw=blobs.pop(str(self.settings), b"{}"),
+                                             synced_raw=blobs.pop(str(self.synced), b"{}") if self.synced else None)
+        except Stop as exc:
+            if ruling:
+                raise UnapprovedPlan(str(exc)) from exc
+            raise
         plan_require(blobs, "missing draft")
         return blobs, settings
 
@@ -3988,18 +4003,18 @@ class PlanHistory:
             rows = plan_ledger(self.root, files["FINDINGS.md"], answers, obligations, False)
             if original is None:
                 self.ancestor(head, rev)
-                plan_require(files.keys() == versions[-1][1].keys()
-                             and not any(row["Disposition"].lower() == "fixed" for row in rows.values())
-                             and not self.git("log", "-1", "--format=%H", head + ".." + rev, "--",
-                                              f":(glob){self.folder}/{self.pattern}"),
-                             "commit the completed review and classification on the draft before repair")
+                ruling_require(files.keys() == versions[-1][1].keys()
+                               and not any(row["Disposition"].lower() == "fixed" for row in rows.values())
+                               and not self.git("log", "-1", "--format=%H", head + ".." + rev, "--",
+                                                f":(glob){self.folder}/{self.pattern}"),
+                               "commit the completed review and classification on the draft before repair")
                 original, classified = rows, rev
             for key in rows.keys() | original.keys():
-                plan_require(key in rows and key in original and
-                             all(rows[key][k] == original[key][k] for k in PLAN_COLUMNS
-                                 if k not in ("Disposition", "Repaired at", "Notes")),
-                             "classification changed after review")
-        plan_require(classified, "retain a classification on the draft")
+                ruling_require(key in rows and key in original and
+                               all(rows[key][k] == original[key][k] for k in PLAN_COLUMNS
+                                   if k not in ("Disposition", "Repaired at", "Notes")),
+                               "classification changed after review")
+        ruling_require(classified, "retain a classification on the draft")
         final = plan_ledger(self.root, versions[-1][1]["FINDINGS.md"], answers, obligations, True)
         for row in final.values():
             if row["Disposition"].lower() == "fixed":
@@ -4026,7 +4041,7 @@ class PlanHistory:
             brief, last, reviewer, policy = self.brief(out, files, i, prior, historical=True)
             prior = versions[-1][0]
             if i == len(rounds):
-                plan_require(policy == settings, "review settings changed before approval")
+                ruling_require(policy == settings, "review settings changed before approval")
             # A standalone read still checks the latest live subject. Only validate()
             # has independently bound the current draft for a ruling or new dispatch.
             retained = None
@@ -4088,10 +4103,9 @@ class PlanHistory:
     def validate(self, *, out=None, reviewer=None, ruling=b"", run=None, panel=None):
         rounds = self.rounds()
         number = self.retained(rounds, out)
-        draft, settings = self.draft(self.rev)
+        draft, settings = self.draft(self.rev, ruling=out is None)
         data = b"\n".join(draft.values())
-        if not number:
-            raise UnapprovedPlan("plan review: missing plan-r1")
+        ruling_require(number, "missing plan-r1")
         if self.live:
             self.check_live(draft)
             if self.number:
@@ -4107,7 +4121,7 @@ class PlanHistory:
         history, prior, last = self.history(rounds, settings, replay=True)
         measured = plan_convergence(history)
         if history:
-            plan_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
+            ruling_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
         if out is None:
             question = objective_question(self.root, draft, self.rev)
             latest = plan_object(rounds[f"plan-r{number}"][-1][1]["brief.json"])
@@ -4256,9 +4270,12 @@ def ledger_problems(root: Path, out: Path, finished: bool, **options) -> tuple[l
     return check_ledger(root, path.read_text(encoding="utf-8"), finished, **options)
 
 
-def check_ledger(root: Path, text: str, finished: bool, *, plan_answers=None, obligations=()) -> tuple[list[dict], list[str]]:
+def check_ledger(root: Path, text: str, finished: bool, *, plan_answers=None, obligations=(),
+                 ref_problems=None) -> tuple[list[dict], list[str]]:
     """Use the same ledger checks on a live file and its retained Git blob."""
     rows, problems = ledger_rows(text), []
+    if ref_problems is None:
+        ref_problems = problems
     if plan_answers is not None:
         problems += plan_rows(text, rows, plan_answers, obligations)
     if finished and not rows and not says_none(text):
@@ -4287,7 +4304,7 @@ def check_ledger(root: Path, text: str, finished: bool, *, plan_answers=None, ob
                 problems.append(f"{fid}: fixed, with no commit or tag for the repaired bytes")
             elif git(root, "--no-replace-objects", "rev-parse", "--verify", "--quiet", "--end-of-options",
                      where + "^{commit}", check=False).returncode:
-                problems.append(f"{fid}: Repaired at {where!r} is not a commit or tag here")
+                ref_problems.append(f"{fid}: Repaired at {where!r} is not a commit or tag here")
             if not row.get("Notes"):
                 problems.append(f"{fid}: fixed, with no regression test in Notes")
         elif disposition in ("deferred", "rejected") and not row.get("Notes"):

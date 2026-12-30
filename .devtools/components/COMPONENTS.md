@@ -852,7 +852,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-30. Include the committed release declarations as input data to check the two pins in both entry points.
+- reread: 2026-12-30. Refresh the paired scenario input hash for the added scope refusal and recovery cases.
 
 ## Taking the skills into a project
 
@@ -1111,7 +1111,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, milestone.grants, milestone.intake, phase.state, plugins.parity
 - tests: tests/test_review_tool.py, tests/test_milestone_actions.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
-- reread: 2026-12-30. PlanHistory reports a separate UnapprovedPlan for invalid approval at introduction. A later review evidence failure remains blocking.
+- reread: 2026-12-30. Reject incomplete review classifications and stale settings at the ruling. Preserve later integrity checks for accepted evidence.
 
 ## The phase workflow
 
@@ -1128,7 +1128,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: coders.attribution, coders.capture, coders.usage, commits.check, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - tests: tests/test_tools.py, tests/test_wave_index_proof.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
-- reread: 2026-12-30. Keep effective scope history and reject missing evidence. Distinguish a superseded refusal without progress and an initially invalid review from later changes to evidence.
+- reread: 2026-12-30. Check phase targets independently of approval verbs. Separate authority at introduction from later loss of accepted evidence and identify affected outcomes on refusal.
 
 ### phase.coder_pool
 - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
@@ -1211,7 +1211,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-30. Both entries compare the candidate manifest to the same pin declarations before the installed journey.
+- reread: 2026-12-30. The exact candidate pin covers the additional scope regressions. No change to release authority.
 
 ### subsystem.rule_check
 - does: Match expected_observation to recorded_observation by outcome and evidence in the prerequisite judge. Use the prerequisite judge to evaluate historical objective coverage and propagate judge failures. Match listed and joined roadmap verification commands without treating expected output as evidence. Reject ambiguous or delegated roadmap source confirmations before reporting source comparison to objective_covered. roadmap_verify_commands preserves leading ./ and excludes expected output for exact command binding. Send required_evidence and planned_evidence from phase_tool.py to the prerequisite rules in rules_check.py and report missing proof by outcome. Reject mismatched explicit phase advances before running gates. For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
@@ -1221,7 +1221,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: components.rules -> phase.state -> components.index
 - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
-- reread: 2026-12-30. Apply scope rulings to the retained approval chain and leave the GND judgment unchanged.
+- reread: 2026-12-30. Retain owner authority for applicable delegated gates and use the shared row parser for scope decisions.
 
 ### subsystem.phase_status
 - does: Report pending outcomes with check --objective-evidence. Use check_stage_results at milestone verification and roadmap completion before deferrals. Retain objective-results.json in selected verification evidence for replay. Allow a newly reviewed ruling to correct rejected assignments and proof while retaining the original source clauses and revision. Report plan and reuse errors before mandatory objective coverage diagnostics. Allow a final personal roadmap confirmation to supersede earlier owner confirmations for distinct drafts of the same phase. Accept the discussion log’s final dvt-decision and matching owner DEC as source confirmation only for manual roadmap approval. At roadmap approval, check_objectives submits source comparison with planned proof to objective_covered. Preserve independent review for delegation, prior selection and migration. Set owner_required and report objective_problem when draft milestone or roadmap proof fails objective coverage. Keep unrelated active steps and blockers out of phase status. Check selected prerequisites before approval and on entry to an addition alongside the existing prototype proof. Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status. Keep passive roadmap usage guidance separate from managed Git readiness and live usage evidence.
@@ -1231,4 +1231,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
 - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-12-30. The current milestone and roadmap status readers still check the approved phase and owner decisions on replay.
+- reread: 2026-12-30. The status path retains approved scope after a rejected proposal. Later damage to accepted proof remains blocking.

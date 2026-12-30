@@ -2157,18 +2157,18 @@ def scope_rulings(register, descriptions, owner_row):
         if not match or len(cells) != 5:
             continue
         try:
-            row = owner_row(sys.modules[__name__], register, match[1], marker)
+            row = owner_row(sys.modules[__name__], register, match[1], marker, scope=True)
         except ValueError:
             continue
         physical = lines[number - 1]
         if (row.encode() == physical.rstrip(b"\r\n") and row.rstrip() == line
-                and cells[3] == descriptions[marker]):
+                and cells[3] == descriptions[marker].rstrip(" \t")):
             rulings[marker] = physical
     return rulings
 
 
 class MissingScopeRuling(ValueError):
-    """The original register lacked authority for the proposed transition."""
+    """The compared registers lack a common, unchanged owner ruling."""
 
 
 def check_scope_change(pl, old_source, new_source, old_digest, new_digest, register, current_register):
@@ -2208,7 +2208,7 @@ def check_scope_change(pl, old_source, new_source, old_digest, new_digest, regis
         details = " ".join(f"{row['rule']}: {row['message']}" for row in findings)
         missing = ", ".join(key for key in changes if key not in retained)
         message = f"pending {missing or pending}: {details} Restore the original ruling or {remedy}."
-        if original.keys() < descriptions.keys() and all(row["rule"] == "scope_change_valid" for row in findings):
+        if missing and all(row["rule"] == "scope_change_valid" for row in findings):
             raise MissingScopeRuling(message)
         raise ValueError(message)
     return retained
@@ -9014,25 +9014,33 @@ def roadmap_delegation_applies(target, nn):
     return False
 
 
+def roadmap_register_delegation(decision, nn):
+    """Only a definite phase selection can narrow a delegated plan ruling."""
+    target = decision.lower().removesuffix(".")
+    if not re.search(r"\bphases?\b", target):
+        return bool(re.search(r"\bplans?\b", target))
+    # Strip the register's framing only. Unknown qualifiers must reach the fail-closed parser.
+    target = re.sub(r"^delegate\s+(?:the\s+)?", "", target)
+    target = re.sub(r"^(?:plans?|gates?)\s+(?=for\b|from\b)", "", target)
+    target = re.sub(r"\s+gates?$", "", target)
+    return roadmap_delegation_applies(target, nn)
+
+
 def roadmap_source_candidates(register, nn, missing):
     candidates = {}
-    for _, line, _, _ in _prove_lines(register.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
-        if not line.startswith("|"):
+    for _, line, cells, _ in _prove_lines(register.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
+        if not cells or len(cells) < 3:
             continue
-        cells = decision_cells(line)
-        if len(cells) < 3:
-            continue
-        decision = cells[2].strip()
+        decision = cells[2]
         match = DEC_ROW.match(line)
-        delegated = len(cells) >= 5 and ROADMAP_DELEGATION_TOKEN.search(str(cells[4]))
+        delegated = len(cells) >= 5 and ROADMAP_DELEGATION_TOKEN.search(cells[4])
         if re.match(r"objective-source\b", decision, re.I):
             target = re.sub(r"\s+[0-9a-f]{64}$", "", decision)
             if not roadmap_delegation_applies(target, nn):
                 continue
             dedup_require(match and decision not in candidates, missing)
             candidates[decision] = (match[1], line, delegated)
-        elif (match and delegated and re.search(r"\b(?:plans?|approv(?:e[ds]?|ing|als?))\b", decision, re.I)
-              and roadmap_delegation_applies(decision, nn)):
+        elif match and delegated and roadmap_register_delegation(decision, nn):
             raise ValueError("delegated approval requires independent plan review")
     dedup_require(candidates, missing)
     return candidates
