@@ -624,10 +624,18 @@ in `data.constrained` identifies accepted serial dependencies. Among
 overlap. A `live-effect` ID says nothing about timing.
 
 **Limits.** Status, check, attest, complete and replay never execute the
-objective commands. A committed witness can be edited by hand. A stub
-inside the named entry still counts as a call to it. The independent
-reviewer checks the entry, inputs, outputs and readback and can repeat
-`observe` on the clean tested commit.
+objective commands. A committed witness can be edited by hand.
+A stub inside the entry still counts as a call. Code that forges the
+entry's file path and qualified name also counts. Only the outermost
+call to the same entry on a stack counts. If the entry starts a worker
+that calls it again, both calls count.
+
+The reporter sets each item's time window. A real call elsewhere in the
+same command can fall inside that window and back a simulated item.
+Give each objective command only the work it proves.
+The independent reviewer checks the entry, item windows, inputs, outputs
+and readback. They verify that the command runs only the claimed work.
+They can repeat `observe` on the clean tested commit.
 
 On exit 1 with `EVIDENCE`, report the pending outcome and missing proof.
 Inspect the named binding or item. Restore any accidental checkout drift.

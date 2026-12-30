@@ -213,6 +213,43 @@ def test_roadmap_missing_source_comparison(phase):
     cases.refuse(p, "plan review|plan-r1|source comparison")
 
 
+@pytest.mark.parametrize("prior_approval", [False, True])
+def test_gap_draft_without_plan_set(phase, prior_approval):
+    p, tool = phase
+    cases.roadmap(p)
+    state = p.planning / "STATE.md"
+    # Model history from before plan-set pointers were recorded.
+    if prior_approval:
+        tool["update_frontmatter"](state, dict(phase_status="plan_approved"))
+        commit(p.root)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    tool["update_frontmatter"](state, dict(phase_status="gaps_found"))
+    source, digest = roadmap_request(p)
+    pl = tool["Planning"](p.root)
+    assert tool["roadmap_plan_pointer"](pl.state(), "01") is None
+
+    def history():
+        return tool["roadmap_objective_history"](tool["StageSnapshot"](pl), "01")
+
+    draft = history()
+    assert draft.digest is None and draft.legacy is prior_approval
+    for plan in ("01-01", "01-02"):
+        p.run("dedup-init", "01", "--gap-plan", plan, "--base", base)
+    cases.confirm_roadmap_source(p, source)
+    cases.refuse(p, "missing plan-r1")
+
+    selection = plan_selection(p.harness, decision="owner selected", rounds=[1])
+    p.first.write_text(p.first.read_text() + selection)
+    p.run("dedup-init", "01", "--gap-plan", "01-01", "--base", base)
+    commit(p.root)
+    fixture_round(p, p.evidence / "reviews/plan-r1", files=[p.first, p.second],
+                  driver=p.harness, subject="plan")
+    commit(p.root)
+    cases.approve(p)
+    approved = history()
+    assert approved.digest == digest and not approved.legacy
+
+
 @pytest.mark.parametrize("change", ["none", "clause", "self-review"])
 def test_roadmap_source_comparison(phase, change):
     p, _ = phase

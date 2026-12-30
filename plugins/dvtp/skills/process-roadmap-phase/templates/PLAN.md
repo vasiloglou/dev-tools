@@ -35,15 +35,20 @@ autonomous: true
 ## Objective
 <!-- What this plan delivers, in one paragraph, and which acceptance tests it turns green. -->
 <!-- If this plan owns outcomes, replace this comment with one unfenced dvt-proof
-     JSON line at column one. Use version 2 as in SKILL.md under Plan. Give each
-     assigned outcome one row with its requirement, task path, exact verify
-     command, observations and entry. Name the qualified Python function doing
+     JSON line at column one. See the version 2 example in references/plan.md
+     under Objective declarations and proof. Give each assigned outcome one
+     row with its requirement, task path, exact verify command, observations
+     and entry. Name the qualified Python function doing
      the work. In #323 use comparisons because a wrapper taking the operation
      can run a substitute. On the clean tested commit run
      phase_tool.py observe --phase NN and save its data object as witness
      in objective-results.json version 2.
-     A committed witness can be edited by hand and a stub inside the entry
-     still counts. See references/plan.md for independent review. -->
+     Give each objective command only the work it proves. Have the independent
+     reviewer check this. The reporter sets item windows, so a real call elsewhere
+     in the command can back a simulated item. A committed witness can be edited
+     by hand. A stub inside the entry still counts. So does code that forges the
+     entry's file path and qualified name. If the entry starts a worker that calls
+     it again, both calls count. See references/plan.md for independent review. -->
 
 ## Obligations and estimated additions
 <!-- Replace the examples with one line per stable ID and one dvt-estimate for this plan.

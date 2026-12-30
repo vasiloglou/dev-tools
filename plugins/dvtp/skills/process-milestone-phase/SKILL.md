@@ -246,9 +246,17 @@ repeating the installed matrix.
    `consumer`. Name both by work ID. The producer call must finish by the
    consumer's start and its output digest must match the consumer's input digest.
 
-   A committed witness can be edited by hand and a stub inside the entry
-   still counts as a call, so the independent reviewer checks the entry
-   and can repeat `observe` on the clean tested commit.
+   A committed witness can be edited by hand. A stub inside the entry still
+   counts as a call. Code that forges the entry's file path and qualified name
+   also counts. Only the outermost call to the same entry on a stack counts.
+   If the entry starts a worker that calls it again, both calls count.
+
+   The reporter sets each item's time window. A real call elsewhere in the
+   same command can fall inside that window and back a simulated item.
+   Give each objective command only the work it proves.
+   The independent reviewer checks the entry, item windows, inputs, outputs
+   and readback. They verify that the command runs only the claimed work.
+   They can repeat `observe` on the clean tested commit.
    Commit `evidence/phase-N/verification.json`, the final round and any required report together. Follow the [verification contract](references/verification-selection.md#installed-verification). For active v3 work run `phase_tool.py check --objective-evidence --phase NN --milestone NAME` before attestation. Keep missing outcomes pending.
    After the measured driver stops, run the same milestone command with
    `attest --expect TOKEN --usage-stdin` and fresh status. Supply the private

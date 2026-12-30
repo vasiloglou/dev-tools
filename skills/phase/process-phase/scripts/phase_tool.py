@@ -2486,21 +2486,19 @@ def stage_observations(row, proof, implementation, seen):
 
 def witnessed_observations(rows, proofs, calls, observations):
     """A dependency can excuse overlap alone. It still needs distinct completed calls in order."""
-    assign = runpy.run_path(str(SCRIPT_DIR / "objective_witness.py"))["assign"]
+    witness = runpy.run_path(str(SCRIPT_DIR / "objective_witness.py"))
     groups = {}
     for key, row in rows.items():
         target = row["command"], row["path"], proofs[key][1]["entry"]
         groups.setdefault(target, {})[key] = row
     for target, group in groups.items():
-        for key, picked in assign(group, calls[target]).items():
+        for key, picked in witness["assign"](group, calls[target]).items():
             observed = observations[key]
             observed["execution"] = True
             if group[key]["kind"] == "live-overlap":
                 observed["intervals"] = all(call["start"] < call["finish"] for call in picked)
-                if "constraint" in group[key]:
-                    observed["dependency"] = picked[0]["finish"] <= picked[1]["start"]
-                else:
-                    observed["positive-overlap"] = max(c["start"] for c in picked) < min(c["finish"] for c in picked)
+                name = "dependency" if "constraint" in group[key] else "positive-overlap"
+                observed[name] = witness["timing_met"](group[key], picked)
 
 
 def check_stage_results(pl, raw, head, source, outcomes, proofs, phase, implementation):

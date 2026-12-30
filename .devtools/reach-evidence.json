@@ -149230,976 +149230,7 @@
         "stdout": ""
       }
     },
-    "02f667b5928e159fe4c1f055da1c2ce5129d7536dd0860a65509d499fc88fece": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 423. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "04138832e2c9ed194898ee2e4ed84165dc45a591b979ac68501c4860bb353cb4": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_source base lines 2092\u20132093. Keep malformed declarations visible and carry recoverable clauses forward for scope comparison. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "092b1e14faa89154806f52495516db341add4e9b11af09d85eaa5581a3570c8a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 884. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "0f8fa45e540704cb8549afe71a602f910cebcd3de2d2b9de22e4db8ed0316086": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at base lines 1154\u20131157. The approval now also carries its committed objective source and wording-only clarifications. Refusals for an approval outside the current history stay. test_objective_coverage.py covers them. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "100335d0c94a66cb61df858bde74d2a2bf4a786c5ad2c38abbde9b8ea3b9eaef": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2120. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1353814e99b347505597ded58cecc890ebadb116e5460e5142b95d9c880f10f5": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/commit-checks/scripts/reach_gate.py run base lines 178\u2013179. Retain evidence and policy protections while reconstructing metadata across an upstream merge as in PR 337. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "16795815a69a2ef68e35d7796f4a11406111c0f176bd69962991b8047beb94d7": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_source base lines 2096\u20132100. Keep malformed declarations visible and carry recoverable clauses forward for scope comparison. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "178f80d74bf1ae24c5d76da5d22af1ddf5292e375d2f4a69bdbd61c9481ee3db": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py cmd_check base lines 7967. Keep the existing prerequisite checks and expose a separate read-only check for observed stage results. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1b80e1424df3f9fe53e7e064a1d8c21724377cbce2b3f5827a93e0208f896e07": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/release_plugins.py check_behavior base lines 211. Use committed_blob for regular files, preserve parity and require the pinned offline close scenario on the same candidate. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1c7f7d92ba5886c290ea37380f396f3d18ea08b224fff2924ed7f466a3694f41": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 415. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1dbe39686d577a758c0caa499d15399b849f694c86ae19d977c304bea9290870": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8153. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1ede66170bb1199a2741aeace1afb3c3c6a827d3d94fe32885a3b89de977a3a0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8236\u20138252. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1f13ac09b983e1c1fc29121eb02835321420499aa70295fb65e302c8a25c9648": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 865. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1f1735bd0723e9af5c10073dd39753b829e03b07f78a94e78708e62496531f35": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objectives base lines 8188. Verify the full plan group and preserve revision-specific evidence when checking scope changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "25b824971b187b599b9bfb734e6dc66550bc61933d15a67a13158af2116db309": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8251. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "260887a9bc90d7eed91f72b85fd7e9664749fe85821f18a723165abe65b2e9ec": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4074\u20134076. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "29d3ea64d7672010700a462cd4384e5370220eebcdf4afa94efa0aefb5ce6fd3": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8245. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2ba67a8c60ec58e27bc49930b8e0636d8bdb7b220e253924981adc7fb5f8d796": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4092\u20134094. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2baa99dddbd0c0b0c575cbce02368467d7ca228a63f55c4cffe8b5e059eaa235": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2116\u20132121. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "316c9841eb2c74247f8194824e5707205acaee083479804152966c73e42b7408": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8239. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "445a00edf546ee92b41dd057b5abc69dfd1a5a6e78036ae1a65660968ce2540b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8150. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4a4234d6756b61b04bb4761b53e15da8da59b7882381d0be47aa7076720a0249": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py require_dec base lines 8051\u20138052. Reuse one marker reader for hook exceptions, wave decisions and objective rulings. The refusal is unchanged. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4f65d447ffc753207aa6f9268e3e4b750a5b9ad095e80ebb0d837588288b6c4d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/commit-checks/scripts/reach_gate.py run base lines 216. Retain evidence and policy protections while reconstructing metadata across an upstream merge as in PR 337. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "50615d480601e4e155ef8d7a52c5e06ec6b22e45fda05a85785ced88dcfc859a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4100\u20134108. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "56ac4b21f14a9172f15faf82b73747a0dec8baa39578e45fc097835eb98b67ed": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objectives base lines 8182\u20138183. Verify the full plan group and preserve revision-specific evidence when checking scope changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "593678f61e0cf6cfb91715a2d847f96a7a64d4bade84a417144ca2316fc636ed": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8238\u20138251. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "5a12aca8d48922d802705f118106ca639bb9c39c2e5c53b48a7192f55749eceb": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8159\u20138161. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "62f46b8fca0651d2fef15d5e3b12c6c0cd65da21a32eb253be141e93fdcf06d3": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py cmd_check base lines 7979\u20137985. Keep the existing prerequisite checks and expose a separate read-only check for observed stage results. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "6d89c52a5e783712d37b42b910619a24be53c6cb3c17850657fd6f879ebac501": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1487\u20131490. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "6e35e5de814916bd32974bcc64824a3996447a87abfb478b269fe168e24c0f9d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4048\u20134082. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "7d2442d1ea158f62710ca831539ba61b36e9a91de1a7c07b2ec217a7a4db3ec0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at base lines 1171. The approval now also carries its committed objective source and wording-only clarifications. Refusals for an approval outside the current history stay. test_objective_coverage.py covers them. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "80046223f4cb468d2417aac5fa0c66191afea68e4de0a6e141779647519b41dd": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1419\u20131421. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8938112d689944f73d274922ea64ff05d616b8e60d29c2097ae3904a2fa39bf8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1497. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8c3351ae4e6e8dbb9eaef594c7e18d20206c878204f658fb1f37fdf90db52f75": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 421. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8ca382edb79888b4d5d697b6913fbf10077ddab4e31bf3444aa407710447d7d0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 857\u2013882. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8eaff7aae08272267184054586d232f5662068c2cb74cc1dee25b7a2e68e18ab": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4100\u20134108. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8f51a12d7e2d88cefb37d9c842edc89271c2bebe1a2d98e4166c8247c61fb961": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 868\u2013869. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "909b6ead7af1fd7461dcad98e66c15a5ad1a9366ff7ad932c9f31c6b1dbef63b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8241\u20138247. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "954bfd79905d893743abcbe34146820ed10ceeb791c625101d5721e5bcd5e972": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 850\u2013888. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "99231c9d42f24021e50ba20c62149822a2ddb4031490ad28b19a9d00a04c1943": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1464\u20131468. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a1216bb51f657487c3b7b343406840966ab5c4438a52078931f4402fd34321ac": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 886. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a2c020bc45fa8f6c6abc6c7daa3ea74b52204722529e3a8ef70ac3bd3c3f8f03": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1376. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a3a9e00bdc7dd6d3d6d25ccad064cda64540dd7673b3bf9afdcfb6307ea85d81": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 426. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "acb6f652fb1a56481e841408aaed6d6b74d2d04baa9ac5452d8a25b12d866950": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4076. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b0d54d0bc0d1c3cb2081d71123bc04b4487c66bc392f344ced1258c7070fd9b0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1378. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "babb8925c53667c522c5a7bcd11ffa82684a41323a0477f9e7a2033dad892041": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 882. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "c8ef9ccf24b7ad202366588e3fbda9d6560222dbbd5ad57644bb1f1ce0a3521f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py check_wave_objectives base lines 8215. Include the wave approval chain before allowing completion and deferrals. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "cd0eece4cf7cce5fcfcb11a3f6df2ecbc4aef46cb7f93d273898b4bae990f1f0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 860. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "cd91ba7310026568b22a99b5802ade65f9d2c640bd88bea43cbc19acf803035a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8144\u20138161. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ce410b94a46fbba1cde4fb48d1d576d0068487823c664036c08bff18c2109792": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2118. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d1bbe92c64b6b5f64d8364f9ca779b04659c9607ee7d26db5938701998117001": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4078\u20134082. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d61d442e6841ca1942f418ff27dc2b16d38a2941a8d4b9853269564d5d5b4b7b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 859\u2013880. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d7090d4ff11378ddfc90ce9b47ee82e559a3f81126a7fd50dabd164649a5c44a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/release_plugins.py check_behavior base lines 224. Use committed_blob for regular files, preserve parity and require the pinned offline close scenario on the same candidate. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ddcd33a7043d5d6e4d303e104a15235aa204678f06b0428cfea1819ef19a8e6c": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 853. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "e212adf0f7d9bfaae617d12ee4876eec783362d37d50a53ef936d6aa16f1bb98": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1452\u20131460. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "e359d8279e29d8f78ea34c48e964ef02ea444230c7f8f42261ecbc4af3f6bbb1": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4092\u20134094. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "e462ae77935d9c81abd3ea63734637d96605d63c763d8b1fcfa07c7070918930": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1423\u20131424. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "e792429a1ec412c54bd3089551f974eebc23c176eef8f8db193cdb15d574de0b": {
+    "069c31bae929f17b1b4915c166830b4390e972b48bfa6d9b9dd9562f2224cfea": {
       "base": {
         "argv": [
           "--check"
@@ -150216,1078 +149247,7 @@
         "stdout": ""
       }
     },
-    "eb4cd07dd694d7677a940dcea810ec27cd058a91f7923142f879a09d692e1b7a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4071\u20134072. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "f7f03f74d90a3dc97a17b31b2d7fdbacfb67c7d3156586d44a84136d79aa4dee": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8247. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "0a7c7e5505f2c5684e1eb221bea1654804ee355d5601153b4fb7b975d03a264b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1522\u20131523. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "102d4d3b5f710056370fb43bb67080fa1484e784ceb9f8c7bc5e6dae9e37d996": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/plugin_parity.py fixture_stage_evidence base lines 636\u2013637. The parity probe now builds version 2 results with an observed witness and keeps the refusal of missing observations. plugin_parity.py runs it in both plugins. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "17b5383dc0f6ab1da92d8268f3d3edcd943cb765695dbe1892136a227c62fc86": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.reviewed_objective_ruling base lines 884. Use typed historical approval outcomes instead of comparing a diagnostic message. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "18adaad3f301a76a3b0140f352559cf6ed6d57b68087d52ac743420397b2ad7a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py require_dec base lines 8401\u20138402. Reuse one marker reader for hook exceptions, wave decisions and objective rulings. The refusal is unchanged. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "19f8823e13575ab2fb448d697bbae671682d86645328235d4fd59c2f0098e635": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 949\u2013950. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1b55626b1d71b25fab62735d6d850f3aef06f41be0b5af1c9fe57192e7487ef6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_source base lines 2104\u20132109. Keep malformed declarations visible and carry recoverable clauses forward for scope comparison. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1d41b7c309054d30b39665a3ef3c513726f6e4d46488f6bb413a61ed82b569a7": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 952. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "22034409ab1701694ab32854a7f75803882dd001fc71ed837febe44fc9b11883": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 946. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "28c74b7ff55b99254cb2f70dab662c1ed014499885dfd9de599f96971eccd818": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.historical_objective_anchor base lines 896. Distinguish the original approval from later rulings while retaining the original source. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "28caa14315e08a0f9e2829bdb43951a12e45e492a0212f8cd58c965553030422": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 934. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2aaf6900f0c9726e4cd23e28fe4781dc808aeb2f58dffab9b80f4e48f7987f6c": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_source_fields base lines 842. Recover decorated declarations for comparison while requiring valid current proof. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2acf1e6853a039230d23fc3d18226d419c77caad60ad8aaacc020c8029ce0719": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8509\u20138511. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2b758964bdf740080b74316d4b735f9d96d99f9021e80f0ff058229729a2239c": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2274. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2e052c58705c2393c92301b8e15c81634a4301e1a8431be1d6cc86d5534b9038": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2288\u20132290. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "31648035b0c483d45004f62eef3b4c850f404acfef49d9fcfda46ec2ba79e02a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4096\u20134098. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "324b323191e9cff4980958e1f80dd6061c3ab52dcbbc22cd84ea4460bdd37c87": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 918\u2013919. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "32b908577c81ce8e8161a0f2c1ed0fee6ecd778923e67e00b4d441751d65856e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8494\u20138511. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "35d34de2efe7019565b75f9ed1df18c4947081dc504f2bc6d63acbce01908e85": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 914. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "3cec308eef2cfca57240316be90db4c9935b0c46ef2db8db4ee02b7bd2610178": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1596. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "40973946238dc34a7003d5f85c98931692743f9d4c06951d198f3f6f446e6b15": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4104\u20134112. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4492489bce6f1defe46a565aaa2f0eb1ded8d90135997dbbf0c5e8aba69a1cda": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py check_stage_results base lines 2348. Pass the approved entry, the witness and the dependency ruling to one evidence decision. Missing observations are still reported by name. test_objective_witness.py covers it. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "47beb991fd15c3f33180bae0643ff6dde9cee4cb3c79de86cb42755f4762afec": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8796. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "485a25eb62ce85d5d46c5a12af9d9d78134fdd5f70fc444d7331c5bb31f9781b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8503. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4a33818177fa1c1c7b73a1491003de77c48d5a3072057e8de63b488f0593bfc1": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8804\u20138805. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4b101f116f306ef88668081a74e36aaf7e7c13ac595548d28351868d643f6cd8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2125\u20132130. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4d10d4b63b08933a4b18d67f1a117ad5192fb7c7ba2c68d3b93588fd9f200319": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2296\u20132298. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4d89865a1b0aa0bf3c0611f8d7283b961037917349638cccd7f9bb0c627759b3": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1551\u20131559. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "50049cadb323dc81d2071a67b3e36aeba388527096168bc84804ff6c3e1f9eec": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/release_plugins.py check_behavior base lines 211. Use committed_blob for regular files, preserve parity and require the pinned offline close scenario on the same candidate. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "58d27c250d0cb01d5ae9f74aee43bba1404db6429b01b44ed79e8d1025d5adac": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2269. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "5a22ed2daa8a30ede07fbca9523dbcbaefc5a05f1feec7f3d17345858a6f2bd8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.historical_objective_anchor base lines 901. Distinguish the original approval from later rulings while retaining the original source. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "5efdaa7aefd7dee6f3dadbef34f75ec6871700f4f2057d153369bff66b29d064": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_stage_results base lines 8719\u20138720. Check current proof against historical scope before accepting reported observations. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "5f65e95c1ebfe1fff44a6db934ac3ee2a2f0bdb068b22851812e99668ffe2f9a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_stage_results base lines 8701\u20138702. Check current proof against historical scope before accepting reported observations. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "6cc6c5a044fbc0385071b19aaed81c200cec626de2870880f91b931ffcb51a46": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8792\u20138807. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "795ef40be956ac8bd4a3761a2cef7967812f79f47a9478a408c2c34e59416fb8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 911\u2013954. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "80b8916aa37e93cebf8d05821a8b42f0b8cab8989cb8789102be5a75a57d53e7": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8806\u20138807. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8d2bed2407c402c92a8e9a4473accc734cd524963acaa703f82637f32fd42bee": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4096\u20134098. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8d8697670921604b9ef292742e26ecd4561b2656cff13b0fe212ed26cdc84373": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 923. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8fb8040842ed8005318ea13c6585f097d588588607a4bb86acb63840422bb401": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at base lines 1220\u20131223. The approval now also carries its committed objective source and wording-only clarifications. Refusals for an approval outside the current history stay. test_objective_coverage.py covers them. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "933e1b123d8192aaf7320294b7d85ef120fb211fb3fb8fc4dd63843dd843d3b0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_source base lines 2100\u20132101. Keep malformed declarations visible and carry recoverable clauses forward for scope comparison. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "9e51c39d9e3d06be710de5c9fc1f5c9008a85b9e92a9775862890ae5338e5410": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8830\u20138831. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "9fae14a969384c6e05d54a4f4813a19c442e28a60be46652e2981b5e8a495690": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/commit-checks/scripts/reach_gate.py run base lines 178\u2013179. Retain evidence and policy protections while reconstructing metadata across an upstream merge as in PR 337. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a0e5c3a195acb4355ced0d936bcf7a9c43d37bb479695f69839928d83896d995": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1563\u20131567. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a0f72d7224d1825edf4a1cb6e408f7b5e635fc7f1364b83c2b48f0de1f7fb119": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2129. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a3e31d81ede5bd3f35bc44264d4a1885fb8273c7797486424a45c3ad13085338": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at base lines 1237. The approval now also carries its committed objective source and wording-only clarifications. Refusals for an approval outside the current history stay. test_objective_coverage.py covers them. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b2c81c2098767e75d56a658a300e0d8237fa17b2a97b27087ba58c3ac4972d81": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2259. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b533b80feb85409fa539a8f93359f9bb478b847777864dcda0432d2be9a483e1": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 927\u2013950. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b72427938ede1eb60b16434d818cbb8c0d74b43b0f8e76c50a2941836585d27a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1586\u20131589. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b7c7cacab9179dde30b5bd33e9fbe81a02aad4cefc3cafc2b8607abb39028c54": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8807. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b94df6e57c2b8419a8009f37d53b56d3fe6ff029432460ce719517fdeb022bbb": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 932\u2013937. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ba0a5ec431844c0d9a762e13eb2437a0d4e13eeaf1c03202e29f6233d0a4e820": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_source_fields base lines 844. Recover decorated declarations for comparison while requiring valid current proof. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "bc6ed6b066a8d925abff9bf3c20d8b7d1c47dcda27be8c317bb53e11ebf94fb4": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1518\u20131520. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "bee515a4724d838d2520b2cf069408e1d957f23e6b237d96703180338c34fe5c": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 942. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "c107948affe0df7d61bcf3962bfd8dbb761ee4e4fa4a9a58e1765ce3e3c6ad83": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.reviewed_objective_ruling base lines 877. Use typed historical approval outcomes instead of comparing a diagnostic message. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d0c892016acce9964a41fd06df1f470c0b4860223946358fc766c1f8b95283ef": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/release_plugins.py check_behavior base lines 224. Use committed_blob for regular files, preserve parity and require the pinned offline close scenario on the same candidate. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d6d5ec6c438679142ae0cfbc9de49e1e83f7e0499d767a7fe74f4de521e4e1e9": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 944. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d7164fc0d7be6fa659796bb26e280bc40e54c38813d7989329f6d48b77643aff": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8800. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ddbf055adb3c049759c833fb6b44a04b8466ac1a87e4fb1a33e89c4f5f8c5407": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/plugin_parity.py fixture_stage_evidence base lines 632\u2013645. The parity probe now builds version 2 results with an observed witness and keeps the refusal of missing observations. plugin_parity.py runs it in both plugins. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "dfc0afbfdbb009bcfee138dceede178c57b4cecf7a036a20eeecbf9b4e76bc98": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, devtools/plugin_parity.py fixture_stage_evidence base lines 640\u2013643. The parity probe now builds version 2 results with an observed witness and keeps the refusal of missing observations. plugin_parity.py runs it in both plugins. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "e2b0b9904b021d6ac50f1f7c1b138874ebd51173981be7280aee29df62bfe83e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4104\u20134112. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "e3d36cc703c0f309cc70bfef6c85c6bf8c9f05360cd12c986db019f9a3c34fb4": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py check_wave_objectives base lines 8769. Include the wave approval chain before allowing completion and deferrals. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "e518b6d2e0103171bd06488467bae63ae4d0103f4b629347eb4e07b4aead99ac": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1475. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ea38a0f398efcfa7df551caf65ca2e7c86bd8992f58f6be869651c25dea220dc": {
+    "183d30e3a4f7d07eae7c224be752dc68846575f5366f602926e690cd284c553e": {
       "base": {
         "argv": [
           "--check"
@@ -151304,7 +149264,7 @@
         "stdout": ""
       }
     },
-    "f255d795e0efee7fa3e2f1c3b5ca579c44d0cac4230b63ed58b982d43c3e8c7e": {
+    "1983bab8980e54764ae1094251a5443ae775cd6568e83beca3a9758427616f0a": {
       "base": {
         "argv": [
           "--check"
@@ -151312,7 +149272,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 921. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8241\u20138247. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
       "head": {
         "argv": [
           "--check"
@@ -151321,7 +149281,7 @@
         "stdout": ""
       }
     },
-    "f2ffc6912956d56f0a81834581cae523d2a6a2c4e83aacbd78d05c0a519beda1": {
+    "1c9c755aa16dae55a5316e5a3c83f27dd59a45a6dc63dc247747084887748a9c": {
       "base": {
         "argv": [
           "--check"
@@ -151329,7 +149289,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2127. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 421. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
       "head": {
         "argv": [
           "--check"
@@ -151338,7 +149298,1384 @@
         "stdout": ""
       }
     },
-    "f339124c354a28b2100a28227f2a5068a2befad10e39976684d98d3470edf7ca": {
+    "205aef4c443d7ada4397b801cfd4765c8d8b9260884b5fb4da3b32511e0d14cf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4048\u20134082. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "214b9598339e04932d4f109a819c5873a7a856a771d71695f06734bebbe76af2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1452\u20131460. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "264f9081a13325445ec7b1ed1815998f4ace29ef6f07ded804f1f8d8af181ceb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py check_wave_objectives base lines 8215. Include the wave approval chain before allowing completion and deferrals. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2f2936048e9c24a8cbe780889c19147092613db76321d4e806a26968d88384e5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/commit-checks/scripts/reach_gate.py run base lines 178\u2013179. Retain evidence and policy protections while reconstructing metadata across an upstream merge as in PR 337. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3827fe9b07847b52f0adcd87efe38c588a762a1dfcfc7a59f2527dc9732904a8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8153. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "39038d3daef892085072b3a4a01e452b5c99eb258b64bb173466ee44b3334431": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 423. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4044f546f300e4b240a849da003e99a823d10308c4ad34222f595915732adc57": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 857\u2013882. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "454005d17261917b63ec10d06c97e61332476fdda8e804ae945bd647b14d3ca6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objectives base lines 8188. Verify the full plan group and preserve revision-specific evidence when checking scope changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "470817c70e5e94d373b2216dfd2c6441c6a5e5163a6a67f6a369f5cf0c4d6ead": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8236\u20138252. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4b57d63d1a551bfc44aad6188f8cc75c5d13136ca82b900c5ee8e76afe0287ba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8150. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4c72bf7c238e7313b11972f62747bc3bf2d9f2ea592622967be731b061815921": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4100\u20134108. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4e4aef5a630e0f9bea806c30513a0352904a0d2754d32723ce4a04cae37c39e3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 886. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5442f0124ceef0c858573b950b29d8bcae722e7ea9d35c908ed0a31cc44c3064": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8239. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "56ea463c8469ca8a9afa2ced66da4c7e2985ef5a866d56f4f9b3eeb0c65c2fad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 860. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "56fe8527673279eaba8a0ecdbd496ac5c27abd137456da5bd78175e9ed9ee87e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2120. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5c6a2df6467c573a790135d54e9394c1084d5cda71ca5c640f071e09d4e8709e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 415. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "63539dab2cabba29d1e895197b318761d1fe8d2c27e9c762c591deeb4cc5d5ea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8238\u20138251. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "67a84dfc3c9372a6879494d4c449ed5ea89d77ec3a9c99dc720c81338aff0d46": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 865. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6bdddf3bca0239d619b13000168d7f864402ca0ee1459dfdfbe7a5b6901b60fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1464\u20131468. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "706bf0997522bf7a373b810f0d2ef7cf8b8383248567135d1474ef7ff2cfa982": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4092\u20134094. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "774c312d2ad0f37ab6042aa4b6fa875b6b2c997eb756f925dc0a7d1f483388bd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 850\u2013888. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "794a720c3a393cb3cb3fd4b6f987fb30ba47b88cbe3c340a0ff6e22a139ac399": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8247. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "797ae4654b0296ee679ad402e7ba137ea115b473152f078102f4d02f6f0bb2cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 882. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9463167da08a8f033a293af3fcf062af9fd1318d95d6a7ddc97ef7eba58a9f44": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2116\u20132121. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "965daa5c4f7ac064bad96f0821edaf8606aa203e4aa5a4c1f4d5e89710577ef5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2118. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "968f664c755a7cfcf8cf8cff9f9ff6433837d2d4ba727282b10cce102e7e6a4c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1376. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "97e8aa2095f668b5178447ae9f64438ea830ea2a35250e030e6b40e4ac75cd56": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py require_dec base lines 8051\u20138052. Reuse one marker reader for hook exceptions, wave decisions and objective rulings. The refusal is unchanged. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9b6e42bd3ce0896ca0cb0d119aac53042f725076d4710b7368efd0c4ea08e2b2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4076. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9b907590e4e7cba7d38b3a428df56a57374d07a4c2a0007241c7fc9d5dec134f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at base lines 1171. The approval now also carries its committed objective source and wording-only clarifications. Refusals for an approval outside the current history stay. test_objective_coverage.py covers them. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a2107fc7d7828f0e5d785f912cc79fd14ec86ef29c00d2d37c32bf1ee9fb597a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1419\u20131421. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a25bde4eab0941f1cc86d0dede487b17934a6b1291223c152ec9f235ee57824f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1487\u20131490. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a3890ba090b4b44bdf155080ac102089151525f12d950be7edd4b6b6cfd52b76": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 853. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a5d226c8233d8d70c338a9d58a08caff654242b49e7b03e7b4a76df0a9462358": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/release_plugins.py check_behavior base lines 224. Use committed_blob for regular files, preserve parity and require the pinned offline close scenario on the same candidate. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a6f3602aab20e67a1f652d306e3561eec550e812999205948196080e409e5ddb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4100\u20134108. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "aaa198724045e24b513c33e3ac5079f48d72883e276cfd24ce42166564669043": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py cmd_check base lines 7979\u20137985. Keep the existing prerequisite checks and expose a separate read-only check for observed stage results. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "aba2c52bd4114e44d5010b62c92fea2d0c4174ebe06672fc009e983a11af1b92": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py cmd_check base lines 7967. Keep the existing prerequisite checks and expose a separate read-only check for observed stage results. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b0dc41581a70dd4d53b5a8943f654b7117a91ffaafcfd6b1bf717056ee1b24ee": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/release_plugins.py check_behavior base lines 211. Use committed_blob for regular files, preserve parity and require the pinned offline close scenario on the same candidate. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b488d7be768c63c4c402dd45b65a3984197df3760e6531b7ac7118c66d698c92": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4071\u20134072. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b6758977a8d800962632a680470d5145be3fb31012ea2330106d0173e9fd002c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4078\u20134082. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b68eae193d6bc1bac2cb7e520ce3173db2c9d0c7cc1580f86b45430d40923a65": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at base lines 1154\u20131157. The approval now also carries its committed objective source and wording-only clarifications. Refusals for an approval outside the current history stay. test_objective_coverage.py covers them. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b73caf7e69d75f32191e485ba2965273c9487261ed3539081a4cdf4538d34414": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 859\u2013880. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c2451e2334025709d3451d34d1f0d90b711fbffaab9d79c4a1cda4596be5cbd6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_source base lines 2092\u20132093. Keep malformed declarations visible and carry recoverable clauses forward for scope comparison. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c3f6bf095b08455cc57e1f03841655edaba6076d8cd9e568b11f2c5484f3c753": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8159\u20138161. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c66a692c95f70f23deabd47d4a452577becc8a427e1107f7fef7b30e2b2f7edc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objectives base lines 8182\u20138183. Verify the full plan group and preserve revision-specific evidence when checking scope changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c74bc518ee81049059b67e7f88d9969f0bbe382e9ef8153ef1ce2f92a47d97ea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Checkout.crlf_checkout base lines 426. Use the shared exact expansion reader for milestone and roadmap evidence. test_progress_r1_crlf and test_roadmap_evidence_crlf cover both consumers, mixed endings and staged changes. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c750730f03dc9e309289cbf63873b1a621b890fbf2850f6fc79518df902fbb12": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_source base lines 2096\u20132100. Keep malformed declarations visible and carry recoverable clauses forward for scope comparison. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cd2b9d4f2c7060d3f9c1d27a925c10f0f1c388622700e4e5a77426520003420d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8245. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d27cf65ae507f8452fbbb373277e6705c99636bb33a789c485d742619bf59b5b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 868\u2013869. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dbb22175170cc67f956d11dff909e26f5edb6ff07d0e2a0cc6f241d17dc258ab": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 884. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e08908e6eca435a1b1fa5133a724d232acbe7146a892afd7a1f7dfeb29c8fb5d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1423\u20131424. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e21fc9c66b0a8e28efa7a5693c64eb54e7aef79129ffcc43504f2e52611188d9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1497. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e3fd745720723b141d05114f992581de49a35abea9b792f9e306d275c84a4d7f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py Probes.premise_approval base lines 4074\u20134076. Keep the premise refusal and add the missing-interval refusal under milestone-phase/3 in the installed milestone_state probe. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e59099eefea25c8aca0f09144c6703db4f5209d6f7140978a198694bad00b604": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8144\u20138161. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f01d6d8cacb79a7f6b73b3f57f53b2fd42dd8725b17d4471b7bf5aef0b2c9849": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4092\u20134094. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f0856c085a0aec23ec64c07d929e070ca4e3dc2043a160e4f080863d9943f813": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1378. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f5a4ee958b55cf753ee32fb04581f1d2244fc833e2a10348c7120c4759bf31f9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8251. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "02f90c43b290a233a70cb7ffe1209fab803041d60f772ac91f1397a560a28d4a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py fixture_stage_evidence base lines 632\u2013645. The parity probe now builds version 2 results with an observed witness and keeps the refusal of missing observations. plugin_parity.py runs it in both plugins. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "065b8135d53dcd6cd61be17ae52d67eccfd542d9d32a47d4d8678de2e708b38a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1563\u20131567. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0cc6b91ec9d381f659cb13781d5d8a0336302bfb081de5e52fa73333420ec4b5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/release_plugins.py check_behavior base lines 211. Use committed_blob for regular files, preserve parity and require the pinned offline close scenario on the same candidate. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0d5c053b4d89097805e9015ddf6410d77aa417741ad76435675ae3130e820ef5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2259. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "21d3b5f6b51bb6e53c01bdbe555250428f8bfa4b840b2105321b2bc46a279981": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py fixture_stage_evidence base lines 636\u2013637. The parity probe now builds version 2 results with an observed witness and keeps the refusal of missing observations. plugin_parity.py runs it in both plugins. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2475a2786bd8acbba9677cba5108b5525bb32b5c6e057e1baa43c468cac1d885": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py check_stage_results base lines 2348. Pass the approved entry, the witness and the dependency ruling to one evidence decision. Missing observations are still reported by name. test_objective_witness.py covers it. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2caa0f1baeac81d43e20cbd0f673a85ff8767103d66878a4c387d111779c0944": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 942. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2f8112b70556ffbfbc3f4a0cdf8b69ab3b4e3c6197704b44e119bf28631685db": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1586\u20131589. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "30c741798853efc055a1acede1291fca62955cd260fa2fc9003b9ae795617571": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at base lines 1237. The approval now also carries its committed objective source and wording-only clarifications. Refusals for an approval outside the current history stay. test_objective_coverage.py covers them. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "323ba0cee53378444d09fa81fc4b780d59e57f73bb3b3f1404396a28d13348bc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8807. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "33c69d60bc7014d0d22ce4712985d15884eb796feec505b67a33d9b4aa126736": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1475. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "34f2453a213e482da137d9036e93a6d61901025ba4af59cbc8df4bf29d838431": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1518\u20131520. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3783be43cefa9868325eb2b72a416d583086fecc0b6f003f1d7f41fcf7b75c10": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 934. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "431783da1de25df7423f2bbf4f234a943317670cc8c532caed9a56bb333f2700": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4104\u20134112. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4674403d5e4a1ef23d36dbde9ebed92300b453febdaff98fff9dc463687384ed": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2288\u20132290. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4a80227cdc88ac583fe80ef43e44e03e913ab493ebe03290f6114fcd56b8f7ec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 911\u2013954. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5a07143d265704cd71ad15de18f5771a4ebc8bd6731784ef6a76fda5f217fccf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2296\u20132298. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5cd45be21ee4f9a950ac396d1760fb032e3f2fa55ef4bec7247de62ac12ae357": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2274. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5d122db94a9f1e47e2788ad49def843b62aad982186bacd9d45ff6947739203d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1522\u20131523. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5dee746af22181c89f68b66cde9b12f77cbba3d289f2d02edd4cf06fc8e5b0a2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8509\u20138511. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5f1dd23c9b02ce73b49366cea0caaede4f00cba50e3d13672eafa210defe3265": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, devtools/plugin_parity.py fixture_stage_evidence base lines 640\u2013643. The parity probe now builds version 2 results with an observed witness and keeps the refusal of missing observations. plugin_parity.py runs it in both plugins. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5fa8edfac0f374fdee48dcf99075fe8b67c8feb02dae6a1b4f3ff0ac44bedf86": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8804\u20138805. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6032d8e15f1e91ed688e9e638505278d6366d51f45941d9777c39516c44ed1f7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8830\u20138831. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6073da5946ae730e88d8eef8f2b648a14bb61bcc9def3ea98921ac4a52c7455c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.reviewed_objective_ruling base lines 877. Use typed historical approval outcomes instead of comparing a diagnostic message. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "674cf612e8c24cfd26cab77bccba347b0e66d1400cf1b113746fba9804ce034b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at base lines 1220\u20131223. The approval now also carries its committed objective source and wording-only clarifications. Refusals for an approval outside the current history stay. test_objective_coverage.py covers them. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6a56258d1456b574bfe72af4de6ac83d161843fa1e7bcef2fb5a374f79329fee": {
       "base": {
         "argv": [
           "--check"
@@ -151355,7 +150692,7 @@
         "stdout": ""
       }
     },
-    "f850f177a24d617470636407c366f0c05ab65ab2f5be3cf95614a9c2ca4d5f95": {
+    "6af2064d346adc5c40b001fb87d6b3b2c2c1075065807521edd678c0d94e3278": {
       "base": {
         "argv": [
           "--check"
@@ -151363,7 +150700,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2277. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "disposition": "Objective coverage, devtools/release_plugins.py check_behavior base lines 224. Use committed_blob for regular files, preserve parity and require the pinned offline close scenario on the same candidate. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
       "head": {
         "argv": [
           "--check"
@@ -151372,7 +150709,330 @@
         "stdout": ""
       }
     },
-    "fa5195135361ac75996bed36c73d3b35a2cfbaffd0d80509f4b5ba9d28aaf33c": {
+    "6cee0549ab935eeaec5a5de7028ee41252e600d5731d6e6745c10e7b473d9cb5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8494\u20138511. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6e75e36e28f3d551fdf2552d224378570f57838bbfa8469a62c3731ae4aa2d4d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 927\u2013950. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6f59860ff40ad1c88638c16d6c03b3673aaaecfd99820d4592ee6df3f53f6d52": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2129. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "721249099cf67373c437f13eb3e9f346618f322ef6d525f84899f7b682c1042d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 949\u2013950. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7b5b0d6cf832ad7d3e7467e8e9230a9a3772c697d0b205652602faa6b5bed332": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.reviewed_objective_ruling base lines 884. Use typed historical approval outcomes instead of comparing a diagnostic message. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7b6fd446966e0bf48745b9e28e0893b49db2e0d4dacdeae7870efa7e09f2a8ba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/commit-checks/scripts/reach_gate.py run base lines 178\u2013179. Retain evidence and policy protections while reconstructing metadata across an upstream merge as in PR 337. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7fbabfa4b19819e4ef7b3206d9d1cb47a4950cc0669ff4f913b613733228fe81": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1596. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "80efb46085a3dac178366298d286f9f4e2fd79d02473dc101f58d482ffc8c043": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_source base lines 2100\u20132101. Keep malformed declarations visible and carry recoverable clauses forward for scope comparison. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "873d5752c596980ee9810edd73e313da52fdcc286af9ac1b4b5a830c5b37c630": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_stage_results base lines 8701\u20138702. Check current proof against historical scope before accepting reported observations. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "884e47e0f3c6b970068cedece10e91b60363d91565c19ed0a3bee47adc0f4b7d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4096\u20134098. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8e9cec9a8b1cc158b1b67b99da337e24a6c5d71f370704f45f6cdc455b6a3863": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 923. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "92384f8be0f77f2306bbfe0909cf9c24f09848a16749c692accdf40ab9c677b0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 952. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "948ad09da18f5666ea982a47550a551f1a349230c6b684e31de7bad0d49865fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_objective_history base lines 8503. Validate every committed change against the retained source and decision register before replaying current coverage. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9d530e23a22f930a733b3ae976cfb109b10fc5c77a42a03bd65cecf3e449da84": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/commit-checks/scripts/reach_gate.py run base lines 216. Retain evidence and policy protections while reconstructing metadata across an upstream merge as in PR 337. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9f53e1e402bf16c07228cd690d2ea45738c2f06af46984b158f178cc0e8f8dbc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8792\u20138807. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9fa8db563dad0b9a36277a6a543e6540cdae6381d7832bf01fe66ba9cfad7c1c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 921. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a596bbda06659fa994dd5de0c58b6128cc47b4b916a6d14880fd3c9f32a3f8cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 932\u2013937. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a6882d5fbf733da20c6d9f68ac445046bcd898fbb04c63024f415b47d4a21d06": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2269. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a84b2d298139fbe82c902592a347fd8d28dbff47d5de7aa8fbf918dfb86778c8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 946. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b223428863550383aee4d8ee7bec7b882c5dc72733f5a00304187076c2c8b7d3": {
       "base": {
         "argv": [
           "--check"
@@ -151389,7 +151049,194 @@
         "stdout": ""
       }
     },
-    "fcc2826609bcbd65a2fbca3b5080ef5574e421ff248825c2097bf0e07e148221": {
+    "b8a00730f44554629e9c0508cae22906065c6e719379724e1fa34b50fa6ad831": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8796. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ba036d3946232f297e8dd529aa92ae794bc6eb92d6081346b00a07e2f1246e6a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/milestone/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4096\u20134098. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bb32b323226b1a3ad10790b84de1d4f9468db893fcba5ccfa5991fb56714d514": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2127. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bb42761c98631a2b9a7181ff55a06dfce4f46bd5eb74a1c8099ce50d7e927df5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_stage_results base lines 8719\u20138720. Check current proof against historical scope before accepting reported observations. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bb493d53a60adde01f03ea40228efcdefb85a2104a7605b6488864cd96182516": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_source_fields base lines 844. Recover decorated declarations for comparison while requiring valid current proof. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c3765c118a39e40c4bd3c41f5a1d58bde48ad4783784d60a47fc96797f9df477": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 914. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c3d9043f1d6ffbb2527053603837b45e890b9ecd2b1ac4d81c137b2d9a4f1c69": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8806\u20138807. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c5486f0f3daac649fea4f93caee9853211b473a59f28bfe4db12ce9d02bce9ed": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_source base lines 2104\u20132109. Keep malformed declarations visible and carry recoverable clauses forward for scope comparison. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c93dab7c064f0ea340486de5ae276e0dd68e196a5e2817ddcd2eaebec70c3911": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 918\u2013919. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d1377073ba189088673d7bee9604dbc0bd40e0bae04c51ce285c6b759bbc7f03": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py observe base lines 1551\u20131559. Require current objective proof and approved scope on resume while retaining historical completions. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d2bb12556c2a07199a6ae3c4ea8dd1c7c304b8c8a3ccb824b1e0ac6e383c09a7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/review_tool.py PlanHistory.validate base lines 4104\u20134112. Identify unapproved drafts and ruling deltas without suppressing retained review faults. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d6eb39f199e8c19929bafef2aee6f83ba4c51ba4cfe1e024d0ff51c12a2b5874": {
       "base": {
         "argv": [
           "--check"
@@ -151406,7 +151253,126 @@
         "stdout": ""
       }
     },
-    "fe7e0afa12e76faa972d2ebc3cc10d3d06a034a6f184c71ac8137e3b4bf3f04a": {
+    "d8be2d82eac0c2dd55e00a7e2ba19f79bede6514f064a1e9f0ee82b189d82adb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py stage_observations base lines 2277. Intervals and overlap come from recorded calls of the approved entry instead of reported times when the proof is version 2. Version 1 history keeps its reader. test_objective_witness.py covers simulated work. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d97552b773bc17683a4b9e8dea8270a905f5231839c4177b6374fccdbf34e034": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8800. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ded67a2fbcb6b603660d9a7f0bcc60d7e207cd160411914d7a1ac1fe997fc505": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py check_wave_objectives base lines 8769. Include the wave approval chain before allowing completion and deferrals. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "df80aa66008bb9b933dbe50b44177a54c56dea918ceedca28f8716f53f0a6b2c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.historical_objective_anchor base lines 901. Distinguish the original approval from later rulings while retaining the original source. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e1b7fc4c1d78117f21a701ee7288362e4d6931f1d9c6eed0d38c5474c0103e2c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_source_fields base lines 842. Recover decorated declarations for comparison while requiring valid current proof. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ea2c89f15029ba7068b41c7bda1fbf13f2faf5257c745a604555528b48a7819c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py objective_proofs base lines 2125\u20132130. Version 1 proofs replay unchanged. Version 2 adds the entry that does the work and requires it. test_objective_witness.py covers both. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ec4b41a43f88979e44da66a4369716dcd99451c69cf4b3148ea9771ca7cba752": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.historical_objective_anchor base lines 896. Distinguish the original approval from later rulings while retaining the original source. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f226c10592398e2dcc815b3362dfb3d49397e9dd1f22736ff14f8a3ca57eedd7": {
       "base": {
         "argv": [
           "--check"
@@ -151415,6 +151381,40 @@
         "stdout": ""
       },
       "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py roadmap_source_decision base lines 8793. Retain source comparison across all approved groups and ranges. Keep explicit owner confirmation on the manual path. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f479c0b6ff4fe1dc4acf2422d09bc4f7396358d2f6bfc05c8d9d30ffda721153": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/milestone_state.py Milestone.objective_binding base lines 944. Move ordered approval replay into objective_history. Require current plan outcomes and preserve original binding checks. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f8fa41b50294c45bc27fe7efa7903e3e61c03eb18241ec5688e70cb75427bdc4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Objective coverage, skills/phase/process-phase/scripts/phase_tool.py require_dec base lines 8401\u20138402. Reuse one marker reader for hook exceptions, wave decisions and objective rulings. The refusal is unchanged. Replay checks packaging only. Behavior checks are separate from this packaging scenario.",
       "head": {
         "argv": [
           "--check"

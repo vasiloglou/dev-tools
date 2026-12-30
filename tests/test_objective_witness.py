@@ -4,6 +4,7 @@ import os
 import runpy
 import shlex
 import sys
+from itertools import permutations, product
 from pathlib import Path
 from textwrap import dedent
 from unittest.mock import Mock
@@ -36,7 +37,9 @@ def test_threads_and_sitecustomize(tmp_path, monkeypatch):
     (other / "sitecustomize.py").write_text("import os\nos.environ['CHAINED'] = 'yes'\n")
     monkeypatch.setenv("PYTHONPATH", str(other))
     result = run(tmp_path, """
-        def compare(barrier):
+        def compare(barrier, depth=1):
+            if depth:
+                return compare(barrier, depth - 1)
             barrier.wait(3)
     """, """
         import os
@@ -58,6 +61,40 @@ def test_threads_and_sitecustomize(tmp_path, monkeypatch):
     left, right = result["calls"]
     assert left["process"] == right["process"] and left["thread"] != right["thread"]
     assert left["start"] <= right["start"] < min(left["finish"], right["finish"])
+
+
+def test_only_outermost_entry_counts(tmp_path):
+    result = run(tmp_path, """
+        import asyncio
+
+        def recurse(depth):
+            if depth:
+                recurse(depth - 1)
+
+        def reenter(callback=None):
+            if callback:
+                callback()
+
+        def values(child=None):
+            yield 1 if child is None else next(child)
+
+        async def compare(depth):
+            if depth:
+                await compare(depth - 1)
+            await asyncio.sleep(0)
+    """, """
+        import asyncio
+        from stages import recurse, reenter, values, compare
+
+        recurse(2)
+        reenter(lambda: reenter())
+        child = values()
+        assert list(values(child)) == [1]
+        # Resume the nested generator after the outer frame has returned.
+        assert list(child) == []
+        asyncio.run(compare(1))
+    """, "recurse", "reenter", "values", ENTRY)
+    assert [row["entry"] for row in result["calls"]] == ["recurse", "reenter", "values", ENTRY]
 
 
 @pytest.mark.parametrize("method", ["spawn", "fork"])
@@ -303,6 +340,37 @@ def test_assignment_and_overlap(judge):
         facts = judge(*evidence(incomplete, [wide, narrow]))
         assert "execution" in facts["expected_observation"] - facts["recorded_observation"]
     assert not WITNESS["assign"]({"a": dict(items=[wide]), "b": dict(items=[narrow])}, calls[:1])
+
+
+def test_dependency_with_call_across_handover():
+    calls = [call(0, 10), call(1, 2), call(3, 4)]
+    row = dict(items=[item("a"), item("b")], constraint=dict(producer="a", consumer="b"))
+    assert WITNESS["assign"]({"stage": row}, calls) == {"stage": calls[1:]}
+
+
+@pytest.mark.parametrize("dependency", [False, True])
+def test_assignment_against_brute_force(dependency):
+    def valid(a, b):
+        if dependency:
+            return a["finish"] <= b["start"]
+        return a["start"] < b["finish"] and b["start"] < a["finish"]
+
+    windows = [(0, 5), (1, 3), (2, 5), (3, 4)]
+    for left, right in product(windows, repeat=2):
+        row = dict(items=[item("a", *left), item("b", *right)])
+        if dependency:
+            row["constraint"] = dict(producer="a", consumer="b")
+        for ends in product(range(2, 6), range(3, 6), range(4, 6)):
+            calls = [call(start, end) for start, end in enumerate(ends, 1)]
+            pairs = [(a, b) for a, b in permutations(calls, 2)
+                     if left[0] <= a["start"] and a["finish"] <= left[1]
+                     and right[0] <= b["start"] and b["finish"] <= right[1]]
+            picked = WITNESS["assign"]({"stage": row}, calls)
+            assert bool(picked) == bool(pairs)
+            if pairs:
+                pair = tuple(picked["stage"])
+                assert pair in pairs
+                assert valid(*pair) == any(valid(*candidate) for candidate in pairs)
 
 
 def test_dependency_and_effect(judge):

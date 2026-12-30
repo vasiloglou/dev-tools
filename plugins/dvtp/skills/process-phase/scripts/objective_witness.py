@@ -85,7 +85,16 @@ def install(directory, targets):
             return targets.get((os.path.realpath(code.co_filename), entry))
 
     def start(frame, path):
-        active[frame] = dict(entry=frame.f_code.co_qualname, path=path, process=os.getpid(),
+        entry = frame.f_code.co_qualname
+        ancestor = frame.f_back
+        while ancestor is not None:
+            if (ancestor in active and ancestor.f_code.co_qualname == entry
+                    and target(ancestor.f_code) == path):
+                # Keep the frame across yields so a profile resume cannot start a new call.
+                active[frame] = None
+                return
+            ancestor = ancestor.f_back
+        active[frame] = dict(entry=entry, path=path, process=os.getpid(),
                              thread=threading.get_ident(), start=monotonic_ns())
 
     def finish(frame, returned):
@@ -184,6 +193,12 @@ def matching(options):
     return chosen
 
 
+def timing_met(row, picked):
+    if "constraint" in row:
+        return picked[0]["finish"] <= picked[1]["start"]
+    return max(c["start"] for c in picked) < min(c["finish"] for c in picked)
+
+
 def assign(rows, calls):
     """Match all items sharing one command, file and entry, including across outcomes."""
     options, slots = {}, {}
@@ -204,21 +219,19 @@ def assign(rows, calls):
             return None
         for key, group in slots.items():
             picked = [calls[chosen[slot]] for slot in group]
-            dependency = "constraint" in rows[key]
-            if dependency:
-                if picked[0]["finish"] <= picked[1]["start"]:
-                    continue
-            elif max(c["start"] for c in picked) < min(c["finish"] for c in picked):
+            if timing_met(rows[key], picked):
                 continue
             # A feasible intersection contains the latest start. For a dependency
             # the consumer's start separates the calls. Fix that point and rematch.
             points = {calls[i]["start"] for slot in group for i in choices[slot]}
             for point in sorted(points):
                 restricted = choices.copy()
-                for slot in group:
-                    if dependency and slot == group[0]:
-                        restricted[slot] = [i for i in choices[slot] if calls[i]["finish"] <= point]
-                    else:
+                if "constraint" in rows[key]:
+                    producer, consumer = group
+                    restricted[producer] = [i for i in choices[producer] if calls[i]["finish"] <= point]
+                    restricted[consumer] = [i for i in choices[consumer] if calls[i]["start"] >= point]
+                else:
+                    for slot in group:
                         restricted[slot] = [i for i in choices[slot]
                                             if calls[i]["start"] <= point < calls[i]["finish"]]
                 if all(restricted[slot] for slot in group):

@@ -929,7 +929,14 @@ warnings: []</pre></div>
     <code>data.constrained</code> lists those accepted on a serial dependency.
     Only <code>live-overlap</code> IDs outside that subset showed positive overlap.</p>
   <p>A committed witness can be edited by hand. A stub inside the entry still
-    counts as a call. The independent reviewer checks the entry and can repeat
+    counts as a call. Code that forges the entry's file path and qualified name
+    also counts. Only the outermost call to the same entry on a stack counts.
+    If the entry starts a worker that calls it again, both calls count.</p>
+  <p>The reporter sets each item's time window. A real call elsewhere in the
+    same command can fall inside that window and back a simulated item.
+    Give each objective command only the work it proves.
+    The independent reviewer checks the entry and item windows.
+    They verify that the command runs only the claimed work and can repeat
     <code>observe</code> on the tested commit. Status, check, attest, complete
     and replay never run the objective commands. Fix missing evidence before continuing.
     <code>phase_tool.py complete --phase 01</code> checks objectives before
