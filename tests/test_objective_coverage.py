@@ -1,4 +1,4 @@
-"""Objective intent at the installed approval gates. No implementation trace is due yet."""
+"""Objective coverage from installed approval through witnessed execution and replay."""
 import hashlib
 import json
 import subprocess
@@ -25,10 +25,10 @@ def declarations(effect=False):
         shared = dict(id=name, phase=PHASE, kind="live-effect" if effect else "live-overlap",
                       observations=["effect", "outputs"] if effect else OVERLAP.copy())
         outcomes.append(dict(shared, clause=clause, behavior=clauses[clause]))
-        rows.append(dict(shared, path="src/scan.py", requirement="REQ-CORE-001", command=COMMAND,
+        rows.append(dict(shared, path="src/scan.py", entry=name, requirement="REQ-CORE-001", command=COMMAND,
                          observations=list(reversed(shared["observations"]))))
     return (dict(version=1, revision="owner-request-1", clauses=clauses, outcomes=outcomes),
-            dict(version=1, rows=rows))
+            dict(version=2, rows=rows))
 
 
 def line(label, value):
@@ -105,7 +105,7 @@ def initial_approval(p, *, delegated=True):
     p.original_receipt["paths"].append("tests/check_stages.py")
 
 
-def bind(p, source, proof, *, version=3, stale=None, prose="", duplicate=False):
+def bind(p, source, proof, *, version=3, stale=None, prose="", duplicate=False, renew=False):
     objectives, evidence = line("objectives", source), line("proof", proof)
     body = "\n" + prose + "\n" + evidence + "\n"
     if duplicate:
@@ -123,10 +123,16 @@ def bind(p, source, proof, *, version=3, stale=None, prose="", duplicate=False):
         receipt.update(objectives_sha256=digest(objectives), proof_sha256=digest(evidence))
         if stale:
             receipt[stale] = "0" * 64
+    if renew:
+        receipt.update(previous=progress_digest(p.receipt), plan_sha256=progress_digest(p.plan),
+                       plan_record=p.gate.name, plan_record_sha256=progress_digest(p.gate))
     p.decide(p.notes, receipt)
     p.receipt.write_text(json.dumps(receipt))
-    # Each variant is a different first approval, never an amendment of a rejected receipt.
-    git_in(p.root, "commit", "-qa", "--amend", "--no-edit")
+    if renew:
+        commit(p.root)
+    else:
+        # Each variant replaces the first approval in its own commit.
+        git_in(p.root, "commit", "-qa", "--amend", "--no-edit")
 
 
 def refuse(p, *terms, action="check", comparison_ready=False, **options):
@@ -185,7 +191,7 @@ def proof_cases(p, source, proof):
     refuse(p, "comparisons", "live.overlap|live interval", "interval", "output", comparison_ready=True)
     for item in OVERLAP:
         reject([item], observations=[v for v in OVERLAP if v != item])
-    for field in ("command", "path", "observations", "requirement", "kind"):
+    for field in ("command", "path", "entry", "observations", "requirement", "kind"):
         bad = deepcopy(proof)
         del bad["rows"][1][field]
         bind_confirmed(p, source, bad)
@@ -281,14 +287,14 @@ def effect_case(p):
 
 
 @contextmanager
-def old_writer(p):
-    """Use the actual pre-coverage release in a separate cache, including its rule pack."""
+def old_writer(p, revision=BASELINE):
+    """Use the archived writer and its own rule pack in a separate cache."""
     current = p.plugin
-    old = current.parent.parent / "baseline" / current.name
+    old = current.parent.parent / revision / current.name
     if not old.exists():
         old.mkdir(parents=True)
         archive = subprocess.check_output(
-            [fixtures.GIT, "archive", f"{BASELINE}:plugins/{current.name}"], cwd=fixtures.ROOT)
+            [fixtures.GIT, "archive", f"{revision}:plugins/{current.name}"], cwd=fixtures.ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", old], input=archive, check=True)
     p.plugin = old
     try:
@@ -497,19 +503,21 @@ STAGE_IMPLEMENTATION = '''
 from time import monotonic_ns
 
 
-def proposals(value):
+def proposals(value, barrier=None):
+    if barrier is not None:
+        barrier.wait(timeout=10)
     return b"proposal:" + value.upper()
 
 
-def comparisons(value):
+def comparisons(value, barrier=None):
+    if barrier is not None:
+        barrier.wait(timeout=10)
     return b"higher" if value > b"m" else b"lower"
 
 
 def worker(operation, work, value, barrier=None):
     start = monotonic_ns()
-    if barrier is not None:
-        barrier.wait(timeout=10)
-    output = operation(value)
+    output = operation(value, barrier)
     return work, value, output, start, monotonic_ns()
 
 
@@ -558,6 +566,11 @@ def parallel(operation, expected):
         return trace([job.result() for job in jobs], expected, True)
 
 
+def simulated(value, barrier):
+    barrier.wait(timeout=10)
+    return {b"alpha": b"lower", b"zulu": b"higher"}[value]
+
+
 inputs = [("left", b"alpha"), ("right", b"zulu")]
 answers = [b"lower", b"higher"]
 observed = dict(proposals=parallel(proposals, [b"proposal:ALPHA", b"proposal:ZULU"]),
@@ -570,14 +583,17 @@ second = worker(comparisons, "right", first[2])
 assert first[4] <= second[3]
 observed["chain"] = trace([first, second], answers[::-1], False)
 start = monotonic_ns()
-observed["simulated"] = parallel({b"alpha": b"lower", b"zulu": b"higher"}.__getitem__, answers)
+observed["simulated"] = parallel(simulated, answers)
 observed["elapsed"] = monotonic_ns() - start
 with TemporaryDirectory() as directory:
     path = Path(directory) / "result"
+    start = monotonic_ns()
     output, readback = report(path, b"alpha")
+    finish = monotonic_ns()
     assert readback == path.read_bytes() == b"report:alpha"
     observed["report"] = [dict(checked("write", b"alpha", output, b"report:alpha"),
-                               readback_sha256=sha256(readback).hexdigest())]
+                               readback_sha256=sha256(readback).hexdigest(),
+                               clock="monotonic_ns", start=start, finish=finish)]
 print(json.dumps(observed))
 '''
 
@@ -602,18 +618,19 @@ def stage_project(p, effect, *, mandatory=False, allow_dependency=False):
     else:
         milestone(p, source)
         directory = p.notes.parent / "evidence/phase-1"
+    if mandatory and not effect:
+        proof_history(p, source, proof, directory)
     bind_confirmed(p, source, proof)
     approve(p)
     return stage_results(p, source, proof, directory, mandatory)
 
 
-def stage_results(p, source, proof, directory, mandatory):
+def stage_inputs(p, mandatory):
     p.scanner.parent.mkdir(exist_ok=True)
     p.scanner.write_text(STAGE_IMPLEMENTATION)
     (p.root / "tests/check_stages.py").write_text(STAGE_ASSERTIONS)
     if mandatory:
         if isinstance(p, RoadmapScan):
-            # Isolate complete after real plan approval, without optional verification selection.
             state = p.planning / "STATE.md"
             assert "phase_status: plan_approved" in state.read_text()
             state.write_text(state.read_text().replace("phase_status: plan_approved", "phase_status: verified"))
@@ -621,8 +638,25 @@ def stage_results(p, source, proof, directory, mandatory):
         else:
             p.index_scanner("milestone")
     commit(p.root)
+
+
+def observe_stages(p, phase="01", command=COMMAND):
+    options = [] if isinstance(p, RoadmapScan) else ["--milestone", "reader"]
+    witness = p.run("observe", "--phase", phase, *options, "--timeout", "30")
+    assert witness["head"] == git_in(p.root, "rev-parse", "HEAD")
+    run, = witness["commands"]
+    assert run["command"] == command and run["exit"] == 0
+    return witness, run["output"].strip()
+
+
+def stage_results(p, source, proof, directory, mandatory):
+    stage_inputs(p, mandatory)
+    witness, output = observe_stages(p)
+    return record_stages(p, source, proof, directory, mandatory, output, witness)
+
+
+def record_stages(p, source, proof, directory, mandatory, output, witness=None):
     head = git_in(p.root, "rev-parse", "HEAD")
-    output = p.observe(COMMAND)
     observed = json.loads(output)
     if mandatory and not isinstance(p, RoadmapScan):
         from test_review_tool import fixture_round
@@ -637,7 +671,11 @@ def stage_results(p, source, proof, directory, mandatory):
         assert p.root / row["path"] == p.scanner and row["command"] == COMMAND
         rows.append(dict(row, stage=row["id"], mode="live", exit=0, implementation_sha256=progress_digest(p.scanner),
                          items=observed[row["id"]]))
-    envelope = dict(version=1, head=head, objectives_sha256=digest(line("objectives", source)), rows=rows)
+    envelope = dict(version=proof["version"], head=head,
+                    objectives_sha256=digest(line("objectives", source)), rows=rows)
+    if proof["version"] == 2:
+        assert witness["head"] == head
+        envelope["witness"] = witness
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "objective-results.json"
     path.write_text(json.dumps(envelope))
@@ -685,17 +723,9 @@ def stage_cases(p, effect):
 
     row = good["rows"][-1]
     a = row["items"][0]
-    pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
-    saved = pack.read_bytes()
-    model = json.loads(saved)
-    rule = next(r for r in model["rules"] if r["id"] == "evidence_sufficient")
     if effect:
-        rule["consequent"] = {"absence": rule["antecedent"][0]}
-        try:
-            pack.write_text(json.dumps(model))
+        with reversed_rule(p, "evidence_sufficient"):
             check_stage_results(p, ids, "report", "evidence_sufficient")
-        finally:
-            pack.write_bytes(saved)
         variant("live|mode|effect", mode="dry-run")
         variant("item|effect|output|readback", items=[])
         variant("readback|output|missing|field", items=[{k: v for k, v in a.items() if k != "readback_sha256"}])
@@ -748,6 +778,10 @@ def stage_cases(p, effect):
     link = COMPARISON_LINK
     variant(items=chain, constraint=link, constrained=["comparisons"])
     # Requiring recorded observations alone must exclude the valid serial chain.
+    pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
+    saved = pack.read_bytes()
+    model = json.loads(saved)
+    rule = next(r for r in model["rules"] if r["id"] == "evidence_sufficient")
     rule["consequent"] = next(branch for branch in rule["consequent"]["any_of"]
                               if branch.get("atom", {}).get("fact_type") == "recorded_observation")
     try:
@@ -763,8 +797,11 @@ def stage_cases(p, effect):
     variant("clock", items=[first, dict(second, clock="wall")], constraint=link)
     variant("constraint|input|output|dependency", items=[first, dict(second, input_sha256=digest("other"))],
             constraint=link)
-    variant("constraint|order|interval|finish|depend|overlap", constraint=link,
-            items=[first, dict(second, start=first["finish"] - 1)])
+    # Overlapping outer intervals are valid when the witnessed calls are ordered.
+    variant(constraint=link, items=[first, dict(second, start=first["finish"] - 1)], constrained=["comparisons"])
+    variant("witnessed producer completion", constraint=link,
+            items=[dict(first, start=second["start"], finish=second["finish"]),
+                   dict(second, start=first["start"], finish=first["finish"])])
     for i in range(2):
         incorrect = deepcopy(chain)
         incorrect[i]["output_sha256"] = digest("incorrect")
@@ -780,8 +817,99 @@ def amend_report(p, path, report):
     git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--only", "--", str(path.relative_to(p.root)))
 
 
+def proof_history(p, source, proof, directory):
+    """Fork at the same draft. Only the pre-witness writer can complete it with version 1."""
+    draft = git_in(p.root, "rev-parse", "HEAD")
+    legacy = dict(version=1, rows=[{k: v for k, v in row.items() if k != "entry"} for row in proof["rows"]])
+    bind_confirmed(p, source, legacy)
+    refuse(p, "comparisons", "renew the version 1 approval", "dvt-proof version 2")
+    roadmap_phase = isinstance(p, RoadmapScan)
+    writer = "7bfe9fb97b9b78e8e5d0d5f6fdf08a46eae811a7"
+    with old_writer(p, writer):
+        approve(p)
+        if roadmap_phase:
+            # Select verification so evidence-check replays the report at the original revision.
+            for plan in (p.first, p.second):
+                plan.with_name(plan.name.replace("PLAN", "SUMMARY")).write_text("See the stage results.\n")
+            (p.folder / "01-VERIFICATION.md").write_text("See `01-EVIDENCE/objective-results.json`.\n")
+            selection = p.planning / "01-DVT-VERIFICATION.json"
+            selection.write_text(json.dumps(dict(
+                format="roadmap-verification/1", project=p.project, planning_dir=p.planning.name,
+                phase="01", branch="phase/01-scan", base_branch="main",
+                base=git_in(p.root, "merge-base", "main", "HEAD"), dec="DEC-008",
+                context_sha256=progress_digest(p.context), driver=p.harness, review=False,
+                capture=False, refactoring=True, requirements={"REQ-CORE-001": COMMAND},
+                regression=fixtures.EXIT_CHECK)))
+            with p.register.open("a") as register:
+                register.write(f"| DEC-008 | 2026-12-30 | verification 01 {progress_digest(selection)} "
+                               "| Checks | owner approved |\n")
+        stage_inputs(p, True)
+        output = p.observe(COMMAND)
+        if roadmap_phase:
+            gates = [dict(command=COMMAND, exit=0, output=output),
+                     dict(command=fixtures.EXIT_CHECK, exit=0, output=p.observe(fixtures.EXIT_CHECK))]
+            fixtures.verification_fixture(p, selection, directory / "verification.json", (),
+                                          gates=gates, slow=None, round=None)
+        path, report, _ = record_stages(p, source, legacy, directory, True, output)
+        assert report["version"] == 1 and "witness" not in report
+    check_stage_results(p, [], "comparisons", "renew the version 1 approval")
+    with old_writer(p, writer):
+        if roadmap_phase:
+            done = p.run("complete", "--phase", "01", "--harness", p.harness)
+            assert done["completed_phases"] == ["01"]
+            commit(p.root)
+        else:
+            finish_stages(p, path, report, None, 2)
+    replay = p.run("evidence-check", "--phase", "01") if roadmap_phase else p.unit("complete")
+    assert replay["verification"]["evidence"][path.relative_to(p.root).as_posix()] == progress_digest(path)
+    git_in(p.root, "reset", "--hard", draft)
+
+
+def witness_cases(p, path, good, observed):
+    ids = ["proposals", "comparisons"]
+    check_stage_results(p, ids)
+    with reversed_rule(p, "evidence_sufficient"):
+        check_stage_results(p, ids, "comparisons", "evidence_sufficient")
+
+    def rejected(report, detail):
+        amend_report(p, path, report)
+        check_stage_results(p, ids, "src/scan.py:comparisons", detail)
+
+    def items(trace, detail):
+        report = deepcopy(good)
+        report["rows"][-1]["items"] = trace
+        rejected(report, "comparisons: missing " + detail)
+
+    execution = "distinct completed execution"
+    items(observed["simulated"], execution)
+    first, second = observed["serial"]
+    run, = good["witness"]["commands"]
+    left, right = [call for call in run["calls"] if call["entry"] == "comparisons"
+                   and first["start"] <= call["start"] and call["finish"] <= second["finish"]]
+    assert left["finish"] <= first["finish"] <= second["start"] <= right["start"]
+    # Both outer windows span the serial pair, then both span just the first call.
+    items([dict(first, finish=second["finish"]), dict(second, start=first["start"])], "positive intersection")
+    items([first, dict(second, start=first["start"], finish=first["finish"])], execution)
+    # Only the proposals witness fits these windows. Keep distinct comparison results.
+    borrowed = deepcopy(good)
+    borrowed["witness"]["commands"][0]["calls"] = [c for c in run["calls"] if c["entry"] == "proposals"]
+    for item, other in zip(borrowed["rows"][-1]["items"], observed["proposals"], strict=True):
+        item.update(start=other["start"], finish=other["finish"])
+    rejected(borrowed, "comparisons: missing " + execution)
+    rejected({k: v for k, v in good.items() if k != "witness"}, r"missing fields \['witness'\]")
+    amend_report(p, path, good)
+
+    p.scanner.write_text(STAGE_IMPLEMENTATION.replace("def comparisons(", "def substitute("))
+    commit(p.root)
+    options = [] if isinstance(p, RoadmapScan) else ["--milestone", "reader"]
+    p.run("observe", "--phase", "01", *options, error="EVIDENCE",
+          message="comparisons: define comparisons in src/scan.py")
+    git_in(p.root, "reset", "--hard", "HEAD^")
+
+
 def mandatory_stage_cases(p):
     path, good, observed = stage_project(p, False, mandatory=True)
+    witness_cases(p, path, good, observed)
     serial = deepcopy(good)
     comparison = serial["rows"][-1]
     assert comparison["stage"] == "comparisons" and comparison["exit"] == 0
@@ -823,9 +951,10 @@ def finish_stages(p, path, good, refusal, number):
         return p.run("milestone", "attest", "--name", "reader", "--phase", PHASE, "--harness", p.harness,
                      "--expect", token, "--usage-stdin", private=private, **options)
 
-    attest_candidate(**refusal)
-    assert git_in(p.root, "rev-parse", "HEAD") == candidate
-    amend_report(p, path, good)
+    if refusal:
+        attest_candidate(**refusal)
+        assert git_in(p.root, "rev-parse", "HEAD") == candidate
+        amend_report(p, path, good)
     result = attest_candidate()
     assert result["tested"] == good["head"] and result["approval_sha256"] == progress_digest(p.receipt)
     name = path.relative_to(p.root).as_posix()
@@ -864,30 +993,17 @@ def removal_row(outcome, old, new):
 
 
 @contextmanager
-def reversed_scope_rule(p):
+def reversed_rule(p, rule_id):
     pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
     saved = pack.read_bytes()
     model = json.loads(saved)
-    rule = next(row for row in model["rules"] if row["id"] == "scope_change_valid")
+    rule = next(row for row in model["rules"] if row["id"] == rule_id)
     rule["consequent"] = {"absence": rule["antecedent"][0]}
     try:
         pack.write_text(json.dumps(model))
         yield
     finally:
         pack.write_bytes(saved)
-
-
-def proposal_results(p, source, proof):
-    head = git_in(p.root, "rev-parse", "HEAD")
-    observed = json.loads(p.observe(COMMAND))
-    proposal, = proof["rows"]
-    assert proposal["id"] == "proposals" and proposal["command"] == COMMAND
-    row = {key: proposal[key] for key in ("id", "phase", "kind", "path", "command")}
-    row.update(stage="proposals", mode="live", exit=0, implementation_sha256=progress_digest(p.scanner),
-               items=observed["proposals"])
-    report = dict(version=1, head=head, objectives_sha256=digest(line("objectives", source)), rows=[row])
-    (p.evidence / "objective-results.json").write_text(json.dumps(report))
-    commit(p.root)
 
 
 def roadmap_scope(p):
@@ -940,7 +1056,7 @@ def roadmap_scope(p):
     p.register.write_text(register + ruling)
     p.blocked("commit|restore|comparisons", *APPROVE_SCAN)
     commit(p.root)
-    with reversed_scope_rule(p):
+    with reversed_rule(p, "scope_change_valid"):
         refuse(p, "comparisons", "scope_change_valid", comparison_ready=True)
     approve(p)
     assert new in state.read_text()
@@ -948,10 +1064,6 @@ def roadmap_scope(p):
 
     # As in mandatory_stage_cases, isolate completion after real plan approvals.
     assert not (p.planning / "01-DVT-VERIFICATION.json").exists()
-    p.scanner.write_text(STAGE_IMPLEMENTATION)
-    (p.root / "tests/check_stages.py").write_text(STAGE_ASSERTIONS)
-    p.index_scanner("phase")
-    state.write_text(state.read_text().replace("phase_status: plan_approved", "phase_status: verified"))
     with (p.folder / "01-VERIFICATION.md").open("a") as verification:
         verification.write("\nComparisons deferred to phase 2.\n")
     with (p.folder / "01-DEFERRED.md").open("a") as ledger:
@@ -959,8 +1071,8 @@ def roadmap_scope(p):
 
     # Keep the marker, description and owner label valid. Only the approved bytes differ.
     p.register.write_text(register + ruling.replace("2026-12-30", "2026-12-29"))
-    commit(p.root)
-    proposal_results(p, revised, remaining)
+    stage_inputs(p, True)
+    p.run("observe", "--phase", "01", error="EVIDENCE", message="comparisons")
     check_stage_results(p, ["proposals"], "comparisons", "DEC-|scope|objective-change|ruling")
     complete = ("complete", "--phase", "01")
     p.blocked("comparisons", *complete)
@@ -968,7 +1080,8 @@ def roadmap_scope(p):
 
     p.register.write_text(register + ruling)
     commit(p.root)
-    proposal_results(p, revised, remaining)
+    witness, output = observe_stages(p)
+    record_stages(p, revised, remaining, p.evidence, False, output, witness)
     check_stage_results(p, ["proposals"])
     assert p.run(*complete)["completed_phases"] == ["01"]
     assert git_in(p.root, "rev-parse", f"{base}:{context}") == blob
@@ -1045,7 +1158,7 @@ def amend_comparisons(p, source, proof):
     assert p.unit("setup")["plan_sha256"] == new
     git_in(p.root, "reset", "--hard", authorized)
     rule(True)
-    with reversed_scope_rule(p):
+    with reversed_rule(p, "scope_change_valid"):
         pending_comparisons(p, "setup", "scope_change_valid")
     approved = p.unit("setup")
     assert approved["status"] == "plan_approved" and approved["plan_sha256"] == new
@@ -1140,6 +1253,8 @@ def milestone_scope(p, amended):
     else:
         scope_receipts(p, source, proof)
     initial_approval(p, delegated=not amended)
+    if not amended:
+        proof_history(p, source, proof, p.notes.parent / "evidence/phase-1")
     bind(p, source, proof)
     approve(p)
     p.transition("pause")
@@ -1158,7 +1273,10 @@ def milestone_scope(p, amended):
     path, good, observed = stage_results(p, source, proof, p.notes.parent / "evidence/phase-1", True)
     ids = ["proposals"] if amended else ["proposals", "comparisons"]
     assert [row["id"] for row in good["rows"]] == ids
-    check_stage_results(p, ids)
+    if amended:
+        check_stage_results(p, ids)
+    else:
+        witness_cases(p, path, good, observed)
     missing = deepcopy(good)
     missing["rows"].pop()
     amend_report(p, path, missing)
@@ -1196,7 +1314,7 @@ def scope_round(p, source, number=2, *, reformat=False):
 
 
 def scope_transition_case(p, case):
-    source, _ = declarations()
+    source, proof = declarations()
     if case == "pipe":
         source["outcomes"][1]["behavior"] = "Compare A | B outputs"
     elif case == "code-pipe":
@@ -1210,7 +1328,8 @@ def scope_transition_case(p, case):
         removed = reduced["outcomes"].pop(0 if case == "wrong-outcome" else 1)
         del reduced["clauses"][removed["clause"]]
         first = removal_row(removed, *scope_round(p, reduced))
-    if case in ("restore", "reformat", "altered-row"):
+    renewal = case in ("void-receipt", "void-checkpoint")
+    if renewal or case in ("restore", "checkpoint", "reformat", "altered-row"):
         if case == "altered-row":
             register.write_text(first)
             commit(p.root)
@@ -1220,9 +1339,31 @@ def scope_transition_case(p, case):
             p.unit("setup", error="COVERAGE", message="restore the original approved objective declaration")
         else:
             pending_comparisons(p, "setup", "scope_change_valid|objective-change|DEC-")
+        if case == "checkpoint":
+            (p.notes / "phase-1-progress.json").write_text("{}\n")
+            commit(p.root)
+        if renewal:
+            initial_approval(p)
+            bind(p, reduced, dict(proof, rows=proof["rows"][:1]))
+            pending_comparisons(p, "check", "scope_change_valid|objective-change|DEC-")
+            if case == "void-checkpoint":
+                p.historical_start(p.notes)
         scope_round(p, source, 3)
         p.rule(3)
+        if renewal:
+            bind(p, source, proof, renew=True)
+        if case in ("checkpoint", "void-checkpoint"):
+            pending_comparisons(p, "setup", "scope_change_valid|objective-change|DEC-")
+            if renewal:
+                pending_comparisons(p, "check", "scope_change_valid|objective-change|DEC-")
+            return
         assert p.unit("setup")["plan_record"] == "003-plan.md"
+        if renewal:
+            ready = p.unit("check")
+            assert ready["plan_record"] == "003-plan.md" and ready["status"] == "ready"
+            assert p.unit("status")["approval_sha256"] == progress_digest(p.receipt)
+            p.transition("start", token=ready["token"])
+            assert p.unit("status")["status"] == "active"
         return
 
     if case == "wrong-outcome":
@@ -1353,13 +1494,14 @@ def delegated_ranges(p):
     row = "| DEC-{:03d} | 2026-12-30 | {} | Rule | delegated (auto=true) approved |\n"
     for decision in ("Approve plans for phases 1 and 2", "Approve plans for phase 0 to 2",
                      "Approve plans from phase 0 onward", "Approve plans for phase 0 and later",
-                     "Approve plans for phase 0+", "Delegate phase 1 gates", "Delegate plan approval"):
+                     "Approve plans for phase 0+", "Delegate phase 1 gates", "Delegate plan approval",
+                     "Approve all gates through close", "Delegate all approvals", "Proceed without asking",
+                     "Adopt incremental GND", "Approve the release checklist", "hook-exception 01 and all gates"):
         p.register.write_text(register + row.format(8, decision))
         commit(p.root)
-        refuse(p, "delegated approval requires independent plan review")
-    p.register.write_text(register + row.format(8, "Adopt incremental GND")
-                          + row.format(9, "Approve the release checklist")
-                          + row.format(10, "Delegate phases 2-4 and 6 gates"))
+        refuse(p, "DEC-008", "delegated approval requires independent plan review", "narrow")
+    p.register.write_text(register + row.format(8, "hook-exception 01")
+                          + row.format(9, "Delegate phases 2-4 and 6 gates"))
     commit(p.root)
     approve(p)
 
@@ -1367,6 +1509,8 @@ def delegated_ranges(p):
 def scope_branch(p, missing):
     roadmap(p)
     source, proof = declarations()
+    if not missing:
+        proof_history(p, source, proof, p.evidence)
     bind_confirmed(p, source, proof)
     state = p.planning / "STATE.md"
     if missing:
@@ -1381,14 +1525,18 @@ def scope_branch(p, missing):
         check_stage_results(p, [], "01", "select the approved phase branch")
         assert p.run("branch", "--set", branch)["phase_branch"] == branch
         commit(p.root)
-    stage_results(p, source, proof, p.evidence, True)
-    check_stage_results(p, ["proposals", "comparisons"])
+    path, good, observed = stage_results(p, source, proof, p.evidence, True)
+    if missing:
+        check_stage_results(p, ["proposals", "comparisons"])
+    else:
+        witness_cases(p, path, good, observed)
     assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
 
 
 def test_scope_at_close(tmp_path):
     for side in ("dvtm", "dvtp"):
-        for case in ("restore", "reformat", "altered-row", "wrong-outcome", "intermediate", "pipe", "code-pipe"):
+        for case in ("restore", "checkpoint", "void-receipt", "void-checkpoint", "reformat", "altered-row",
+                     "wrong-outcome", "intermediate", "pipe", "code-pipe"):
             scope_transition_case(project(tmp_path / side / case, side, "milestone"), case)
         early_ruling(project(tmp_path / side / "early-ruling", side, "milestone"))
         retained_ruling(project(tmp_path / side / "review-fault", side, "milestone"))

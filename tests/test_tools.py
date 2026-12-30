@@ -5102,7 +5102,8 @@ def classic_objectives(project, plan, path, *, review=False):
     declaration = fixture_objectives(("list", phase_id, "List every file in the scanned folder"))
     with plan.with_name(f"{nn}-CONTEXT.md").open("a") as context:
         context.write("\n" + declaration + "\n")
-    proof = fixture_proof("list", phase_id, path, "REQ-CORE-001", "pytest tests/unit -q")
+    entry_name = Path(path).stem if Path(path).stem in ("scan", "reader") else "run"
+    proof = fixture_proof("list", phase_id, path, "REQ-CORE-001", "pytest tests/unit -q", entry_name)
     with plan.open("a") as draft:
         draft.write("\n" + proof + "\n")
         if review:
@@ -5185,6 +5186,7 @@ def test_direct_plan_gate_publishes_receipt_and_refuses_missing_contract(project
     receipt, = (folder / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")
     assert json.loads(receipt.read_bytes())["rows"][0]["search"] == "scan"
     accepted_bytes = receipt.read_bytes()
+    commit(project)  # Retain the approval that published the plan set and objective binding.
     state(project, phase_status="tests_approved")
     confirm_classic_source(plan)
     commit(project)
@@ -7120,9 +7122,9 @@ def fixture_objectives(*goals):
     return "dvt-objectives " + json.dumps(dict(version=1, revision="example-1", clauses=clauses, outcomes=outcomes))
 
 
-def fixture_proof(key, phase, path, requirement, command):
-    row = dict(fixture_effect(key, phase), path=path, requirement=requirement, command=command)
-    return "dvt-proof " + json.dumps(dict(version=1, rows=[row]))
+def fixture_proof(key, phase, path, requirement, command, entry="files"):
+    row = dict(fixture_effect(key, phase), path=path, entry=entry, requirement=requirement, command=command)
+    return "dvt-proof " + json.dumps(dict(version=2, rows=[row]))
 
 
 def bind_fixture_proof(spec, receipt, source, proof):
@@ -7343,7 +7345,7 @@ None needed for a Git observation.
             spec.write_text(spec.read_text() + "dvt-verification " + json.dumps(verification) + "\n")
             receipt.update(format="milestone-phase/2", verification=verification, spec_sha256=progress_digest(spec))
             if self.objectives and not unmarked:
-                proof = fixture_proof("O1", "phase-1", f"src/{name}.py", "REQ-1", FOCUSED)
+                proof = fixture_proof("O1", "phase-1", f"src/{name}.py", "REQ-1", FOCUSED, name)
                 bind_fixture_proof(spec, receipt, source, proof)
         if acceptance is not None:
             spec.write_text(spec.read_text() + "dvt-acceptance " + json.dumps(acceptance) + "\n")
@@ -8732,7 +8734,8 @@ def test_guard():
         assert self.act("check-lock")["lock_sha256"] == progress_digest(self.lock)
 
     def implement(self, answer=42):
-        self.source.write_text(f"answer = {answer}\n")
+        entry = f"def {self.name}(): return answer\n" if self.verification and self.p.objectives else ""
+        self.source.write_text(f"answer = {answer}\n" + entry)
         self.p.prove_index(self.name)
         commit(self.p.root)
         self.act("green", run=True)
@@ -10426,12 +10429,17 @@ REFACTOR = dict(decision="none needed", reason="None needed for a Git observatio
 
 def fixture_result_proof(spec):
     line, = (line for line in spec.read_text().splitlines() if line.startswith("dvt-proof "))
-    proof, = json.loads(line.removeprefix("dvt-proof "))["rows"]
+    declaration = json.loads(line.removeprefix("dvt-proof "))
+    assert declaration["version"] == 2
+    proof, = declaration["rows"]
     return proof
 
 
 def fixture_effect_result(root, folder, head, source, proof):
-    """Compare the tested Git blob with the bytes read back from the fixture's implementation."""
+    """Compare real blob bytes with the readback and attach a synthetic version 2 witness."""
+    import runpy
+
+    fixture_witness = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))["fixture_witness"]
     assert proof["kind"] == "live-effect"
     name = proof["path"]
     expected = subprocess.check_output([GIT, "cat-file", "blob", f"{head}:{name}"], cwd=root)
@@ -10440,11 +10448,12 @@ def fixture_effect_result(root, folder, head, source, proof):
     digest = hashlib.sha256(output).hexdigest()
     item = dict(work=name, input_sha256=hashlib.sha256(name.encode()).hexdigest(),
                 expected_sha256=hashlib.sha256(expected).hexdigest(), output_sha256=digest,
-                readback_sha256=progress_digest(root / name))
+                readback_sha256=progress_digest(root / name), clock="monotonic_ns", start=1, finish=2)
     row = {key: proof[key] for key in ("id", "phase", "kind", "path", "command")}
     row.update(stage=proof["id"], mode="live", exit=0, implementation_sha256=digest, items=[item])
     report = folder / "objective-results.json"
-    report.write_text(json.dumps(dict(version=1, head=head, objectives_sha256=source, rows=[row])))
+    witness = fixture_witness(head, [proof], [row])
+    report.write_text(json.dumps(dict(version=2, head=head, objectives_sha256=source, rows=[row], witness=witness)))
     return report
 
 
@@ -10464,7 +10473,7 @@ def verification_fixture(project, approval, path, commands=(FOCUSED,), **extra):
         return
     spec = approval.with_name("phase-1-spec.md")
     proof = fixture_result_proof(spec)
-    standard = fixture_proof("O1", "phase-1", proof["path"], "REQ-1", FOCUSED)
+    standard = fixture_proof("O1", "phase-1", proof["path"], "REQ-1", FOCUSED, Path(proof["path"]).stem)
     if (standard in spec.read_text().splitlines()
             and receipt["proof_sha256"] == hashlib.sha256(standard.encode()).hexdigest()):
         fixture_effect_result(project.root, path.parent, doc["head"], receipt["objectives_sha256"], proof)
@@ -10476,7 +10485,8 @@ def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION, n
     base = git_in(p.root, "rev-parse", "HEAD")
     p.move("start")
     (p.root / "src").mkdir(exist_ok=True)
-    (p.root / "src/reader.py").write_text("answer = 42\n")
+    entry = "def reader(): return answer\n" if p.objectives else ""
+    (p.root / "src/reader.py").write_text("answer = 42\n" + entry)
     if change:
         change(p)
     # Attestation needs a current index, unless the caller already described the reader.
@@ -10610,7 +10620,8 @@ class MvpProject(ProgressProject):
             self.review_plan(self.plan, self.harness)
         self.rule()
 
-    def approve(self, phase="phase-1", key="LIST", command=LIST, prior=None, *, legacy=False, delegated=False):
+    def approve(self, phase="phase-1", key="LIST", command=LIST, prior=None, *, legacy=False, delegated=False,
+                entry="files"):
         spec = self.notes / f"{phase}-spec.md"
         selection = dict(VERIFICATION, driver=self.harness)
         covered = self.objectives and not legacy
@@ -10628,7 +10639,7 @@ class MvpProject(ProgressProject):
                    obligations={obligation: [key]}, requirements={key: command})
         row.update(dict(format="milestone-phase/1") if legacy else dict(format="milestone-phase/2", verification=selection))
         if covered:
-            proof = fixture_proof(obligation, phase, row["paths"][0], key, command)
+            proof = fixture_proof(obligation, phase, row["paths"][0], key, command, entry)
             bind_fixture_proof(spec, row, self.scan_source, proof)
         self.decide(self.notes, row)
         (self.notes / f"{phase}-approval.json").write_text(json.dumps(row))
@@ -11514,11 +11525,19 @@ def prerequisite_planning(p, harness, case):
     assert progress_files(p.root) == before
     settings = p.gnd_settings.read_bytes()
     p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
-    before = progress_files(p.root)
-    assert p.run(*ordinary) == baseline and progress_files(p.root) == before
+    if roadmap:
+        without_gnd = progress_files(p.root)
+        assert p.run(*ordinary) == baseline and progress_files(p.root) == without_gnd
+    else:
+        # Milestone setup judges objectives even without a prerequisite selection.
+        p.run(*ordinary, error="COVERAGE",
+              message="objective coverage: prerequisites: components.rules: prerequisite rules require GND at")
     propose(corrected, 1)
     propose(dict(plan, edges=[]), 1)
     p.gnd_settings.write_bytes(settings)
+    if not roadmap:
+        p.subject.write_text(original)
+        assert p.run(*ordinary) == baseline and progress_files(p.root) == before
     propose(corrected, 0)
     pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
     saved = pack.read_bytes()

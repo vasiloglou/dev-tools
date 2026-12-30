@@ -26,16 +26,24 @@ autonomous: true
 
 # Plan {{PHASE}}-01: <title> (Phase {{PHASE}}: {{TITLE}})
 
-<!-- Delegated approval, prior delegation and legacy migration require independent
-     plan review and source comparison. Obtain owner selection and authorization.
+<!-- Delegation (including prior delegation) and legacy migration require independent
+     plan review and source comparison. Every delegated DEC row counts unless it is
+     an exact tool marker for another subject or selects only other phases.
+     Obtain owner selection and authorization.
      Put the selected dvt-plan-review line in NN-01 only. See references/plan.md §5. -->
 
 ## Objective
 <!-- What this plan delivers, in one paragraph, and which acceptance tests it turns green. -->
 <!-- If this plan owns outcomes, replace this comment with one unfenced dvt-proof
-     JSON line at column one. Use the version 1 example in SKILL.md under Plan.
-     Give each assigned outcome one row with its actual requirement, task file,
-     exact verify command and required observations. -->
+     JSON line at column one. Use version 2 as in SKILL.md under Plan. Give each
+     assigned outcome one row with its requirement, task path, exact verify
+     command, observations and entry. Name the qualified Python function doing
+     the work. In #323 use comparisons because a wrapper taking the operation
+     can run a substitute. On the clean tested commit run
+     phase_tool.py observe --phase NN and save its data object as witness
+     in objective-results.json version 2.
+     A committed witness can be edited by hand and a stub inside the entry
+     still counts. See references/plan.md for independent review. -->
 
 ## Obligations and estimated additions
 <!-- Replace the examples with one line per stable ID and one dvt-estimate for this plan.

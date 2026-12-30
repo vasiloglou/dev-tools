@@ -93,7 +93,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "1858b226687163940f6621fff89eb06982ac9f8cca0a9331c60d3324cead1e54"
 # The independent case review includes owner assignments, both controls,
 # applicability, document identities and the observed answers for every probe.
-CASE_SHA256 = "8f51f10b1f0f67760e6d68270cd1f4b29c1f340db3b384c39a3fbd887d98e0b7"
+CASE_SHA256 = "65a712ea71bb56ef556696fb872e0f2df67b4fefbb86024ba55f65b163873d70"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -112,7 +112,8 @@ RECEIPT = ".devtools/workflow-routing/hooks.json"
 UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
-             for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+             for name in ("milestone_execution", "milestone_state", "milestone_tests", "objective_witness",
+                          "phase_verification")}
 ADDITIONS.update({"skills/coders/scripts/trial_comparison.py",
                   "skills/commit-checks/scripts/governed.py", "skills/commit-checks/scripts/regex_review.py",
                   "skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
@@ -617,10 +618,27 @@ OBJECTIVES = "dvt-objectives " + json.dumps(dict(
 
 def stage_proof(path, requirement, command, weak):
     rows = [dict(id=name, phase="phase-1", kind="live-overlap", observations=list(reversed(OVERLAP)),
-                 path=path, requirement=requirement, command=command) for name in STAGES]
+                 path=path, entry=name, requirement=requirement, command=command) for name in STAGES]
     if weak:
         rows[1]["observations"].remove("intervals")
-    return "dvt-proof " + json.dumps(dict(version=1, rows=rows))
+    return "dvt-proof " + json.dumps(dict(version=2, rows=rows))
+
+
+def fixture_witness(head, proofs, rows):
+    """Synthetic version 2 witness for structural fixtures only. Execution tests use observe."""
+    entries = {proof["id"]: proof["entry"] for proof in proofs}
+    commands = {}
+    thread = 0
+    for row in rows:
+        command = row["command"]
+        run = commands.setdefault(command, dict(command=command, exit=0, output="", calls=[]))
+        for item in row["items"]:
+            thread += 1
+            run["calls"].append(dict(path=row["path"], entry=entries[row["id"]], process=1,
+                                     thread=thread, start=item["start"], finish=item["finish"]))
+    for run in commands.values():
+        run["calls"].sort(key=lambda call: call["start"])
+    return dict(head=head, commands=list(commands.values()))
 
 
 def fixture_stage_evidence(tool, project, approved, directory, *options):
@@ -628,29 +646,33 @@ def fixture_stage_evidence(tool, project, approved, directory, *options):
     proof, = [line.removeprefix("dvt-proof ") for line in approved.read_text().splitlines()
               if line.startswith("dvt-proof ")]
     rows = []
-    for declaration in json.loads(proof)["rows"]:
+    proofs = json.loads(proof)["rows"]
+    for declaration in proofs:
+        source = project / declaration["path"]
+        source.parent.mkdir(parents=True, exist_ok=True)
+        with source.open("a") as module:
+            module.write(f"\ndef {declaration['entry']}(value): return value.upper()\n")
+    for declaration in proofs:
         row = {key: declaration[key] for key in ("id", "phase", "kind", "path", "command")}
         stage = row["id"]
         source = project / row["path"]
-        if not source.exists():
-            source.parent.mkdir(parents=True, exist_ok=True)
-            source.write_text("# Fixture-only implementation\nvalue = 1\n")
         items = []
         for start in (1, 2):
             work = f"fixture-only-{stage}-{start}"
             output = digest(work.upper().encode())
-            items.append(dict(work=work, clock="fixture-only-monotonic", start=start, finish=start + 2,
+            items.append(dict(work=work, clock="monotonic_ns", start=start, finish=start + 2,
                               input_sha256=digest(work.encode()), expected_sha256=output, output_sha256=output))
         rows.append(dict(row, stage=stage, mode="live", exit=0, items=items,
                          implementation_sha256=digest(source.read_bytes())))
     close_git(project, "add", "--", ".")
     close_git(project, "commit", "-qm", "Fixture-only tested inputs")
-    report = dict(version=1, head=close_git(project, "rev-parse", "HEAD"),
+    report = dict(version=2, head=close_git(project, "rev-parse", "HEAD"),
                   objectives_sha256=digest(OBJECTIVES.encode()), rows=rows)
     directory.mkdir(parents=True, exist_ok=True)
     result = directory / "objective-results.json"
 
     def check(code, *commit_options):
+        report["witness"] = fixture_witness(report["head"], proofs, rows)
         result.write_text(json.dumps(report))
         close_git(project, "add", "--", result)
         close_git(project, "commit", "-qm", "Fixture-only synthetic observations", *commit_options)
@@ -3026,6 +3048,21 @@ sys.exit(code)
             plan.unlink()
             return [report["version"], row["kind"], row["tier"], Path(row["path"]).name], err.strip()
 
+    def objective_witness(self, path):
+        run = load(path)["run_command"]
+        target = dict(path="src/sample.py", entry="twice")
+
+        def exercise(expression):
+            source = f"import runpy\ntwice = runpy.run_path('src/sample.py')['twice']\nprint({expression})"
+            command = shlex.join([sys.executable, "-c", source])
+            return run(self.root, command, [target], timeout=10)
+
+        real = exercise("twice(21)")
+        fake = exercise("21 * 2")
+        call, = real["calls"]
+        require(call["start"] < call["finish"], "expected a completed call")
+        return [real["output"].strip(), call["path"], call["entry"]], [fake["output"].strip(), len(fake["calls"])]
+
     def phase_tool(self, path):
         tool = load(path)
         planning = self.root / ".planning"
@@ -4616,7 +4653,7 @@ def verified_probe_paths(requests, observations, tools):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 61, "coverage: expected 61 executable probes")
+    require(len(requests) == 63, "coverage: expected 63 executable probes")
     batches = probe_batches(requests)
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {(p, mode): pool.submit(installed_probes, p, batch)

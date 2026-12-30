@@ -24,6 +24,7 @@ with Python 3.11+ at entry. Use the current client and stop on a conflict.
 Verify the selected provider before work. If monitoring is off or permission
 is missing, include explicit enablement in auto intake or ask separately in
 manual mode. Do not inspect private settings. Stop if unresolved.
+Silence grants no authority or exemption from fresh evidence.
 
 # Start Milestone
 

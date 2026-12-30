@@ -1746,6 +1746,7 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_execution.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
+        paths[f"skills/{entry}/scripts/objective_witness.py"] = "100644"
         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
     paths["skills/commit-checks/scripts/audit.py"] = "100644"
     paths["skills/coders/scripts/trial_comparison.py"] = "100644"
@@ -1868,7 +1869,11 @@ def test_paired_invocation(installed, side):
             suffix = body[body.index(boundary):]
             assert b"mvp_case" in suffix and b"wave-accept NN 1 --candidate FULL_SHA --run-pytest" in suffix
             assert b"only with permission to execute project tests" in suffix
-            assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
+            assert b"Keep `dvt-plan-review` and evidence for any selected or required review through gaps." in suffix
+            assert (b"Delegated approval and migration of an approved legacy set require independent "
+                    b"plan review.") in suffix
+            assert (b"Only a manual gate with no required, selected or prior review and no structured delegation "
+                    b"for this phase may use the owner's explicit confirmation.") in suffix
             assert b"status --planning --phase NN" in suffix
             assert b"phase_tool.py check --prerequisites --phase NN" in suffix
             assert b"uses workflow `phase` and target `phase-roadmap`" in suffix
@@ -2222,7 +2227,8 @@ def test_startup_instructions(installed, plugin):
         assert example[:4] == ["$P/bin/dvt-python", "-I", "-B", "$P/skills/workflow-routing/scripts/setup.py"]
     for name in ("start-milestone", "process-milestone", "process-milestone-phase", "process-roadmap-phase"):
         guide = (package / "skills" / name / "SKILL.md").read_text()
-        assert "SessionStart is disabled" in guide and "fresh evidence" in guide
+        assert "SessionStart is disabled" in guide
+        assert "Silence grants no authority or exemption from fresh evidence." in guide
 
 
 def test_automatic_attribution_guidance():

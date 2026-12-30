@@ -479,7 +479,7 @@ def test_native_companion_replay(tmp_path, workflow):
         governance(root, p.plugin, workflow)
         put(root, ".devtools/components_index.settings.json",
             dict(package_dir="src", import_prefix="reader", docs_dir="guide/catalog"))
-        put(root, "src/reader.py", '"""Reader."""\n')
+        put(root, "src/reader.py", '"""Reader."""\ndef reader(): return "input"\n')
         put(root, "guide/catalog/COMPONENTS.md", "# Components\n\n### reader.input\n- does: Read input\n"
             "- verbs: read input\n- status: canonical\n- modules: src/reader.py\n")
         verify_entry_fixture(root, p.plugin / "skills/components/scripts", workflow=workflow,
@@ -834,7 +834,7 @@ def review_project(tmp_path):
                 put(root, CHOICE_FILE, doc)
         put(root, ".devtools/components_index.settings.json",
             dict(package_dir="src", import_prefix="reader", docs_dir="guide/catalog"))
-        put(root, "src/reader.py", '"""Reader."""\n')
+        put(root, "src/reader.py", '"""Reader."""\ndef reader(): return "input"\n')
         put(root, "guide/catalog/COMPONENTS.md", "# Components\n\n### reader.input\n- does: Read input\n"
             "- verbs: read input\n- status: canonical\n- modules: src/reader.py\n")
         verify_entry_fixture(root, project.plugin / "skills/components/scripts", workflow=workflow,

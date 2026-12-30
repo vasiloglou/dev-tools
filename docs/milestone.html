@@ -1067,7 +1067,7 @@ PY</pre>
   <p>In the phase spec, give each assigned outcome one proof row. Write each
     declaration on one unfenced line starting in column one. Repeat the
     acceptance command on its own line.</p>
-  <pre class="code">dvt-proof {"version":1,"rows":[{"id":"O1","phase":"phase-1","kind":"live-effect","path":"src/reader.py","requirement":"REQ-1","command":"pytest tests/test_reader.py","observations":["effect","outputs"]}]}
+  <pre class="code">dvt-proof {"version":2,"rows":[{"id":"O1","phase":"phase-1","kind":"live-effect","path":"src/reader.py","entry":"read_lines","requirement":"REQ-1","command":"pytest tests/test_reader.py","observations":["effect","outputs"]}]}
 pytest tests/test_reader.py</pre>
   <p>Include the path in the receipt and map <code>O1</code> to <code>REQ-1</code>
     and that requirement to the command. A preview cannot prove a file operation.
@@ -1115,14 +1115,25 @@ pytest tests/test_reader.py</pre>
     owner prompt or wait.</p>
   <h3 id="objective-results">What did the test observe?</h3>
   <p>In <a href="https://github.com/vasiloglou/dev-tools/issues/323">#323</a>
-    a timer could exit 0 with simulated comparisons. Record live work for
-    each requested stage. For the reader above, run <code>pytest tests/test_reader.py</code>
-    on the clean implementation commit. Read a real file through
-    <code>src/reader.py</code>. For <code>O1</code> record one item with the
-    nonempty input digest and matching SHA-256 digests of the expected bytes,
-    output and actual readback. Check line order. No timing is required.</p>
+    a timer accepted simulated comparisons labeled live. Choose the qualified
+    Python function doing the work in <code>path</code> as <code>entry</code>.
+    Name <code>comparisons</code> in that case and <code>read_lines</code> for
+    the reader above. A wrapper taking the operation can run a substitute.
+    Renew active version 1 proofs with version 2. Completed version 1 history
+    still replays. On the clean tested commit, before writing review files, run</p>
+  <pre class="code">phase_tool.py observe --phase 01 --milestone reader</pre>
+  <p>This runs each distinct approved command once without a shell, here
+    <code>pytest tests/test_reader.py</code>. Use Python 3.11 or later with
+    <code>sitecustomize</code> enabled. The default limit is 300 seconds per
+    command. Adjust it with <code>--timeout SECONDS</code>. Save the JSON reply
+    outside the project. For each item use <code>clock</code> set to
+    <code>monotonic_ns</code> and integer <code>start</code> and <code>finish</code>
+    enclosing a distinct completed entry call. For <code>O1</code> read a real
+    file and check line order. Record one item with a nonempty input digest and
+    matching SHA-256 digests of the expected bytes, output and actual readback.</p>
   <p>For assigned outcomes commit <code>evidence/phase-N/objective-results.json</code>
-    with the required <code>evidence/phase-N/verification.json</code> and
+    version 2 with the entire successful observe reply’s <code>data</code> object as
+    <code>witness</code>. Include <code>evidence/phase-N/verification.json</code> and the
     independent review round. Use the exact tested commit for both
     <code>head</code> fields and the review. Bind each row to the approved
     proof command and implementation bytes. On the clean evidence commit
@@ -1138,12 +1149,13 @@ pytest tests/test_reader.py</pre>
     ordered dependency</a> between exactly two items and check both outputs.</p>
   <p>On success <code>data.outcomes</code> lists all assigned IDs.
     <code>data.constrained</code> lists the subset accepted on a serial dependency.
-    Only <code>live-overlap</code> IDs outside that subset showed positive overlap.
-    The file read above is a <code>live-effect</code> and makes no timing claim.</p>
-  <p>The checker compares committed files and observations. It never runs
-    commands from the report. Manual results can be fabricated. Retain the
-    actual output and compare it independently with the implementation and
-    test. Keep missing outcomes pending. A review exception cannot change scope.</p>
+    The checker uses the witnessed calls to verify overlap or producer completion
+    before consumer start. A <code>live-effect</code> requires execution without
+    an overlap requirement.</p>
+  <p>A committed witness can be edited by hand. A stub inside the entry still
+    counts as a call. The independent reviewer checks the entry and can repeat
+    <code>observe</code> on the tested commit. Status, check, attest, complete and
+    replay never run objective commands. A review exception cannot change scope.</p>
   <p>Attestation checks the report again and records its digest. Cite it in
     the numbered record and keep its exact bytes for replay.
     Use <code>milestone attest --expect TOKEN --usage-stdin</code> with

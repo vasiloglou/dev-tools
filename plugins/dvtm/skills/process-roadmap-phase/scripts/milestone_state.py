@@ -687,6 +687,7 @@ class Milestone:
         self.legacy_reviews = set()
         self.review_report = {}
         self.objectives = {}
+        self.void_rulings = {}
         self.judged_objectives = set()
         self._tests = None
         self._execution = None
@@ -1054,9 +1055,10 @@ class Milestone:
                 return False
         return bool(fields)
 
-    def objective_history(self, rev, latest, current):
+    def objective_history(self, rev, latest, current, superseded):
         """Keep the source floor until the first eligible ruling, then replay every transition."""
         floor, used, previous = {}, set(), None
+        void = set()
         records = [name for name in self.inventory(rev) if name[4:] == "plan.md"]
         for index, record in enumerate(records):
             gate = self.introduction(rev, f"{self.home}/{record}")
@@ -1069,9 +1071,9 @@ class Milestone:
                 if previous is None:
                     problem = self.objective_assignment_problem(gate, current.outcomes)
                     require(not problem, "COVERAGE", problem)
-                else:
+                elif record not in superseded:
                     self.scope_transition(rev, gate, previous, current, used)
-                return
+                return void
 
             candidate = self.historical_objective_anchor(gate, record, original, first=previous is None)
             if candidate is None:
@@ -1079,7 +1081,11 @@ class Milestone:
             if previous is None:
                 previous = candidate
             else:
-                previous = self.scope_transition(rev, gate, previous, candidate, used, successor=records[index + 1])
+                accepted = self.scope_transition(rev, gate, previous, candidate, used, successor=records[index + 1])
+                if accepted is previous:
+                    # Only a refusal at introduction without intervening progress returns the old scope.
+                    void.add(record)
+                previous = accepted
         raise Refusal("COVERAGE", "obtain a reviewed objective migration before phase entry")
 
     def check_plan_outcomes(self, rev):
@@ -1089,26 +1095,29 @@ class Milestone:
         except ValueError as exc:
             raise Refusal("COVERAGE", f"{self.plan}: {exc}") from exc
 
-    def objective_binding(self, rev, plan, latest):
-        if rev not in self.objectives:
+    def objective_binding(self, rev, plan, latest, *, superseded=()):
+        if rev not in self.void_rulings:
             try:
                 current = self.objective_plan(plan)
-                self.objective_history(rev, latest, current)
+                void = self.objective_history(rev, latest, current, superseded)
                 self.check_deferrals(plan.decode(), current.outcomes)
             except Refusal:
                 raise
             except ValueError as exc:
                 raise Refusal("COVERAGE", f"{self.plan}: {exc}") from exc
+            # Keep the declaration for proof checks. Only a full judgment can be reused as authority.
             self.objectives[rev] = current
+            if latest not in superseded:
+                self.void_rulings[rev] = void
         return self.objectives[rev]
 
-    def binding(self, rev, *, replay=False, objectives=False):
+    def binding(self, rev, *, replay=False, objectives=False, superseded=()):
         project = self.read(rev, self.project, "NO_PROJECT")
         plan = self.read(rev, self.plan, "NO_PLAN")
         record = self.latest(rev, "plan", "MISSING_PLAN_GATE")
         revision, path = self.plan_ruling(rev, record, plan)
         if objectives:
-            self.objective_binding(rev, plan, record)
+            self.objective_binding(rev, plan, record, superseded=superseded)
         self.plan_prerequisites(plan, revision, rev)
         self.contracts[rev] = core_contract(plan, None if replay else self.phase)
         if self.legacy(rev, record, optional=self.contracts[rev] is not None):
@@ -1371,7 +1380,7 @@ class Milestone:
         verify_core(self.contracts[rev], self.phase, receipt, proofs)
         self.prerequisites.update(proofs)
 
-    def approval_at(self, rev):
+    def approval_at(self, rev, *, superseded=()):
         """Validate a receipt against the plan gate, ruling and dependencies then present."""
         raw = self.read(rev, self.approval, "MISSING_APPROVAL")
         receipt = document(raw, "BAD_APPROVAL")
@@ -1379,7 +1388,7 @@ class Milestone:
         ruling = self.read(rev, self.ruling, "BAD_APPROVAL")
         require(receipt.get("project") == self.git.project, "BAD_APPROVAL", "wrong project for this approval")
         covered = receipt.get("format") == "milestone-phase/3"
-        binding = self.binding(rev, objectives=covered)
+        binding = self.binding(rev, objectives=covered, superseded=superseded)
         version = "milestone-phase/2" if "verification" in receipt else "milestone-phase/1"
         if covered:
             version = "milestone-phase/3"
@@ -1442,10 +1451,13 @@ class Milestone:
     def approval_history(self, revision):
         """Validate the approval chain independently of later execution checkpoints."""
         binding, receipt, latest = self.approval_at(revision)
+        superseded = self.void_rulings.get(revision, ())
         previous, versions = None, {}
-        clarified = set()
+        clarified, void = set(), set()
         for rev in self.git.history(revision, self.approval):
-            _, row, sha = self.approval_at(rev)
+            _, row, sha = self.approval_at(rev, superseded=superseded)
+            if row["format"] == "milestone-phase/3" and row["plan_record"] in superseded:
+                void.add(sha)
             parent = self.git.parent(rev, "BAD_APPROVAL")
             require(row["previous"] == previous and sha not in versions
                     and self.matches_previous(parent, self.approval, previous)
@@ -1486,8 +1498,8 @@ class Milestone:
                         "BAD_APPROVAL", "amendments must retain earlier obligations, gates, dependencies and paths")
             previous = sha
             versions[sha] = row
-        require(previous == latest, "BAD_APPROVAL", "approval not in the current history")
-        return binding, receipt, latest, versions, clarified
+        require(previous == latest and latest not in void, "BAD_APPROVAL", "approval not in the current history")
+        return binding, receipt, latest, versions, clarified - void
 
     def state(self, revision):
         binding, receipt, latest, versions, clarified = self.approval_history(revision)
@@ -1496,9 +1508,15 @@ class Milestone:
         # replay a receipt without v3 bindings. GND judges their scope in coverage.
         require(activation is not None or receipt["format"] == "milestone-phase/3", "COVERAGE",
                 "new starts require a reviewed objective migration and milestone-phase/3")
+        if activation is None or status == "amendment_pending":
+            try:
+                spec = self.read(revision, self.spec, "NO_SPEC").decode()
+                self.git.tool.objective_proofs({self.spec: spec}, current=True)
+            except ValueError as exc:
+                raise Refusal("COVERAGE", str(exc)) from exc
         return State(binding, receipt, latest, status, checkpoint, start, activation, frozenset(clarified))
 
-    def stage_results(self, state, rev, *, head=None, read=None):
+    def stage_results(self, state, rev, *, head=None, read=None, observe=False):
         """Use the approval at the evidence revision even when replaying a later numbered record."""
         db, tool = self.git, self.git.tool
         require(state.status == "active" and state.start and state.receipt["format"] == "milestone-phase/3",
@@ -1514,9 +1532,11 @@ class Milestone:
         spec = snapshot.read(self.spec)
         require(digest(spec) == state.receipt["spec_sha256"], "EVIDENCE", "restore the approved phase spec")
         source, outcomes = tool.objective_source(plan.decode(), close_selection(plan, "BAD_PLAN")["phases"])
-        digests, proofs = tool.objective_proofs({self.spec: spec.decode()})
+        digests, proofs = tool.objective_proofs({self.spec: spec.decode()}, current=live)
         require(source == state.receipt["objectives_sha256"] and digests.get(self.spec) == state.receipt["proof_sha256"],
                 "EVIDENCE", f"{sorted(proofs)}: restore approved objectives and proofs")
+        if observe:
+            return snapshot.observe(proofs)
         result = snapshot.results(f"{self.home}/evidence/{self.phase}", f"{self.notes}/reviews/{self.phase}",
                                   state.approval, self.phase, source, outcomes, proofs, head=head, read=read,
                                   selected=state.receipt["requirements"].values())
@@ -1574,9 +1594,10 @@ class Milestone:
             raw = self.git.historical(rev, self.progress, "BAD_PROGRESS")
             row = document(raw, "BAD_PROGRESS")
             parent = self.git.parent(rev, "BAD_PROGRESS")
-            _, _, approval = self.approval_at(parent)
+            _, bound, approval = self.approval_at(parent)
             action = row.get("action")
-            require(approval in versions and isinstance(action, str) and action in ACTIONS and
+            require(approval in versions and bound["plan_record"] not in self.void_rulings.get(revision, ())
+                    and isinstance(action, str) and action in ACTIONS and
                     self.matches_previous(parent, self.progress, previous) and
                     row == dict(**self.unit, action=action, previous=previous, head=parent, approval_sha256=approval)
                     and raw == encode(row), "BAD_PROGRESS", "checkpoint has stale or foreign inputs")
@@ -1619,14 +1640,14 @@ class Milestone:
         self.git.publish_note(path, value, create, prefix, self)
 
 
-def objective_evidence(pl, tool, name, nn):
+def objective_evidence(pl, tool, name, nn, *, observe=False):
     phase = "phase-" + ".".join(map(str, tool.phase_key(nn)))
     require(re.fullmatch(NAME, name) and re.fullmatch(PHASE, phase), "EVIDENCE", "invalid milestone or phase")
     db = Checkout(pl.root, tool)
     m = Milestone(db, tool.PLANNING, name, phase)
     require(not any(record[4:] == phase + ".md" for record in m.inventory(db.head)),
             "EVIDENCE", "expected an active milestone phase")
-    return m.stage_results(m.state(db.head), db.head)
+    return m.stage_results(m.state(db.head), db.head, observe=observe)
 
 
 def observe(pl, args, tool):

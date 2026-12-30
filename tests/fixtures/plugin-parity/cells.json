@@ -49,13 +49,15 @@
     },
     "roadmap": {
       "mode": "phase",
-      "positive": "Read phase 01, return the explicit installed continuation, lock an observed premise and approve the covered prototype with both live stages bound to the approved objectives, accept fixture-only overlapping observations for both stages, report advisory draft growth and measure a threefold increase against the approved estimate",
-      "negative": "Refuse milestone intake, implicit roadmap execution, a lock relying on an assumption and approval with one unclaimed contract test or missing comparison intervals, reject fixture-only serial comparisons despite exit zero, require a ruling for declared outside scope and withhold ratios for an unapproved draft",
+      "positive": "Read phase 01, return the explicit installed continuation, lock an observed premise and approve the covered prototype with both live stages bound to the approved objectives, witness a completed Python call, accept fixture-only overlapping observations for both stages, report advisory draft growth and measure a threefold increase against the approved estimate",
+      "negative": "Refuse milestone intake, implicit roadmap execution, a lock relying on an assumption and approval with one unclaimed contract test or missing comparison intervals, exclude simulated output without a call, reject fixture-only serial comparisons despite exit zero, require a ruling for declared outside scope and withhold ratios for an unapproved draft",
       "owners": {
         "skills/route-roadmap-phase/SKILL.md": "inspect --project PATH --harness HARNESS --phase PHASE",
         "skills/route-roadmap-phase/agents/openai.yaml": "allow_implicit_invocation: true",
         "skills/process-roadmap-phase/SKILL.md": "--requested phase",
         "skills/process-roadmap-phase/agents/openai.yaml": "allow_implicit_invocation: false",
+        "skills/process-phase/scripts/objective_witness.py": "@objective_witness",
+        "skills/process-roadmap-phase/scripts/objective_witness.py": "@objective_witness",
         "skills/process-phase/scripts/phase_tool.py": "@phase_tool",
         "skills/process-roadmap-phase/scripts/phase_tool.py": "@phase_tool",
         "skills/process-phase/scripts/gates.json": "check --testlock {NN}",
@@ -638,6 +640,10 @@
         "partition forecast: missing or unexpected fields",
         "partition forecast: duplicate event"
       ]
+    ],
+    "objective_witness": [
+      ["42", "src/sample.py", "twice"],
+      ["42", 0]
     ],
     "phase_tool": [
       [

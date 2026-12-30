@@ -300,7 +300,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
     done = release(repo, "tag")
     assert done.returncode == 0, done.stderr
     evidence = done.stdout.splitlines()[0]
-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=")
+    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 210 paths, 63 executable pairs, 0 skipped, sha256=")
     assert done.stdout.splitlines()[1] == AUTO_SUMMARY
     version = (repo / "devtools/PLUGIN_VERSION").read_text().strip()
     # The history before the first release predates the plugins: the notes do not list it.
@@ -612,7 +612,7 @@ def corrupt_behavior(repo, fault):
         documents.pop("skills/review-pr/SKILL.md")
         fixture.write_text(json.dumps(documents))
     else:
-        summary = "plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=" + "0" * 64
+        summary = "plugin parity: 8 solo, 12 dual, 210 paths, 63 executable pairs, 0 skipped, sha256=" + "0" * 64
         if fault == "skipped":
             summary = summary.replace("0 skipped", "1 skipped")
         elif fault == "incomplete":

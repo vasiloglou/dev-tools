@@ -253,20 +253,21 @@ DELEGATED_REVIEW = "delegated approval requires independent plan review"
     ("manual", None),
     ("manual-prose", None),
     ("release-notes", None),
+    ("delegated-release", "DEC-008: " + DELEGATED_REVIEW),
     ("uncommitted", r"commit or restore .*DECISIONS\.md"),
     ("uncommitted-log", r"commit or restore .*01-DISCUSSION-LOG\.md"),
     ("stale", INVALID_OWNER),
     ("superseded", None),
     ("latest-stale", INVALID_OWNER),
-    ("delegated-draft", f"{DELEGATED_REVIEW}|{MISSING_OWNER}|{INVALID_OWNER}"),
+    ("delegated-draft", "DEC-006: " + DELEGATED_REVIEW),
     ("duplicate-digest", MISSING_OWNER),
     ("earlier-delegation", DELEGATED_REVIEW),
     ("delegated-register", DELEGATED_REVIEW),
     ("deleted-review", "restore the prior plan review"),
     ("wrong-phase", MISSING_OWNER),
     ("unrelated", MISSING_OWNER),
-    ("delegated", INVALID_OWNER),
-    ("mixed", MISSING_OWNER),
+    ("delegated", "DEC-007: " + DELEGATED_REVIEW),
+    ("mixed", "DEC-008: " + DELEGATED_REVIEW),
     ("duplicate-id", MISSING_OWNER),
     ("missing-log-decision", INVALID_NOTE),
     ("delegated-log", INVALID_NOTE),
@@ -331,9 +332,10 @@ def test_roadmap_manual_source_confirmation(phase, case, reason):
         row += source_dec(digest, delegated, "DEC-008")
     elif case == "duplicate-id":
         row += row
-    elif case == "release-notes":
+    elif case in ("release-notes", "delegated-release"):
+        label = delegated if case == "delegated-release" else "owner approved"
         row += ("| DEC-008 | 2026-12-29 | Delegate release notes to the docs team "
-                "| Publication schedule | owner approved |\n")
+                f"| Publication schedule | {label} |\n")
 
     decision = dict(phase=cases.PHASE, scope="objective-source", decision="owner approved",
                     objectives_sha256=digest, dec="DEC-007",
@@ -623,38 +625,34 @@ def test_roadmap_evidence_plan_glob(tmp_path, side):
 
 
 @pytest.mark.parametrize("change", ["append", "rewrite", "plan"])
-def test_r2_binding_context_append(phase, monkeypatch, change):
+def test_r2_binding_context_append(phase, change):
     p, _ = phase
-    approve = cases.approve
+    cases.roadmap(p)
+    source, proof = cases.declarations(effect=True)
+    cases.bind_confirmed(p, source, proof)
+    cases.approve(p)
     note = b"\nWave 1 retained the original report format.\n"
-
-    def approve_and_append(project):
-        approve(project)
-        if change == "rewrite":
-            project.context.write_bytes(note + project.context.read_bytes())
-            # Another STATE edit under the same approval cannot reset its prefix.
-            with (project.planning / "STATE.md").open("a") as state:
-                state.write("\n")
-            commit(project.root)
-            return
-        if change == "plan":
-            with project.second.open("a") as plan:
-                plan.write("\nUnapproved correction.\n")
-            return
-        approved = project.context.read_bytes()
-        with project.context.open("ab") as context:
-            context.write(note)
-        assert project.context.read_bytes() == approved + note
-
-    monkeypatch.setattr(cases, "approve", approve_and_append)
-    cases.stage_project(p, effect=True, mandatory=True)
-    if change == "rewrite":
-        cases.check_stage_results(p, ["report"], "01-CONTEXT.md", "append wave notes only")
-    elif change == "plan":
-        cases.check_stage_results(p, ["report"], "report", f"changed approved plan {p.second.name}")
-    else:
-        assert p.context.read_bytes().endswith(note)
+    approved = p.context.read_bytes()
+    if change == "append":
+        p.context.write_bytes(approved + note)
+        cases.stage_results(p, source, proof, p.evidence, True)
+        assert p.context.read_bytes() == approved + note
         assert p.run("complete", "--phase", "01")["completed_phases"] == ["01"]
+        return
+    if change == "rewrite":
+        p.context.write_bytes(note + approved)
+        # Another STATE edit under the same approval cannot reset its prefix.
+        with (p.planning / "STATE.md").open("a") as state:
+            state.write("\n")
+        commit(p.root)
+        pending, detail = "01-CONTEXT.md", "append wave notes only"
+    else:
+        with p.second.open("a") as plan:
+            plan.write("\nUnapproved correction.\n")
+        pending, detail = "report", f"changed approved plan {p.second.name}"
+    cases.stage_inputs(p, True)
+    p.run("observe", "--phase", "01", error="EVIDENCE", message=detail)
+    cases.check_stage_results(p, ["report"], pending, detail)
 
 
 def test_r2_binding_crlf_at_approval(phase, monkeypatch):

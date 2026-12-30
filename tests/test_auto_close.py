@@ -10,7 +10,7 @@ from unittest.mock import patch
 import pytest
 
 from test_auto_close_runner import Owner
-from test_objective_coverage import amend_report, check_stage_results, digest, line, project
+from test_objective_coverage import amend_report, check_stage_results, digest, line, observe_stages, project
 from test_review_tool import plan_selection
 from test_tools import (CLOSE, MVP, MvpProject, commit, fixture_objectives, fixture_result_proof,
                         git_in, progress_digest, verification_fixture)
@@ -132,28 +132,30 @@ def implement(p, number):
     return head(p)
 
 
-def verify(p, approval, folder, **extra):
-    output = p.observe(COMMAND)
+def verify(p, approval, folder, output, **extra):
     expected = {"O1": ["report:alpha"] * 2}
     if folder.name != "phase-1":
         expected["O2"] = ["ALPHA"] * 2
     assert json.loads(output) == expected
     verification_fixture(p, approval, folder / "verification.json", (),
                          gates=[dict(command=COMMAND, exit=0, output=output)], **extra)
-    return output
 
 
-def evidence(p, spec, approval, tested, output):
+def evidence(p, spec, approval, tested, output, witness):
     proof = fixture_result_proof(spec)
     key = proof["id"]
+    call, = witness["commands"][0]["calls"]
+    assert call["entry"] == proof["entry"] == "write" and call["path"] == proof["path"]
     actual, readback = json.loads(output)[key]
     expected = {"O1": "report:alpha", "O2": "ALPHA"}[key]
     item = dict(work=key, input_sha256=digest("alpha"), expected_sha256=digest(expected),
-                output_sha256=digest(actual), readback_sha256=digest(readback))
+                output_sha256=digest(actual), readback_sha256=digest(readback),
+                clock="monotonic_ns", start=call["start"], finish=call["finish"])
     row = {k: proof[k] for k in ("id", "kind", "phase", "path", "command")}
     row.update(stage=key, mode="live", exit=0, items=[item],
                implementation_sha256=progress_digest(p.root / proof["path"]))
-    return dict(version=1, head=tested, objectives_sha256=read(approval)["objectives_sha256"], rows=[row])
+    return dict(version=2, head=tested, objectives_sha256=read(approval)["objectives_sha256"],
+                rows=[row], witness=witness)
 
 
 def check_review(p, scope, reviewed, attested=None):
@@ -178,7 +180,8 @@ def phase_run(p, number, records, owner):
     phase = f"phase-{number}"
     owner.allow(phase)
     first = number == 1
-    p.approve(phase, "READ" if first else "SUMMARY", COMMAND, None if first else records[-1], delegated=True)
+    p.approve(phase, "READ" if first else "SUMMARY", COMMAND, None if first else records[-1],
+              delegated=True, entry="write")
     spec, approval, progress = [p.notes / f"{phase}-{name}" for name in ("spec.md", "approval.json", "progress.json")]
     ready = p.unit("check", phase=phase)
     assert ready["status"] == "ready" and ready["decision"] == DELEGATED
@@ -193,9 +196,11 @@ def phase_run(p, number, records, owner):
     tested = implement(p, number)
     folder = p.notes.parent / "evidence" / phase
     report = folder / "objective-results.json"
+    witness, output = observe_stages(p, str(number), COMMAND)
+    assert witness["head"] == tested
     owner.review(phase, [spec], base=active["review_base"])
-    output = verify(p, approval, folder)
-    proof = evidence(p, spec, approval, tested, output)
+    verify(p, approval, folder, output)
+    proof = evidence(p, spec, approval, tested, output, witness)
     report.write_text(json.dumps(dict(proof, rows=[]) if first else proof))
     commit(p.root)
     private = owner.driver
@@ -216,8 +221,10 @@ def phase_run(p, number, records, owner):
         # Correct only the report. Rewriting verification.json here would select the failed evidence commit.
         amend_report(p, report, proof)
         assert head(p) != before["head"] and git_in(p.root, "rev-parse", "HEAD^") == tested
-        rerun = p.observe(COMMAND)
-        assert rerun == output and evidence(p, spec, approval, tested, rerun) == read(report)
+        # Recheck behavior on the corrected commit and retain the original tested witness.
+        retry, rerun = observe_stages(p, str(number), COMMAND)
+        assert rerun == output and read(report) == proof
+        assert [call["entry"] for call in retry["commands"][0]["calls"]] == ["write"]
         check_stage_results(p, ["O1"])
 
     current = p.unit("status", phase=phase)
@@ -242,7 +249,8 @@ def phase_run(p, number, records, owner):
 def close_run(p, records, owner):
     folder = p.notes.parent / "evidence/close"
     tested = head(p)
-    output = verify(p, p.plan, folder, sweep={"Who archives the result?": {"answer": "The project owner."}})
+    output = p.observe(COMMAND)
+    verify(p, p.plan, folder, output, sweep={"Who archives the result?": {"answer": "The project owner."}})
     commit(p.root)
     reviewed = head(p)
     prior = [p.plan, p.gate, *records, folder / "verification.json"]

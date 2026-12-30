@@ -861,9 +861,13 @@ warnings: []</pre></div>
   <pre class="code">Run `./scripts/check_stages.sh`, then ``pytest tests/test_stages.py -q`` and expect `2 passed`</pre>
   <p>This lists two commands. The quoted <code>2 passed</code> is expected output.
     A command mentioned in other prose cannot supply the binding.</p>
-  <pre class="code">dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}</pre>
-  <p>Require two distinct nonempty work items in the same stage. Record start
-    and finish on one clock, assert positive overlap and check both outputs.
+  <pre class="code">dvt-proof {"version":2,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","entry":"comparisons","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}</pre>
+  <p>In <a href="https://github.com/vasiloglou/dev-tools/issues/323">#323</a>
+    simulated comparisons labeled live could satisfy a timer. Set <code>entry</code>
+    to the qualified Python function doing the work in <code>path</code>.
+    Use <code>comparisons</code> here. A wrapper taking the operation as an
+    argument can run a substitute. Require overlapping calls on distinct
+    nonempty inputs and check both outputs.
     For a file write use <code>live-effect</code> with <code>effect</code> and
     <code>outputs</code>. Write the file and check its exact contents on readback.</p>
   <p>Compare the excerpts with the original before approval and in any review
@@ -883,11 +887,19 @@ warnings: []</pre></div>
     Commit the notes, verified state and implementation before the final run.
     The index must match Git. The checkout may differ only by Git’s configured
     exact LF-to-CRLF expansion. Keep the plan hashes recorded at approval.
-    Run <code>python tests/check_stages.py</code> on that clean commit.
-    For <code>comparisons</code>, record distinct work IDs and nonempty,
-    distinct inputs. Check each output against its expected bytes.
-    Measure each worker on one monotonic clock. The latest start must
-    precede the earliest finish. Touching endpoints fail.</p>
+    Renew any active version 1 proof with version 2. Completed version 1
+    history still replays. On the clean tested commit run the installed tool.</p>
+  <pre class="code">phase_tool.py observe --phase 01</pre>
+  <p>Each distinct approved command runs once without a shell, here
+    <code>python tests/check_stages.py</code>. Use Python 3.11 or later with
+    <code>sitecustomize</code> enabled. Use <code>--timeout SECONDS</code>
+    to change the 300-second limit per command. Keep the JSON reply outside
+    the checkout. Record distinct work IDs and check each output.
+    For every item, including a live effect, record <code>clock</code> as
+    <code>monotonic_ns</code> with integer <code>start</code> and <code>finish</code>
+    around a distinct completed entry call. For overlap the latest witnessed
+    start must precede the earliest witnessed finish. Put any worker barrier
+    inside the entry. Overlapping worker timers alone cannot prove overlap.</p>
   <p>“Parallelize comparisons” requires overlap even if one comparison uses
     the other’s output. Keep the declarations above unchanged. A change in
     scope needs an explicit owner ruling.</p>
@@ -900,11 +912,13 @@ warnings: []</pre></div>
   <p>For the permitted serial case record exactly two items. In the result
     row’s <code>constraint</code>, give the <code>reason</code> and identify
     <code>producer</code> and <code>consumer</code> by distinct work IDs.
-    The producer must finish at or before the consumer starts. Match its
+    The witnessed producer call must finish by the consumer call’s start. Match its
     output digest to the consumer’s input digest and check both outputs.
     Omit <code>constraint</code> when the work overlaps.</p>
-  <p>In the phase folder, commit <code>01-EVIDENCE/objective-results.json</code>.
-    Bind each outcome to the approved declaration, tested commit, implementation
+  <p>In the phase folder, commit <code>01-EVIDENCE/objective-results.json</code>
+    version 2. Copy the entire successful observe reply’s <code>data</code> object
+    unchanged into <code>witness</code>. Use its <code>head</code> as the report’s
+    tested commit. Bind each outcome to the approved declaration, implementation
     bytes and exact command. Without a verification selection, make the report
     the only change in a commit whose sole parent is the tested commit.
     With a selection, include <code>verification.json</code> and any required
@@ -914,10 +928,10 @@ warnings: []</pre></div>
   <p>On success <code>data.outcomes</code> lists all assigned IDs.
     <code>data.constrained</code> lists those accepted on a serial dependency.
     Only <code>live-overlap</code> IDs outside that subset showed positive overlap.</p>
-  <p>The check reads recorded observations. It cannot authenticate a manual
-    report or tell if someone labeled a simulation as live. Keep the actual
-    output and compare it with the test and report. The checker never runs
-    recorded commands. Fix missing evidence before continuing.
+  <p>A committed witness can be edited by hand. A stub inside the entry still
+    counts as a call. The independent reviewer checks the entry and can repeat
+    <code>observe</code> on the tested commit. Status, check, attest, complete
+    and replay never run the objective commands. Fix missing evidence before continuing.
     <code>phase_tool.py complete --phase 01</code> checks objectives before
     deferrals even without optional verification. For selected verification
     add the required harness and retain the report for replay.</p>
@@ -946,9 +960,12 @@ warnings: []</pre></div>
     At approval the index and working tree must match that regular file.</p>
   <p>One Full panel counts once. The <a href="milestone.html#plan-review">same
     review limits</a> apply to additional rounds, including in delegated work.</p>
-  <p>For manual approval only, if no review is required, selected or previously
-    recorded and the phase has no prior delegation, the owner can personally
-    confirm the comparison. Before the gate, commit both the decision and
+  <p>Every delegated DEC row requires independent plan review unless it is
+    an exact recognized tool marker for another subject or clearly selects only
+    other phases. This includes vague or apparently unrelated prose. The owner
+    may confirm the comparison personally only at a manual gate with no applicable
+    delegation and no required, selected or prior review.
+    Before the gate, commit both the decision and
     the matching DEC row. For first approval and every reapproval, end
     <code>01-DISCUSSION-LOG.md</code> with an unfenced line at column one
     after all other notes. Use exactly six fields. <code>objectives_sha256</code>
