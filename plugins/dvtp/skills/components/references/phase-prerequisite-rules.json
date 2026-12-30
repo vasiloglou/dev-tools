@@ -55,6 +55,14 @@
       "observed_dependency": {
         "reading": "{Outcome} has a checked dependency for {Evidence}",
         "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "required_scope_change": {
+        "reading": "{Outcome} needs owner approval for {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
+      },
+      "approved_scope_change": {
+        "reading": "{Outcome} retains owner approval for {Evidence}",
+        "roles": [["outcome", "outcome"], ["evidence", "evidence"]]
       }
     }
   },
@@ -207,6 +215,28 @@
           "recorded_observation": [{"outcome": "compare", "evidence": "outputs"}],
           "permitted_dependency": [],
           "observed_dependency": [{"outcome": "compare", "evidence": "positive-overlap"}]
+        }
+      }
+    },
+    {
+      "id": "scope_change_valid",
+      "owner_quote": "Keep uncovered outcomes pending unless the owner explicitly changes scope. A review exception alone must not remove obligations.",
+      "type": "guarded",
+      "remedy": "Retain a unique owner-approved DEC-NNN row for this outcome and plan transition.",
+      "antecedent": [{"fact_type": "required_scope_change", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}],
+      "consequent": {"atom": {"fact_type": "approved_scope_change", "bind": {"outcome": "$outcome", "evidence": "$evidence"}}},
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "comparisons"}], "edge_scan": [{"outcome": "comparisons"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "required_scope_change": [{"outcome": "comparisons", "evidence": "plan A to B"}],
+          "approved_scope_change": [{"outcome": "comparisons", "evidence": "plan A to B"}]
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "comparisons"}], "edge_scan": [{"outcome": "comparisons"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "required_scope_change": [{"outcome": "comparisons", "evidence": "plan A to B"}, {"outcome": "comparisons", "evidence": "plan B to C"}],
+          "approved_scope_change": [{"outcome": "comparisons", "evidence": "plan A to B"}]
         }
       }
     }

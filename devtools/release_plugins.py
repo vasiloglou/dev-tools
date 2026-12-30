@@ -32,6 +32,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
 
 
 import argparse
+import ast
 import hashlib
 import importlib.util
 import json
@@ -48,6 +49,10 @@ build_plugins = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(build_plugins)
 PREFIX = "plugins-v"
 RELEASE_BRANCH = "main"
+AUTO_CLOSE = "devtools/auto_close.py"
+AUTO_CLOSE_SHA256 = "6cf2ef751edabf65a6b156415551097bae94fc403036ffd5a2b8969f72f00e2f"
+AUTO_CLOSE_DEPS_SHA256 = "0789b8eb8074a3c71e110dd8d2ecb2a1af4b9465192fe472b6b1931f527c160c"
+AUTO_CLOSE_SUMMARY = "auto close: dvtm dvtp, 1 prompt each, 4 reviews each, 2 verified, 0 skipped"
 # What a plugin is built from: a change here changes plugins/.
 SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", build_plugins.INVENTORY, "devtools/PLUGIN_VERSION",
            "devtools/toolchain.json", "devtools/dvt-python"]
@@ -189,12 +194,51 @@ def check_exports(checker: bytes, base: str, exports: dict[str, tuple[bytes, int
             raise Stop(done.stderr.decode(errors="replace").strip() or "plugin parity comparison failed")
 
 
+def committed_blob(head: str, name: str, gate: str) -> bytes:
+    if not git("ls-tree", head, "--", name).startswith("100644 blob "):
+        raise Stop(f"{gate}: missing committed regular file {name}")
+    return build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{head}:{name}")
+
+
+def auto_close_inputs(source: bytes) -> tuple[str, ...]:
+    """Read the reviewed manifest without importing candidate code."""
+    if hashlib.sha256(source).hexdigest() != AUTO_CLOSE_SHA256:
+        raise Stop(f"auto close: unreviewed committed {AUTO_CLOSE}")
+    try:
+        value, = [node.value for node in ast.parse(source).body
+                  if isinstance(node, ast.Assign) and len(node.targets) == 1
+                  and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "INPUTS"]
+        names = ast.literal_eval(value)
+    except (SyntaxError, TypeError, ValueError) as exc:
+        raise Stop("auto close: expected one literal INPUTS assignment") from exc
+    if (not isinstance(names, tuple) or AUTO_CLOSE not in names
+            or not all(build_plugins.literal_path(name) for name in names) or len(set(names)) != len(names)):
+        raise Stop("auto close: invalid INPUTS")
+    return names
+
+
+def check_auto_close(exports: dict[str, tuple[bytes, int]]) -> None:
+    # The runner requires gnd on PATH and runs pytest with this isolated interpreter.
+    with tempfile.TemporaryDirectory() as folder:
+        materialize(Path(folder), exports)
+        env = dict(HOME=folder, PATH=os.environ.get("PATH", os.defpath), GIT_CONFIG_NOSYSTEM="1",
+                   GIT_TERMINAL_PROMPT="0")
+        try:
+            done = subprocess.run([sys.executable, "-I", "-B", AUTO_CLOSE], cwd=folder, env=env,
+                                  stdin=subprocess.DEVNULL, capture_output=True, timeout=780)
+        except subprocess.TimeoutExpired as exc:
+            raise Stop("auto close: timed out after 780 seconds") from exc
+        if done.returncode or done.stdout != (AUTO_CLOSE_SUMMARY + "\n").encode():
+            raise Stop("auto close: " + (done.stderr.decode(errors="replace").strip() or "missing or incomplete evidence"))
+        print(AUTO_CLOSE_SUMMARY)
+
+
 def check_behavior(head: str) -> None:
     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
     runner = "devtools/plugin_parity.py"
     reviewed = {
-        runner: "661a465e0d8a68cbe935df5aa36adce090613e2d8dc512093910af66a39bcbb5",
-        "tests/fixtures/plugin-parity/cells.json": "a263b1f362ccc15de0b703efee44001d2fdc35f4c10d45eca698921e4b8358b5",
+        runner: "92d9e685f939620be080e0a72bdc4ef9172f32102f87736f3bb0e1462a326c64",
+        "tests/fixtures/plugin-parity/cells.json": "8f51f10b1f0f67760e6d68270cd1f4b29c1f340db3b384c39a3fbd887d98e0b7",
         "tests/fixtures/codex-protocol/0.179.0.json": "46316fd838fd66bafdc5c43b54834f7614743549c4c0a8a4d07551aa70828547",
     }
     inputs = [*reviewed, "tests/fixtures/plugin-parity/documents.json",
@@ -205,14 +249,26 @@ def check_behavior(head: str) -> None:
         raise Stop("plugin parity: missing committed inventory")
     exports = {f"plugins/{side}/{name}": (entry.data, entry.git_mode)
                for side, package in packages.items() for name, entry in package.items()}
+    scenario = exports.copy()
     exports[build_plugins.INVENTORY] = (inventory, 0o644)
     for name in inputs:
-        if not git("ls-tree", head, "--", name).startswith("100644 blob "):
-            raise Stop(f"plugin parity: missing committed regular file {name}")
-        data = build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{head}:{name}")
+        data = committed_blob(head, name, "plugin parity")
         if name in reviewed and hashlib.sha256(data).hexdigest() != reviewed[name]:
             raise Stop(f"plugin parity: unreviewed committed {name}")
         exports[name] = (data, 0o644)
+
+    source = committed_blob(head, AUTO_CLOSE, "auto close")
+    scenario[AUTO_CLOSE] = (source, 0o644)
+    dependencies = {}
+    for name in auto_close_inputs(source):
+        if name == AUTO_CLOSE:
+            continue
+        data = exports[name][0] if name in exports else committed_blob(head, name, "auto close")
+        dependencies[name] = hashlib.sha256(data).hexdigest()
+        scenario[name] = (data, 0o644)
+    if build_plugins.fingerprint(dependencies) != AUTO_CLOSE_DEPS_SHA256:
+        raise Stop("auto close: unreviewed committed dependencies")
+
     with tempfile.TemporaryDirectory() as folder:
         materialize(Path(folder), exports)
         env = dict(HOME=folder, PATH=os.environ.get("PATH", os.defpath), GIT_CONFIG_NOSYSTEM="1")
@@ -223,6 +279,7 @@ def check_behavior(head: str) -> None:
                 done.stdout):
             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
         print(done.stdout, end="")
+    check_auto_close(scenario)
 
 
 def release_build(tags: list[tuple[tuple[int, int, int], str]], release: str) -> dict[Path, bytes]:

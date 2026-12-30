@@ -384,6 +384,23 @@ Only a manual gate with no required, selected or prior review and no structured 
 
 Delegation requires independent review even if the owner personally confirmed the earlier set. Commit the discussion log before advancing. Hold the gate if authority is missing. `auto=true` authorizes neither reviewer launch nor spending. Keep `dvt-plan-review` and evidence for any selected or required review through gaps. Approve the whole set, then advance to `plan_approved`. Commit the resulting `STATE.md` with its `objective_bindings` and plan hashes. Preserve the first approved declaration byte for byte through gaps and wave starts. Leave completed history intact.
 
+Treat delegated groups and ranges as requiring independent source comparison.
+Manual `objective-source` confirmation cannot change owner intent. At
+`gaps_found`, obtain a separate explicit owner ruling per changed outcome.
+Before reapproval commit one unique `DEC-NNN` row per change in the planning
+root's `DECISIONS.md`. Use successive plan-set SHA-256 digests for OLD and
+NEW, including any bound prerequisite selection. Copy exact behavior text,
+using `absent` for an addition's old value or `removed` for a deletion.
+
+`| DEC-009 | 2026-12-30 | objective-change comparisons OLD NEW | old: Run comparisons concurrently -> new: removed | owner approved |`
+
+Keep the original approval and each intervening row intact. Reapprove the
+whole set and require current proof and results before deferrals. At auto
+intake include all required phase reviews and retries in one request for
+missing permissions. Within the grant and budget, repair missing evidence,
+reverify and repeat required reviews through local close without another
+owner prompt or wait. No grant or review exception changes the request.
+
 Give each plan a `dvt-estimate` and stable `dvt-obligation` IDs. At each
 draft, review and amendment use `phase_tool.py status --planning --phase NN --format json`.
 Check the whole set. Hold outside scope for the owner. Treat growth as advice.

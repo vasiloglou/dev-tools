@@ -1186,6 +1186,8 @@ def prerequisite_counts(facts, types):
         facts.update(expected_observation=[], recorded_observation=[])
     if isinstance(facts, dict) and not facts.keys() & {'permitted_dependency', 'observed_dependency'}:
         facts.update(permitted_dependency=[], observed_dependency=[])
+    if isinstance(facts, dict) and not facts.keys() & {'required_scope_change', 'approved_scope_change'}:
+        facts.update(required_scope_change=[], approved_scope_change=[])
     if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
         raise Problem('incomplete prerequisite population')
     inventories = {}
@@ -1205,6 +1207,8 @@ def prerequisite_counts(facts, types):
         raise Problem('unexpected objective evidence binding')
     if not inventories['recorded_observation'] <= inventories['expected_observation']:
         raise Problem('unexpected objective observation binding')
+    if not inventories['approved_scope_change'] <= inventories['required_scope_change']:
+        raise Problem('unexpected scope change binding')
     for name in ('permitted_dependency', 'observed_dependency'):
         if (not inventories[name] <= inventories['expected_observation']
                 or any(row['evidence'] != 'positive-overlap' for row in facts[name])):
@@ -1213,7 +1217,8 @@ def prerequisite_counts(facts, types):
             'decision_has_application': len(facts['selected_decision']),
             'decision_uses_model': len(facts['implemented_decision']),
             'objective_covered': len(facts['required_evidence']),
-            'evidence_sufficient': len(facts['expected_observation'])}
+            'evidence_sufficient': len(facts['expected_observation']),
+            'scope_change_valid': len(facts['required_scope_change'])}
 
 
 def prerequisite_rules(pop_path, *, as_json):

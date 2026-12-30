@@ -2,6 +2,7 @@
 import hashlib
 import json
 import subprocess
+import sys
 from contextlib import contextmanager
 from copy import deepcopy
 
@@ -83,16 +84,20 @@ def roadmap(p):
 
 
 def milestone(p, source):
+    declare_stages(p, source)
+    initial_approval(p)
+
+
+def declare_stages(p, source):
     core = dict(fixtures.MVP, outcome="Deliver the requested stages", requirement="REQ-CORE-001",
                 command=COMMAND, expected="Assert every stage output")
     probe(p)
     p.declare(core, count=1, extra=line("objectives", source) + "\n")
     assert p.unit("setup")["status"] == "plan_approved"
-    initial_approval(p)
 
 
-def initial_approval(p):
-    p.approve(key="REQ-CORE-001", command=COMMAND, delegated=True)
+def initial_approval(p, *, delegated=True):
+    p.approve(key="REQ-CORE-001", command=COMMAND, delegated=delegated)
     p.spec = p.notes / "phase-1-spec.md"
     p.receipt = p.notes / "phase-1-approval.json"
     p.original_spec = p.spec.read_text()
@@ -146,15 +151,15 @@ def approve(p):
         assert p.unit("status")["status"] == "active"
 
 
-def confirm_roadmap_source(p, source):
+def confirm_roadmap_source(p, source, *, dec="DEC-007"):
     marker = digest(line("objectives", source))
-    row = (f"| DEC-007 | 2026-12-29 | objective-source phase-1 {marker} "
+    row = (f"| {dec} | 2026-12-29 | objective-source phase-1 {marker} "
            "| Confirmed all outcomes against the request | owner approved |\n")
     register = p.register.read_text()
     if row not in register:
         p.register.write_text(register + row)
     decision = dict(phase=PHASE, scope="objective-source", decision="owner approved",
-                    objectives_sha256=marker, dec="DEC-007",
+                    objectives_sha256=marker, dec=dec,
                     plans_sha256=fixtures.plan_set_digest(*p.folder.glob("01-*-PLAN.md")))
     with (p.folder / "01-DISCUSSION-LOG.md").open("a") as log:
         log.write("\n" + line("decision", decision) + "\n")
@@ -558,6 +563,8 @@ answers = [b"lower", b"higher"]
 observed = dict(proposals=parallel(proposals, [b"proposal:ALPHA", b"proposal:ZULU"]),
                 comparisons=parallel(comparisons, answers))
 observed["serial"] = trace([worker(comparisons, *pair) for pair in inputs], answers, False)
+observed["serial_proposals"] = trace([worker(proposals, *pair) for pair in inputs],
+                                     [b"proposal:ALPHA", b"proposal:ZULU"], False)
 first = worker(comparisons, "left", b"zulu")
 second = worker(comparisons, "right", first[2])
 assert first[4] <= second[3]
@@ -597,6 +604,10 @@ def stage_project(p, effect, *, mandatory=False, allow_dependency=False):
         directory = p.notes.parent / "evidence/phase-1"
     bind_confirmed(p, source, proof)
     approve(p)
+    return stage_results(p, source, proof, directory, mandatory)
+
+
+def stage_results(p, source, proof, directory, mandatory):
     p.scanner.parent.mkdir(exist_ok=True)
     p.scanner.write_text(STAGE_IMPLEMENTATION)
     (p.root / "tests/check_stages.py").write_text(STAGE_ASSERTIONS)
@@ -764,38 +775,47 @@ def stage_cases(p, effect):
     variant("item|work|two|constraint|effect", items=[first], constraint=link)
 
 
-def mandatory_stage_cases(p):
-    from test_usage_capture import fixture_driver
+def amend_report(p, path, report):
+    path.write_text(json.dumps(report))
+    git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--only", "--", str(path.relative_to(p.root)))
 
+
+def mandatory_stage_cases(p):
     path, good, observed = stage_project(p, False, mandatory=True)
     serial = deepcopy(good)
     comparison = serial["rows"][-1]
     assert comparison["stage"] == "comparisons" and comparison["exit"] == 0
     comparison["items"] = observed["serial"]
 
-    def amend_report(report):
-        path.write_text(json.dumps(report))
-        git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--only", "--", str(path.relative_to(p.root)))
-
     # This approval still requires unconditional overlap, even for a real dependency.
     linked = deepcopy(good)
     linked["rows"][-1].update(items=observed["chain"], constraint=COMPARISON_LINK)
-    amend_report(linked)
+    amend_report(p, path, linked)
     check_stage_results(p, ["proposals", "comparisons"], "comparisons",
                         "pending comparisons: dependency requires explicit approved scope or live overlap")
 
-    amend_report(serial)
-    candidate = git_in(p.root, "rev-parse", "HEAD")
+    amend_report(p, path, serial)
     refusal = dict(error="EVIDENCE", message="comparisons: missing positive intersection")
     if isinstance(p, RoadmapScan):
+        candidate = git_in(p.root, "rev-parse", "HEAD")
         assert not (p.planning / "01-DVT-VERIFICATION.json").exists()
         args = ("complete", "--phase", "01")
         p.run(*args, **refusal)
         assert git_in(p.root, "rev-parse", "HEAD") == candidate
-        amend_report(good)
+        amend_report(p, path, good)
         assert p.run(*args)["completed_phases"] == ["01"]
         return
 
+    finish_stages(p, path, good, refusal, 2)
+    path.write_text(json.dumps(serial))
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD", message="changed phase evidence: " + path.relative_to(p.root).as_posix())
+
+
+def finish_stages(p, path, good, refusal, number):
+    from test_usage_capture import fixture_driver
+
+    candidate = git_in(p.root, "rev-parse", "HEAD")
     private = fixture_driver(p, harness=p.harness)
 
     def attest_candidate(**options):
@@ -805,7 +825,7 @@ def mandatory_stage_cases(p):
 
     attest_candidate(**refusal)
     assert git_in(p.root, "rev-parse", "HEAD") == candidate
-    amend_report(good)
+    amend_report(p, path, good)
     result = attest_candidate()
     assert result["tested"] == good["head"] and result["approval_sha256"] == progress_digest(p.receipt)
     name = path.relative_to(p.root).as_posix()
@@ -816,14 +836,12 @@ def mandatory_stage_cases(p):
     gate, = json.loads(verification.read_bytes())["gates"]
     files = [p.spec, p.receipt, p.notes / "phase-1-progress.json", p.root / result["attestation"]]
     files.extend(p.root / source for source in sorted(result["evidence"]))
-    record = p.record("reader", PHASE, 2, COMMAND, files, output=gate["output"])
+    record = p.record("reader", PHASE, number, COMMAND, files, output=gate["output"])
     commit(p.root)
     done = p.unit("complete")
-    assert done["record_sha256"] == progress_digest(record)
+    assert done["status"] == "complete" and done["record_sha256"] == progress_digest(record)
     assert done["verification"]["evidence"][name] == progress_digest(path)
-    path.write_text(json.dumps(serial))
-    commit(p.root)
-    p.unit("complete", error="BAD_RECORD", message="changed phase evidence: " + name)
+    return record
 
 
 def test_stage_evidence(tmp_path):
@@ -838,3 +856,338 @@ def test_stage_evidence(tmp_path):
                 seen.add((side, workflow, effect))
     assert seen == {(side, workflow, effect) for side in ("dvtm", "dvtp")
                     for workflow in ("phase", "milestone") for effect in (False, True)}
+
+
+def removal_row(outcome, old, new):
+    return (f"| DEC-009 | 2026-12-30 | objective-change {outcome['id']} {old} {new} "
+            f"| old: {outcome['behavior']} -> new: removed | owner approved |\n")
+
+
+@contextmanager
+def reversed_scope_rule(p):
+    pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
+    saved = pack.read_bytes()
+    model = json.loads(saved)
+    rule = next(row for row in model["rules"] if row["id"] == "scope_change_valid")
+    rule["consequent"] = {"absence": rule["antecedent"][0]}
+    try:
+        pack.write_text(json.dumps(model))
+        yield
+    finally:
+        pack.write_bytes(saved)
+
+
+def proposal_results(p, source, proof):
+    head = git_in(p.root, "rev-parse", "HEAD")
+    observed = json.loads(p.observe(COMMAND))
+    proposal, = proof["rows"]
+    assert proposal["id"] == "proposals" and proposal["command"] == COMMAND
+    row = {key: proposal[key] for key in ("id", "phase", "kind", "path", "command")}
+    row.update(stage="proposals", mode="live", exit=0, implementation_sha256=progress_digest(p.scanner),
+               items=observed["proposals"])
+    report = dict(version=1, head=head, objectives_sha256=digest(line("objectives", source)), rows=[row])
+    (p.evidence / "objective-results.json").write_text(json.dumps(report))
+    commit(p.root)
+
+
+def roadmap_scope(p):
+    roadmap(p)
+    source, proof = declarations()
+    bind_confirmed(p, source, proof)
+    approve(p)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    original = p.context.read_text()
+    context = p.context.relative_to(p.root).as_posix()
+    blob = git_in(p.root, "hash-object", context)
+    old = fixtures.plan_set_digest(p.first, p.second)
+    state = p.planning / "STATE.md"
+    assert old in state.read_text()
+    p.run("advance", "--to", "gaps_found")
+    commit(p.root)
+
+    revised, remaining = deepcopy(source), deepcopy(proof)
+    removed = revised["outcomes"].pop()
+    dropped = remaining["rows"].pop()
+    clause = revised["clauses"].pop("c2")
+    assert removed["id"] == dropped["id"] == "comparisons"
+    assert removed["clause"] == "c2" and clause == removed["behavior"]
+    bind(p, revised, remaining)
+    new = fixtures.plan_set_digest(p.first, p.second)
+    assert new != old
+    p.run("dedup-init", "01", "--gap-plan", "01-01", "--base", base)
+    confirm_roadmap_source(p, revised, dec="DEC-008")
+    register = p.register.read_text()
+    ruling = removal_row(removed, old, new)
+
+    def pending():
+        refuse(p, "comparisons", "objective-change|scope|DEC-", comparison_ready=True)
+        assert "phase_status: gaps_found" in state.read_text() and old in state.read_text()
+
+    # Confirmation of the new source alone cannot authorize dropping an outcome.
+    pending()
+    for invalid in (ruling.replace("objective-change comparisons", "objective-change proposals"),
+                    ruling.replace(old, digest(line("objectives", source))),
+                    ruling.replace(new, digest(line("objectives", revised))),
+                    ruling.replace("Parallelize comparisons", "Measure comparisons"),
+                    ruling.replace("owner approved", "delegated (auto=true) approved"),
+                    ruling.replace("owner approved", "review waiver"),
+                    ruling + ruling.replace("objective-change", "unrelated"),
+                    ruling + ruling.replace("DEC-009", "DEC-010")):
+        p.register.write_text(register + invalid)
+        commit(p.root)
+        pending()
+
+    p.register.write_text(register + ruling)
+    p.blocked("commit|restore|comparisons", *APPROVE_SCAN)
+    commit(p.root)
+    with reversed_scope_rule(p):
+        refuse(p, "comparisons", "scope_change_valid", comparison_ready=True)
+    approve(p)
+    assert new in state.read_text()
+    assert p.register.read_text() == register + ruling
+
+    # As in mandatory_stage_cases, isolate completion after real plan approvals.
+    assert not (p.planning / "01-DVT-VERIFICATION.json").exists()
+    p.scanner.write_text(STAGE_IMPLEMENTATION)
+    (p.root / "tests/check_stages.py").write_text(STAGE_ASSERTIONS)
+    p.index_scanner("phase")
+    state.write_text(state.read_text().replace("phase_status: plan_approved", "phase_status: verified"))
+    with (p.folder / "01-VERIFICATION.md").open("a") as verification:
+        verification.write("\nComparisons deferred to phase 2.\n")
+    with (p.folder / "01-DEFERRED.md").open("a") as ledger:
+        ledger.write("| Comparisons | 01-VERIFICATION.md | Follow-up | Phase 2 |\n")
+
+    # Keep the marker, description and owner label valid. Only the approved bytes differ.
+    p.register.write_text(register + ruling.replace("2026-12-30", "2026-12-29"))
+    commit(p.root)
+    proposal_results(p, revised, remaining)
+    check_stage_results(p, ["proposals"], "comparisons", "DEC-|scope|objective-change|ruling")
+    complete = ("complete", "--phase", "01")
+    p.blocked("comparisons", *complete)
+    assert "phase_status: verified" in state.read_text()
+
+    p.register.write_text(register + ruling)
+    commit(p.root)
+    proposal_results(p, revised, remaining)
+    check_stage_results(p, ["proposals"])
+    assert p.run(*complete)["completed_phases"] == ["01"]
+    assert git_in(p.root, "rev-parse", f"{base}:{context}") == blob
+    assert line("objectives", source) in original
+    assert line("objectives", revised) in p.context.read_text()
+
+
+def pending_comparisons(p, action, *terms, **options):
+    refuse(p, "comparisons", *terms, action=action, **options)
+
+
+def amend_comparisons(p, source, proof):
+    from test_review_tool import PLAN_GRANT, plan_selection
+
+    old = progress_digest(p.plan)
+    revised, remaining = deepcopy(source), deepcopy(proof)
+    removed = revised["outcomes"].pop()
+    assert remaining["rows"].pop()["id"] == removed["id"] == "comparisons"
+    assert revised["clauses"].pop(removed["clause"]) == removed["behavior"]
+    plan = p.plan.read_text()
+    selection = plan_selection(p.harness)
+    assert plan.count(selection) == plan.count(line("objectives", source)) == 1
+    plan = plan.replace(line("objectives", source), line("objectives", revised))
+    p.plan.write_text(plan.replace(selection, plan_selection(p.harness, **PLAN_GRANT)))
+    commit(p.root)
+    check_brief(fixtures.triage_round(p, 2), revised)
+    commit(p.root)
+    reviewed = git_in(p.root, "rev-parse", "HEAD")
+    new = progress_digest(p.plan)
+    register = p.planning / "DECISIONS.md"
+    ruling = removal_row(removed, old, new)
+
+    def rule(delegated):
+        if not delegated:
+            p.rule(2)
+            return
+        grant = dict(project=p.project, planning_dir=p.planning.name, milestone="reader",
+                     scope="plan", plan_sha256=new, decision="owner delegated (auto=true)")
+        (p.notes / "auto-intake.md").write_text(line("decision", grant) + "\n")
+        command = f"ruling: delegated (auto=true) amended {p.plan.relative_to(p.root)} sha256 {new}"
+        p.gate = p.record("reader", "plan", 2, command, [p.plan], '"n/a -- ruling"')
+        commit(p.root)
+
+    for delegated in (False, True):
+        for invalid in ("", ruling.replace("owner approved", "review exception"),
+                        ruling.replace("owner approved", "delegated (auto=true) approved"),
+                        ruling.replace(old, digest(line("objectives", source))),
+                        ruling.replace(new, digest(line("objectives", revised))),
+                        ruling + ruling.replace("objective-change", "unrelated")):
+            if invalid:
+                register.write_text(invalid)
+                commit(p.root)
+            rule(delegated)
+            pending_comparisons(p, "setup", "scope_change_valid|objective-change|DEC-")
+            git_in(p.root, "reset", "--hard", reviewed)
+
+        # Even an exact row introduced by the plan ruling itself is too late.
+        register.write_text(ruling)
+        rule(delegated)
+        pending_comparisons(p, "setup", "scope_change_valid|objective-change|DEC-")
+        git_in(p.root, "reset", "--hard", reviewed)
+
+        # A later decision cannot backfill a missing row at the original gate.
+        rule(delegated)
+        register.write_text(ruling)
+        commit(p.root)
+        pending_comparisons(p, "setup", "scope_change_valid|objective-change|DEC-")
+        git_in(p.root, "reset", "--hard", reviewed)
+
+    register.write_text(ruling)
+    commit(p.root)
+    authorized = git_in(p.root, "rev-parse", "HEAD")
+    rule(False)
+    assert p.unit("setup")["plan_sha256"] == new
+    git_in(p.root, "reset", "--hard", authorized)
+    rule(True)
+    with reversed_scope_rule(p):
+        pending_comparisons(p, "setup", "scope_change_valid")
+    approved = p.unit("setup")
+    assert approved["status"] == "plan_approved" and approved["plan_sha256"] == new
+    assert approved["plan_record"] == "002-plan.md" and register.read_text() == ruling
+    return revised, remaining
+
+
+def scope_receipts(p, source, proof):
+    base = git_in(p.root, "rev-parse", "HEAD")
+    partial = dict(proof, rows=proof["rows"][:1])
+    for delegated in (False, True):
+        initial_approval(p, delegated=delegated)
+        bind(p, source, partial)
+        pending_comparisons(p, "check", "proof|row|missing")
+        bind(p, source, partial, prose=line("obligation", dict(id="comparisons", defer="later")))
+        pending_comparisons(p, "check", "deferral")
+        bind(p, source, proof)
+        assert p.unit("check")["status"] == "ready"
+        previous = progress_digest(p.receipt)
+        spec = p.spec.read_text().replace(line("proof", proof), line("proof", partial))
+        p.spec.write_text(spec + "dvt-clarification " + previous + "\n")
+        row = dict(json.loads(p.receipt.read_bytes()), previous=previous, spec_sha256=progress_digest(p.spec),
+                   proof_sha256=digest(line("proof", partial)), obligations={"proposals": ["REQ-CORE-001"]})
+        p.decide(p.notes, row)
+        p.receipt.write_text(json.dumps(row))
+        commit(p.root)
+        pending_comparisons(p, "check", "proof|row|missing")
+        git_in(p.root, "reset", "--hard", base)
+
+
+def close_stages(p, record, number, amended):
+    from test_review_tool import fixture_round
+
+    home = p.notes.parent
+    verification = home / "evidence/close/verification.json"
+    output = p.observe(fixtures.BOTH)
+    assert "1 passed" in output
+    question = "Who archives the result?"
+    residual = "Leave comparisons for later and archive the decision." if amended else "Archive both stage reports."
+    sweep = {question: dict(residual=residual, owner="project owner")}
+    fixtures.verification_fixture(p, p.plan, verification, (), sweep=sweep,
+                                  gates=[dict(command=fixtures.BOTH, exit=0, output=output)])
+    commit(p.root)
+    prior = [p.plan, *sorted(home.glob("???-plan.md")), record, verification]
+    review = p.notes / "reviews/close-r1"
+    fixture_round(p, review, files=prior, driver=p.harness)
+    commit(p.root)
+    token = p.unit("status")["token"]
+    register = p.planning / "DECISIONS.md"
+    if amended:
+        reviewed = git_in(p.root, "rev-parse", "HEAD")
+        register.unlink()
+        commit(p.root)
+        pending_comparisons(p, "attest-close", "scope|DEC-", expect=token)
+        assert not verification.with_name("attestation.json").exists()
+        git_in(p.root, "reset", "--hard", reviewed)
+
+    result = p.unit("attest-close", expect=token)
+    assert result["reviewer"] == ("claude" if p.harness == "codex" else "codex")
+    receipt = p.root / result["attestation"]
+    ruling = p.notes / "close-ruling.md"
+    decision = dict(scope="close", decision="owner approved", milestone="reader", project=p.project,
+                    planning_dir=p.planning.name, plan_sha256=progress_digest(p.plan),
+                    attestation_sha256=progress_digest(receipt))
+    ruling.write_text(line("decision", decision) + "\n")
+    files = [*prior, *sorted(review.iterdir()), receipt, ruling]
+    close = p.record("reader", "close", number, fixtures.BOTH, files, output=output)
+    commit(p.root)
+    closed = p.unit("close")
+    assert closed["status"] == "closed" and closed["record_sha256"] == progress_digest(close)
+    assert closed["verification"] == json.loads(receipt.read_bytes())
+    if amended:
+        saved = register.read_bytes()
+        for changed in (saved.replace(b"2026-12-30", b"2026-12-29"), b""):
+            register.write_bytes(changed)
+            commit(p.root)
+            for action in ("complete", "close", "refresh-close"):
+                pending_comparisons(p, action, "scope|DEC-")
+        register.write_bytes(saved)
+        commit(p.root)
+        assert p.unit("close") == closed
+
+
+def milestone_scope(p, amended):
+    source, proof = declarations()
+    declare_stages(p, source)
+    original = git_in(p.root, "rev-parse", "HEAD")
+    plan = p.plan.relative_to(p.root).as_posix()
+    blob = git_in(p.root, "hash-object", plan)
+    if amended:
+        source, proof = amend_comparisons(p, source, proof)
+    else:
+        scope_receipts(p, source, proof)
+    initial_approval(p, delegated=not amended)
+    bind(p, source, proof)
+    approve(p)
+    p.transition("pause")
+    if amended:
+        paused = git_in(p.root, "rev-parse", "HEAD")
+        token = p.unit("status")["token"]
+        (p.planning / "DECISIONS.md").unlink()
+        commit(p.root)
+        pending_comparisons(p, "resume", "scope|DEC-", expect=token)
+        git_in(p.root, "reset", "--hard", paused)
+    p.transition("resume")
+    assert p.unit("status")["status"] == "active"
+
+    # The plan's exit command selects test_scan.py. Rerun the same live assertions there.
+    p.tests.write_text("import runpy\n\ndef test_stages():\n    runpy.run_path('tests/check_stages.py')\n")
+    path, good, observed = stage_results(p, source, proof, p.notes.parent / "evidence/phase-1", True)
+    ids = ["proposals"] if amended else ["proposals", "comparisons"]
+    assert [row["id"] for row in good["rows"]] == ids
+    check_stage_results(p, ids)
+    missing = deepcopy(good)
+    missing["rows"].pop()
+    amend_report(p, path, missing)
+    check_stage_results(p, ids, ids[-1], "missing result row")
+    serial = deepcopy(good)
+    serial["rows"][-1]["items"] = observed["serial_proposals" if amended else "serial"]
+    exception = deepcopy(serial)
+    exception["rows"][-1]["review_exception"] = True
+    amend_report(p, path, exception)
+    check_stage_results(p, ids, ids[-1], "review|exception|field|key|unexpected")
+    amend_report(p, path, serial)
+    refusal = dict(error="EVIDENCE", message=ids[-1] + ": missing positive intersection")
+    number = 3 if amended else 2
+    record = finish_stages(p, path, good, refusal, number)
+    close_stages(p, record, number + 1, amended)
+    assert git_in(p.root, "rev-parse", f"{original}:{plan}") == blob
+    assert json.loads(path.read_bytes()) == good
+
+
+def test_scope_at_close(tmp_path):
+    for side in ("dvtm", "dvtp"):
+        roadmap_scope(project(tmp_path / side / "phase", side, "phase"))
+        for amended in (False, True):
+            home = tmp_path / side / "milestone" / ("amended" if amended else "full")
+            milestone_scope(project(home, side, "milestone"), amended)
+
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "devtools/auto_close.py"], cwd=fixtures.ROOT,
+        stdin=subprocess.DEVNULL, capture_output=True, timeout=780,
+    )
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    assert result.stdout == b"auto close: dvtm dvtp, 1 prompt each, 4 reviews each, 2 verified, 0 skipped\n"

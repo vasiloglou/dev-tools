@@ -2091,7 +2091,13 @@ def check_observation_extras(row, allowed):
 
 def objective_source(text, phases):
     digest, source = objective_declaration(text, "dvt-objectives")
+    return digest, objective_inventory(source, phases)
+
+
+def objective_inventory(source, phases=None):
+    """Validate decoded declarations, including historical ones with their own phase lists."""
     objective_fields(source, {"version", "revision", "clauses", "outcomes"}, "dvt-objectives")
+    dedup_require(type(source["version"]) is int and source["version"] == 1, "dvt-objectives requires version 1")
     revision = parse_objective_text(source["revision"], "objective source revision")
     dedup_require(revision.isprintable(), "supply a printable single-line objective source revision")
     clauses = source["clauses"]
@@ -2102,14 +2108,106 @@ def objective_source(text, phases):
     outcomes = {}
     for key, row in objective_rows(source["outcomes"], "objective", {"clause", "behavior"}):
         dedup_require(row["clause"] in clauses, f"{key}: unknown objective clause {row['clause']}")
-        dedup_require(row["phase"] in phases, f"{key}: unknown phase {row['phase']}")
+        if phases is not None:
+            dedup_require(row["phase"] in phases, f"{key}: unknown phase {row['phase']}")
         kind = row["kind"]
         dedup_require(kind in OBJECTIVE_OBSERVATIONS, f"{key}: clarify unresolved proof kind {kind} with the owner")
         check_observation_extras(row, OBJECTIVE_OBSERVATIONS[kind] | {"dependency-allowed"})
         outcomes[key] = row
     unmapped = clauses.keys() - {row["clause"] for row in outcomes.values()}
     dedup_require(not unmapped, f"map or clarify objective clauses with the owner: {sorted(unmapped)}")
-    return digest, outcomes
+    return outcomes
+
+
+def scope_changes(old_source, new_source):
+    """A revision binds every outcome. A clause binds only its own outcomes."""
+    old = objective_inventory(old_source)
+    new = objective_inventory(new_source)
+    changes = {}
+    for key in sorted(old.keys() | new.keys()):
+        before, after = old.get(key), new.get(key)
+        if (before is not None and before == after and old_source["revision"] == new_source["revision"]
+                and old_source["clauses"][before["clause"]] == new_source["clauses"][after["clause"]]):
+            continue
+        previous = before["behavior"] if before else "absent"
+        replacement = after["behavior"] if after else "removed"
+        changes[key] = f"old: {previous} -> new: {replacement}"
+    return changes
+
+
+def scope_rulings(register, descriptions, owner_row):
+    """Index visible, unique owner decisions by exact marker, retaining physical bytes."""
+    if not isinstance(register, bytes):
+        return {}
+    try:
+        text = register.decode()
+    except UnicodeDecodeError:
+        return {}
+    lines = register.splitlines(keepends=True)
+    candidates = {}
+    for number, line, _, _ in _prove_lines(text.replace("\r\n", "\n").replace("\r", "\n"), 1):
+        if not line.startswith("|"):
+            continue
+        cells = decision_cells(line)
+        if len(cells) >= 3 and cells[2].strip() in descriptions:
+            candidates.setdefault(cells[2].strip(), []).append((number, line))
+    rulings = {}
+    for marker, matches in candidates.items():
+        if len(matches) != 1:
+            continue
+        number, line = matches[0]
+        match = DEC_ROW.match(line)
+        if not match:
+            continue
+        try:
+            row = owner_row(sys.modules[__name__], register, match[1], marker)
+        except ValueError:
+            continue
+        physical = lines[number - 1]
+        if (row.encode() == physical.rstrip(b"\r\n") and row.rstrip() == line
+                and decision_cells(row)[3].strip() == descriptions[marker]):
+            rulings[marker] = physical
+    return rulings
+
+
+def check_scope_change(pl, old_source, new_source, old_digest, new_digest, register, current_register):
+    """Judge one transition between whole plans or plan sets using committed register snapshots."""
+    remedy = "obtain explicit owner approval in a unique committed DEC-NNN row in DECISIONS.md"
+    try:
+        changes = scope_changes(old_source, new_source)
+    except ValueError as exc:
+        raise ValueError(f"pending objective: {exc}. Restore the approved source and {remedy} for changes") from exc
+    if not changes:
+        return {}
+    pending = ", ".join(changes)
+    digests = (old_digest, new_digest)
+    valid = all(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) for value in digests)
+    dedup_require(valid and old_digest != new_digest,
+                  f"pending {pending}: supply distinct plan or plan-set SHA256 digests and {remedy}")
+    markers = {key: f"objective-change {key} {old_digest} {new_digest}" for key in changes}
+    descriptions = {marker: changes[key] for key, marker in markers.items()}
+    selected = [dict(outcome=key) for key in changes]
+    facts = dict(selected_outcome=selected, edge_scan=selected, proposed_edge=[], failed_omission=[],
+                 approved_constraint=[], required_scope_change=[], approved_scope_change=[])
+    retained = {}
+    try:
+        owner_row = native_adapter()["Milestone"].owner_row
+        original = scope_rulings(register, descriptions, owner_row)
+        current = scope_rulings(current_register, descriptions, owner_row)
+        for key, marker in markers.items():
+            binding = dict(outcome=key, evidence=marker)
+            facts["required_scope_change"].append(binding)
+            if marker in original and current.get(marker) == original[marker]:
+                facts["approved_scope_change"].append(binding)
+                retained[key] = original[marker]
+        findings = judge_phase_facts(pl, facts, family="prerequisites")
+    except ToolError as exc:
+        raise ValueError(f"pending {pending}: scope judgment unavailable: {exc.message}. {remedy}") from exc
+    if findings:
+        details = " ".join(f"{row['rule']}: {row['message']}" for row in findings)
+        missing = ", ".join(key for key in changes if key not in retained)
+        raise ValueError(f"pending {missing or pending}: {details} Restore the original ruling or {remedy}.")
+    return retained
 
 
 def objective_proofs(documents):
@@ -8483,33 +8581,118 @@ def objective_bindings(state):
     return bindings
 
 
-def roadmap_objective_history(pl, nn, *, revision="HEAD"):
-    """Use the first committed approved set, never an intervening context draft."""
+class RoadmapScope:
+    """Track approved declarations separately from edits made while drafting the next set."""
+
+    def __init__(self, snapshot, nn):
+        self.snapshot = snapshot
+        self.nn = nn
+        self.legacy = False
+        self.ident = self.digest = self.source = None
+        self.bindings = {}
+        self.used = set()
+
+    def reconcile(self, ident, digest, source, approval=None):
+        nn = self.nn
+        dedup_require(isinstance(ident, str) and re.fullmatch("[0-9a-f]{64}", ident),
+                      f"{nn}: missing approved plan set")
+        changed = self.source is not None and self.digest != digest
+        changes = scope_changes(self.source, source) if changed else {}
+        dedup_require(self.bindings.get(ident, digest) == digest and (not changed or changes),
+                      f"{nn} pending {sorted(changes)}: restore the original approved objectives for this plan set")
+        if not changes:
+            return
+        pending = ", ".join(changes)
+        name = f"{PLANNING}/DECISIONS.md"
+        try:
+            current = self.snapshot.read(name, optional=True)
+            original = approval.read(name, optional=True) if approval else current
+            if approval:
+                parent = approval.git("rev-parse", "--verify", approval.rev + "^1").decode().strip()
+                prior = StageSnapshot(approval.pl, parent).read(name, optional=True)
+                check_scope_change(approval.pl, self.source, source, self.ident, ident, prior, original)
+            rows = check_scope_change(self.snapshot.pl, self.source, source, self.ident, ident, original, current)
+        except (ValueError, OSError) as exc:
+            raise ValueError(f"{nn} pending {pending}: restore committed scope rulings: {exc}") from exc
+        dedup_require(rows.keys() == changes.keys() and self.used.isdisjoint(rows.values()),
+                      f"{nn} pending {pending}: supply a separate owner DEC for each scope change")
+        self.used.update(rows.values())
+
+    def require_binding(self, state):
+        saved = objective_bindings(state).get(self.nn)
+        dedup_require(roadmap_plan_pointer(state, self.nn) == self.ident,
+                      f"{self.nn}: restore the approved plan-set pointer")
+        dedup_require(saved and saved["objectives_sha256"] == self.digest,
+                      f"{self.nn}: restore the approved objective binding")
+
+    def proposal(self, state, paths, digest, source, selection):
+        if self.digest is None:
+            dedup_require(self.nn not in objective_bindings(state),
+                          f"{self.nn}: restore the original objective binding and committed approval")
+            return
+        self.require_binding(state)
+        dedup_require(state["phase_status"] == "gaps_found" or digest == self.digest,
+                      f"{self.nn}: restore the original approved objectives")
+        files = {path.name: dedup_digest(path.read_bytes()) for path in paths}
+        self.reconcile(plan_set_id(files, selection), digest, source)
+
+    def record(self, rev, state, files, transition):
+        nn = self.nn
+        saved = objective_bindings(state).get(nn)
+        ident = roadmap_plan_pointer(state, nn)
+        if not transition:
+            if self.digest is not None:
+                self.require_binding(state)
+            else:
+                dedup_require(saved is None, f"{nn}: missing matching plan approval")
+            return
+        contexts = [raw for name, raw in files.items() if name.endswith(f"/{nn}-CONTEXT.md")]
+        dedup_require(len(contexts) <= 1, f"{nn}: ambiguous approved objective context")
+        digest, source = objective_declaration(contexts[0].decode() if contexts else "", "dvt-objectives",
+                                               optional=True)
+        if saved is None and self.digest is None and digest is None:
+            self.legacy = True
+            return
+        dedup_require(saved and saved["objectives_sha256"] == digest,
+                      f"{nn}: restore the objective declaration at first approval and the approved objective binding")
+        phase = "phase-" + ".".join(map(str, phase_key(nn)))
+        outcomes = objective_inventory(source, {phase})
+        approval = StageSnapshot(self.snapshot.pl, rev)
+        folder = roadmap_stage_folder(approval, nn)
+        self.reconcile(ident, digest, source, approval)
+        dedup_require(roadmap_stage_plans(approval, nn, folder, ident, f"{nn} pending {sorted(outcomes)}"),
+                      f"{nn}: missing approved plans")
+        self.bindings[ident] = digest
+        self.ident, self.digest, self.source = ident, digest, source
+        self.legacy = False
+
+
+def roadmap_objective_history(snapshot, nn):
+    """Replay only approval transitions, including reapproval without a committed gap."""
     state_path = f"{PLANNING}/STATE.md"
     contexts = f":(glob){glob.escape(PLANNING)}/phases/{nn}-*/{nn}-CONTEXT.md"
-    dedup_require(git(pl.root, "rev-parse", "--is-shallow-repository") == "false\n",
+    root = snapshot.pl.root
+    dedup_require(git(root, "rev-parse", "--is-shallow-repository") == "false\n",
                   "complete history is required for objective approval")
-    prior = False
-    for _, files in retained_drafts(pl.root, revision, [":(literal)" + state_path, contexts]):
+    history = RoadmapScope(snapshot, nn)
+    previous = None
+    for rev, files in retained_drafts(root, snapshot.rev, [":(literal)" + state_path, contexts]):
         state = parse_frontmatter(files.get(state_path, b"").decode())
-        sets = json.loads(state.get("dedup_plan_sets", "{}"), object_pairs_hook=planning_fields)
-        dedup_require(isinstance(sets, dict), "invalid approved plan sets")
-        active = (state.get("phase_status") in ("plan_approved", "implemented", "verified", "gaps_found")
-                  and norm_phase(state.get("current_phase", "00")) == nn)
-        if nn not in sets and not active:
-            continue
-        saved = objective_bindings(state).get(nn)
-        if prior and saved is None:
-            continue
-        prior = True
-        sources = [raw for name, raw in files.items() if name != state_path]
-        dedup_require(len(sources) <= 1, f"{nn}: ambiguous approved objective context")
-        original, _ = objective_declaration(sources[0].decode() if sources else "", "dvt-objectives", optional=True)
-        if saved is not None or original is not None:
-            dedup_require(saved is None or saved["objectives_sha256"] == original,
-                          f"{nn}: restore the objective declaration at first approval")
-            return original, saved is None
-    return None, prior
+        ident = roadmap_plan_pointer(state, nn)
+        current = state.get("current_phase")
+        active = current not in (None, "", "null") and norm_phase(current) == nn
+        status = state.get("phase_status") if active else None
+        transition = status == "plan_approved" and previous != (status, ident)
+        if not transition and history.digest is None and not history.legacy:
+            if ident is not None or status in ("implemented", "verified", "gaps_found"):
+                dedup_require(not any(objective_lines(raw.decode(), "dvt-objectives")
+                                      for name, raw in files.items() if name != state_path),
+                              f"{nn}: restore the approved objective binding and matching plan approval")
+                history.legacy = True
+        history.record(rev, state, files, transition)
+        if active:
+            previous = status, ident
+    return history
 
 
 def roadmap_verify_commands(verify):
@@ -8539,10 +8722,13 @@ def roadmap_objectives(pl, nn, folder, *, approval=None):
     dedup_require(context.resolve() == context and context.is_relative_to(pl.root) and context.is_file(),
                   f"{nn}: supply an ordinary objective context")
     phase = "phase-" + ".".join(map(str, phase_key(nn)))
-    source, outcomes = objective_source(context.read_text(encoding="utf-8"), {phase})
+    source, declaration = objective_declaration(context.read_text(encoding="utf-8"), "dvt-objectives")
+    outcomes = objective_inventory(declaration, {phase})
     binding = dict(version=1, objectives_sha256=source)
-    original, migration = roadmap_objective_history(pl, nn)
-    dedup_require(original is None or original == source, f"{nn}: restore the original approved objectives")
+    history = roadmap_objective_history(StageSnapshot(pl), nn)
+    migration = history.legacy
+    if approval is None:
+        dedup_require(history.digest in (None, source), f"{nn}: restore the original approved objectives")
     documents = {}
     for path in sorted(folder.glob(nn + "-*-PLAN.md")):
         dedup_require(path.resolve() == path and path.is_file(), f"expected an ordinary plan: {path.name}")
@@ -8551,9 +8737,9 @@ def roadmap_objectives(pl, nn, folder, *, approval=None):
     comparison = None
     if approval is not None:
         gap = approval["phase_status"] == "gaps_found"
-        bound = nn in objective_bindings(approval)
-        migration = migration or (gap and not bound)
         paths = [folder / name for name in documents]
+        history.proposal(approval, paths, source, declaration, pl.prerequisite_selection)
+        migration = migration or (gap and nn not in objective_bindings(approval))
         comparison = roadmap_plan_review(pl, paths, required=migration, confirmation=(nn, phase, source))
     check_objectives(pl, outcomes, proofs, phase, requirements, comparison=comparison)
     return binding, migration
@@ -8692,11 +8878,27 @@ def check_legacy_stage(snapshot, nn, approval, ident):
                           f"{nn}: missing objective binding for new objectives")
 
 
+def roadmap_stage_branch(snapshot, nn, approved, state):
+    base = approved.get("base_branch")
+    original = approved.get("phase_branch") or base
+    branch = state.get("phase_branch") or state.get("base_branch")
+    dedup_require(branch and state.get("base_branch") == base, f"{nn}: restore the approved base branch")
+    if branch != original:
+        registered = phase_registrations({"registered_branches": state.get("registered_branches", "{}")})
+        match = BRANCH_NAME.fullmatch(branch)
+        dedup_require(branch in registered.get(nn, []) and (branch == base or (match and match[1] == nn)),
+                      f"{nn}: register the current phase branch with branch --set")
+    if snapshot.live:
+        active = snapshot.git("branch", "--show-current").decode().strip()
+        dedup_require(active == branch, f"{nn}: select the approved phase branch {branch}")
+
+
 def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False, head=None, read=None):
     snapshot = StageSnapshot(pl, None if live else revision)
     dedup_require(revision is None or revision == snapshot.rev, f"{nn}: changed evidence revision")
     state_path = f"{PLANNING}/STATE.md"
-    original, legacy = roadmap_objective_history(pl, nn, revision=snapshot.rev)
+    history = roadmap_objective_history(snapshot, nn)
+    original, legacy = history.digest, history.legacy
     if snapshot.live:
         path = pl.root / state_path
         dedup_require(path.resolve() == path and path.is_file(), f"{nn}: unsafe phase state")
@@ -8715,9 +8917,6 @@ def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False
     dedup_require(current == state and norm_phase(state.get("current_phase")) == nn
                   and state.get("phase_status") in ("plan_approved", "implemented", "verified")
                   and nn not in phase_list(state.get("completed_phases", "")), f"{nn}: expected active approved phase")
-    if snapshot.live:
-        branch = snapshot.git("branch", "--show-current").decode().strip()
-        dedup_require(branch and branch == state.get("phase_branch"), f"{nn}: select the approved phase branch")
     folder = roadmap_stage_folder(snapshot, nn)
     phase = "phase-" + ".".join(map(str, phase_key(nn)))
     context = f"{folder}/{nn}-CONTEXT.md"
@@ -8730,9 +8929,9 @@ def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False
                   f"{scope}: missing approved plan set")
     dedup_require(approval and approval[1].get("phase_status") == "plan_approved"
                   and roadmap_plan_pointer(approval[1], nn) == ident
-                  and objective_bindings(approval[1]).get(nn) == binding
-                  and approval[1].get("phase_branch") == state.get("phase_branch"),
+                  and objective_bindings(approval[1]).get(nn) == binding,
                   f"{scope}: missing matching plan approval")
+    roadmap_stage_branch(snapshot, nn, approval[1], state)
     evidence = f"{folder}/{nn}-EVIDENCE"
     check_context_append(pl, context, approval[0], snapshot.rev)
     files = roadmap_stage_plans(snapshot, nn, folder, ident, scope)
@@ -8753,8 +8952,6 @@ def approved_objectives(pl, nn, folder):
     state = pl.state()
     binding, migration = roadmap_objectives(pl, nn, folder, approval=state)
     approved = objective_bindings(state)
-    dedup_require(approved.get(nn, binding) == binding,
-                  f"{nn}: restore the original objective binding")
     approved[nn] = binding
     # The existing plan-set hashes bind every proof line in its own plan.
     pl.objective_bindings = json.dumps(approved, sort_keys=True)
@@ -8763,15 +8960,65 @@ def approved_objectives(pl, nn, folder):
 
 def check_wave_objectives(pl, nn):
     """An approved legacy set can finish. A new set must retain its committed source."""
-    original, legacy = roadmap_objective_history(pl, nn)
-    saved = objective_bindings(pl.state()).get(nn)
-    if saved is None and legacy:
+    snapshot = StageSnapshot(pl)
+    history = roadmap_objective_history(snapshot, nn)
+    state = pl.state()
+    saved = objective_bindings(state).get(nn)
+    if saved is None and history.legacy:
         return
-    dedup_require(saved and saved["objectives_sha256"] == original, f"{nn}: restore the approved objective binding")
-    context = pl.phase_dir(nn) / f"{nn}-CONTEXT.md"
-    dedup_require(context.resolve() == context and context.is_file(), f"{nn}: missing objective context")
-    current, _ = objective_declaration(context.read_text(encoding="utf-8"), "dvt-objectives")
-    dedup_require(current == original, f"{nn}: restore the original approved objectives")
+    dedup_require(saved and saved["objectives_sha256"] == history.digest,
+                  f"{nn}: restore the approved objective binding")
+    state_path = f"{PLANNING}/STATE.md"
+    approval = roadmap_stage_approval(snapshot, nn, state_path, False)
+    dedup_require(approval and approval[1]["phase_status"] == "plan_approved"
+                  and roadmap_plan_pointer(state, nn) == history.ident
+                  and roadmap_plan_pointer(approval[1], nn) == history.ident
+                  and objective_bindings(approval[1]).get(nn) == saved,
+                  f"{nn}: missing matching plan approval")
+    roadmap_stage_branch(snapshot, nn, approval[1], state)
+    folder = roadmap_stage_folder(snapshot, nn)
+    context = f"{folder}/{nn}-CONTEXT.md"
+    current, _ = objective_declaration(snapshot.read(context).decode(), "dvt-objectives")
+    dedup_require(current == history.digest, f"{nn}: restore the original approved objectives")
+    check_context_append(pl, context, approval[0], snapshot.rev)
+
+
+ROADMAP_DELEGATION_TOKEN = re.compile(r"\bdelegated\b|\bauto\s*=\s*true\b", re.I)
+
+
+def roadmap_delegation_applies(target, nn):
+    """Only a single, unambiguously different phase can exempt a delegated plan."""
+    target = str(target).strip()
+    if re.fullmatch(PHASE_ID, target):
+        return norm_phase(target) == nn
+    match = re.search(rf"\bphase[- ]+({PHASE_ID})\b", target, re.I)
+    if not match:
+        return True
+    rest = target[:match.start()] + " " + target[match.end():]
+    return norm_phase(match[1]) == nn or bool(re.search(r"\d|\b(?:all|every|phases?)\b", rest, re.I))
+
+
+def roadmap_source_candidates(register, nn, missing):
+    candidates = {}
+    for _, line, _, _ in _prove_lines(register.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
+        if not line.startswith("|"):
+            continue
+        cells = decision_cells(line)
+        if len(cells) < 3:
+            continue
+        decision = cells[2].strip()
+        match = DEC_ROW.match(line)
+        delegated = len(cells) >= 5 and ROADMAP_DELEGATION_TOKEN.search(str(cells[4]))
+        if re.match(r"objective-source\b", decision, re.I):
+            target = re.sub(r"\s+[0-9a-f]{64}$", "", decision)
+            if not roadmap_delegation_applies(target, nn):
+                continue
+            dedup_require(match and decision not in candidates, missing)
+            candidates[decision] = (match[1], line, delegated)
+        elif match and delegated and roadmap_delegation_applies(decision, nn):
+            raise ValueError("delegated approval requires independent plan review")
+    dedup_require(candidates, missing)
+    return candidates
 
 
 def roadmap_source_decision(pl, paths, nn, phase, source):
@@ -8787,25 +9034,7 @@ def roadmap_source_decision(pl, paths, nn, phase, source):
     log = db.read(f"{home}/{nn}-DISCUSSION-LOG.md")
     marker = f"objective-source {phase} {source}"
     missing = f"need one owner DEC for {marker}"
-    candidates = {}
-    for _, line, _, _ in _prove_lines(register.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
-        if not line.startswith("|"):
-            continue
-        cells = decision_cells(line)
-        if len(cells) < 3:
-            continue
-        decision = cells[2].strip()
-        phases = re.findall(r"\bphase[- ]+([0-9]+(?:\.[0-9]+){0,3})\b", decision, re.I)
-        if nn not in {norm_phase(value) for value in phases}:
-            continue
-        match = DEC_ROW.match(line)
-        delegated = len(cells) >= 5 and re.search(r"\bdelegated\b|\bauto\s*=\s*true\b", cells[4], re.I)
-        if re.match(r"objective-source\b", decision, re.I):
-            dedup_require(match and decision not in candidates, missing)
-            candidates[decision] = (match[1], line, delegated)
-        elif match and delegated:
-            raise ValueError("delegated approval requires independent plan review")
-    dedup_require(candidates, missing)
+    candidates = roadmap_source_candidates(register, nn, missing)
     # Register order controls supersession. Only the final row can confirm this draft.
     _, (dec, final, _) = candidates.popitem()
     owner_row = native["Milestone"].owner_row
@@ -8824,11 +9053,9 @@ def roadmap_source_decision(pl, paths, nn, phase, source):
     dedup_require(notes and notes[-1] == expected,
                   "need an exact dvt-decision for this scope and revision")
     for note in notes[:-1]:
-        delegated = note.get("auto") is True or re.search(
-            r"\bdelegated\b|\bauto\s*=\s*true\b", str(note.get("decision", "")), re.I)
-        if delegated:
-            target = str(note.get("phase", phase)).removeprefix("phase-")
-            dedup_require(norm_phase(target) != nn, "delegated approval requires independent plan review")
+        if note.get("auto") is True or ROADMAP_DELEGATION_TOKEN.search(str(note.get("decision", ""))):
+            dedup_require(not roadmap_delegation_applies(note.get("phase", phase), nn),
+                          "delegated approval requires independent plan review")
     return row
 
 

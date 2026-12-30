@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse plugins.parity run_process and its process group timeout. Add a separate pytest runner for two native close journeys because parity checks installed commands without collecting close receipts.",
+  "files": [
+    "devtools/auto_close.py"
+  ],
+  "receipts": [
+    "822dc19f71db46d8934031b6d076468a"
+  ],
+  "version": 1,
+  "id": "b99554120716463ba1e3da8569803f4a"
+}

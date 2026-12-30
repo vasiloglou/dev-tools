@@ -993,6 +993,24 @@ print(plans_sha256)</pre>
   <p>Only an explicit owner ruling permits this label. Never infer authority
     from prose. A prior structured delegation for this phase in either file
     still requires independent review, even after a return to manual control.</p>
+  <h3>What if the owner changes an outcome?</h3>
+  <p>Delegating a group or range of phases also requires independent source
+    comparison. Manual <code>objective-source</code> confirmation only confirms
+    the request. Neither approval mode grants permission to change it.</p>
+  <p>At <code>gaps_found</code>, obtain a separate owner ruling for each
+    affected outcome. Before reapproval, commit a unique <code>DEC-NNN</code>
+    row in the planning root's <code>DECISIONS.md</code>. For example, if the
+    owner drops comparisons from a larger plan set, use the exact old
+    <code>behavior</code> and replace <code>OLD</code> and <code>NEW</code>
+    with the successive full plan-set SHA-256 digests, including any bound
+    prerequisite selection.</p>
+  <pre class="code">| DEC-009 | 2026-12-30 | objective-change comparisons OLD NEW | old: Run comparisons concurrently -&gt; new: removed | owner approved |</pre>
+  <p>Keep the first approval and every intervening row intact. Reapprove the
+    whole set. A deferral or review exception leaves missing proof pending.
+    At auto intake, cover all required phase reviews and retries in one
+    request for missing permissions. Within those limits, correct the failure,
+    rerun the affected checks and verify current results for every remaining
+    outcome through local close without waiting for another owner message.</p>
   <h2>Your project's own rules</h2>
   <p>The shared skill knows nothing about your product. Rules that only make sense in your project (an invariant that must never break, an extra check before release, the command that runs your tests) go in one file your project owns, <code>references/project.md</code>, beside the skill. The agent reads it in Orient, and it wins over the shared text on anything project-specific. Updating the shared skill never touches it.</p>
   <h2 id="review-usage">Account for a review round</h2>

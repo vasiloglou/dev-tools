@@ -203,7 +203,8 @@ def run(repo, mode, target, head, state_path):
             start = commit(repo,state["start"])
             if merge_base(repo,start,commit(repo,state["target_sha"])) != state["base"]:
                 raise ValueError("phase start record has an inconsistent upstream base")
-            local = local_base(repo,start,state["base"],base)
+            local = local_base(repo, start, state["base"], base,
+                               runtime_inputs=[POLICY, evidence_path, *cfg.get("runtime_inputs", [])])
             result["phase_start"], result["local_base"] = start, local
             if local != base:
                 local_evidence = dict(evidence, removals=evidence.get("local_removals",[])) if evidence else None

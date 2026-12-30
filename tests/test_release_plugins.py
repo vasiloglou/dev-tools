@@ -15,6 +15,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 COPIED = ["devtools", "skills", "agents", "plugins", ".claude-plugin", "docs", "examples", ".github"]
 RUNNER = "devtools/plugin_parity.py"
+AUTO_CLOSE = "devtools/auto_close.py"
+AUTO_CASE = "tests/test_auto_close.py"
+AUTO_SUMMARY = "auto close: dvtm dvtp, 1 prompt each, 4 reviews each, 2 verified, 0 skipped"
 CELLS = "tests/fixtures/plugin-parity/cells.json"
 DOCUMENTS = "tests/fixtures/plugin-parity/documents.json"
 PROTOCOL = "tests/fixtures/codex-protocol/0.179.0.json"
@@ -128,6 +131,14 @@ def split_repo(tmp_path):
     return tmp_path
 
 
+def copy_behavior_inputs(root):
+    release_tool = runpy.run_path(str(ROOT / "devtools/release_plugins.py"))
+    inputs = release_tool["auto_close_inputs"]((ROOT / AUTO_CLOSE).read_bytes())
+    for name in (CELLS, DOCUMENTS, PROTOCOL, *inputs):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / name, root / name)
+
+
 @pytest.fixture
 def repo(split_repo):
     # The tagless fixture needs the exact first union before later paired edits.
@@ -143,11 +154,7 @@ def repo(split_repo):
         shutil.copy2(ROOT / name, tmp_path / name)
     # The current installed resolver refuses versions below 0.1.90. Leave both
     # historical trees alone and use a supported, unreleased fixture version.
-    (tmp_path / CELLS).parent.mkdir(parents=True, exist_ok=True)
-    for name in (CELLS, DOCUMENTS):
-        shutil.copy2(ROOT / name, tmp_path / name)
-    (tmp_path / PROTOCOL).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / PROTOCOL, tmp_path / PROTOCOL)
+    copy_behavior_inputs(tmp_path)
     (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.96\n")
     subprocess.run([sys.executable, str(tmp_path / "devtools/build_plugins.py")], cwd=tmp_path, check=True,
                    capture_output=True)
@@ -294,6 +301,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
     assert done.returncode == 0, done.stderr
     evidence = done.stdout.splitlines()[0]
     assert evidence.startswith("plugin parity: 8 solo, 12 dual, 208 paths, 61 executable pairs, 0 skipped, sha256=")
+    assert done.stdout.splitlines()[1] == AUTO_SUMMARY
     version = (repo / "devtools/PLUGIN_VERSION").read_text().strip()
     # The history before the first release predates the plugins: the notes do not list it.
     notes = git(repo, "tag", "--list", "--format=%(contents)")
@@ -460,8 +468,8 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
             # actual tag candidate also needs today's routable installations.
             shutil.rmtree(root / "plugins")
             shutil.copytree(ROOT / "plugins", root / "plugins", ignore=shutil.ignore_patterns("__pycache__"))
-            (root / CELLS).parent.mkdir(parents=True, exist_ok=True)
-            for name in (RUNNER, CELLS, DOCUMENTS, PROTOCOL, INVENTORY, ".claude-plugin/marketplace.json", ".github/workflows/gates.yml"):
+            copy_behavior_inputs(root)
+            for name in (INVENTORY, ".claude-plugin/marketplace.json", ".github/workflows/gates.yml"):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / name, root / name)
         (root / "devtools/PLUGIN_VERSION").write_text("0.2.1\n")
@@ -518,6 +526,53 @@ def test_parity_behavior_before_tag(repo, fault):
             assert "unreviewed" in done.stderr
         assert "would tag" not in done.stdout and "tagged" not in done.stdout
         assert (output_state(repo), git(repo, "show-ref")) == before
+
+
+@pytest.mark.parametrize("fault,reason", [
+    ("runner", "unreviewed committed " + AUTO_CLOSE),
+    ("case", "unreviewed committed dependencies"),
+    ("missing", "missing committed regular file " + AUTO_CASE),
+    ("link", "missing committed regular file " + AUTO_CASE),
+])
+def test_auto_close_release_inputs(repo, fault, reason):
+    case = repo / AUTO_CASE
+    if fault == "runner":
+        (repo / AUTO_CLOSE).write_text(f"print({AUTO_SUMMARY!r})\n")
+    elif fault == "case":
+        case.write_text(case.read_text() + "\n# changed\n")
+    else:
+        case.unlink()
+        if fault == "link":
+            case.symlink_to(ROOT / AUTO_CASE)
+    commit(repo, "Change the committed auto-close scenario")
+    if fault == "missing":
+        (repo / ".git/info/exclude").write_text("/" + AUTO_CASE + "\n")
+        shutil.copy2(ROOT / AUTO_CASE, case)
+    assert not git(repo, "status", "--porcelain")
+    before = git(repo, "show-ref")
+    done = release(repo, "tag", "--dry-run")
+    assert done.returncode == 2 and "auto close: " + reason in done.stderr, done.stdout + done.stderr
+    assert "would tag" not in done.stdout and git(repo, "show-ref") == before
+
+
+@pytest.mark.parametrize("fault", ["timeout", "nonzero", "skipped", "extra", "empty"])
+def test_auto_close_release_requires_complete_output(monkeypatch, fault):
+    tool = runpy.run_path(str(ROOT / "devtools/release_plugins.py"))
+    monkeypatch.setenv("GH_TOKEN", "private")
+    summary = AUTO_SUMMARY + "\n"
+    stdout = {"skipped": summary.replace("0 skipped", "1 skipped"), "extra": summary * 2, "empty": ""}
+    result = subprocess.CompletedProcess([], int(fault == "nonzero"), stdout.get(fault, summary).encode(), b"")
+    run = Mock(return_value=result)
+    if fault == "timeout":
+        run.side_effect = subprocess.TimeoutExpired(AUTO_CLOSE, 780)
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(tool["Stop"], match="auto close: timed out" if fault == "timeout" else "auto close: missing"):
+        tool["check_auto_close"]({})
+    run.assert_called_once()
+    assert run.call_args.args == ([sys.executable, "-I", "-B", AUTO_CLOSE],)
+    options = run.call_args.kwargs
+    assert options["timeout"] == 780 and options["stdin"] == subprocess.DEVNULL
+    assert options["env"]["HOME"] == options["cwd"] and "GH_TOKEN" not in options["env"]
 
 
 def corrupt_behavior(repo, fault):

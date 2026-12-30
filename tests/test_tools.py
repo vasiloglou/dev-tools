@@ -8396,6 +8396,47 @@ def test_progress_r1_merge(native_progress, merge):
     p.unit("check", phase="phase-2", error="BAD_RECORD")
 
 
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_completion_after_upstream_approval_merge(tmp_path, side):
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
+    notes = p.prepare()
+    p.legacy_start()
+    approval = notes / "phase-1-approval.json"
+    progress = notes / "phase-1-progress.json"
+    # An older publication diverged before the phase record existed.
+    git_in(p.root, "switch", "-qc", "publication")
+    for path in (approval, progress):
+        path.write_bytes(path.read_bytes() + b"\n")
+    commit(p.root)
+    git_in(p.root, "switch", "-q", "topic/work")
+    record = p.finish(notes)
+    commit(p.root)
+    p.successor(notes, record)
+    p.legacy_start(phase="phase-2")
+    git_in(p.root, "merge", "--no-edit", "-s", "ours", "publication")
+    assert p.unit("complete")["record_sha256"] == progress_digest(record)
+    assert p.unit("check", phase="phase-2")["status"] == "active"
+
+    # The same final tree cannot excuse a post-completion edit and revert.
+    git_in(p.root, "switch", "-qc", "reverted")
+    saved = approval.read_bytes()
+    approval.write_bytes(saved + b"\n")
+    commit(p.root)
+    approval.write_bytes(saved)
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD", message=approval.name)
+    git_in(p.root, "switch", "-q", "topic/work")
+
+    # Even a discarded edit on a fork of the completed phase must be seen.
+    git_in(p.root, "switch", "-qc", "later")
+    path = approval if side == "dvtm" else progress
+    path.write_bytes(path.read_bytes() + b"\n")
+    commit(p.root)
+    git_in(p.root, "switch", "-q", "topic/work")
+    git_in(p.root, "merge", "--no-edit", "-s", "ours", "later")
+    p.unit("check", phase="phase-2", error="BAD_RECORD", message=path.name)
+
+
 def test_progress_r1_squash_integrity(native_progress):
     p = native_progress
     notes = p.prepare()

@@ -87,6 +87,25 @@ If setup rejected an invalid declaration, correct the plan and obtain a
 new independently reviewed plan ruling before entry. Preserve the first
 valid approved declaration byte for byte and leave earlier records intact.
 
+Require independent plan review comparing the clauses to the original
+source for both manual and delegated milestone rulings. Never infer a
+change of owner intent from intake, a review exception or a residual.
+For an explicit change, have the owner rule separately on each affected
+outcome. Before the amended plan ruling commit a unique `DEC-NNN` row for
+each in the planning root's `DECISIONS.md`. Replace OLD and NEW with the
+successive whole plan SHA-256 digests. Copy exact behavior text, using
+`absent` before an addition or `removed` after a deletion.
+
+`| DEC-009 | 2026-12-30 | objective-change O1 OLD NEW | old: Read the file and preserve line order -> new: Read only the first line | owner approved |`
+
+Retain every ruling unchanged. Require fresh approval and current proof
+and results for all remaining and revised outcomes. In whole-milestone
+auto intake cover missing permissions once, including retries and every
+plan, phase and independent close review. Within the grant and budget,
+keep a failed gate pending, repair the gap, reverify and repeat required
+reviews on the corrected revision. Continue through verified close
+without another owner prompt or wait.
+
 Before personal or delegated approval compare the spec with the approved
 `dvt-objectives` and the original excerpts. Put one unfenced `dvt-proof`
 line in `notes/phase-N-spec.md` at column one. Use exactly these fields.

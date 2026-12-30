@@ -1093,6 +1093,26 @@ pytest tests/test_reader.py</pre>
   <p>If an older plan lacks a declaration, review and approve an amendment
     before entry. Committed version 1 and 2 starts and records remain readable.
     An old receipt alone cannot start a phase.</p>
+  <h3>What if the owner changes the request?</h3>
+  <p>For both manual and delegated milestone rulings, have the independent
+    plan reviewer compare the clauses with the original request at its
+    recorded revision. Neither a review exception nor an earlier grant
+    authorizes a change of intent.</p>
+  <p>Before the amended plan ruling, commit a separate, unique
+    <code>DEC-NNN</code> row in the planning root's <code>DECISIONS.md</code>
+    for each outcome the owner explicitly changes. Replace <code>OLD</code>
+    and <code>NEW</code> with the lowercase SHA-256 digests of the previous
+    and revised plan files. Copy both <code>behavior</code> values exactly.</p>
+  <pre class="code">| DEC-009 | 2026-12-30 | objective-change O1 OLD NEW | old: Read the file and preserve line order -&gt; new: Read only the first line | owner approved |</pre>
+  <p>Keep the original approval and all intermediate rows intact. Reapprove
+    the amendment and require current proof and results for all remaining
+    and revised outcomes. A residual cannot waive missing evidence.</p>
+  <p>With <code>auto=true</code>, collect missing permissions once at intake
+    for the plan, every phase, retries and all reviews through independent
+    close. Within the grant and budget, a failed gate stays pending while the
+    agent repairs the evidence, repeats verification and required reviews
+    on the corrected revision, then verifies the close record without another
+    owner prompt or wait.</p>
   <h3 id="objective-results">What did the test observe?</h3>
   <p>In <a href="https://github.com/vasiloglou/dev-tools/issues/323">#323</a>
     a timer could exit 0 with simulated comparisons. Record live work for
@@ -1181,7 +1201,11 @@ pytest tests/test_reader.py</pre>
     the verdict, ledgers and repair history. Public replay checks consistency.
     It cannot authenticate a private run or an unsigned attestation. Later plan amendments and
     project edits leave those approvals intact. Merge commits preserve the
-    original history. Before squashing, keep the original commits available.
+    original history. A merge may bring in an older approval from a branch
+    that diverged before completion. Every descendant of the completion record
+    must retain the approved receipt and checkpoint, even on a side branch.
+    Reverting a later edit does not restore that history.
+    Before squashing, keep the original commits available.
     Follow the phase protocol to pin the record commit in
     <code>notes/phase-1-origin.json</code>. Without verifiable history the
     phase cannot serve as a prerequisite.</p>

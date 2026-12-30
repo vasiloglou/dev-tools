@@ -650,6 +650,8 @@ def close_check(m, state, rev):
             "complete every approved milestone phase in the selected order before close")
     questions = set(contract["questions"])
     files = [m.plan]
+    proven = {}
+    covered = False
     for name in inventory:
         scope = name[4:-3]
         path = f"{m.home}/{name}"
@@ -658,12 +660,20 @@ def close_check(m, state, rev):
             peer = Milestone(db, m.unit["planning_dir"], m.name, scope)
             proof = peer.completion()
             require(proof.details["record_sha256"] == digest(m.read(rev, path, BAD)), BAD, "stale phase record")
+            if proof.scope is not None:
+                covered = True
+                repeated = proven.keys() & proof.scope.keys()
+                require(not repeated, "COVERAGE", f"duplicate phase results for {sorted(repeated)}")
+                proven.update(proof.scope)
             core = m.contracts[rev]
             if core and scope == core["core"][-1]:
                 require(proof.core == core, "DEPENDENCY", "the completed core must prove the approved dvt-mvp")
         body = m.read(rev, path, BAD).decode().replace("\r\n", "\n").partition("\n---\n")[2]
         section = check_sections(body, scope if scope in phases else "plan")["## Open questions"]
         questions.update(line.strip() for line in section.splitlines() if line.strip() not in ("", "None."))
+    if covered:
+        current = m.objective_binding(rev, plan, m.latest(rev, "plan", "MISSING_PLAN_GATE"))
+        m.require_scope(current.scope(), proven, "close")
     selection = dict(driver=state.receipt["verification"]["driver"], slow=contract["slow"],
                      review=True, refactoring=True, capture=False)
     unit = {k: v for k, v in m.unit.items() if k != "phase"}

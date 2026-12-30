@@ -52,12 +52,25 @@ class State(NamedTuple):
         return self.approval == approval or approval in self.clarified
 
 
+class ObjectivePlan(NamedTuple):
+    plan_sha256: str
+    declaration_sha256: str
+    source: dict
+    outcomes: dict
+
+    def scope(self, phase=None):
+        """Compare each outcome with its own excerpt, independent of other phases' amendments."""
+        return {key: (self.source["revision"], self.source["clauses"][row["clause"]], row)
+                for key, row in self.outcomes.items() if phase is None or row["phase"] == phase}
+
+
 class Completion(NamedTuple):
     state: State
     details: dict
     artifacts: frozenset[str]
     prerequisites: dict
     core: dict | None
+    scope: dict | None
 
 
 def require(condition, code, message):
@@ -319,6 +332,7 @@ class Checkout:
         self.tool = tool
         self.live = revision is None
         self.head = revision or git(root, "rev-parse", "--verify", "HEAD").decode().strip()
+        self.scope_head = self.head
         roots = git(root, "rev-list", "--max-parents=0", self.head).decode().splitlines()
         require(len(roots) == 1 and git(root, "rev-parse", "--is-shallow-repository").strip() == b"false",
                 "HISTORY", "need complete Git history with a single project root")
@@ -349,6 +363,15 @@ class Checkout:
         parents = git(self.root, "rev-list", "--parents", "-1", rev).decode().split()[1:]
         require(len(parents) == 1, code, "expected a distinct commit on the phase branch")
         return parents[0]
+
+    def unchanged_since(self, landing, path):
+        """Check every descendant branch, excluding history imported from before completion."""
+        # Path simplification can hide a discarded edit. Compare each tree
+        # directly to the landing in a single Git process, including merges.
+        revisions = git(self.root, "rev-list", "--ancestry-path", f"{landing}..{self.head}")
+        pairs = b"".join(rev + b" " + landing.encode() + b"\n" for rev in revisions.splitlines())
+        return not git(self.root, "diff-tree", "--stdin", "-r", "--no-renames", "--name-only",
+                       "--no-commit-id", "--", ":(literal)" + path, data=pairs)
 
     def tree(self, rev, path):
         key = (rev, path)
@@ -834,14 +857,36 @@ class Milestone:
                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
         return revision, path
 
+    @staticmethod
+    def recover_source(line):
+        """Salvage readable source fields only. Eligibility always uses the strict reader."""
+        payload = line.partition("dvt-objectives")[2]
+        # Preserve commas inside quoted excerpts, even when repairing a trailing comma.
+        payload = re.sub(r'"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])',
+                         lambda match: "" if match[0] == "," else match[0], payload)
+        decoder = json.JSONDecoder(object_pairs_hook=unique)
+        try:
+            source, _ = decoder.raw_decode(payload, payload.index("{"))
+            if isinstance(source, dict):
+                return source
+        except (ValueError, RecursionError):
+            pass
+        # Broken mapping or missing final brace need not obscure a complete clauses object.
+        source = {}
+        for field in ("revision", "clauses"):
+            match = re.search(r'"' + field + r'"\s*:\s*', payload)
+            if match:
+                try:
+                    source[field], _ = decoder.raw_decode(payload, match.end())
+                except (ValueError, RecursionError):
+                    continue
+        return source
+
     def objective_source_fields(self, text):
         """Recover each usable source field independently of version, mapping and proof errors."""
         tool = self.git.tool
         for line in tool.objective_lines(text, "dvt-objectives"):
-            try:
-                source, = tool.planning_rows(line, "dvt-objectives")
-            except (ValueError, RecursionError):
-                continue
+            source = self.recover_source(line)
             revision = source.get("revision")
             if isinstance(revision, str) and revision.strip() and revision.isprintable():
                 yield "revision", revision
@@ -875,83 +920,147 @@ class Milestone:
             code, message = exc.args
             if code in {"PLAN_GATE", "BAD_APPROVAL"}:
                 return False
-            # plan_approval also reports Git failures and opaque system errors as PLAN_REVIEW.
-            if code != "PLAN_REVIEW" or message in {
-                "plan review: cannot verify retained Git history",
-                "plan review: missing Git blob",
-                "plan review: check retained brief, replies, ledger, settings and history",
-            } or message.endswith(" history reset or replaced"):
-                raise
-            return False
+            if (code, message) == ("PLAN_REVIEW", "plan review: missing plan-r1"):
+                return False
+            raise
         return True
 
-    def historical_objective_anchor(self, gate, record, plan):
-        """Return the digest only for a reviewed ruling eligible at its own gate."""
+    def objective_plan(self, plan):
+        tool = self.git.tool
+        phases = close_selection(plan, "BAD_PLAN")["phases"]
+        identity, source = tool.objective_declaration(plan.decode(), "dvt-objectives")
+        outcomes = tool.objective_inventory(source, phases)
+        return ObjectivePlan(digest(plan), identity, source, outcomes)
+
+    def historical_objective_anchor(self, gate, record, plan, *, first):
+        """Consider each ruling under its own plan, review and phase history."""
         tool = self.git.tool
         try:
-            phases = close_selection(plan, "BAD_PLAN")["phases"]
-            anchor, outcomes = tool.objective_source(plan.decode(), phases)
+            candidate = self.objective_plan(plan)
+            self.check_deferrals(plan.decode(), candidate.outcomes)
         except Refusal as exc:
-            if exc.args[0] != "BAD_PLAN":
+            if exc.args[0] not in {"BAD_PLAN", "COVERAGE"}:
                 raise
             return None
         except ValueError:
             return None
-        if self.objective_assignment_problem(gate, outcomes):
+        if first and self.objective_assignment_problem(gate, candidate.outcomes):
             return None
         if not self.reviewed_objective_ruling(gate, record, plan):
             return None
-        facts = tool.objective_facts(outcomes, {}, None, {})
+        facts = tool.objective_facts(candidate.outcomes, {}, None, {})
         findings = tool.judge_phase_facts(tool.Planning(self.git.root), facts, family="prerequisites")
         for finding in findings:
             require(finding["rule"] == "objective_covered", "COVERAGE",
                     f"{self.plan}: {finding['rule']}: {finding['message']}")
-        return None if findings else anchor
+        return None if findings else candidate
 
-    def objective_binding(self, rev, plan, latest):
-        """Keep rejected rulings' source fields until the first eligible ruling fixes all bytes."""
-        if rev in self.objectives:
-            return self.objectives[rev]
+    def scope_register(self, rev):
         db = self.git
-        phases = close_selection(plan, "BAD_PLAN")["phases"]
-        try:
-            text = plan.decode()
-            current = db.tool.objective_source(text, phases)
-        except Refusal:
-            raise
-        except ValueError as exc:
-            raise Refusal("COVERAGE", f"{self.plan}: {exc}") from exc
+        path = self.unit["planning_dir"] + "/DECISIONS.md"
+        if rev == db.head:
+            return db.read(path, "COVERAGE", optional=True)
+        return db.historical(rev, path, "COVERAGE") if db.tree(rev, path) else None
 
-        floor = {}
+    def scope_assignment(self, gate, key, phase):
+        """An amendment cannot rewrite completed work or assign work to a legacy start."""
+        require(not any(record[4:] == phase + ".md" for record in self.inventory(gate)),
+                "COVERAGE", f"pending {key}: retain the scope proven by completed {phase}")
+        if self.git.history(gate, f"{self.notes}/{phase}-progress.json"):
+            approval = self.read(gate, f"{self.notes}/{phase}-approval.json", "COVERAGE")
+            require(document(approval, "COVERAGE").get("format") == "milestone-phase/3",
+                    "COVERAGE", f"pending {key}: cannot assign an objective to legacy {phase}")
+
+    def scope_transition(self, rev, gate, old, new, used):
+        if old.declaration_sha256 == new.declaration_sha256:
+            return
+        db, tool = self.git, self.git.tool
+        changes = tool.scope_changes(old.source, new.source)
+        remedy = "restore the original approved objective declaration"
+        require(changes, "COVERAGE", remedy)
+        for key in changes:
+            for phase in {plan.outcomes[key]["phase"] for plan in (old, new) if key in plan.outcomes}:
+                self.scope_assignment(gate, key, phase)
+        pending = ", ".join(changes)
+        args = (tool.Planning(db.root), old.source, new.source, old.plan_sha256, new.plan_sha256)
+        try:
+            # The ruling commit cannot grant itself permission. Retain the same physical rows.
+            prior = self.scope_register(gate + "^1")
+            approved = self.scope_register(gate)
+            tool.check_scope_change(*args, prior, approved)
+            rows = tool.check_scope_change(*args, approved, self.scope_register(rev))
+            if rev == db.head and db.scope_head != rev:
+                tool.check_scope_change(*args, approved, self.scope_register(db.scope_head))
+        except ValueError as exc:
+            raise Refusal("COVERAGE", f"pending {pending}: {remedy} or restore committed scope rulings: {exc}") from exc
+        require(rows.keys() == changes.keys() and used.isdisjoint(rows.values()), "COVERAGE",
+                f"pending {pending}: supply a separate owner DEC for each scope change")
+        used.update(rows.values())
+
+    def check_deferrals(self, text, outcomes):
+        for row in self.git.tool.planning_rows(text, "dvt-obligation"):
+            if "defer" in row or row.get("scope") == "outside":
+                key = row.get("id")
+                require(isinstance(key, str) and key not in outcomes, "COVERAGE",
+                        f"pending {key}: a deferral cannot replace objective evidence or an owner scope ruling")
+
+    def original_fields_match(self, plan, floor, *, latest):
+        fields = dict(self.objective_source_fields(plan.decode()))
+        for field, value in fields.items():
+            floor.setdefault(field, value)
+        for field, value in floor.items():
+            if fields.get(field) != value:
+                require(not latest, "COVERAGE", f"restore the original objective {field}")
+                return False
+        return bool(fields)
+
+    def objective_history(self, rev, latest, current):
+        """Keep the source floor until the first eligible ruling, then replay every transition."""
+        floor, used, previous = {}, set(), None
         for record in self.inventory(rev):
             if record[4:] != "plan.md":
                 continue
             gate = self.introduction(rev, f"{self.home}/{record}")
+            original = self.git.historical(gate, self.plan, "NO_PLAN")
+            if previous is None and not self.original_fields_match(original, floor, latest=record == latest):
+                continue
             if record == latest:
-                # binding checks this ruling and its live review. Never skip a current defect.
-                fields = dict(self.objective_source_fields(text))
-                for field, value in floor.items():
-                    require(fields.get(field) == value, "COVERAGE", f"restore the original objective {field}")
-                problem = self.objective_assignment_problem(gate, current[1])
-                require(not problem, "COVERAGE", problem)
-                break
+                # binding checks the current authority and live review. Never skip a current defect.
+                require(digest(original) == current.plan_sha256, "PLAN_GATE", "restore the plan at its ruling")
+                if previous is None:
+                    problem = self.objective_assignment_problem(gate, current.outcomes)
+                    require(not problem, "COVERAGE", problem)
+                else:
+                    self.scope_transition(rev, gate, previous, current, used)
+                return
 
-            original = db.historical(gate, self.plan, "NO_PLAN")
-            fields = dict(self.objective_source_fields(original.decode()))
-            if not fields:
+            candidate = self.historical_objective_anchor(gate, record, original, first=previous is None)
+            if candidate is None:
                 continue
-            for field, value in fields.items():
-                floor.setdefault(field, value)
-            if any(fields.get(field) != value for field, value in floor.items()):
-                continue
-            anchor = self.historical_objective_anchor(gate, record, original)
-            if anchor is not None:
-                require(anchor == current[0], "COVERAGE", "restore the original approved objective declaration")
-                break
-        else:
-            raise Refusal("COVERAGE", "obtain a reviewed objective migration before phase entry")
-        self.objectives[rev] = current
-        return current
+            if previous is not None:
+                self.scope_transition(rev, gate, previous, candidate, used)
+            previous = candidate
+        raise Refusal("COVERAGE", "obtain a reviewed objective migration before phase entry")
+
+    def check_plan_outcomes(self, rev):
+        tool = self.git.tool
+        try:
+            tool.check_objectives(tool.Planning(self.git.root), self.objectives[rev].outcomes, {}, None, {})
+        except ValueError as exc:
+            raise Refusal("COVERAGE", f"{self.plan}: {exc}") from exc
+
+    def objective_binding(self, rev, plan, latest):
+        if rev not in self.objectives:
+            try:
+                current = self.objective_plan(plan)
+                self.objective_history(rev, latest, current)
+                self.check_deferrals(plan.decode(), current.outcomes)
+            except Refusal:
+                raise
+            except ValueError as exc:
+                raise Refusal("COVERAGE", f"{self.plan}: {exc}") from exc
+            self.objectives[rev] = current
+        return self.objectives[rev]
 
     def binding(self, rev, *, replay=False, objectives=False):
         project = self.read(rev, self.project, "NO_PROJECT")
@@ -1102,7 +1211,7 @@ class Milestone:
                     and self.git.tree(landing, source) == self.git.tree(self.git.head, source),
                     "BAD_RECORD", f"changed phase evidence: {source}")
         for source in (self.progress, self.approval):
-            require(self.git.history(self.git.head, source) == self.git.history(landing, source),
+            require(self.git.unchanged_since(landing, source),
                     "BAD_RECORD", f"changed phase history after completion: {source}")
         if "acceptance" in state.receipt:
             self.tests.complete(state, rev, landing, evidence)
@@ -1115,18 +1224,34 @@ class Milestone:
         self.git.visiting.remove(self.target)
         for proof in self.prerequisites.values():
             retained.update(proof.artifacts)
+        scope = None
+        if state.receipt["format"] == "milestone-phase/3":
+            # Replay above verified the exact proof and results under the phase's own approval.
+            scope = self.objectives[rev].scope(self.phase)
+            head = self.git.head
+            if head not in self.objectives:
+                self.binding(head, replay=True, objectives=True)
+                self.check_plan_outcomes(head)
+            self.require_scope(self.objectives[head].scope(self.phase), scope, self.phase)
         self.git.completed[self.target] = Completion(state, result, frozenset(retained | {path}),
-                                                     self.prerequisites, self.contracts[rev])
+                                                     self.prerequisites, self.contracts[rev], scope)
         return self.git.completed[self.target]
+
+    @staticmethod
+    def require_scope(expected, proven, phase):
+        pending = sorted(key for key in expected.keys() | proven.keys() if expected.get(key) != proven.get(key))
+        require(not pending, "COVERAGE", f"{phase} pending {pending}: prove the latest approved outcomes and results")
 
     def objective_coverage(self, rev, receipt, spec):
         tool = self.git.tool
-        source, outcomes = self.objectives[rev]
+        plan = self.objectives[rev]
+        source, outcomes = plan.declaration_sha256, plan.outcomes
         # Replay can visit the same immutable approval at several checkpoints.
         identity = digest(encode(receipt))
         if identity in self.judged_objectives:
             return
         try:
+            self.check_deferrals(spec, outcomes)
             digests, proofs = tool.objective_proofs({self.spec: spec})
             commands = {key: [value] for key, value in receipt["requirements"].items()}
             tool.check_objectives(tool.Planning(self.git.root), outcomes, proofs, self.phase, {self.spec: commands})
@@ -1290,6 +1415,10 @@ class Milestone:
                 old = versions[previous]
                 if old["format"] == "milestone-phase/3":
                     require(row["format"] == old["format"], "COVERAGE", "retain the v3 objective binding")
+                    if old["objectives_sha256"] != row["objectives_sha256"]:
+                        spec = self.read(rev, self.spec, "NO_SPEC")
+                        require(spec.rstrip().split(b"\n")[-1] != b"dvt-clarification " + previous.encode(),
+                                "COVERAGE", "changed objectives require a reviewed amendment, not a clarification")
                 if "verification" in old:
                     require(old["verification"] == row.get("verification"), "VERIFICATION_REQUIRED",
                             "keep the approved verification contract through amendments")
@@ -1348,9 +1477,13 @@ class Milestone:
         digests, proofs = tool.objective_proofs({self.spec: spec.decode()})
         require(source == state.receipt["objectives_sha256"] and digests.get(self.spec) == state.receipt["proof_sha256"],
                 "EVIDENCE", f"{sorted(proofs)}: restore approved objectives and proofs")
-        return snapshot.results(f"{self.home}/evidence/{self.phase}", f"{self.notes}/reviews/{self.phase}", state.approval,
-                                self.phase, source, outcomes, proofs, head=head, read=read,
-                                selected=state.receipt["requirements"].values())
+        result = snapshot.results(f"{self.home}/evidence/{self.phase}", f"{self.notes}/reviews/{self.phase}",
+                                  state.approval, self.phase, source, outcomes, proofs, head=head, read=read,
+                                  selected=state.receipt["requirements"].values())
+        assigned = {key for key, row in outcomes.items() if row["phase"] == self.phase}
+        require(set(result["outcomes"]) == assigned, "EVIDENCE",
+                f"{self.phase}: prove results for every approved outcome {sorted(assigned)}")
+        return result
 
     def matches_previous(self, parent, path, previous):
         if not self.git.tree(parent, path):
@@ -1465,16 +1598,14 @@ def observe(pl, args, tool):
         name = milestone.latest(head, "close", "MISSING_RECORD")
         rev = milestone.introduction(head, f"{milestone.home}/{name}")
         checkout = Checkout(pl.root, tool, revision=rev)
+        # Replay the original close, but a later correction cannot erase its authority.
+        checkout.scope_head = head
         milestone = Milestone(checkout, tool.PLANNING, args.name, args.phase)
     records = milestone.inventory(checkout.head)
     result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
     if args.action == "setup":
         binding = milestone.binding(checkout.head, objectives=True)
-        _, outcomes = milestone.objectives[checkout.head]
-        try:
-            tool.check_objectives(pl, outcomes, {}, None, {})
-        except ValueError as exc:
-            raise Refusal("COVERAGE", f"{milestone.plan}: {exc}") from exc
+        milestone.check_plan_outcomes(checkout.head)
         return dict(result, **binding, status="plan_approved",
                     legacy=milestone.contracts[checkout.head] is None,
                     legacy_plan_review=checkout.head in milestone.legacy_reviews,

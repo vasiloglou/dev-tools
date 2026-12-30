@@ -1080,7 +1080,7 @@
         {
           "handoff-rules.json": 3,
           "phase-branch-rules.json": 1,
-          "phase-prerequisite-rules.json": 6,
+          "phase-prerequisite-rules.json": 7,
           "phase-trial-rules.json": 21,
           "search-rules.json": 9
         },
@@ -1094,6 +1094,7 @@
           "decision_has_application": {"ok": true, "results": []},
           "objective_covered": {"ok": true, "results": []},
           "evidence_sufficient": {"ok": true, "results": []},
+          "scope_change_valid": {"ok": true, "results": []},
           "decision_uses_model": {"ok": true, "results": []}
         },
         {"edge": {"repair_agrees_original": 1, "repair_agrees_changed_input": 1, "repair_agrees_changed_model": 1,
@@ -1131,6 +1132,11 @@
             "rule": "evidence_sufficient",
             "binding": {"$outcome": "compare", "$evidence": "positive-overlap"},
             "remedy": "Record the missing live observation for the same outcome in objective-results.json."
+          }]},
+          "scope_change_valid": {"ok": false, "results": [{
+            "rule": "scope_change_valid",
+            "binding": {"$outcome": "comparisons", "$evidence": "plan B to C"},
+            "remedy": "Retain a unique owner-approved DEC-NNN row for this outcome and plan transition."
           }]},
           "runtime_unavailable": {"ok": false, "results": [{
             "rule": "prerequisites", "binding": null,

@@ -90,10 +90,10 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 CASES = "tests/fixtures/plugin-parity/cells.json"
 DOCUMENTS = "tests/fixtures/plugin-parity/documents.json"
 WORKFLOW = ".github/workflows/gates.yml"
-WORKFLOW_SHA256 = "d11648bc4ac41b9bb60a11b206a64b0a081b23c096b50ea1a01662d1edefe61c"
+WORKFLOW_SHA256 = "1858b226687163940f6621fff89eb06982ac9f8cca0a9331c60d3324cead1e54"
 # The independent case review includes owner assignments, both controls,
 # applicability, document identities and the observed answers for every probe.
-CASE_SHA256 = "e5426ca71d30d96f11a41b96bf77c771db1d74f141259abc5207c8777775fd63"
+CASE_SHA256 = "8f51f10b1f0f67760e6d68270cd1f4b29c1f340db3b384c39a3fbd887d98e0b7"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
