@@ -15,4 +15,10 @@
 - tests/test_tools.py
 - tests/test_usage_capture.py
 
+2026-12-29. Under auto=true, renew the unchanged phase 1 spec and correct the path list after the superseded review identified three omissions. The owner explicitly authorized committing the existing 0.3.19 marketplace pin locally. Commit 8d182e50 matches origin/main for that file. The two review references explain when an independent comparison is required and how to record explicit manual owner confirmation. Retain the original checkpoint, estimate and verification selection.
+
+- .claude/settings.json
+- skills/milestone/process-phase/references/review-convergence.md
+- skills/phase/process-phase/references/plan.md
+
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-1","scope":"spec","plan_sha256":"d8094a8693a799a182228a695edb780f949a41dabc96f29ddf01c370f4c0403a","spec_sha256":"c75279560fb808364713e997e4fc5ff35347600bbe7b66bd7e1b4963877d2bb2","decision":"delegated (auto=true) approved","delegation_sha256":"214651e8af674cc23df31c0cc93a101261d6780713f70ee39d66b6dcfd726142","hook_exception":null}
