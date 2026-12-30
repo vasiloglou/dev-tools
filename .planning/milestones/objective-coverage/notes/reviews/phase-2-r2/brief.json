@@ -1,0 +1,264 @@
+{
+  "base": "a8f0900e31c1b191bab0bd4d1120a688402efe87",
+  "base_commit": "a8f0900e31c1b191bab0bd4d1120a688402efe87",
+  "claims": [],
+  "created": "2026-12-30T05:55:16.420628+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "996c234ee779f983791336f4c871858febdbb3adc3159d8be2f8247ec1876d67"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "9d3e47ef2acff3c9ec731948678015a56fab2c9bd2ad5f80dbbc4d6473e317ba"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "6142f6bd47020f0479b84dc6ac48ac45cd604e8ab1614590462fe82069bda10c"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "c3de727e67b48767011b4d4267f696e4d10bcfae748e946a5978463e0336e12a"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "c438312ed3030890e6e60fc87fdde4d4c7fde06398c15f28f408ad891a22ca05"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "65dcf46204bdb2a4dda3762074f4fc6992e4b96fc5dd8cbc2c03fdae6ab527d8"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-2-REACH-START.json",
+      "sha256": "fe0a09b5ca4295fa0c1f7bd101b041e19be86cc177bfe4bc345ce10f6bf28594"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-2-progress.json",
+      "sha256": "eb458022d059dbd9d3d002bb9c9f0d3b9acf78f13d6b3d5047c0b0d815bbe9f8"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-2-r1/BRIEF.md",
+      "sha256": "fda5ae9bbccdd40e814ce46d3191045569022335aaa1ffba92040981afd3b7d4"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "0d29f6f9bba9540a03708ed7a2dbbfaa035734d99998e03e8df4d544e642479b"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-2-r1/brief.json",
+      "sha256": "c6f89ff0069b2eeb1050f04ff6af4b6454de8647e5a2432e734cb8abe830052b"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "3b4e31c98d1acbc83d797aa50154ac94b282833439c5f250d3518ee727f91ad3"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-2-r1/review.md",
+      "sha256": "f4463afdc266baa729b9ad7f2ea46d573cd31eee701bd2e2712e344bd94f1d9c"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-2-r1/run.json",
+      "sha256": "d2f3943680b10589c1d3f42345b90ad0735cc1c1fc7d8c327084e6a0723174f8"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "e2f63fcaad7afbc29369566ff21e477a18924b5a731d6e756be3ad0885e08094"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "945415f4320efea1b776b8767aaa33ad2694f922cb5da0bc036b6162ee36f25a"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "4c4690f5fbbae07635be8f2b606b2054a72fa93cd60ecd0cccd3c82673ded3bb"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_accounting.py",
+      "sha256": "7d542993c0b87653dea5aa202ba70398e7d942fffdf173ff2c56b0a95966cb76"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "b241d76812e64446e7c1f92e3d132ff3230e739f73ee1750fe59de8de4dc8c87"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/phase-prerequisite-rules.json",
+      "sha256": "c7a7578e757e23f8f8af0407b668d263be238292f1eb9cebe099c5cbe486fd8c"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/rules_check.py",
+      "sha256": "a068a418805474922df571bd723e1082cc1c59c91b8e6c3dca6000f321279bf9"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/SKILL.md",
+      "sha256": "9a09f734fb000b7badaeb3c3439252114a93a678f989e8fc1eb295890891ad90"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/plan.md",
+      "sha256": "c2c2263c5ee780fb1099d803609c06bd578cb7320926e1ad9219bb128a1a4f36"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "b3fa7a1d2f0dbf41eec79f448f9d144d2e26b053c168fecd8d66477abfc36068"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "96a96af06c2b16055aee3d4b204249c7580364489aaa8667d4e81dff31e82694"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "8c55de949b07ac21ff13e88ae7f9b7ace830ebd80053a9979dc630760a46cc4c"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "88ec2eb0d8c522bf641b8907256c7b7e6af5b4885d07146f6671c49c157c3933"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/plan.md",
+      "sha256": "c2c2263c5ee780fb1099d803609c06bd578cb7320926e1ad9219bb128a1a4f36"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "b3fa7a1d2f0dbf41eec79f448f9d144d2e26b053c168fecd8d66477abfc36068"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "96a96af06c2b16055aee3d4b204249c7580364489aaa8667d4e81dff31e82694"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "8c55de949b07ac21ff13e88ae7f9b7ace830ebd80053a9979dc630760a46cc4c"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_accounting.py",
+      "sha256": "7d542993c0b87653dea5aa202ba70398e7d942fffdf173ff2c56b0a95966cb76"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "b241d76812e64446e7c1f92e3d132ff3230e739f73ee1750fe59de8de4dc8c87"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/phase-prerequisite-rules.json",
+      "sha256": "c7a7578e757e23f8f8af0407b668d263be238292f1eb9cebe099c5cbe486fd8c"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/rules_check.py",
+      "sha256": "a068a418805474922df571bd723e1082cc1c59c91b8e6c3dca6000f321279bf9"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/SKILL.md",
+      "sha256": "7f387c5a1fbb45694b8ec3a3668c3676e93f953c7b840c9558d212f7cc442a86"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/plan.md",
+      "sha256": "36b7ea11a0014aff4802263d511bb074d6dcdba2800ac76634ea66eb87815293"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "b3fa7a1d2f0dbf41eec79f448f9d144d2e26b053c168fecd8d66477abfc36068"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "96a96af06c2b16055aee3d4b204249c7580364489aaa8667d4e81dff31e82694"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "8c55de949b07ac21ff13e88ae7f9b7ace830ebd80053a9979dc630760a46cc4c"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "c5d6ac0475aec446f1289a51b59f527286bd2666cc5c96a1f9583915e81862b4"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/plan.md",
+      "sha256": "36b7ea11a0014aff4802263d511bb074d6dcdba2800ac76634ea66eb87815293"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "b3fa7a1d2f0dbf41eec79f448f9d144d2e26b053c168fecd8d66477abfc36068"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "96a96af06c2b16055aee3d4b204249c7580364489aaa8667d4e81dff31e82694"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "8c55de949b07ac21ff13e88ae7f9b7ace830ebd80053a9979dc630760a46cc4c"
+    },
+    {
+      "path": "skills/coders/references/gnd-decisions.json",
+      "sha256": "4429f08c35af508ae62cfe5abbdd854db8a0023e12a473bdbc8be0670b007009"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "7d542993c0b87653dea5aa202ba70398e7d942fffdf173ff2c56b0a95966cb76"
+    },
+    {
+      "path": "skills/components/references/phase-prerequisite-rules.json",
+      "sha256": "c7a7578e757e23f8f8af0407b668d263be238292f1eb9cebe099c5cbe486fd8c"
+    },
+    {
+      "path": "skills/components/scripts/rules_check.py",
+      "sha256": "a068a418805474922df571bd723e1082cc1c59c91b8e6c3dca6000f321279bf9"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "8ec8e0fb8e8f3095f907e8115d356e82b6aa7d4497dae71a1f1944ed983bb24b"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "6efc958ca20fc8cdf2f7c9149d9955bfb424f1369835e6ff73d8f5b8a5588d66"
+    },
+    {
+      "path": "skills/phase/process-phase/references/plan.md",
+      "sha256": "6e29062bfc42e4cf321f756ce4bede06d96eb4964d2918a41ea974b9b74f7bdf"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/milestone_state.py",
+      "sha256": "b3fa7a1d2f0dbf41eec79f448f9d144d2e26b053c168fecd8d66477abfc36068"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "96a96af06c2b16055aee3d4b204249c7580364489aaa8667d4e81dff31e82694"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "8c55de949b07ac21ff13e88ae7f9b7ace830ebd80053a9979dc630760a46cc4c"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "e5426ca71d30d96f11a41b96bf77c771db1d74f141259abc5207c8777775fd63"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "5f48d54e8b891425e2877249e98c602776a453b4822847a9aeb81272d55b9d9f"
+    },
+    {
+      "path": "tests/test_objective_coverage.py",
+      "sha256": "b915a19149bf3adcc0a56b0d5710e60dc226cd78d1b5c05b321eb93df6437809"
+    },
+    {
+      "path": "tests/test_objective_repairs.py",
+      "sha256": "99a0f4896137f6dba44be4e93743ee8170f510f0758ab99e52229cf3aacff17b"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "5a21ee293de6ae823e70a558fdd76945cfc1e2dcf0be63a3ce870f508b1dbd4c"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-2-spec.md",
+      "sha256": "167c734e1cf344dfb2543eecfc61e13fcc44791634a1860f708f3a63fefda835"
+    }
+  ],
+  "head": "e2da640ac51f9bc88171614a1358855138101e5d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/milestones/objective-coverage/notes/reviews/phase-2-r1/diff.patch"
+  ],
+  "question": "Independent phase 2 diff and refactoring review under #323. Check the six phase-2-r1 dispositions in context, including exact configured CRLF, legacy gap approvals, global ignores, instructions, filename selection and explicit dependency alternatives. Read the approved phase 2 spec, cases and plan. Do actual stage observations and output checks flow into milestone attestation and replay and roadmap completion in both installations? Assess implementation, evidence, trust boundaries and compatibility. Identify concrete defects and distinguish blockers from optional hardening. The project accepts manually reported observations like existing verification gates. Phase 3 owns scope-change rulings and close. Read only. No tests, commands executing reviewed code or builds on this Mac. Never write temporary files. Use unique explicit IDs F1. F2. etc at the start of a line exactly once per current finding. No other lines or bullet items beginning with finding IDs, including references to past rounds. End with one VERDICT line.",
+  "subject": "phase",
+  "version": 1
+}
