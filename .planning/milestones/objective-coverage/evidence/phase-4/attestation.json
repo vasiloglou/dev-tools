@@ -1,0 +1,41 @@
+{
+  "approval_sha256": "2ec5217ab457a8da0e13cb569c5106d966f10b47b31095bbeb5a864ebd3fc25d",
+  "base": "3590931ca3c534c45adfb356db23f62a51572b83",
+  "checks": {
+    "reach": 0
+  },
+  "driver": "codex",
+  "evidence": {
+    ".planning/milestones/objective-coverage/evidence/phase-4/verification.json": "93f5d9af83d670040df8a9271ee928815f331cd6d8e0d7ba1ce0f8a5ebf58415",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/BRIEF.md": "02ab848573f16c3a32a2340a7f24b54b6b692da1ce3f491eadeba2d4a4e47282",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/FINDINGS.md": "62e2809562478fcce3d5bbe0d64684fd132e055454fe050f7909bcd70483cd4f",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/brief.json": "800d9ee648fb6d08d5259a735280ec58451bc878e539707c7045580120fcbb72",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/diff.patch": "6cfdd9a9b5296adf4a5bcdd66013d159f285be02089b1baa34eca484cb559aa4",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/review.md": "9987473b5c3994299e28a936d365fd5c4a67354d9acb8c5daba4bf14b404595f",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/run.json": "b966a2b5e050c4335ffd26505b964e4304295bdae6c93e39240f0ae8ab4518c5",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r2/BRIEF.md": "ce2e2f7d58e55c7d96eaf7fd2946b1f9491261e7fc0350e58f9126ce00703839",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r2/FINDINGS.md": "541525136d0addc5bc49417c72aab83104ede71776d83251a39c66359e560061",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r2/brief.json": "a46f084f8554d4c739e49e5a3afd740b746956312bef9a6c4e7941a4dd29ce6d",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r2/diff.patch": "d1be5b83da4dd969430ed9629c153d61324e0bb54b6770aabf66c5211824ea70",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r2/review.md": "6090af146525ae122e4fc20dc8a7b8140c5ae5ca3b6572074dcc05d42b8b5b39",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r2/run.json": "cf928597f486aff7b8a6a5c34d092cece135776d9aaa8e6217ba054af8a3a820",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r3/BRIEF.md": "f6d37fde81c8f6788dec641321e1346d7a90aa2bfe23c237f6410696deb8b46e",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r3/FINDINGS.md": "51f9050cbdcb54b65f968985c26f03c43b19aa16919519e2b0c55f288241f136",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r3/brief.json": "1021c4b405944e547f078ffd3a24349df259df03ff9c29f2b109b20cf3113550",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r3/diff.patch": "b83b9bd0e787fdeeced73585a523376f0b499089bfc4cc6cb75b81dbb87aa617",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r3/review.md": "e64a01c0108c4877034ae64f5929d17624004f44e96021a636aadb443eb03e91",
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r3/run.json": "b26eccdedfc392e19444de537675725d219a27f8cab4545f107f0925dc0b6afb"
+  },
+  "format": "phase-verification/1",
+  "milestone": "objective-coverage",
+  "panel": false,
+  "phase": "phase-4",
+  "planning_dir": ".planning",
+  "policy_base": "25e15a31d532b3b0adcda7ec127816dc0536c248",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "reviewer": "claude",
+  "revision": "4bc617f1d36b6720ce78b663455cfba5ef51becb",
+  "scope": "phase-4",
+  "tested": "5ed49decea80e1eb55c839fdc5899fe4846d4140",
+  "usage": "observed"
+}
