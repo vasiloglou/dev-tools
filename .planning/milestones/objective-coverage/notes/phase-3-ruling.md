@@ -13,3 +13,10 @@
 - skills/milestone/process-phase/references/verification-selection.md
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"96d44ee55c6a4e1dccde8c177cd9ccbd0a6b009b307008f1bf4a3bb160913020","decision":"delegated (auto=true) approved","delegation_sha256":"c9ea1a5d93615896974d8be172c1c1cf96ad8402465f89e4452037ff976b4dc3","hook_exception":null}
+
+2026-12-30. Approve the amended spec under auto=true and the owner's instruction to close the live evidence gap first. Prefer a tool-run witness bound to a named function to stricter labels because a label is supplied by the agent being checked. Prefer the closed delegation rule to another wording filter because two filters already failed. The five approved cases and the plan declaration stay unchanged. Obtain one independent Claude Code review of the full phase diff after the repairs.
+
+- skills/phase/process-phase/scripts/objective_witness.py
+- tests/test_objective_witness.py
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"697f4a6ccd83d3ec156085012a696edf8d2498803249e9b85451b497f7ef6652","decision":"delegated (auto=true) approved","hook_exception":null,"delegation_sha256":"ec6b72d891796adb8fde3674af242dc25849859181b06b2afd35ce191350230e"}

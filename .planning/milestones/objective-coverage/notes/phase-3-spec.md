@@ -51,6 +51,28 @@ Adapt phase.state and components.rules. Use Incremental. Extend the shipped prer
 
 Trace approved declarations along first-parent history from original approval or explicit migration. Compare successive approvals, including amendments between checkpoints. For each affected outcome require an unambiguous owner_row in the planning root DECISIONS.md with unique DEC-NNN, objective-change, ID, old and replacement plan digests or roadmap plan-set digests, and descriptions of previous and revised scope. Reject missing, stale, ambiguous, unrelated or reused authority. Preserve the first approved clauses and the intermediate chain on replay. Retain existing approval, evidence and review bindings. Require remaining or revised work to have current proof and results. Gate resume, amendment, completion, historical verification and close, including roadmap completion before any deferral shortcut. Keep completed legacy work readable.
 
+### Observed execution (owner instruction, 2026-12-30)
+
+The owner asked whether the milestone met #323. A run on beast-3 at 7bfe9fb9 submitted simulated comparisons with mode set to live. Both plugins accepted them in both workflows. Honestly labeled simulation and serial work were refused. The owner directed closing this gap before close. This belongs to the evidence outcome replayed here and leaves the plan declaration unchanged.
+
+- `dvt-proof` version 2 adds `entry` to each row. It is the qualified name of the function in `path` that performs the requested work, for example `comparisons`. A wrapper that accepts the operation as an argument is a wrong choice because a substitute can run through it. The reviewer compares the choice with the behavior.
+- `phase_tool.py observe --phase NN [--milestone NAME]` is the only action that runs approved commands. Require a clean tested commit and an active approval. Run each distinct approved command once without a shell. Bound its time. Print a witness and write nothing into the project.
+- The witness is a delivered Python module loaded into the command's Python processes. It records each completed call whose code belongs to the committed `path` and `entry`, with start and finish on `monotonic_ns`, process and thread. Include threads, child processes and coroutines from first entry to final completion. An exception is not a completed call.
+- `objective-results.json` version 2 carries the witness. For live overlap require one distinct witnessed call inside each item's interval, and compute positive overlap from the witnessed calls. For a permitted dependency require the witnessed calls in producer then consumer order. For a live effect require a completed witnessed call. Judge this as the observation `execution` through the existing `evidence_sufficient` rule.
+- Missing, stale or empty witness evidence, an unsupported runtime and an entry absent from `path` leave the outcome pending with the entry and remedy named. Never fall back to the `mode` label.
+- Require version 2 for new approvals and live checks. Replay committed version 1 history on its original protocol. A version 1 active approval needs a renewed proof before evidence.
+- Status, check, attest, complete and replay never execute project commands.
+
+Limits. A committed witness can still be edited by hand, and a stub called inside the named entry still counts as a call to it. State both in the guide. The independent reviewer checks the entry and can repeat `observe`.
+
+### Round 3 findings
+
+Reproduced on beast-3 in both plugins on 2026-12-30.
+
+- F1 blocking. `Approve all gates through close` and `Delegate all approvals` advanced to plan_approved on manual confirmation. This is the third wording gap of the same kind. Replace vocabulary matching with a closed rule. Every delegated DEC row applies to this phase unless it is a recognized tool marker for another subject or definitely selects only other phases. The control that accepted unrelated delegated prose changes to a refusal naming the row and independent plan review.
+- F2 completeness. The guard holds when a checkpoint intervenes. Add the missing control.
+- F3 hardening. An approval committed under a refused ruling keeps the phase pending after correction. Keep that receipt in the chain as void. It can never authorize a start. The current receipt still needs full validation.
+
 ## 7. Decisions
 
 Use existing owner labels and committed history. The labels do not authenticate the speaker. Never infer consent from automatic approval, a residual, a reviewer, a clarification or a dependency report. Keep errors specific to the outcome and the missing evidence. Keep the owner in control of actual changes. The positive example uses a disposable fixture.
@@ -62,6 +84,8 @@ Lock phase-3-cases.md. Demonstrate a missing check before implementation. Run fo
 uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_scope_at_close
 
 dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --python 3.11 python devtools/build_plugins.py --check","trigger":"After regeneration and at close on beast-3","reason":"Verify generated plugin contents against shared source"}}
+
+Add these cases to the same selector for both plugins and both workflows. Accept a real overlapping run with its witness. Refuse simulated items labeled live, real calls that ran serially inside overlapping reported intervals, a witness from another stage, one call reused for two items, a missing witness and an entry that never ran. Cover threads, a child process and a coroutine in tests/test_objective_witness.py. Reverse the rule in a disposable installation. Add the F1, F2 and F3 cases.
 
 ## 9. Out of scope
 
