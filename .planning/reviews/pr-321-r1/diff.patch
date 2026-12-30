@@ -1,0 +1,1107 @@
+diff --git a/.claude/settings.json b/.claude/settings.json
+index c9e6f4191..307266978 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -4,7 +4,7 @@
+       "source": {
+         "source": "github",
+         "repo": "vasiloglou/dev-tools",
+-        "ref": "8ba0e795263bd7db3a299b11047aeb6030f5150b"
++        "ref": "e7535bf4cdc02f4dd1e75723f87331a0761d33f8"
+       }
+     }
+   },
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index ecd3ae5cd..13f0dbab6 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -763,7 +763,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: coders.attribution, commits.check, phase.state, plugins.parity
+ - part_of: subsystem.measured_turn
+ - tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
+-- reread: 2026-12-23. The generated stamp is now the digest of the decision manifest. Both tables and all accounting are unchanged (issue 290).
++- reread: 2026-12-28. The regenerated GND 0.8.0 manifest changes the stamp. Both Boolean tables retain their answers.
+ 
+ ### coders.capture
+ - does: Install stable Codex hooks after approval, check private journal placement and refresh the capture pair from the selected dvt Git installation. Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. For Claude Code, bind hooks by the event's prompt_id, record the submit event's transcript under the hook's trace root (trace_path) and read the current prompt for entry from that recorded transcript only, failing closed (claude_current_prompt), when no launcher turn is supplied. Issue a one-use probe and report whether the next submit named this checkout, another one or never arrived, outside the journal and without opening a run (issue_probe, observe_probe, probe_result, probe_state). Preserve historical queries and verify governed admission separately. The delegate command binds native descendant events to a private scope and records closure separately from driver turns. Validate the initial Codex turn and reject mismatched child traces before journal updates. Register opted-in external helpers and reviewers before dispatch, retain incremental usage and settle private launch receipts across restarts.
+@@ -836,7 +836,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +15 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-23. The capture case also sends one submit probe to the armed checkout and one to another directory, and compares both results in each plugin (issue 292).
++- reread: 2026-12-28. The workflow and case digests now cover the GND 0.8.0 pin. The probes are unchanged.
+ 
+ ### plugins.release
+ - does: Check the reviewed runner and case digests before a release. Verify the frozen Codex schema input alongside the parity runner and case catalog. Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax and the reviewed workflow entry and first-search probes. Pin the catalog and runner that exercise delegated usage in both packages, including the isolated accounting preview. Verify the runner and catalog pins covering external launch accounting. Verify the paired roadmap instructions.
+@@ -850,7 +850,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-23. Only the pinned digests of the parity program and catalog changed. The release checks are unchanged.
++- reread: 2026-12-28. The reviewed runner and catalog digests changed with the GND pin. Release checks remain the same.
+ 
+ ## Taking the skills into a project
+ 
+@@ -944,7 +944,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: commits.choices, commits.install, phase.state, plugins.build, plugins.parity, sync.copies
+ - also_runs: components.index, components.rules, phase.state, routing.setup
+ - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py, tests/test_governed_completion.py
+-- reread: 2026-12-23. Observe fresh CLI outcomes and trace only watched frames, including nested calls.
++- reread: 2026-12-28. The revision probe expects the GND 0.8.0 release commit. Its matching rules are unchanged.
+ 
+ ### commits.install
+ - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Refuse a project copy of the index reader that no delivery lists when this release's reader holds it as missing_reader (held_reader). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Deliver governed completion checks and the feature inventory. Report passive consumer readiness without activating clients and direct workflow entrants to verify the component catalog. Deliver the regex reader and bind the selected integration ref and commit to the repository prefix and worktree on explicit request.
+@@ -1009,7 +1009,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: components.index, phase.state, routing.setup
+ - tests: tests/test_tools.py, tests/test_phase_branch_rules.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvtm install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
+-- reread: 2026-12-17. Use the GND judge for one declared Boolean application fact and require a definite, bound verdict.
++- reread: 2026-12-28. The judge now targets GND 0.8.0. The guarded rules and verdict handling are unchanged.
+ 
+ ## Moving work between assistants and machines
+ 
+@@ -1126,7 +1126,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: coders.attribution, coders.capture, coders.usage, commits.check, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
+ - tests: tests/test_tools.py, tests/test_wave_index_proof.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
+-- reread: 2026-12-24. Read the wave admission path beside this diff. Only the combined candidate gains the proof exemption, and replay does not run the new check (wave-index-proof).
++- reread: 2026-12-28. The installation hints name GND 0.8.0. Phase transitions are unchanged.
+ 
+ ### phase.coder_pool
+ - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
+@@ -1199,7 +1199,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: coders.controller -> coders.usage -> coders.capture
+ - notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
+-- reread: 2026-12-23. The usage reader's table stamp now names the decision manifest. The measured turn boundary is unchanged (issue 290).
++- reread: 2026-12-28. The GND 0.8.0 rebuild preserves the usage tables and measurement boundaries.
+ 
+ ### subsystem.release
+ - does: Include the reviewed Codex schema projection when comparing installed behavior. Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging. The installed probes cover both approval and refusal when a decision relies on existing behavior. Check the installed Prove workflow and its case inventory in both release and CI gates. The paired checks include native child usage and refusal cases. Paired probes check single-writer review dispatch and helper recovery boundaries.
+@@ -1209,7 +1209,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-23. The builder reads the decision manifest, which stays out of both plugins, and refuses irregular policy paths. The release path is unchanged (issue 290).
++- reread: 2026-12-28. CI and release checks use the same updated parity digests for the GND upgrade.
+ 
+ ### subsystem.rule_check
+ - does: Reject mismatched explicit phase advances before running gates. For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+@@ -1219,7 +1219,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-12-24. The rule flow is unchanged by the wave index proof.
++- reread: 2026-12-28. GND 0.8.0 judges the same rules. The phase tool names that version in its installation hints.
+ 
+ ### subsystem.phase_status
+ - does: Keep unrelated active steps and blockers out of phase status. Check selected prerequisites before approval and on entry to an addition alongside the existing prototype proof. Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status. Keep passive roadmap usage guidance separate from managed Git readiness and live usage evidence.
+@@ -1229,4 +1229,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-12-24. Status and its coder pool call are unchanged by the wave index proof.
++- reread: 2026-12-28. The updated GND installation hints leave phase status and its callers unchanged.
+diff --git a/.devtools/components/scope-rulings/ci-local.json b/.devtools/components/scope-rulings/ci-local.json
+index 585729d86..2242a10e1 100644
+--- a/.devtools/components/scope-rulings/ci-local.json
++++ b/.devtools/components/scope-rulings/ci-local.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "devtools/ci_local.sh",
+   "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
+-  "inventory_sha256": "8ab712c40a9680bc1891b35fbfbba799c887c572b02745193b9835aaf31e36fb"
++  "inventory_sha256": "11375a0724000be15ed724111270ea77dbfda301a36cf556423fb91ab4bbf7c2"
+ }
+diff --git a/.devtools/components/scope-rulings/examples-prove-lending.json b/.devtools/components/scope-rulings/examples-prove-lending.json
+index 8923452e2..f01c5e16d 100644
+--- a/.devtools/components/scope-rulings/examples-prove-lending.json
++++ b/.devtools/components/scope-rulings/examples-prove-lending.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "examples/prove-lending",
+   "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+-  "inventory_sha256": "4d186b3c4134a7bafcc86754f4b00abce640edca76661396767e9be5efc64d77"
++  "inventory_sha256": "cd3fbdd3494b38c0ca3c842be5d5717f3015b1264c8c98727868e1da6bc70629"
+ }
+diff --git a/.devtools/components/scope.json b/.devtools/components/scope.json
+index 25c2c5e21..3e113140c 100644
+--- a/.devtools/components/scope.json
++++ b/.devtools/components/scope.json
+@@ -95,9 +95,9 @@
+     {
+       "root": "devtools/ci_local.sh",
+       "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
+-      "inventory_sha256": "8ab712c40a9680bc1891b35fbfbba799c887c572b02745193b9835aaf31e36fb",
++      "inventory_sha256": "11375a0724000be15ed724111270ea77dbfda301a36cf556423fb91ab4bbf7c2",
+       "ruling": ".devtools/components/scope-rulings/ci-local.json",
+-      "ruling_sha256": "75da04fe8bd6e7c49867a71703eaa8d2370ffa9dbdba3ed2b0d4385a1184b064"
++      "ruling_sha256": "98f707e3b087ecce2f8047c7f33c4b53b44dcc129be70dbe06013ecf951708f0"
+     },
+     {
+       "root": "examples/dependency-exposure",
+@@ -123,9 +123,9 @@
+     {
+       "root": "examples/prove-lending",
+       "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+-      "inventory_sha256": "4d186b3c4134a7bafcc86754f4b00abce640edca76661396767e9be5efc64d77",
++      "inventory_sha256": "cd3fbdd3494b38c0ca3c842be5d5717f3015b1264c8c98727868e1da6bc70629",
+       "ruling": ".devtools/components/scope-rulings/examples-prove-lending.json",
+-      "ruling_sha256": "257a2aaade8b2379481555fb27fe98147100c08e4f42e204f4b935e581374517"
++      "ruling_sha256": "1088b34196186a440298432216f45d4348f7407521862268436908ce98d61515"
+     },
+     {
+       "root": "examples/python-safety",
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 95ba104dc..f4d78c4d5 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"4170dc58c0bced29052a0e6070bcd626a3f474e5387709fa6a519d2c786ac1d7"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"2127966bafad5c3ffe101d5b5f9943e93d9540d3ebbefe49f6da245724a3cb17"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"76825c9dbfede239e6702da3b1d2086724a992260e1e10aa3bd3ee6f551490eb"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"2bb9f27dfdd9413665c54655b0bdfb6b9ec5c6c4cd85a41d86065fff238412f2"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","commits.choices","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"dc6ee2b770c224920699c7fc46ce5a73b1d7e7c1d44a420a203434a82bf9b6ef"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"01f89df4687baccf514e47d49db28ac775d9f4061afafc4cb9934f0487e4f957"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"6feafb9896124be0626bdd0f43a116111cecf7b1a3e10155c11dfc39d5b14b21"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"31a4581fe906c9d3b2381fc03ae7ce58330efe686fa291ca9394cdd55fbb8caa"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9a98c45cc34f0c3e126889ef8c1afdf7c3af935e8a950af410c06bebee42df90"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"85f5f4ce96ed7838d6dbfc2155907569bd96b5af818747b335748bf1a31c457e"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"8aecbf03c55eb65117045f5069dbfab0ada24e06659da377cc5c58fa07579a25"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","milestone.grants","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.choices","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"579e43640f3471a27d7d42730a0154a1b74534182572eda7d4ccbf0c891a7700"}],"inventory_sha256":"4fa736462679470b984c5576c7f74c87e2396366589b9638318a7bfd03864147","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"4170dc58c0bced29052a0e6070bcd626a3f474e5387709fa6a519d2c786ac1d7"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"cad2aa72283a2477325a86e286113e8d653fe275afaadfc201babf8bf30e4497"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"0c2096b328f1928c20fb8d907b7d217d1b0673cda7c745d92d9466c541c99445"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.parity","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"c4f5709d43210600137f17e11b277944f4994e4e5ca614a9d442c96e506087ee"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"2bb9f27dfdd9413665c54655b0bdfb6b9ec5c6c4cd85a41d86065fff238412f2"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","commits.choices","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"dc6ee2b770c224920699c7fc46ce5a73b1d7e7c1d44a420a203434a82bf9b6ef"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"1f90d52132d5cda55676dfc74a26bc849e81d1f327254eeab0dc097135d1eec6"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"01f89df4687baccf514e47d49db28ac775d9f4061afafc4cb9934f0487e4f957"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"7d4021a645d761165d967fed55d967783ebd9f38fd698e1872180c896c463eb6"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"31a4581fe906c9d3b2381fc03ae7ce58330efe686fa291ca9394cdd55fbb8caa"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"582bfe06d07754fd466ab8066e10604823f95ac6f1c68f3db178f1a2ec33405e"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","coders.controller","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"9ace808a9e919fdd1f1e76a7e9ac347567b9df5a44a6f2e87d9748de12a5f1e8"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"8aecbf03c55eb65117045f5069dbfab0ada24e06659da377cc5c58fa07579a25"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","milestone.grants","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.choices","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"579e43640f3471a27d7d42730a0154a1b74534182572eda7d4ccbf0c891a7700"}],"inventory_sha256":"4b463065c2b34aa2cff44a922800af65c683877630ad25259c96c24a4ca08751","version":1}
+diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
+index 1ca5cb751..1cc1c8888 100644
+--- a/.github/workflows/gates.yml
++++ b/.github/workflows/gates.yml
+@@ -81,7 +81,7 @@ jobs:
+           cache-dependency-glob: ".github/workflows/gates.yml"
+       - &install_judge
+         name: Install the pinned rule judge
+-        run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++        run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+       - name: Smoke the dev-tools entry points on Python 3.11
+         run: uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_toolchain.py -q -k shipped_entry_inventory
+       - &generated
+@@ -200,7 +200,7 @@ jobs:
+       - uses: astral-sh/setup-uv@v6
+ 
+       - name: Install GND, with the synth extra the generated-case tests need
+-        run: uv tool install --python "${{ matrix.platform.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++        run: uv tool install --python "${{ matrix.platform.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+ 
+       - name: Git identity for the tests that commit
+         run: |
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index bceccd5ce..66b525013 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -10,7 +10,7 @@ Install the commit hook once in your clone. Use the GND version used by CI so
+ the search requirement can be judged locally.
+ 
+ ```bash
+-uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+ uv run --no-project --python 3.11 python skills/commit-checks/scripts/install.py
+ ```
+ 
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 940ac09aa..5503126d5 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.3.9
++0.3.10
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 23bc4882a..0b2c19ecd 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -10,7 +10,7 @@
+ # Keep the gate commands below in step with gates.yml; tests/test_ci_local.py checks it.
+ set -uo pipefail
+ 
+-GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf'
++GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5'
+ GATES='set -e
+ python3 devtools/build_plugins.py --check
+ bash devtools/ci_local.sh parity
+@@ -33,8 +33,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "70a62c0adda9d89b6b2fadda79429e61525d2ff53dc2ebe8f77ba0aa8276a305",
+-    "tests/fixtures/plugin-parity/cells.json": "6fbc563051477381d3e59750b21c666f4be4a79469ce0f05c0a0c923cb38d7c6",
++    "devtools/plugin_parity.py": "78e44af8949774bd452e81f5fa70353a6f27486ed49f02ee3617e430c4ed02f4",
++    "tests/fixtures/plugin-parity/cells.json": "c6ecba5071506ccd2ff91543ba6eb61e308b04bb2e377f0f55bd036a5848e8bc",
+     "tests/fixtures/codex-protocol/0.179.0.json": "46316fd838fd66bafdc5c43b54834f7614743549c4c0a8a4d07551aa70828547",
+ }.items():
+     path = Path(name)
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 9f04d6e3f..44d55dd7f 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -90,10 +90,10 @@ def preview(provider, workflow, harness, *, both=False) -> int:
+ CASES = "tests/fixtures/plugin-parity/cells.json"
+ DOCUMENTS = "tests/fixtures/plugin-parity/documents.json"
+ WORKFLOW = ".github/workflows/gates.yml"
+-WORKFLOW_SHA256 = "ae9bcdde2200106bad932feb4fe715b3c9157077a6249566c6513dff00b689b0"
++WORKFLOW_SHA256 = "d11648bc4ac41b9bb60a11b206a64b0a081b23c096b50ea1a01662d1edefe61c"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, document identities and the observed answers for every probe.
+-CASE_SHA256 = "6fbc563051477381d3e59750b21c666f4be4a79469ce0f05c0a0c923cb38d7c6"
++CASE_SHA256 = "c6ecba5071506ccd2ff91543ba6eb61e308b04bb2e377f0f55bd036a5848e8bc"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 9e5cc226b..24fadecc1 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "70a62c0adda9d89b6b2fadda79429e61525d2ff53dc2ebe8f77ba0aa8276a305",
+-        "tests/fixtures/plugin-parity/cells.json": "6fbc563051477381d3e59750b21c666f4be4a79469ce0f05c0a0c923cb38d7c6",
++        runner: "78e44af8949774bd452e81f5fa70353a6f27486ed49f02ee3617e430c4ed02f4",
++        "tests/fixtures/plugin-parity/cells.json": "c6ecba5071506ccd2ff91543ba6eb61e308b04bb2e377f0f55bd036a5848e8bc",
+         "tests/fixtures/codex-protocol/0.179.0.json": "46316fd838fd66bafdc5c43b54834f7614743549c4c0a8a4d07551aa70828547",
+     }
+     inputs = [*reviewed, "tests/fixtures/plugin-parity/documents.json",
+diff --git a/devtools/toolchain.json b/devtools/toolchain.json
+index 2e845a2dc..bba1dfbbc 100644
+--- a/devtools/toolchain.json
++++ b/devtools/toolchain.json
+@@ -1,4 +1,4 @@
+ {
+   "requires-python": ">=3.11",
+-  "gnd-revision": "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++  "gnd-revision": "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ }
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 3a95daed1..312cab385 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -161,7 +161,7 @@ <h2>Check one checkout before changing it</h2>
+   <p>Enable mandatory checks by committing <code>.devtools/reachability.json</code>. Set <code>version</code> to 1, <code>runtime</code> to true, <code>source_dirs</code> to the module search directories, and <code>roots</code> to logical names mapped to a Python <code>path</code> and function <code>name</code> (an empty name runs a script). Set <code>include</code>, <code>exclude</code> and a positive <code>threshold</code> as needed. Runtime scenarios execute project code with the job’s permissions; enable them in the project’s test environment. Commit receipts at <code>.devtools/reach-evidence.json</code> or set <code>evidence_path</code>. The first PR runs an adoption trial. Subsequent PRs use the merged policy and verifier. Run <code>reach_gate.py pr --target origin/main</code> for full JSON, including the obligation IDs, actual Git revisions and replay results.</p>
+   <p>A phase can additionally declare small removals with <code>local_removals</code> in its evidence file. Each declaration names a path and inclusive base-line span. Phase-local comparisons use the reconciled start revision. Distinct analyzed snapshots require their own receipts. The phase tool retains its report beside the numbered phase-start file. Stage changed Python sources, configured runtime inputs, policy and receipts before completion. The project test environment and its protected CI workflow are the trust boundary.</p>
+   <p>Start with a Git checkout. Both example configurations deliver an executable pre-commit hook and the pull-request workflow. Sync installs the hook in the current clone. If the project already uses Git hooks, sync preserves them and finishes. Add the printed command on its own line in the active pre-commit hook, where its exit can stop the commit. In each fresh clone, run <code>python3 .devtools/commit-checks/scripts/install.py</code>. Run <code>python3 .devtools/commit-checks/scripts/install.py --doctor</code> to inspect the wiring. The phase example enables local branch checks, which require GND. The pull-request workflow installs its pinned version. For local setup, run:</p>
+-  <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"</pre>
++  <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"</pre>
+ 
+   <ol class="steps from1">
+     <li>
+diff --git a/docs/gnd-application.html b/docs/gnd-application.html
+index 7cc74b8df..f56408b20 100644
+--- a/docs/gnd-application.html
++++ b/docs/gnd-application.html
+@@ -48,7 +48,7 @@ <h2>Try this request</h2>
+ P2. For any other integer, explain the denial on stderr, leave stdout empty and exit 1.
+ P3. If the check cannot run, explain why on stderr, leave stdout empty and exit 2.
+ 
+-Use my Python predicate is_prime(number) to supply the observation. Implement it in the project. Use GND from https://github.com/vasiloglou/gnd-public at commit a3d23770ee9cff395b18614345e26040d0ffb7bf.
++Use my Python predicate is_prime(number) to supply the observation. Implement it in the project. Use GND from https://github.com/vasiloglou/gnd-public at commit cec8cc3673df6e32307e6969930f3cd453db62a5.
+ 
+ Show me how to replay each case.</pre>
+     <p class="caption">In Claude Code, start with <code>/dvtm:gnd-application</code> or <code>/dvtp:gnd-application</code>, depending on the plugin you installed.</p>
+diff --git a/docs/rules.html b/docs/rules.html
+index d95f02d1e..75e3b0089 100644
+--- a/docs/rules.html
++++ b/docs/rules.html
+@@ -279,14 +279,14 @@ <h2>What it costs</h2>
+       <p>The skills are plain files with nothing to install, and that is one of the ideas they are built on. GND is the one exception, and projects that enable the search requirement install it wherever they run the checks.</p>
+       <ul>
+         <li><strong>Nothing depends on it.</strong> Without GND the check prints <code>skip:</code> and passes. Both workflows, the index and the export of facts work the same.</li>
+-        <li><strong>One install.</strong> The search requirement runs on GND 0.7.4 with the synth extra. Install the pinned source in the environment where the checks run.</li>
+-        <li><strong>A known version.</strong> The check needs release 0.2.0 or newer and was tested with 0.7.4. It uses what 0.3.1 adds when it is there. It stops on a report in a version it does not know.</li>
++        <li><strong>One install.</strong> The search requirement runs on GND 0.8.0 with the synth extra. Install the pinned source in the environment where the checks run.</li>
++        <li><strong>A known version.</strong> The check needs release 0.2.0 or newer and was tested with 0.8.0. It uses what 0.3.1 adds when it is there. It stops on a report in a version it does not know.</li>
+         <li><strong>In automated checks, say it is required.</strong> With <code>--require</code> a missing GND is a failure, so a job cannot pass by not running. An example job for GitHub ships in <code>examples/rules-check.yml</code>.</li>
+       </ul>
+-<pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++<pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+ python3 .claude/skills/components/scripts/rules_check.py init
+ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
+-      <p class="caption">Install GND 0.7.4 from the pinned commit, write the two starter files, check a branch against its base. The <code>[synth]</code> extra is needed only for the cases <code>test</code> asks GND to build.</p>
++      <p class="caption">Install GND 0.8.0 from the pinned commit, write the two starter files, check a branch against its base. The <code>[synth]</code> extra is needed only for the cases <code>test</code> asks GND to build.</p>
+     </div>
+     <div class="prose">
+       <h2>What a pass does not show</h2>
+diff --git a/examples/components-check.yml b/examples/components-check.yml
+index 92fa91b32..b30c99ac9 100644
+--- a/examples/components-check.yml
++++ b/examples/components-check.yml
+@@ -20,8 +20,8 @@ jobs:
+       - uses: actions/setup-python@v6
+         with:
+           python-version: "3.12"
+-      - name: Install GND 0.7.4 for required rule judgments
+-        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++      - name: Install GND 0.8.0 for required rule judgments
++        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+       - name: Install pytest when Python safety replay is enabled
+         env:
+           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+@@ -85,7 +85,7 @@ jobs:
+           import sys
+ 
+           pins = {
+-              "check.py": "a5782654c834028d8010668b0479d4e5eb45c655eb21fab00cc15a7e987e2f7f",
++              "check.py": "4735770104e6fdda9d03518bd4bd8b7a174bf891534de894586dd8467c30d75f",
+               "regex_review.py": "6fdf3e21fdd36cfa55c5ade4221bd583275c51766eab0ac3e5aa9413897ab95d",
+           }
+           for name, digest in pins.items():
+diff --git a/examples/gnd-application/README.md b/examples/gnd-application/README.md
+index a2047be60..a6a4d0996 100644
+--- a/examples/gnd-application/README.md
++++ b/examples/gnd-application/README.md
+@@ -3,7 +3,7 @@
+ Run this command from the directory containing this README. Replace `17` with the integer to check. The command uses Python’s decimal `int()` syntax, so `+17` and `1_7` also select 17.
+ 
+ ```sh
+-uv run --no-project --python 3.11 --with 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' python select_number.py 17
++uv run --no-project --python 3.11 --with 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' python select_number.py 17
+ ```
+ 
+ | Input or condition | Exit | Output |
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index 3a4d0c4db..3f3e86d68 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -108,7 +108,7 @@ exclude = ["scripts/components_index.py", "scripts/python_reach.py", "scripts/py
+ # skill). The check needs GND; without it the check prints `skip:` and passes.
+ # [sync.settings."scripts/rules_check.settings.json"]
+ # index_script = "scripts/components_index.py"
+-# gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd"
++# gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' gnd"
+ # Where the phase tool is, for rules about the plans of a phase (`check --phase NN`).
+ # phase_script = ".claude/skills/process-phase/scripts/phase_tool.py"
+ 
+diff --git a/examples/prove-lending/README.md b/examples/prove-lending/README.md
+index eebceaad1..7aa32fc32 100644
+--- a/examples/prove-lending/README.md
++++ b/examples/prove-lending/README.md
+@@ -8,12 +8,12 @@ into a regression and checks what a later phase can reuse.
+ 
+ ## Prepare once
+ 
+-Use Python 3.11 or newer, Git, and GND 0.7.4 with synth. Before going
++Use Python 3.11 or newer, Git, and GND 0.8.0 with synth. Before going
+ offline install the pin in CONTRIBUTING.md and copy the entire example and
+ one built plugin to a disposable directory. From the dev-tools root run
+ 
+ ```sh
+-uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+ demo=$(mktemp -d)
+ cp -R examples/prove-lending "$demo/example"
+ cp -R plugins/dvtp plugins/dvtm "$demo/"
+diff --git a/examples/prove-lending/generate.py b/examples/prove-lending/generate.py
+index f69a3e9c8..8c6addc52 100644
+--- a/examples/prove-lending/generate.py
++++ b/examples/prove-lending/generate.py
+@@ -1,4 +1,4 @@
+-"""Freeze one fictional checkout trial per seed using GND 0.7.4 with synth."""
++"""Freeze one fictional checkout trial per seed using GND 0.8.0 with synth."""
+ import argparse
+ import hashlib
+ import json
+@@ -7,7 +7,7 @@
+ import time
+ 
+ TARGET = "fact_types[held].constraints[0]"
+-PIN = "0.7.4@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++PIN = "0.8.0@cec8cc3673df6e32307e6969930f3cd453db62a5"
+ SECONDS = 30
+ LIMIT = 50
+ 
+@@ -59,7 +59,7 @@ def population(pop, meta, kind, seed):
+     duplicate = bool(duplicates)
+     violating = kind == "violating"
+     if (duplicate != violating or doc["population"]["label"] != kind or meta["class"] != kind
+-            or meta["population_sha256"] != sha(pop) or meta["gnd_version"] != "0.7.4"
++            or meta["population_sha256"] != sha(pop) or meta["gnd_version"] != "0.8.0"
+             or meta["generator_version"] != "gnd-synth/1"
+             or meta["baseline_seed" if violating else "seed"] != seed
+             or meta["expectations"][TARGET]["expected_verdict"] != ("fail" if violating else "pass")
+diff --git a/examples/rules-check.yml b/examples/rules-check.yml
+index 6b5567247..6bd581418 100644
+--- a/examples/rules-check.yml
++++ b/examples/rules-check.yml
+@@ -20,7 +20,7 @@ jobs:
+       # The pinned release supports guarded diagnostics.
+       # The synth extra builds cases from each rule.
+       - name: Install GND
+-        run: pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++        run: pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+       - name: Test each rule on its own examples
+         run: python .claude/skills/components/scripts/rules_check.py test --require
+       - name: Check the rules
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 6b6db0322..6a4e2a9ff 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.3.9",
++  "version": "0.3.10",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/coders/scripts/usage_accounting.py b/plugins/dvtm/skills/coders/scripts/usage_accounting.py
+index d1c73456e..ac198ca41 100644
+--- a/plugins/dvtm/skills/coders/scripts/usage_accounting.py
++++ b/plugins/dvtm/skills/coders/scripts/usage_accounting.py
+@@ -18,7 +18,7 @@
+ 
+ HARNESSES = ("codex", "claude")
+ # Generated Claude scope tables (delegated, matched)
+-# 9023d8554f8c10963d9d9a187d174793db079a7e960ba2924637e61d93ae68bb
++# f7fd622cb8b4fb08f7865fd40277ee6fc434828b26262f6742d6c09a5265a601
+ CLAUDE_FILE_SCOPE = {False: False, True: True}
+ CLAUDE_IMPORT_DIAGNOSTICS = {False: False, True: True}
+ # End Claude scope tables
+diff --git a/plugins/dvtm/skills/commit-checks/references/components-check.yml b/plugins/dvtm/skills/commit-checks/references/components-check.yml
+index 92fa91b32..b30c99ac9 100644
+--- a/plugins/dvtm/skills/commit-checks/references/components-check.yml
++++ b/plugins/dvtm/skills/commit-checks/references/components-check.yml
+@@ -20,8 +20,8 @@ jobs:
+       - uses: actions/setup-python@v6
+         with:
+           python-version: "3.12"
+-      - name: Install GND 0.7.4 for required rule judgments
+-        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++      - name: Install GND 0.8.0 for required rule judgments
++        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+       - name: Install pytest when Python safety replay is enabled
+         env:
+           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+@@ -85,7 +85,7 @@ jobs:
+           import sys
+ 
+           pins = {
+-              "check.py": "a5782654c834028d8010668b0479d4e5eb45c655eb21fab00cc15a7e987e2f7f",
++              "check.py": "4735770104e6fdda9d03518bd4bd8b7a174bf891534de894586dd8467c30d75f",
+               "regex_review.py": "6fdf3e21fdd36cfa55c5ade4221bd583275c51766eab0ac3e5aa9413897ab95d",
+           }
+           for name, digest in pins.items():
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index 8c95d1767..3b393d228 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-e40b46daf4fca7c5c7608af30c9925308f6636874763c9ffe99955411e9704a9
+\ No newline at end of file
++31102e7431750bcd4dfbd5d77fc4443c7e957bf60068a0fde6cbb68a6f914ec3
+\ No newline at end of file
+diff --git a/plugins/dvtm/skills/commit-checks/references/toolchain.json b/plugins/dvtm/skills/commit-checks/references/toolchain.json
+index 2e845a2dc..bba1dfbbc 100644
+--- a/plugins/dvtm/skills/commit-checks/references/toolchain.json
++++ b/plugins/dvtm/skills/commit-checks/references/toolchain.json
+@@ -1,4 +1,4 @@
+ {
+   "requires-python": ">=3.11",
+-  "gnd-revision": "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++  "gnd-revision": "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ }
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/check.py b/plugins/dvtm/skills/commit-checks/scripts/check.py
+index 4bcb76c30..1a4c2af2a 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/check.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/check.py
+@@ -21,7 +21,7 @@
+ import tomllib
+ from urllib.parse import urlsplit
+ 
+-GND_REVISION = "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++GND_REVISION = "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ GND_URL = "https://github.com/vasiloglou/gnd-public"
+ INSTALL = f'uv tool install "get-nick-done[synth] @ git+{GND_URL}@{GND_REVISION}"'
+ INDEX = "skills/components/scripts/components_index.py"
+diff --git a/plugins/dvtm/skills/components/references/reach.md b/plugins/dvtm/skills/components/references/reach.md
+index 563c10dc3..2a876fe0f 100644
+--- a/plugins/dvtm/skills/components/references/reach.md
++++ b/plugins/dvtm/skills/components/references/reach.md
+@@ -1,6 +1,6 @@
+ # Python reachability
+ 
+-Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is a3d23770ee9cff395b18614345e26040d0ffb7bf. The worker parses checkout source without importing it. A catalog is optional.
++Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is cec8cc3673df6e32307e6969930f3cd453db62a5. The worker parses checkout source without importing it. A catalog is optional.
+ 
+ ```sh
+ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py --root . reach forward --entry package.worker:main --gnd-python /path/to/gnd-env/bin/python
+diff --git a/plugins/dvtm/skills/components/references/rules.md b/plugins/dvtm/skills/components/references/rules.md
+index be4896bbc..cab03ffe0 100644
+--- a/plugins/dvtm/skills/components/references/rules.md
++++ b/plugins/dvtm/skills/components/references/rules.md
+@@ -32,17 +32,17 @@ moved the catalog finds them there.
+    `--allow-vacuous`):
+ 
+    ```bash
+-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+    ```
+ 
+-   The search requirement is tested with GND 0.7.4. Release 0.3.1
++   The search requirement is tested with GND 0.8.0. Release 0.3.1
+    introduced the checks of a rule itself and the suggestion command. The `synth`
+    extra is needed only for the cases GND builds from a rule. The script asks each
+    command's `--help` whether a check is there and works as before when it is not, so
+    0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
+    The opt-in search rules use the pin above. A project that would
+    rather not install it sets
+-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd"`. The script
++   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' gnd"`. The script
+    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
+    version it does not know.
+ 2. Write the starter files (neither is overwritten if it exists):
+@@ -703,7 +703,7 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
+ A violation reports the rule and remedy. `rules_check.py test --handoff --require`
+ exits 0 when each required rule produces both expected example verdicts.
+ The hand-off command uses the installed GND executable. The tested pin is
+-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf`.
++`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5`.
+ 
+ ## Search requirements
+ 
+diff --git a/plugins/dvtm/skills/components/scripts/rules_check.py b/plugins/dvtm/skills/components/scripts/rules_check.py
+index 990ab5de4..3276b3ac2 100755
+--- a/plugins/dvtm/skills/components/scripts/rules_check.py
++++ b/plugins/dvtm/skills/components/scripts/rules_check.py
+@@ -80,7 +80,7 @@
+ DEFAULT_SETTINGS = {
+     'index_script': 'scripts/components_index.py',
+     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
+-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd".
++    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' gnd".
+     'gnd_command': 'gnd',
+     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
+     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
+@@ -109,7 +109,7 @@
+ BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
+ USES = ('component_uses', 'component_uses_in_cycle')
+ MODEL_ID = 'urn:devtools:component-rules@1'
+-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.4
++GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.8.0
+ 
+ STARTER_RULES = {'rules': [
+     {'id': 'no_forbidden_area_use', 'level': 'must',
+@@ -228,7 +228,7 @@ class SearchFinding(Exception):
+     """The facts command reported a mandatory search finding."""
+ 
+ 
+-GND_REVISION = "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++GND_REVISION = "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ 
+ 
+ def settings_error(message: str):
+diff --git a/plugins/dvtm/skills/dev-handoff/SKILL.md b/plugins/dvtm/skills/dev-handoff/SKILL.md
+index 883d33d71..054e6bdb8 100644
+--- a/plugins/dvtm/skills/dev-handoff/SKILL.md
++++ b/plugins/dvtm/skills/dev-handoff/SKILL.md
+@@ -117,7 +117,7 @@ Do the whole procedure; do not stop at the note.
+    workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
+    On GND 0.6.x, use the `gnd-extract` skill for this step. Verify the two
+    extraction companions. For v2 extraction evidence, the receiver needs GND
+-   0.6.7 or later. Use the pinned GND 0.7.4 on both machines when possible.
++   0.6.7 or later. Use the pinned GND 0.8.0 on both machines when possible.
+    The hand-off reference gives the filenames, model directory and commands.
+ 
+    ```bash
+diff --git a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+index 4bb3eccd8..5cd25c6e5 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+@@ -9030,7 +9030,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError(code, "the installed components rule checker is missing",
+-                        "install the components skill and GND 0.7.4", 2)
++                        "install the components skill and GND 0.8.0", 2)
+     with tempfile.TemporaryDirectory() as directory:
+         packet = Path(directory) / "trial-facts.json"
+         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+@@ -9039,7 +9039,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+                                 capture_output=True, text=True)
+     if result.returncode not in (0, 1):
+         raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
+-                        "install the components skill and its configured GND 0.7.4 judge", 2)
++                        "install the components skill and its configured GND 0.8.0 judge", 2)
+     try:
+         findings = json.loads(result.stdout)["results"]
+         if not isinstance(findings, list) or bool(findings) != bool(result.returncode):
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+index 4bb3eccd8..5cd25c6e5 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -9030,7 +9030,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError(code, "the installed components rule checker is missing",
+-                        "install the components skill and GND 0.7.4", 2)
++                        "install the components skill and GND 0.8.0", 2)
+     with tempfile.TemporaryDirectory() as directory:
+         packet = Path(directory) / "trial-facts.json"
+         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+@@ -9039,7 +9039,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+                                 capture_output=True, text=True)
+     if result.returncode not in (0, 1):
+         raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
+-                        "install the components skill and its configured GND 0.7.4 judge", 2)
++                        "install the components skill and its configured GND 0.8.0 judge", 2)
+     try:
+         findings = json.loads(result.stdout)["results"]
+         if not isinstance(findings, list) or bool(findings) != bool(result.returncode):
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index cc773aaba..cf071bdf2 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.3.9",
++  "version": "0.3.10",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/coders/scripts/usage_accounting.py b/plugins/dvtp/skills/coders/scripts/usage_accounting.py
+index d1c73456e..ac198ca41 100644
+--- a/plugins/dvtp/skills/coders/scripts/usage_accounting.py
++++ b/plugins/dvtp/skills/coders/scripts/usage_accounting.py
+@@ -18,7 +18,7 @@
+ 
+ HARNESSES = ("codex", "claude")
+ # Generated Claude scope tables (delegated, matched)
+-# 9023d8554f8c10963d9d9a187d174793db079a7e960ba2924637e61d93ae68bb
++# f7fd622cb8b4fb08f7865fd40277ee6fc434828b26262f6742d6c09a5265a601
+ CLAUDE_FILE_SCOPE = {False: False, True: True}
+ CLAUDE_IMPORT_DIAGNOSTICS = {False: False, True: True}
+ # End Claude scope tables
+diff --git a/plugins/dvtp/skills/commit-checks/references/components-check.yml b/plugins/dvtp/skills/commit-checks/references/components-check.yml
+index 92fa91b32..b30c99ac9 100644
+--- a/plugins/dvtp/skills/commit-checks/references/components-check.yml
++++ b/plugins/dvtp/skills/commit-checks/references/components-check.yml
+@@ -20,8 +20,8 @@ jobs:
+       - uses: actions/setup-python@v6
+         with:
+           python-version: "3.12"
+-      - name: Install GND 0.7.4 for required rule judgments
+-        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++      - name: Install GND 0.8.0 for required rule judgments
++        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+       - name: Install pytest when Python safety replay is enabled
+         env:
+           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+@@ -85,7 +85,7 @@ jobs:
+           import sys
+ 
+           pins = {
+-              "check.py": "a5782654c834028d8010668b0479d4e5eb45c655eb21fab00cc15a7e987e2f7f",
++              "check.py": "4735770104e6fdda9d03518bd4bd8b7a174bf891534de894586dd8467c30d75f",
+               "regex_review.py": "6fdf3e21fdd36cfa55c5ade4221bd583275c51766eab0ac3e5aa9413897ab95d",
+           }
+           for name, digest in pins.items():
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index 8c95d1767..3b393d228 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-e40b46daf4fca7c5c7608af30c9925308f6636874763c9ffe99955411e9704a9
+\ No newline at end of file
++31102e7431750bcd4dfbd5d77fc4443c7e957bf60068a0fde6cbb68a6f914ec3
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/commit-checks/references/toolchain.json b/plugins/dvtp/skills/commit-checks/references/toolchain.json
+index 2e845a2dc..bba1dfbbc 100644
+--- a/plugins/dvtp/skills/commit-checks/references/toolchain.json
++++ b/plugins/dvtp/skills/commit-checks/references/toolchain.json
+@@ -1,4 +1,4 @@
+ {
+   "requires-python": ">=3.11",
+-  "gnd-revision": "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++  "gnd-revision": "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ }
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/check.py b/plugins/dvtp/skills/commit-checks/scripts/check.py
+index 4bcb76c30..1a4c2af2a 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/check.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/check.py
+@@ -21,7 +21,7 @@
+ import tomllib
+ from urllib.parse import urlsplit
+ 
+-GND_REVISION = "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++GND_REVISION = "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ GND_URL = "https://github.com/vasiloglou/gnd-public"
+ INSTALL = f'uv tool install "get-nick-done[synth] @ git+{GND_URL}@{GND_REVISION}"'
+ INDEX = "skills/components/scripts/components_index.py"
+diff --git a/plugins/dvtp/skills/components/references/reach.md b/plugins/dvtp/skills/components/references/reach.md
+index 563c10dc3..2a876fe0f 100644
+--- a/plugins/dvtp/skills/components/references/reach.md
++++ b/plugins/dvtp/skills/components/references/reach.md
+@@ -1,6 +1,6 @@
+ # Python reachability
+ 
+-Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is a3d23770ee9cff395b18614345e26040d0ffb7bf. The worker parses checkout source without importing it. A catalog is optional.
++Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is cec8cc3673df6e32307e6969930f3cd453db62a5. The worker parses checkout source without importing it. A catalog is optional.
+ 
+ ```sh
+ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py --root . reach forward --entry package.worker:main --gnd-python /path/to/gnd-env/bin/python
+diff --git a/plugins/dvtp/skills/components/references/rules.md b/plugins/dvtp/skills/components/references/rules.md
+index be4896bbc..cab03ffe0 100644
+--- a/plugins/dvtp/skills/components/references/rules.md
++++ b/plugins/dvtp/skills/components/references/rules.md
+@@ -32,17 +32,17 @@ moved the catalog finds them there.
+    `--allow-vacuous`):
+ 
+    ```bash
+-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+    ```
+ 
+-   The search requirement is tested with GND 0.7.4. Release 0.3.1
++   The search requirement is tested with GND 0.8.0. Release 0.3.1
+    introduced the checks of a rule itself and the suggestion command. The `synth`
+    extra is needed only for the cases GND builds from a rule. The script asks each
+    command's `--help` whether a check is there and works as before when it is not, so
+    0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
+    The opt-in search rules use the pin above. A project that would
+    rather not install it sets
+-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd"`. The script
++   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' gnd"`. The script
+    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
+    version it does not know.
+ 2. Write the starter files (neither is overwritten if it exists):
+@@ -703,7 +703,7 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
+ A violation reports the rule and remedy. `rules_check.py test --handoff --require`
+ exits 0 when each required rule produces both expected example verdicts.
+ The hand-off command uses the installed GND executable. The tested pin is
+-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf`.
++`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5`.
+ 
+ ## Search requirements
+ 
+diff --git a/plugins/dvtp/skills/components/scripts/rules_check.py b/plugins/dvtp/skills/components/scripts/rules_check.py
+index 990ab5de4..3276b3ac2 100755
+--- a/plugins/dvtp/skills/components/scripts/rules_check.py
++++ b/plugins/dvtp/skills/components/scripts/rules_check.py
+@@ -80,7 +80,7 @@
+ DEFAULT_SETTINGS = {
+     'index_script': 'scripts/components_index.py',
+     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
+-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd".
++    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' gnd".
+     'gnd_command': 'gnd',
+     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
+     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
+@@ -109,7 +109,7 @@
+ BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
+ USES = ('component_uses', 'component_uses_in_cycle')
+ MODEL_ID = 'urn:devtools:component-rules@1'
+-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.4
++GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.8.0
+ 
+ STARTER_RULES = {'rules': [
+     {'id': 'no_forbidden_area_use', 'level': 'must',
+@@ -228,7 +228,7 @@ class SearchFinding(Exception):
+     """The facts command reported a mandatory search finding."""
+ 
+ 
+-GND_REVISION = "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++GND_REVISION = "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ 
+ 
+ def settings_error(message: str):
+diff --git a/plugins/dvtp/skills/dev-handoff/SKILL.md b/plugins/dvtp/skills/dev-handoff/SKILL.md
+index 35d54c491..f71e3a51d 100644
+--- a/plugins/dvtp/skills/dev-handoff/SKILL.md
++++ b/plugins/dvtp/skills/dev-handoff/SKILL.md
+@@ -117,7 +117,7 @@ Do the whole procedure; do not stop at the note.
+    workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
+    On GND 0.6.x, use the `gnd-extract` skill for this step. Verify the two
+    extraction companions. For v2 extraction evidence, the receiver needs GND
+-   0.6.7 or later. Use the pinned GND 0.7.4 on both machines when possible.
++   0.6.7 or later. Use the pinned GND 0.8.0 on both machines when possible.
+    The hand-off reference gives the filenames, model directory and commands.
+ 
+    ```bash
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index 4bb3eccd8..5cd25c6e5 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -9030,7 +9030,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError(code, "the installed components rule checker is missing",
+-                        "install the components skill and GND 0.7.4", 2)
++                        "install the components skill and GND 0.8.0", 2)
+     with tempfile.TemporaryDirectory() as directory:
+         packet = Path(directory) / "trial-facts.json"
+         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+@@ -9039,7 +9039,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+                                 capture_output=True, text=True)
+     if result.returncode not in (0, 1):
+         raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
+-                        "install the components skill and its configured GND 0.7.4 judge", 2)
++                        "install the components skill and its configured GND 0.8.0 judge", 2)
+     try:
+         findings = json.loads(result.stdout)["results"]
+         if not isinstance(findings, list) or bool(findings) != bool(result.returncode):
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+index 4bb3eccd8..5cd25c6e5 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -9030,7 +9030,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError(code, "the installed components rule checker is missing",
+-                        "install the components skill and GND 0.7.4", 2)
++                        "install the components skill and GND 0.8.0", 2)
+     with tempfile.TemporaryDirectory() as directory:
+         packet = Path(directory) / "trial-facts.json"
+         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+@@ -9039,7 +9039,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+                                 capture_output=True, text=True)
+     if result.returncode not in (0, 1):
+         raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
+-                        "install the components skill and its configured GND 0.7.4 judge", 2)
++                        "install the components skill and its configured GND 0.8.0 judge", 2)
+     try:
+         findings = json.loads(result.stdout)["results"]
+         if not isinstance(findings, list) or bool(findings) != bool(result.returncode):
+diff --git a/skills/coders/references/gnd-decisions.json b/skills/coders/references/gnd-decisions.json
+index 6bdbad215..9ba353453 100644
+--- a/skills/coders/references/gnd-decisions.json
++++ b/skills/coders/references/gnd-decisions.json
+@@ -19,8 +19,8 @@
+       "table": "CLAUDE_IMPORT_DIAGNOSTICS"
+     }
+   },
+-  "evaluator": "08cc40d018e5228c11d5b01d7cda664c9c2b26ea6ac888cd0117040db28db2b6",
+-  "revision": "a3d23770ee9cff395b18614345e26040d0ffb7bf",
+-  "sha256": "9023d8554f8c10963d9d9a187d174793db079a7e960ba2924637e61d93ae68bb",
++  "evaluator": "5a328deb836304fd83115a83c82c0a8896141a1d58c21cbabbd3ff258744720e",
++  "revision": "cec8cc3673df6e32307e6969930f3cd453db62a5",
++  "sha256": "f7fd622cb8b4fb08f7865fd40277ee6fc434828b26262f6742d6c09a5265a601",
+   "version": 1
+ }
+diff --git a/skills/coders/scripts/usage_accounting.py b/skills/coders/scripts/usage_accounting.py
+index d1c73456e..ac198ca41 100644
+--- a/skills/coders/scripts/usage_accounting.py
++++ b/skills/coders/scripts/usage_accounting.py
+@@ -18,7 +18,7 @@
+ 
+ HARNESSES = ("codex", "claude")
+ # Generated Claude scope tables (delegated, matched)
+-# 9023d8554f8c10963d9d9a187d174793db079a7e960ba2924637e61d93ae68bb
++# f7fd622cb8b4fb08f7865fd40277ee6fc434828b26262f6742d6c09a5265a601
+ CLAUDE_FILE_SCOPE = {False: False, True: True}
+ CLAUDE_IMPORT_DIAGNOSTICS = {False: False, True: True}
+ # End Claude scope tables
+diff --git a/skills/commit-checks/references/components-check.yml b/skills/commit-checks/references/components-check.yml
+index 92fa91b32..b30c99ac9 100644
+--- a/skills/commit-checks/references/components-check.yml
++++ b/skills/commit-checks/references/components-check.yml
+@@ -20,8 +20,8 @@ jobs:
+       - uses: actions/setup-python@v6
+         with:
+           python-version: "3.12"
+-      - name: Install GND 0.7.4 for required rule judgments
+-        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++      - name: Install GND 0.8.0 for required rule judgments
++        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+       - name: Install pytest when Python safety replay is enabled
+         env:
+           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+@@ -85,7 +85,7 @@ jobs:
+           import sys
+ 
+           pins = {
+-              "check.py": "a5782654c834028d8010668b0479d4e5eb45c655eb21fab00cc15a7e987e2f7f",
++              "check.py": "4735770104e6fdda9d03518bd4bd8b7a174bf891534de894586dd8467c30d75f",
+               "regex_review.py": "6fdf3e21fdd36cfa55c5ade4221bd583275c51766eab0ac3e5aa9413897ab95d",
+           }
+           for name, digest in pins.items():
+diff --git a/skills/commit-checks/references/toolchain.json b/skills/commit-checks/references/toolchain.json
+index 2e845a2dc..bba1dfbbc 100644
+--- a/skills/commit-checks/references/toolchain.json
++++ b/skills/commit-checks/references/toolchain.json
+@@ -1,4 +1,4 @@
+ {
+   "requires-python": ">=3.11",
+-  "gnd-revision": "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++  "gnd-revision": "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ }
+diff --git a/skills/commit-checks/scripts/check.py b/skills/commit-checks/scripts/check.py
+index 4bcb76c30..1a4c2af2a 100644
+--- a/skills/commit-checks/scripts/check.py
++++ b/skills/commit-checks/scripts/check.py
+@@ -21,7 +21,7 @@
+ import tomllib
+ from urllib.parse import urlsplit
+ 
+-GND_REVISION = "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++GND_REVISION = "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ GND_URL = "https://github.com/vasiloglou/gnd-public"
+ INSTALL = f'uv tool install "get-nick-done[synth] @ git+{GND_URL}@{GND_REVISION}"'
+ INDEX = "skills/components/scripts/components_index.py"
+diff --git a/skills/components/references/reach.md b/skills/components/references/reach.md
+index 8c06e4d55..ec6a22577 100644
+--- a/skills/components/references/reach.md
++++ b/skills/components/references/reach.md
+@@ -1,6 +1,6 @@
+ # Python reachability
+ 
+-Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is a3d23770ee9cff395b18614345e26040d0ffb7bf. The worker parses checkout source without importing it. A catalog is optional.
++Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is cec8cc3673df6e32307e6969930f3cd453db62a5. The worker parses checkout source without importing it. A catalog is optional.
+ 
+ ```sh
+ .devtools/bin/dvt-python scripts/components_index.py --root . reach forward --entry package.worker:main --gnd-python /path/to/gnd-env/bin/python
+diff --git a/skills/components/references/rules.md b/skills/components/references/rules.md
+index 95ce5d280..16ce48b62 100644
+--- a/skills/components/references/rules.md
++++ b/skills/components/references/rules.md
+@@ -32,17 +32,17 @@ moved the catalog finds them there.
+    `--allow-vacuous`):
+ 
+    ```bash
+-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
++   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+    ```
+ 
+-   The search requirement is tested with GND 0.7.4. Release 0.3.1
++   The search requirement is tested with GND 0.8.0. Release 0.3.1
+    introduced the checks of a rule itself and the suggestion command. The `synth`
+    extra is needed only for the cases GND builds from a rule. The script asks each
+    command's `--help` whether a check is there and works as before when it is not, so
+    0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
+    The opt-in search rules use the pin above. A project that would
+    rather not install it sets
+-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd"`. The script
++   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' gnd"`. The script
+    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
+    version it does not know.
+ 2. Write the starter files (neither is overwritten if it exists):
+@@ -703,7 +703,7 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
+ A violation reports the rule and remedy. `rules_check.py test --handoff --require`
+ exits 0 when each required rule produces both expected example verdicts.
+ The hand-off command uses the installed GND executable. The tested pin is
+-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf`.
++`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5`.
+ 
+ ## Search requirements
+ 
+diff --git a/skills/components/scripts/rules_check.py b/skills/components/scripts/rules_check.py
+index 990ab5de4..3276b3ac2 100755
+--- a/skills/components/scripts/rules_check.py
++++ b/skills/components/scripts/rules_check.py
+@@ -80,7 +80,7 @@
+ DEFAULT_SETTINGS = {
+     'index_script': 'scripts/components_index.py',
+     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
+-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd".
++    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5' gnd".
+     'gnd_command': 'gnd',
+     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
+     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
+@@ -109,7 +109,7 @@
+ BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
+ USES = ('component_uses', 'component_uses_in_cycle')
+ MODEL_ID = 'urn:devtools:component-rules@1'
+-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.4
++GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.8.0
+ 
+ STARTER_RULES = {'rules': [
+     {'id': 'no_forbidden_area_use', 'level': 'must',
+@@ -228,7 +228,7 @@ class SearchFinding(Exception):
+     """The facts command reported a mandatory search finding."""
+ 
+ 
+-GND_REVISION = "a3d23770ee9cff395b18614345e26040d0ffb7bf"
++GND_REVISION = "cec8cc3673df6e32307e6969930f3cd453db62a5"
+ 
+ 
+ def settings_error(message: str):
+diff --git a/skills/dev-handoff/SKILL.md b/skills/dev-handoff/SKILL.md
+index 76e6c158c..556373acb 100644
+--- a/skills/dev-handoff/SKILL.md
++++ b/skills/dev-handoff/SKILL.md
+@@ -115,7 +115,7 @@ Do the whole procedure; do not stop at the note.
+    workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
+    On GND 0.6.x, use the `gnd-extract` skill for this step. Verify the two
+    extraction companions. For v2 extraction evidence, the receiver needs GND
+-   0.6.7 or later. Use the pinned GND 0.7.4 on both machines when possible.
++   0.6.7 or later. Use the pinned GND 0.8.0 on both machines when possible.
+    The hand-off reference gives the filenames, model directory and commands.
+ 
+    ```bash
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 4bb3eccd8..5cd25c6e5 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -9030,7 +9030,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError(code, "the installed components rule checker is missing",
+-                        "install the components skill and GND 0.7.4", 2)
++                        "install the components skill and GND 0.8.0", 2)
+     with tempfile.TemporaryDirectory() as directory:
+         packet = Path(directory) / "trial-facts.json"
+         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+@@ -9039,7 +9039,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+                                 capture_output=True, text=True)
+     if result.returncode not in (0, 1):
+         raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
+-                        "install the components skill and its configured GND 0.7.4 judge", 2)
++                        "install the components skill and its configured GND 0.8.0 judge", 2)
+     try:
+         findings = json.loads(result.stdout)["results"]
+         if not isinstance(findings, list) or bool(findings) != bool(result.returncode):
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 232d8086c..52f10454d 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -1114,7 +1114,7 @@
+           }]},
+           "runtime_unavailable": {"ok": false, "results": [{
+             "rule": "prerequisites", "binding": null,
+-            "remedy": "prerequisite rules require GND at a3d23770ee9cff395b18614345e26040d0ffb7bf"
++            "remedy": "prerequisite rules require GND at cec8cc3673df6e32307e6969930f3cd453db62a5"
+           }]}
+         },
+         {"changed_input": ["repair_agrees_changed_input", "repair_varies_changed_input"],
+diff --git a/tests/fixtures/plugin-parity/documents.json b/tests/fixtures/plugin-parity/documents.json
+index 298525e20..3b0df39a7 100644
+--- a/tests/fixtures/plugin-parity/documents.json
++++ b/tests/fixtures/plugin-parity/documents.json
+@@ -28,8 +28,8 @@
+     "dvtp": "94ab613cecbf1e4d5fa3d06681ac9651118ebcd470bc21edefed11d6e8ae711a",
+     "dvtm": "cd20d8c9abd374dc5de8cb8d0865c08ed0e8ed2069d8fee7d3443984c832f2f3"
+   },
+-  "skills/commit-checks/references/components-check.yml": "aa1b5c7b8849fae143aa3e74c6006b5ab8f224e42110e8f8a633a39acad5ebf6",
+-  "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
++  "skills/commit-checks/references/components-check.yml": "31b2043235a6ee2c9a7aa1b5fa4404b3e5cfcdcd02675345c1c6c76ef8825491",
++  "skills/commit-checks/references/toolchain.json": "f2356fce2711f0e1ed2ed908baf5e31950643fb8d185557ec78bffb9bef72f0a",
+   "skills/commit-checks/references/upgrade-prior.json": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f",
+   "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
+   "skills/components/SKILL.md": {
+@@ -41,15 +41,15 @@
+   "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
+   "skills/components/references/phase-prerequisite-rules.json": "f4d99ee2a0ace2b7e835b3e50ecb26942b878a2f27c02d722a872f109c1c2051",
+   "skills/components/references/phase-trial-rules.json": "c8cd9ad2b8150aa7e43ffd78a444983bc5d51d62eb757c46c74b63f2ef183b50",
+-  "skills/components/references/reach.md": "75e063a29a552bce80a4f27b3e787a57634fcbd98d85b137a66497f362a9af4a",
++  "skills/components/references/reach.md": "3eee95b9c3c12a036e4cc0e0e92db8fa6e65b7cc53623b9a1260627c3aadefd7",
+   "skills/components/references/reader-brief.md": "178981bfbcb93d394e17f5efb8e628f38180113bc9c947ff68cb06a3cf90adea",
+   "skills/components/references/review.md": "f08cc78ca94b6f41b0a9db592423e6e614aba48e7363ecad93b2f714485ecf4d",
+-  "skills/components/references/rules.md": "8e42cef13d3a835f1dbce91623b506a830e77e2dc4f072f505599ff2315587c2",
++  "skills/components/references/rules.md": "4c7f65f0163c5af0cb495be52c0e8e237254dc20041a5e74442a5b6867accf2b",
+   "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
+   "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+   "skills/dev-handoff/SKILL.md": {
+-    "dvtp": "7fe11ce6a6805de5168ac1e0cfd713dbc89abf031becaa4a014ee285fa7f28e4",
+-    "dvtm": "e18b11fa28aed45d89108921e347d333d127cbded6fef533e5718f2378fef41c"
++    "dvtp": "d7cfcae7ab963ad1cb8cf2ba042453605246ba5217a301899b509d6e6c2281e9",
++    "dvtm": "173a794057af24a12fcda26df4d91b5ffca6b1d7fa90974c5c2e2b01f23f47e6"
+   },
+   "skills/dependency-exposure/SKILL.md": {
+     "dvtp": "f83c26121f01a8a017158a2c958b7dd471d90abf63aa69576365c8a52727b26b",
+diff --git a/tests/test_phase_trials.py b/tests/test_phase_trials.py
+index bce5425a6..c3e9df0cb 100644
+--- a/tests/test_phase_trials.py
++++ b/tests/test_phase_trials.py
+@@ -831,7 +831,7 @@ def test_challenge_grouping(kind, pairs, expected):
+     pop = json.dumps(dict(population=dict(label=kind), facts=dict(held=rows))).encode()
+     verdict = "fail" if kind == "violating" else "pass"
+     meta = {"class": kind, "population_sha256": hashlib.sha256(pop).hexdigest(), "target": api["TARGET"],
+-            "seed": 17, "baseline_seed": 17, "isolation_verified": True, "gnd_version": "0.7.4",
++            "seed": 17, "baseline_seed": 17, "isolation_verified": True, "gnd_version": "0.8.0",
+             "generator_version": "gnd-synth/1", "expectations": {api["TARGET"]: {"expected_verdict": verdict}}}
+     if expected == "reject":
+         with pytest.raises(ValueError, match="uniqueness"):

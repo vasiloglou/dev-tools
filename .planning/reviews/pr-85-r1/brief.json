@@ -1,0 +1,31 @@
+{
+  "base": null,
+  "claims": [
+    "Rename the milestone plugin to dvtm and the phase plugin to dvtp in the dvt marketplace.",
+    "Version 0.1.54 updates the generated packages, command namespaces, project settings, CI paths and installation docs.",
+    "Upgrade inspection recognizes settings under either name.",
+    "Existing users can uninstall their former plugin, refresh the marketplace and install the corresponding short ID."
+  ],
+  "created": "2026-12-06T22:38:25.897840+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-85-r1/diff.patch",
+      "sha256": "2c66e16a9b96466215249673bd8478f2e56fd1dde10e88cf20fbbd4fe9daea50"
+    }
+  ],
+  "head": "8332d460eb776dfef5dcfe376a20e11350b9cea9",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "4ab142d046900e81ea71de500c4d61562a75064f",
+    "head": "8332d460eb776dfef5dcfe376a20e11350b9cea9",
+    "number": 85,
+    "title": "Rename workflow plugins to dvtm and dvtp",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/85"
+  },
+  "question": "Does this change deliver the requested plugin rename, and what does it break?",
+  "subject": "pr",
+  "version": 1
+}
