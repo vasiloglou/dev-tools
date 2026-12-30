@@ -1,0 +1,2059 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 22356074..3a86becf 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -856,7 +856,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-30. Expect 210 paths and 63 pairs and refresh the reviewed input hashes. The release checks are unchanged.
++- reread: 2026-12-30. Expect 210 paths and 63 pairs and refresh the reviewed input hashes. The release checks are unchanged. The reviewed input hash follows the parallel gate runner. It also follows the released writer cases.
+ 
+ ## Taking the skills into a project
+ 
+@@ -1132,7 +1132,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: coders.attribution, coders.capture, coders.usage, commits.check, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
+ - tests: tests/test_tools.py, tests/test_wave_index_proof.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py, tests/test_objective_witness.py, tests/test_objective_coverage.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
+-- reread: 2026-12-30. Require observed execution of the approved entry. Treat every delegated decision as reaching the phase unless it is an exact tool marker or selects other phases. Keep a superseded receipt in the chain without authority. Separate authority at introduction from later loss of accepted evidence and identify affected outcomes on refusal. Count only the outermost call to an entry on one stack. timing_met is the single overlap and order test for matching and judging. Adapt the ancestry walk from roadmap phase_proof for native completion. Compare each descendant tree's receipt and checkpoint to the landing, including changes discarded by a merge.
++- reread: 2026-12-30. Require observed execution of the approved entry. Treat every delegated decision as reaching the phase unless it is an exact tool marker or selects other phases. Keep a superseded receipt in the chain without authority. Separate authority at introduction from later loss of accepted evidence and identify affected outcomes on refusal. Count only the outermost call to an entry on one stack. timing_met is the single overlap and order test for matching and judging. Adapt the ancestry walk from roadmap phase_proof for native completion. Compare each descendant tree's receipt and checkpoint to the landing, including changes discarded by a merge. Replay a completed version 1 phase without a report on its original protocol and keep live work strict. Name its unjudged_outcomes in completion and close output.
+ 
+ ### phase.coder_pool
+ - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 5f5220eb..c97c9d62 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -2444,274 +2444,274 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `StageSnapshot.entries(self, proofs)` | method | 2701 | (no docstring) |
+ | `StageSnapshot.observe(self, proofs)` | method | 2715 | (no docstring) |
+ | `StageSnapshot.results(self, folder, reviews, approval, phase, source, outcomes, proofs, *, selected…` | method | 2736 | Verification.inspect can supply its tested head and retain the exact report for replay. |
+-| `spec_commands(spec)` | function | 2765 | Standalone command lines can appear in fenced code as well as plain text. |
+-| `draft_objectives(pl, folder, phase, milestone, files)` | function | 2770 | Advisory only. Phase entry always reconstructs these facts from the approval inputs. |
+-| `prerequisite_declarations(data, marker)` | function | 2801 | (no docstring) |
+-| `prerequisite_blob(root, revision, name)` | function | 2812 | (no docstring) |
+-| `prerequisite_tree(root, revision, name, helper)` | function | 2818 | (no docstring) |
+-| `prerequisite_input(root, asset, revision, helper)` | function | 2833 | (no docstring) |
+-| `omission_fact(proof, asset)` | function | 2861 | (no docstring) |
+-| `prerequisite_observation(root, edge, scope, revision, helper, approval)` | function | 2875 | (no docstring) |
+-| `outcome_facts(outcome, adoption)` | function | 2910 | One decision inventory for plans and direct fixes. GND judges the route. |
+-| `prerequisite_facts(root, data, *, revision, approval)` | function | 2918 | (no docstring) |
+-| `check_prerequisites(root, data, *, revision, required, verified, approval, policy)` | function | 2947 | (no docstring) |
+-| `roadmap_prerequisites(pl, nn, *, required, revision, verified, approval, policy)` | function | 2970 | (no docstring) |
+-| `plan_set_id(files, selection)` | function | 2986 | (no docstring) |
+-| `pre_catalog_mode(pl, nn, mode, revision)` | function | 2991 | A future selection cannot change a phase already approved without a plan set. |
+-| `roadmap_approval(pl, nn, catalog, verified)` | function | 3022 | Read the original mode at approval and the last declaration before an amendment. |
+-| `retained_prerequisites(pl, nn, catalog, candidate, *, proposal, required, approving)` | function | 3066 | (no docstring) |
+-| `prerequisite_catalog(pl, nn)` | function | 3089 | (no docstring) |
+-| `prerequisite_proposal(pl, args)` | function | 3101 | (no docstring) |
+-| `verify_decisions(pl, rules)` | function | 3120 | Use commit-checks' behavioral replay on the named working-tree consumers. |
+-| `bind_decisions(pl, args, route)` | function | 3139 | Materialize the approved Boolean rules before implementing their consumers. |
+-| `cmd_adoption(pl, args)` | function | 3186 | (no docstring) |
+-| `roadmap_premises(pl, nn, locked)` | function | 3238 | Read the shared declarations only when used, including in partial syncs. |
+-| `premise_issues(pl, nn, payload)` | function | 3258 | (no docstring) |
+-| `check_testlock(pl, nn) -> list` | function | 3272 | (no docstring) |
+-| `check_all_testlocks(pl) -> list` | function | 3322 | (no docstring) |
+-| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 3330 | (no docstring) |
+-| `dedup_require(test, message)` | function | 3346 | (no docstring) |
+-| `dedup_revision(root, value, explicit)` | function | 3351 | (no docstring) |
+-| `dedup_path(value)` | function | 3360 | (no docstring) |
+-| `dedup_digest(data)` | function | 3366 | (no docstring) |
+-| `dedup_bytes(data)` | function | 3370 | The exact bytes dedup_publish writes for a record. |
+-| `dedup_publish(root, path, data)` | function | 3375 | Link a complete temporary file into place. Existing identities can only be retried. |
+-| `dedup_read(root, path, *, canonical)` | function | 3392 | (no docstring) |
+-| `dedup_locations(pl, nn)` | function | 3415 | (no docstring) |
+-| `dedup_init(pl, nn, approved, plan, base)` | function | 3421 | (no docstring) |
+-| `dedup_lock(pl)` | function | 3457 | (no docstring) |
+-| `cmd_dedup_init(pl, args)` | function | 3464 | (no docstring) |
+-| `dedup_legacy(root, contract, path)` | function | 3473 | (no docstring) |
+-| `dedup_unit(row)` | function | 3480 | (no docstring) |
+-| `dedup_declarations(plan, *, unique)` | function | 3487 | (no docstring) |
+-| `dedup_dependency(plans, consumer, producer)` | function | 3502 | (no docstring) |
+-| `dedup_entry(root, rev, path)` | function | 3517 | Read a Git entry without resolving link targets or opening a submodule. |
+-| `dedup_source(root, rev, path, entry)` | function | 3526 | (no docstring) |
+-| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 3536 | (no docstring) |
+-| `plan_index_settings(root, revision)` | function | 3629 | Read plugin or synced settings, including the delivery location at a historical revision. |
+-| `receipt_version_one(receipt) -> bool` | function | 3656 | A search receipt object at version 1; a JSON boolean is not an integer version. |
+-| `plan_reuse_fields(text, *, legacy) -> dict` | function | 3661 | The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section. |
+-| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 3683 | Require component search evidence only for an explicitly checked plan. |
+-| `plan_reuse_messages(root, text, filename, accepted, fields) -> list` | function | 3698 | The ## Reuse problems of one plan read with the given fields; appends accepted evidence. |
+-| `scalar(text) -> str` | function | 3746 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
+-| `frontmatter_list(text, key) -> list` | function | 3755 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
+-| `listed(value, pattern) -> list` | function | 3775 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
+-| `parse_plan(text, *, unique) -> dict` | function | 3788 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
+-| `phase_plans(pl, nn) -> dict` | function | 3845 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
+-| `overlap(a, b) -> bool` | function | 3855 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
+-| `index_paths() -> tuple` | function | 3875 | The component index as (files, folders): the catalog and what is generated beside it. |
+-| `inside(entry, entries) -> bool` | function | 3882 | Whether everything an entry names is named by one of `entries` too. |
+-| `track_cap(root)` | function | 3888 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
+-| `plan_order(nn, plans) -> tuple` | function | 3903 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
+-| `wave_shared_paths()` | function | 3937 | Index outputs, the capabilities file and configured paths shared by plans. |
+-| `check_plan_order(pl, nn, plans) -> tuple` | function | 3943 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
+-| `traceability_ids(cell) -> list` | function | 3996 | Return every quoted ID in a strict cell, or none if any part is malformed. |
+-| `traceability(text, *, strict) -> tuple` | function | 4024 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
+-| `test_path(folder, name) -> str` | function | 4056 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
+-| `locked_contracts(folder, rows, files, approved)` | function | 4062 | Read every declared contract before freezing or comparing the approved set. |
+-| `prototype_inputs(pl, nn, approved)` | function | 4076 | Validate the same inputs at the tests gate and immediately before publication. |
+-| `prototype_lock(pl, nn, contract)` | function | 4089 | Keep the test lock fixed from tests_approved through integration and replay. |
+-| `prototype_node(first)` | function | 4101 | (no docstring) |
+-| `check_prototype(pl, nn, plans, folder, rows)` | function | 4109 | Bind the first wave to a locked contract task. Independent leaves can share it. |
+-| `check_plans(pl, nn, *, prerequisites) -> tuple` | function | 4129 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+-| `check_scope(pl, nn, base) -> tuple` | function | 4205 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+-| `check_capabilities(pl) -> list` | function | 4258 | Compare generated capability bytes without loading the product or writing files. |
+-| `heading_words(title) -> set` | function | 4289 | (no docstring) |
+-| `template_sections(path)` | function | 4293 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+-| `citation_words(rest)` | function | 4304 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+-| `check_template_citations(pl) -> list` | function | 4313 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+-| `merge_base(pl)` | function | 4343 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+-| `diff_entries(name_status)` | function | 4356 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
+-| `changed_paths(name_status)` | function | 4367 | Paths in a name-status diff, including each endpoint of a rename or copy. |
+-| `check_rule_decs(pl) -> list` | function | 4373 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+-| `markdown_tables(text) -> list` | function | 4405 | Return pipe tables as lists of (line number, cells), excluding separators. |
+-| `FrontToken` | class(NamedTuple) | 4426 | (no docstring) |
+-| `SettingError` | class(NamedTuple) | 4433 | (no docstring) |
+-| `ProveSettings` | class(NamedTuple) | 4440 | (no docstring) |
+-| `TrialPins` | class(NamedTuple) | 4448 | (no docstring) |
+-| `trial_home(pl, nn)` | function | 4718 | (no docstring) |
+-| `read_trials(home)` | function | 4735 | (no docstring) |
+-| `trial_registration(pl, nn, trial_id)` | function | 4767 | (no docstring) |
+-| `trial_gnd(pl)` | function | 4775 | Use the same configured command for experiments, status and rule judgments. |
+-| `experiment_call(pl, *args)` | function | 4799 | (no docstring) |
+-| `experiment_list(pl, home)` | function | 4810 | (no docstring) |
+-| `experiment_outcomes(pl, folder)` | function | 4815 | Read individual experiment outcomes from GND's native schema. |
+-| `trial_directory(home, ident)` | function | 4845 | (no docstring) |
+-| `trial_folders(home)` | function | 4850 | Match GND's recursive experiment inventory, without descending directory links. |
+-| `conclusions_digest(folder)` | function | 4860 | (no docstring) |
+-| `is_trial_branch(name, nn)` | function | 4874 | (no docstring) |
+-| `trial_branches(pl, nn)` | function | 4882 | (no docstring) |
+-| `trial_branch(row, native, nn)` | function | 4889 | (no docstring) |
+-| `trial_metadata(home, row, native)` | function | 4894 | (no docstring) |
+-| `trial_status(pl, nn)` | function | 4908 | (no docstring) |
+-| `literal_cell(cell)` | function | 4944 | The literal value of a plain cell or a complete Markdown inline code span. |
+-| `trial_facts(pl, nn, methods)` | function | 4953 | (no docstring) |
+-| `registration_lock(lock, error)` | function | 5049 | Keep the lock stable across replacements of a registration file. |
+-| `save_trials(home, rows)` | function | 5065 | (no docstring) |
+-| `cmd_trial(pl, args)` | function | 5076 | (no docstring) |
+-| `ProveBlocks` | class(NamedTuple) | 5162 | (no docstring) |
+-| `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 5449 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
+-| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 5983 | Report supplied evidence by default. A frozen corpus has no subject observations. |
+-| `ProveSelection` | class(NamedTuple) | 6105 | (no docstring) |
+-| `check_prove(pl, nn, notes) -> list` | function | 6152 | (no docstring) |
+-| `audit_scope(pl, scope)` | function | 6190 | (no docstring) |
+-| `audit_definitions(data, *, entries)` | function | 6202 | Index definitions, optionally using runtime qualified names for callable entries only. |
+-| `audit_commit(root, rev)` | function | 6218 | (no docstring) |
+-| `audit_source_roots(pl, revision)` | function | 6226 | (no docstring) |
+-| `audit_product(pl, roots, name)` | function | 6231 | Classify a committed path consistently for audit packets and wave boundaries. |
+-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 6245 | (no docstring) |
+-| `audit_round(home, number)` | function | 6338 | (no docstring) |
+-| `audit_review_settings(helper, root)` | function | 6345 | (no docstring) |
+-| `cmd_dedup_audit(pl, args)` | function | 6352 | (no docstring) |
+-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 6386 | (no docstring) |
+-| `audit_answer(raw, parse)` | function | 6409 | (no docstring) |
+-| `audit_answer_rows(raw, packet, packet_file_sha256, helper, *, substitute)` | function | 6417 | Decode a reviewer answer, validate packet/candidate binding and coverage, and return rows by id. |
+-| `audit_ordinary_file(root, base_dir, path, label)` | function | 6440 | (no docstring) |
+-| `audit_decision_reuse(pl, nn, original_candidate, candidate, decision, decision_path)` | function | 6447 | Reuse an audited packet only when candidate is its direct child adding one validated DEC. |
+-| `audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper)` | function | 6464 | (no docstring) |
+-| `audit_review_receipt(pl, nn, scope, packet, packet_bytes, review, expected_reviewer, helper, settin…` | function | 6506 | (no docstring) |
+-| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain, review_receipt, decision, deci…` | function | 6587 | (no docstring) |
+-| `cmd_wave_exposure(pl, args)` | function | 7285 | Preview or compare a committed roadmap wave without admitting it. |
+-| `wave_layout(pl, nn, candidate)` | function | 7325 | (no docstring) |
+-| `wave_home(home, plans, waves, w)` | function | 7379 | (no docstring) |
+-| `wave_attempt(home, restart)` | function | 7385 | (no docstring) |
+-| `wave_acceptance(root, folder)` | function | 7393 | Resolve the immutable acceptance marker or a legacy full receipt. |
+-| `publish_acceptance(root, folder, result)` | function | 7410 | (no docstring) |
+-| `wave_record(pl, folder, name)` | function | 7419 | (no docstring) |
+-| `wave_decision(pl, nn, base, tip, dec)` | function | 7425 | Verify the decision at the reviewed revision and permit only its own addition. |
+-| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 7443 | Allow an exact Markdown rename inside one other phase, away from evidence. |
+-| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 7463 | (no docstring) |
+-| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 7488 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
+-| `decision_cells(row)` | function | 7501 | Read the cells of a decision row, preserving escaped pipes inside cells. |
+-| `ApprovalText` | class(HTMLParser) | 7537 | Keep visible text and omit the contents of HTML strikethrough elements. |
+-| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 7545 | (no docstring) |
+-| `ApprovalText.handle_endtag(self, tag)` | method | 7552 | (no docstring) |
+-| `ApprovalText.handle_data(self, data)` | method | 7557 | (no docstring) |
+-| `ApprovalText.handle_comment(self, data)` | method | 7561 | (no docstring) |
+-| `approval_link_end(cell, start)` | function | 7567 | Return the end of a complete inline link target, including its optional title. |
+-| `approval_inline_text(cell, marker)` | function | 7601 | Protect literal code and omit Markdown link metadata before parsing HTML. |
+-| `approval_markers(cell, pattern)` | function | 7643 | Recognize complete markers in visible, uncrossed text. |
+-| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 7659 | (no docstring) |
+-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy, re…` | function | 7672 | (no docstring) |
+-| `wave_registration_only(before, after, *, extra_fields, phase_ref)` | function | 7718 | (no docstring) |
+-| `wave_supervisor_locks(pl, nn, changed)` | function | 7741 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
+-| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 7752 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
+-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 7811 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+-| `wave_evidence_blob(root, revision, path)` | function | 7845 | (no docstring) |
+-| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 7853 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
+-| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 7889 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
+-| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 7923 | Plans of the approved inventory at old whose wave has admission evidence at current. |
+-| `wave_planning_appends(pl, nn, old, current, changed)` | function | 7954 | Admit append-only edits to the phase's own planning notes between waves (#134). |
+-| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 7967 | Recognize committed additions between accepted waves by their plan-set manifests. |
+-| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions, phase_ref)` | function | 8025 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
+-| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions, phase_ref)` | function | 8047 | (no docstring) |
+-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later, phase_ref)` | function | 8051 | (no docstring) |
+-| `prototype_proof(pl, nn, tip, receipt, run_pytest, *, prototype_base)` | function | 8069 | Observe the exact prototype call once, then verify its saved inputs and reports. |
+-| `gap_prototype(pl, nn, plans, evidence)` | function | 8106 | A gap can change later plans, never the admitted prototype or its observation. |
+-| `wave_recorded_receipts(findings)` | function | 8129 | (no docstring) |
+-| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 8141 | Re-derive waived findings and bind them to the integration's original result. |
+-| `WaveMoved` | class(ValueError) | 8157 | The phase branch moved after the last accepted integration; carries both commits. |
+-| `wave_moved_waivable(pl, nn, last, head)` | function | 8167 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
+-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 8191 | (no docstring) |
+-| `wave_context(pl, nn)` | function | 8212 | (no docstring) |
+-| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 8224 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+-| `require_retained_adoption(pl, nn, state)` | function | 8264 | Require the committed adoption receipt retained by the implementation gate. |
+-| `cmd_wave_adopt(pl, args)` | function | 8282 | (no docstring) |
+-| `wave_producers(pl, names, plans, head)` | function | 8299 | (no docstring) |
+-| `wave_preflight(pl, ref, old, new)` | function | 8335 | Check the registered checkout before observation and again before installation. |
+-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 8352 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+-| `cmd_wave(pl, args)` | function | 8369 | (no docstring) |
+-| `observe_seconds(value)` | function | 8519 | (no docstring) |
+-| `cmd_observe(pl, args)` | function | 8526 | (no docstring) |
+-| `objective_evidence(pl, nn, milestone, *, completing, observe)` | function | 8534 | (no docstring) |
+-| `cmd_check(pl, args) -> dict` | function | 8544 | (no docstring) |
+-| `cmd_req_coverage(pl, args) -> dict` | function | 8630 | (no docstring) |
+-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 8642 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+-| `cmd_testlock(pl, args) -> dict` | function | 8662 | (no docstring) |
+-| `set_roadmap_status(pl, nn, status) -> bool` | function | 8710 | (no docstring) |
+-| `evidence_problems(pl, nn) -> list` | function | 8722 | (no docstring) |
+-| `objective_bindings(state)` | function | 8730 | (no docstring) |
+-| `RoadmapScope` | class | 8742 | Track approved declarations separately from edits made while drafting the next set. |
+-| `RoadmapScope.reconcile(self, ident, digest, source, approval)` | method | 8753 | (no docstring) |
+-| `RoadmapScope.require_binding(self, state)` | method | 8779 | (no docstring) |
+-| `RoadmapScope.proposal(self, state, paths, digest, source, selection)` | method | 8786 | (no docstring) |
+-| `RoadmapScope.record(self, rev, state, files, transition)` | method | 8797 | (no docstring) |
+-| `roadmap_objective_history(snapshot, nn)` | function | 8828 | Replay only approval transitions, including reapproval without a committed gap. |
+-| `roadmap_verify_commands(verify)` | function | 8857 | Read standalone commands and explicit command sequences without normalizing paths. |
+-| `roadmap_objectives(pl, nn, folder, *, approval)` | function | 8879 | (no docstring) |
+-| `roadmap_stage_proofs(documents, *, current)` | function | 8907 | (no docstring) |
+-| `roadmap_plan_pointer(fields, nn)` | function | 8922 | (no docstring) |
+-| `legacy_approval_needed(nn)` | function | 8928 | (no docstring) |
+-| `roadmap_stage_approval(snapshot, nn, state_path, legacy)` | function | 8934 | Anchor each cycle before implementation can change its plan-set pointer. |
+-| `roadmap_stage_folder(snapshot, nn)` | function | 8970 | (no docstring) |
+-| `check_context_append(pl, context, approved, current)` | function | 8982 | (no docstring) |
+-| `roadmap_stage_plans(snapshot, nn, folder, ident, scope)` | function | 8989 | (no docstring) |
+-| `check_legacy_stage(snapshot, nn, approval, ident)` | function | 9018 | A verified status edit may be local, but a replacement plan set must have its own approval. |
+-| `roadmap_stage_branch(snapshot, nn, approved, state)` | function | 9040 | (no docstring) |
+-| `roadmap_stage_results(pl, nn, revision, *, completing, live, head, read, observe)` | function | 9055 | (no docstring) |
+-| `approved_objectives(pl, nn, folder)` | function | 9114 | (no docstring) |
+-| `check_wave_objectives(pl, nn)` | function | 9124 | An approved legacy set can finish. A new set must retain its committed source. |
+-| `roadmap_delegation_applies(target, nn)` | function | 9152 | Exempt only phase selections that unambiguously exclude this phase. |
+-| `roadmap_source_candidates(register, nn, missing, native)` | function | 9176 | Only exact markers for other decisions and definite other phases escape review. |
+-| `roadmap_source_decision(pl, paths, nn, phase, source)` | function | 9216 | Read a personal confirmation only when plan_approval found no selected review. |
+-| `roadmap_plan_review(pl, paths, *, required, confirmation)` | function | 9253 | A populated report proves validation. An optional, unselected review leaves it empty. |
+-| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 9313 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 9415 | (no docstring) |
+-| `advance_locked(pl, args) -> dict` | function | 9422 | (no docstring) |
+-| `phase_registrations(state)` | function | 9543 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 9563 | Save the departing phase's primary registration before an enabled project advances. |
+-| `local_branch_tips(pl, base)` | function | 9572 | (no docstring) |
+-| `branch_facts(pl, nn, state, trials)` | function | 9582 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 9623 | Observe the supplied unit's paths, independently of its planning format. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 9658 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 9664 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 9672 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 9684 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 9719 | (no docstring) |
+-| `check_preparation(pl, nn, base)` | function | 9735 | Preparation is local to a pinned, private linked worktree. |
+-| `cmd_activate(pl, args) -> dict` | function | 9746 | (no docstring) |
+-| `protected_safety_tool(root, revision, directory)` | function | 9783 | Copy committed verifier modules before trusting code selected by a phase. |
+-| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 9804 | Use the shared comparison at regular phase entry and completion. |
+-| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 9841 | Capture the reach baseline on entry and verify it before marking completion. |
+-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 9912 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+-| `cmd_complete(pl, args) -> dict` | function | 9928 | (no docstring) |
+-| `module_name(token)` | function | 9992 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 10002 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 10031 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 10045 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 10049 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 10062 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 10072 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 10107 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 10132 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 10211 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 10256 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 10307 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 10311 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 10315 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 10335 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 10385 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 10402 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 10428 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `native_adapter()` | function | 10485 | Keep partial syncs usable without the optional progress adapter. |
+-| `governed_call(root, *command, private)` | function | 10494 | Only the operator-selected full release handles private driver input. |
+-| `governed_target(root, branch)` | function | 10509 | (no docstring) |
+-| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 10517 | (no docstring) |
+-| `governed_replay(root, rev, branch)` | function | 10535 | (no docstring) |
+-| `ReaderAudit` | class | 10727 | Syntactic evidence for the named pair and direct local reader dependencies. |
+-| `ReaderAudit.refuse(self, name, node, reason)` | method | 10737 | (no docstring) |
+-| `ReaderAudit.function(self, name)` | method | 10742 | (no docstring) |
+-| `ReaderAudit.calls(self, fn)` | method | 10754 | (no docstring) |
+-| `ReaderAudit.inspect_reader(self, name)` | method | 10780 | (no docstring) |
+-| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 10793 | (no docstring) |
+-| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 10832 | (no docstring) |
+-| `cmd_reader_audit(pl, args)` | function | 10850 | (no docstring) |
+-| `cmd_milestone(pl, args)` | function | 10872 | (no docstring) |
+-| `SingleValue` | class(argparse.Action) | 10876 | Reject conflicting unit selectors instead of silently using the last. |
+-| `governed_options(parser)` | function | 10899 | (no docstring) |
+-| `build_parser() -> Parser` | function | 10905 | (no docstring) |
+-| `render_md(env) -> str` | function | 11093 | (no docstring) |
+-| `main(argv) -> int` | function | 11115 | (no docstring) |
++| `spec_commands(spec)` | function | 2771 | Standalone command lines can appear in fenced code as well as plain text. |
++| `draft_objectives(pl, folder, phase, milestone, files)` | function | 2776 | Advisory only. Phase entry always reconstructs these facts from the approval inputs. |
++| `prerequisite_declarations(data, marker)` | function | 2807 | (no docstring) |
++| `prerequisite_blob(root, revision, name)` | function | 2818 | (no docstring) |
++| `prerequisite_tree(root, revision, name, helper)` | function | 2824 | (no docstring) |
++| `prerequisite_input(root, asset, revision, helper)` | function | 2839 | (no docstring) |
++| `omission_fact(proof, asset)` | function | 2867 | (no docstring) |
++| `prerequisite_observation(root, edge, scope, revision, helper, approval)` | function | 2881 | (no docstring) |
++| `outcome_facts(outcome, adoption)` | function | 2916 | One decision inventory for plans and direct fixes. GND judges the route. |
++| `prerequisite_facts(root, data, *, revision, approval)` | function | 2924 | (no docstring) |
++| `check_prerequisites(root, data, *, revision, required, verified, approval, policy)` | function | 2953 | (no docstring) |
++| `roadmap_prerequisites(pl, nn, *, required, revision, verified, approval, policy)` | function | 2976 | (no docstring) |
++| `plan_set_id(files, selection)` | function | 2992 | (no docstring) |
++| `pre_catalog_mode(pl, nn, mode, revision)` | function | 2997 | A future selection cannot change a phase already approved without a plan set. |
++| `roadmap_approval(pl, nn, catalog, verified)` | function | 3028 | Read the original mode at approval and the last declaration before an amendment. |
++| `retained_prerequisites(pl, nn, catalog, candidate, *, proposal, required, approving)` | function | 3072 | (no docstring) |
++| `prerequisite_catalog(pl, nn)` | function | 3095 | (no docstring) |
++| `prerequisite_proposal(pl, args)` | function | 3107 | (no docstring) |
++| `verify_decisions(pl, rules)` | function | 3126 | Use commit-checks' behavioral replay on the named working-tree consumers. |
++| `bind_decisions(pl, args, route)` | function | 3145 | Materialize the approved Boolean rules before implementing their consumers. |
++| `cmd_adoption(pl, args)` | function | 3192 | (no docstring) |
++| `roadmap_premises(pl, nn, locked)` | function | 3244 | Read the shared declarations only when used, including in partial syncs. |
++| `premise_issues(pl, nn, payload)` | function | 3264 | (no docstring) |
++| `check_testlock(pl, nn) -> list` | function | 3278 | (no docstring) |
++| `check_all_testlocks(pl) -> list` | function | 3328 | (no docstring) |
++| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 3336 | (no docstring) |
++| `dedup_require(test, message)` | function | 3352 | (no docstring) |
++| `dedup_revision(root, value, explicit)` | function | 3357 | (no docstring) |
++| `dedup_path(value)` | function | 3366 | (no docstring) |
++| `dedup_digest(data)` | function | 3372 | (no docstring) |
++| `dedup_bytes(data)` | function | 3376 | The exact bytes dedup_publish writes for a record. |
++| `dedup_publish(root, path, data)` | function | 3381 | Link a complete temporary file into place. Existing identities can only be retried. |
++| `dedup_read(root, path, *, canonical)` | function | 3398 | (no docstring) |
++| `dedup_locations(pl, nn)` | function | 3421 | (no docstring) |
++| `dedup_init(pl, nn, approved, plan, base)` | function | 3427 | (no docstring) |
++| `dedup_lock(pl)` | function | 3463 | (no docstring) |
++| `cmd_dedup_init(pl, args)` | function | 3470 | (no docstring) |
++| `dedup_legacy(root, contract, path)` | function | 3479 | (no docstring) |
++| `dedup_unit(row)` | function | 3486 | (no docstring) |
++| `dedup_declarations(plan, *, unique)` | function | 3493 | (no docstring) |
++| `dedup_dependency(plans, consumer, producer)` | function | 3508 | (no docstring) |
++| `dedup_entry(root, rev, path)` | function | 3523 | Read a Git entry without resolving link targets or opening a submodule. |
++| `dedup_source(root, rev, path, entry)` | function | 3532 | (no docstring) |
++| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 3542 | (no docstring) |
++| `plan_index_settings(root, revision)` | function | 3635 | Read plugin or synced settings, including the delivery location at a historical revision. |
++| `receipt_version_one(receipt) -> bool` | function | 3662 | A search receipt object at version 1; a JSON boolean is not an integer version. |
++| `plan_reuse_fields(text, *, legacy) -> dict` | function | 3667 | The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section. |
++| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 3689 | Require component search evidence only for an explicitly checked plan. |
++| `plan_reuse_messages(root, text, filename, accepted, fields) -> list` | function | 3704 | The ## Reuse problems of one plan read with the given fields; appends accepted evidence. |
++| `scalar(text) -> str` | function | 3752 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
++| `frontmatter_list(text, key) -> list` | function | 3761 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
++| `listed(value, pattern) -> list` | function | 3781 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
++| `parse_plan(text, *, unique) -> dict` | function | 3794 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
++| `phase_plans(pl, nn) -> dict` | function | 3851 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
++| `overlap(a, b) -> bool` | function | 3861 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
++| `index_paths() -> tuple` | function | 3881 | The component index as (files, folders): the catalog and what is generated beside it. |
++| `inside(entry, entries) -> bool` | function | 3888 | Whether everything an entry names is named by one of `entries` too. |
++| `track_cap(root)` | function | 3894 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
++| `plan_order(nn, plans) -> tuple` | function | 3909 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
++| `wave_shared_paths()` | function | 3943 | Index outputs, the capabilities file and configured paths shared by plans. |
++| `check_plan_order(pl, nn, plans) -> tuple` | function | 3949 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
++| `traceability_ids(cell) -> list` | function | 4002 | Return every quoted ID in a strict cell, or none if any part is malformed. |
++| `traceability(text, *, strict) -> tuple` | function | 4030 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
++| `test_path(folder, name) -> str` | function | 4062 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
++| `locked_contracts(folder, rows, files, approved)` | function | 4068 | Read every declared contract before freezing or comparing the approved set. |
++| `prototype_inputs(pl, nn, approved)` | function | 4082 | Validate the same inputs at the tests gate and immediately before publication. |
++| `prototype_lock(pl, nn, contract)` | function | 4095 | Keep the test lock fixed from tests_approved through integration and replay. |
++| `prototype_node(first)` | function | 4107 | (no docstring) |
++| `check_prototype(pl, nn, plans, folder, rows)` | function | 4115 | Bind the first wave to a locked contract task. Independent leaves can share it. |
++| `check_plans(pl, nn, *, prerequisites) -> tuple` | function | 4135 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
++| `check_scope(pl, nn, base) -> tuple` | function | 4211 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
++| `check_capabilities(pl) -> list` | function | 4264 | Compare generated capability bytes without loading the product or writing files. |
++| `heading_words(title) -> set` | function | 4295 | (no docstring) |
++| `template_sections(path)` | function | 4299 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
++| `citation_words(rest)` | function | 4310 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
++| `check_template_citations(pl) -> list` | function | 4319 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
++| `merge_base(pl)` | function | 4349 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
++| `diff_entries(name_status)` | function | 4362 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
++| `changed_paths(name_status)` | function | 4373 | Paths in a name-status diff, including each endpoint of a rename or copy. |
++| `check_rule_decs(pl) -> list` | function | 4379 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
++| `markdown_tables(text) -> list` | function | 4411 | Return pipe tables as lists of (line number, cells), excluding separators. |
++| `FrontToken` | class(NamedTuple) | 4432 | (no docstring) |
++| `SettingError` | class(NamedTuple) | 4439 | (no docstring) |
++| `ProveSettings` | class(NamedTuple) | 4446 | (no docstring) |
++| `TrialPins` | class(NamedTuple) | 4454 | (no docstring) |
++| `trial_home(pl, nn)` | function | 4724 | (no docstring) |
++| `read_trials(home)` | function | 4741 | (no docstring) |
++| `trial_registration(pl, nn, trial_id)` | function | 4773 | (no docstring) |
++| `trial_gnd(pl)` | function | 4781 | Use the same configured command for experiments, status and rule judgments. |
++| `experiment_call(pl, *args)` | function | 4805 | (no docstring) |
++| `experiment_list(pl, home)` | function | 4816 | (no docstring) |
++| `experiment_outcomes(pl, folder)` | function | 4821 | Read individual experiment outcomes from GND's native schema. |
++| `trial_directory(home, ident)` | function | 4851 | (no docstring) |
++| `trial_folders(home)` | function | 4856 | Match GND's recursive experiment inventory, without descending directory links. |
++| `conclusions_digest(folder)` | function | 4866 | (no docstring) |
++| `is_trial_branch(name, nn)` | function | 4880 | (no docstring) |
++| `trial_branches(pl, nn)` | function | 4888 | (no docstring) |
++| `trial_branch(row, native, nn)` | function | 4895 | (no docstring) |
++| `trial_metadata(home, row, native)` | function | 4900 | (no docstring) |
++| `trial_status(pl, nn)` | function | 4914 | (no docstring) |
++| `literal_cell(cell)` | function | 4950 | The literal value of a plain cell or a complete Markdown inline code span. |
++| `trial_facts(pl, nn, methods)` | function | 4959 | (no docstring) |
++| `registration_lock(lock, error)` | function | 5055 | Keep the lock stable across replacements of a registration file. |
++| `save_trials(home, rows)` | function | 5071 | (no docstring) |
++| `cmd_trial(pl, args)` | function | 5082 | (no docstring) |
++| `ProveBlocks` | class(NamedTuple) | 5168 | (no docstring) |
++| `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 5455 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
++| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 5989 | Report supplied evidence by default. A frozen corpus has no subject observations. |
++| `ProveSelection` | class(NamedTuple) | 6111 | (no docstring) |
++| `check_prove(pl, nn, notes) -> list` | function | 6158 | (no docstring) |
++| `audit_scope(pl, scope)` | function | 6196 | (no docstring) |
++| `audit_definitions(data, *, entries)` | function | 6208 | Index definitions, optionally using runtime qualified names for callable entries only. |
++| `audit_commit(root, rev)` | function | 6224 | (no docstring) |
++| `audit_source_roots(pl, revision)` | function | 6232 | (no docstring) |
++| `audit_product(pl, roots, name)` | function | 6237 | Classify a committed path consistently for audit packets and wave boundaries. |
++| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 6251 | (no docstring) |
++| `audit_round(home, number)` | function | 6344 | (no docstring) |
++| `audit_review_settings(helper, root)` | function | 6351 | (no docstring) |
++| `cmd_dedup_audit(pl, args)` | function | 6358 | (no docstring) |
++| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 6392 | (no docstring) |
++| `audit_answer(raw, parse)` | function | 6415 | (no docstring) |
++| `audit_answer_rows(raw, packet, packet_file_sha256, helper, *, substitute)` | function | 6423 | Decode a reviewer answer, validate packet/candidate binding and coverage, and return rows by id. |
++| `audit_ordinary_file(root, base_dir, path, label)` | function | 6446 | (no docstring) |
++| `audit_decision_reuse(pl, nn, original_candidate, candidate, decision, decision_path)` | function | 6453 | Reuse an audited packet only when candidate is its direct child adding one validated DEC. |
++| `audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper)` | function | 6470 | (no docstring) |
++| `audit_review_receipt(pl, nn, scope, packet, packet_bytes, review, expected_reviewer, helper, settin…` | function | 6512 | (no docstring) |
++| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain, review_receipt, decision, deci…` | function | 6593 | (no docstring) |
++| `cmd_wave_exposure(pl, args)` | function | 7291 | Preview or compare a committed roadmap wave without admitting it. |
++| `wave_layout(pl, nn, candidate)` | function | 7331 | (no docstring) |
++| `wave_home(home, plans, waves, w)` | function | 7385 | (no docstring) |
++| `wave_attempt(home, restart)` | function | 7391 | (no docstring) |
++| `wave_acceptance(root, folder)` | function | 7399 | Resolve the immutable acceptance marker or a legacy full receipt. |
++| `publish_acceptance(root, folder, result)` | function | 7416 | (no docstring) |
++| `wave_record(pl, folder, name)` | function | 7425 | (no docstring) |
++| `wave_decision(pl, nn, base, tip, dec)` | function | 7431 | Verify the decision at the reviewed revision and permit only its own addition. |
++| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 7449 | Allow an exact Markdown rename inside one other phase, away from evidence. |
++| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 7469 | (no docstring) |
++| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 7494 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
++| `decision_cells(row)` | function | 7507 | Read the cells of a decision row, preserving escaped pipes inside cells. |
++| `ApprovalText` | class(HTMLParser) | 7543 | Keep visible text and omit the contents of HTML strikethrough elements. |
++| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 7551 | (no docstring) |
++| `ApprovalText.handle_endtag(self, tag)` | method | 7558 | (no docstring) |
++| `ApprovalText.handle_data(self, data)` | method | 7563 | (no docstring) |
++| `ApprovalText.handle_comment(self, data)` | method | 7567 | (no docstring) |
++| `approval_link_end(cell, start)` | function | 7573 | Return the end of a complete inline link target, including its optional title. |
++| `approval_inline_text(cell, marker)` | function | 7607 | Protect literal code and omit Markdown link metadata before parsing HTML. |
++| `approval_markers(cell, pattern)` | function | 7649 | Recognize complete markers in visible, uncrossed text. |
++| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 7665 | (no docstring) |
++| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy, re…` | function | 7678 | (no docstring) |
++| `wave_registration_only(before, after, *, extra_fields, phase_ref)` | function | 7724 | (no docstring) |
++| `wave_supervisor_locks(pl, nn, changed)` | function | 7747 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
++| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 7758 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
++| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 7817 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
++| `wave_evidence_blob(root, revision, path)` | function | 7851 | (no docstring) |
++| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 7859 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
++| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 7895 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
++| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 7929 | Plans of the approved inventory at old whose wave has admission evidence at current. |
++| `wave_planning_appends(pl, nn, old, current, changed)` | function | 7960 | Admit append-only edits to the phase's own planning notes between waves (#134). |
++| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 7973 | Recognize committed additions between accepted waves by their plan-set manifests. |
++| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions, phase_ref)` | function | 8031 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
++| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions, phase_ref)` | function | 8053 | (no docstring) |
++| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later, phase_ref)` | function | 8057 | (no docstring) |
++| `prototype_proof(pl, nn, tip, receipt, run_pytest, *, prototype_base)` | function | 8075 | Observe the exact prototype call once, then verify its saved inputs and reports. |
++| `gap_prototype(pl, nn, plans, evidence)` | function | 8112 | A gap can change later plans, never the admitted prototype or its observation. |
++| `wave_recorded_receipts(findings)` | function | 8135 | (no docstring) |
++| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 8147 | Re-derive waived findings and bind them to the integration's original result. |
++| `WaveMoved` | class(ValueError) | 8163 | The phase branch moved after the last accepted integration; carries both commits. |
++| `wave_moved_waivable(pl, nn, last, head)` | function | 8173 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
++| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 8197 | (no docstring) |
++| `wave_context(pl, nn)` | function | 8218 | (no docstring) |
++| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 8230 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
++| `require_retained_adoption(pl, nn, state)` | function | 8270 | Require the committed adoption receipt retained by the implementation gate. |
++| `cmd_wave_adopt(pl, args)` | function | 8288 | (no docstring) |
++| `wave_producers(pl, names, plans, head)` | function | 8305 | (no docstring) |
++| `wave_preflight(pl, ref, old, new)` | function | 8341 | Check the registered checkout before observation and again before installation. |
++| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 8358 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
++| `cmd_wave(pl, args)` | function | 8375 | (no docstring) |
++| `observe_seconds(value)` | function | 8525 | (no docstring) |
++| `cmd_observe(pl, args)` | function | 8532 | (no docstring) |
++| `objective_evidence(pl, nn, milestone, *, completing, observe)` | function | 8540 | (no docstring) |
++| `cmd_check(pl, args) -> dict` | function | 8550 | (no docstring) |
++| `cmd_req_coverage(pl, args) -> dict` | function | 8636 | (no docstring) |
++| `require_dec(pl, dec, *, hook_phase) -> str` | function | 8648 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
++| `cmd_testlock(pl, args) -> dict` | function | 8668 | (no docstring) |
++| `set_roadmap_status(pl, nn, status) -> bool` | function | 8716 | (no docstring) |
++| `evidence_problems(pl, nn) -> list` | function | 8728 | (no docstring) |
++| `objective_bindings(state)` | function | 8736 | (no docstring) |
++| `RoadmapScope` | class | 8748 | Track approved declarations separately from edits made while drafting the next set. |
++| `RoadmapScope.reconcile(self, ident, digest, source, approval)` | method | 8759 | (no docstring) |
++| `RoadmapScope.require_binding(self, state)` | method | 8785 | (no docstring) |
++| `RoadmapScope.proposal(self, state, paths, digest, source, selection)` | method | 8792 | (no docstring) |
++| `RoadmapScope.record(self, rev, state, files, transition)` | method | 8803 | (no docstring) |
++| `roadmap_objective_history(snapshot, nn)` | function | 8834 | Replay only approval transitions, including reapproval without a committed gap. |
++| `roadmap_verify_commands(verify)` | function | 8863 | Read standalone commands and explicit command sequences without normalizing paths. |
++| `roadmap_objectives(pl, nn, folder, *, approval)` | function | 8885 | (no docstring) |
++| `roadmap_stage_proofs(documents, *, current)` | function | 8913 | (no docstring) |
++| `roadmap_plan_pointer(fields, nn)` | function | 8928 | (no docstring) |
++| `legacy_approval_needed(nn)` | function | 8934 | (no docstring) |
++| `roadmap_stage_approval(snapshot, nn, state_path, legacy)` | function | 8940 | Anchor each cycle before implementation can change its plan-set pointer. |
++| `roadmap_stage_folder(snapshot, nn)` | function | 8976 | (no docstring) |
++| `check_context_append(pl, context, approved, current)` | function | 8988 | (no docstring) |
++| `roadmap_stage_plans(snapshot, nn, folder, ident, scope)` | function | 8995 | (no docstring) |
++| `check_legacy_stage(snapshot, nn, approval, ident)` | function | 9024 | A verified status edit may be local, but a replacement plan set must have its own approval. |
++| `roadmap_stage_branch(snapshot, nn, approved, state)` | function | 9046 | (no docstring) |
++| `roadmap_stage_results(pl, nn, revision, *, completing, live, head, read, observe)` | function | 9061 | (no docstring) |
++| `approved_objectives(pl, nn, folder)` | function | 9120 | (no docstring) |
++| `check_wave_objectives(pl, nn)` | function | 9130 | An approved legacy set can finish. A new set must retain its committed source. |
++| `roadmap_delegation_applies(target, nn)` | function | 9158 | Exempt only phase selections that unambiguously exclude this phase. |
++| `roadmap_source_candidates(register, nn, missing, native)` | function | 9182 | Only exact markers for other decisions and definite other phases escape review. |
++| `roadmap_source_decision(pl, paths, nn, phase, source)` | function | 9222 | Read a personal confirmation only when plan_approval found no selected review. |
++| `roadmap_plan_review(pl, paths, *, required, confirmation)` | function | 9259 | A populated report proves validation. An optional, unselected review leaves it empty. |
++| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 9319 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 9421 | (no docstring) |
++| `advance_locked(pl, args) -> dict` | function | 9428 | (no docstring) |
++| `phase_registrations(state)` | function | 9549 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 9569 | Save the departing phase's primary registration before an enabled project advances. |
++| `local_branch_tips(pl, base)` | function | 9578 | (no docstring) |
++| `branch_facts(pl, nn, state, trials)` | function | 9588 | Observe local commits relative to the base and the phase's other registered heads. |
++| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 9629 | Observe the supplied unit's paths, independently of its planning format. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 9664 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 9670 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 9678 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 9690 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 9725 | (no docstring) |
++| `check_preparation(pl, nn, base)` | function | 9741 | Preparation is local to a pinned, private linked worktree. |
++| `cmd_activate(pl, args) -> dict` | function | 9752 | (no docstring) |
++| `protected_safety_tool(root, revision, directory)` | function | 9789 | Copy committed verifier modules before trusting code selected by a phase. |
++| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 9810 | Use the shared comparison at regular phase entry and completion. |
++| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 9847 | Capture the reach baseline on entry and verify it before marking completion. |
++| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 9918 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
++| `cmd_complete(pl, args) -> dict` | function | 9934 | (no docstring) |
++| `module_name(token)` | function | 9998 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 10008 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 10037 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 10051 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 10055 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 10068 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 10078 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 10113 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 10138 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 10217 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 10262 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 10313 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 10317 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 10321 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 10341 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 10391 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 10408 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 10434 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `native_adapter()` | function | 10491 | Keep partial syncs usable without the optional progress adapter. |
++| `governed_call(root, *command, private)` | function | 10500 | Only the operator-selected full release handles private driver input. |
++| `governed_target(root, branch)` | function | 10515 | (no docstring) |
++| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 10523 | (no docstring) |
++| `governed_replay(root, rev, branch)` | function | 10541 | (no docstring) |
++| `ReaderAudit` | class | 10733 | Syntactic evidence for the named pair and direct local reader dependencies. |
++| `ReaderAudit.refuse(self, name, node, reason)` | method | 10743 | (no docstring) |
++| `ReaderAudit.function(self, name)` | method | 10748 | (no docstring) |
++| `ReaderAudit.calls(self, fn)` | method | 10760 | (no docstring) |
++| `ReaderAudit.inspect_reader(self, name)` | method | 10786 | (no docstring) |
++| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 10799 | (no docstring) |
++| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 10838 | (no docstring) |
++| `cmd_reader_audit(pl, args)` | function | 10856 | (no docstring) |
++| `cmd_milestone(pl, args)` | function | 10878 | (no docstring) |
++| `SingleValue` | class(argparse.Action) | 10882 | Reject conflicting unit selectors instead of silently using the last. |
++| `governed_options(parser)` | function | 10905 | (no docstring) |
++| `build_parser() -> Parser` | function | 10911 | (no docstring) |
++| `render_md(env) -> str` | function | 11099 | (no docstring) |
++| `main(argv) -> int` | function | 11121 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
+ Components: phase.state
+@@ -2734,26 +2734,27 @@ Live finalization and public replay for selected native units.
+ | `single_review(helper, run, peer, settings, raw, rendered, answer)` | function | 164 | Validate the completed run and return the reviewer credited for this round. |
+ | `check_handoff(source, required, gates)` | function | 186 | Read the offline public-entry probe from an existing approved gate. Never rerun it on replay. |
+ | `Verification` | class | 217 | Bind both structures to their own selection, tested revision and retained artifacts. |
+-| `Verification.read(self, path, code)` | method | 234 | (no docstring) |
+-| `Verification.results(self, rev)` | method | 245 | (no docstring) |
+-| `Verification.review(self, live, panel)` | method | 280 | (no docstring) |
+-| `Verification.review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live)` | method | 311 | Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point. |
+-| `Verification.close_findings(self, helper, rows, reviewed)` | method | 388 | Carry verified dispositions across rounds, independent of reviewer numbering. |
+-| `Verification.review_inputs(self, helper, prefix, base, reviewed, brief)` | method | 423 | (no docstring) |
+-| `Verification.status(self, script, prefix, superseded)` | method | 454 | Only the old unit verification may have been replaced after its full diff was reviewed. |
+-| `Verification.policy_checks(self, policy_base, target)` | method | 465 | Check committed gate selection and start bindings without executing a historical runner. |
+-| `Verification.inspect(self, rev, policy_base, target)` | method | 491 | (no docstring) |
+-| `Verification.live(self, pl, args, state, nn, folder, binding)` | method | 543 | (no docstring) |
+-| `Verification.replay(self, rev, path, citations, extra)` | method | 570 | (no docstring) |
+-| `phase_check(m, state)` | function | 606 | (no docstring) |
+-| `replay(m, state, rev, path, citations)` | function | 615 | (no docstring) |
+-| `question_sweep(questions, sweep)` | function | 624 | (no docstring) |
+-| `close_check(m, state, rev)` | function | 633 | (no docstring) |
+-| `attest(m, state, pl, args, close, reroute)` | function | 691 | (no docstring) |
+-| `close_record(m, state, *, refresh)` | function | 709 | (no docstring) |
+-| `roadmap_selection(db, pl, nn, path, rev, *, entry)` | function | 747 | (no docstring) |
+-| `roadmap(db, pl, args, nn, state, path)` | function | 790 | (no docstring) |
+-| `roadmap_replay(db, pl, nn, path)` | function | 802 | Follow the original state transition, even if the project later changes settings. |
++| `Verification.command_output(self, **data)` | method | 235 | Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact. |
++| `Verification.read(self, path, code)` | method | 241 | (no docstring) |
++| `Verification.results(self, rev)` | method | 252 | (no docstring) |
++| `Verification.review(self, live, panel)` | method | 287 | (no docstring) |
++| `Verification.review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live)` | method | 318 | Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point. |
++| `Verification.close_findings(self, helper, rows, reviewed)` | method | 395 | Carry verified dispositions across rounds, independent of reviewer numbering. |
++| `Verification.review_inputs(self, helper, prefix, base, reviewed, brief)` | method | 430 | (no docstring) |
++| `Verification.status(self, script, prefix, superseded)` | method | 461 | Only the old unit verification may have been replaced after its full diff was reviewed. |
++| `Verification.policy_checks(self, policy_base, target)` | method | 472 | Check committed gate selection and start bindings without executing a historical runner. |
++| `Verification.inspect(self, rev, policy_base, target)` | method | 498 | (no docstring) |
++| `Verification.live(self, pl, args, state, nn, folder, binding)` | method | 552 | (no docstring) |
++| `Verification.replay(self, rev, path, citations, extra)` | method | 579 | (no docstring) |
++| `phase_check(m, state)` | function | 615 | (no docstring) |
++| `replay(m, state, rev, path, citations)` | function | 624 | (no docstring) |
++| `question_sweep(questions, sweep)` | function | 633 | (no docstring) |
++| `close_check(m, state, rev)` | function | 642 | (no docstring) |
++| `attest(m, state, pl, args, close, reroute)` | function | 703 | (no docstring) |
++| `close_record(m, state, *, refresh)` | function | 721 | (no docstring) |
++| `roadmap_selection(db, pl, nn, path, rev, *, entry)` | function | 759 | (no docstring) |
++| `roadmap(db, pl, args, nn, state, path)` | function | 802 | (no docstring) |
++| `roadmap_replay(db, pl, nn, path)` | function | 814 | Follow the original state transition, even if the project later changes settings. |
+ 
+ ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
+ Components: review.rounds
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 1291baad..7052fa65 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","coders.capture","commits.check","components.index","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","phase.state","coders.usage","commits.check","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"f25bd4cbc93e0f87fe968ec37de6fd53070c67787610f200421ac9523adaa94e"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"b53a2e719eaf900ee570aba97471ddc690884aae274e66ac54a55c916d6bfa4d"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","phase.state","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","review.rounds","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"f33df5c2f07d73e97484e9a8bc1715ebbd1c2cfc41eff8bccc5e28268540721b"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","plugins.parity","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","components.rules","milestone.grants","plugins.build","plugins.release","review.rounds","routing.setup","coders.usage","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"e03c720388afe89a026ef2c285e1fabc4fda3d40463090e6d75a80979fff4c3e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","coders.capture","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"2bb9f27dfdd9413665c54655b0bdfb6b9ec5c6c4cd85a41d86065fff238412f2"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","plugins.parity","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","phase.state","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","phase.state","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","commits.choices","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"292ad75e817fb7f145ec1d9c51adeecf87863416312593981e2dc17697243d83"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","phase.state","coders.usage","commits.audit","commits.check","commits.choices","components.index","milestone.preview","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","commits.check","components.index","cleanup.scan","phase.coder_pool","phase.state","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"66ea3437c5033cb05896157073df342afab1dff547ea3e88fd2b33cf1a6a3f49"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","coders.capture","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection","review.rounds"],"positive":"enforce milestone action grants","source_sha256":"01f89df4687baccf514e47d49db28ac775d9f4061afafc4cb9934f0487e4f957"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","plugins.release","review.rounds","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","coders.capture","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.controller","coders.usage","commits.audit","commits.install","components.reach","components.rules","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","review.rounds","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","components.rules","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"bf8c1033ea186e28c039590106f6eb073e171d4b994b698c87ba463dddf1bd04"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","coders.usage","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"b0c5cf4942ca413824d3e515bb14055b07a20f26dba98a04460d0f671a92a65e"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"37af4d869bbb8576cc8c0ed044b180c47974f5c30084ece4a870018d5213eb68"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","coders.controller","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.capture","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"7943708336b3794b99a244018170b98079c9587d2c869a76e7e960b52edfaeea"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.capture","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"1d83f3c586f916e60ed57c100ec92efce5ea0bd944512f0e3900b14290bba150"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","plugins.parity","coders.capture","coders.controller","components.reach","review.rounds","commits.install","components.index","components.rules","handoff.notes","plugins.build","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.capture","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","milestone.grants","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","components.rules","plugins.build","routing.prompt","coders.usage","commits.choices","commits.install","phase.codex_gate","phase.state","routing.setup","coders.capture","coders.controller","commits.audit","components.index","handoff.notes","migrate.from_gsd","phase.coder_pool","phase.test_selection","plugins.parity","review.rounds"],"positive":"copy skills into project using devtools.toml","source_sha256":"579e43640f3471a27d7d42730a0154a1b74534182572eda7d4ccbf0c891a7700"}],"inventory_sha256":"6a496fd97e05c3377ee8d781f0afb106dfd4b2c35bb492410bed65e67cb0cbc1","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","coders.capture","commits.check","components.index","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","phase.state","coders.usage","commits.check","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"f25bd4cbc93e0f87fe968ec37de6fd53070c67787610f200421ac9523adaa94e"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"b53a2e719eaf900ee570aba97471ddc690884aae274e66ac54a55c916d6bfa4d"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","phase.state","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","review.rounds","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"f33df5c2f07d73e97484e9a8bc1715ebbd1c2cfc41eff8bccc5e28268540721b"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","plugins.parity","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","components.rules","milestone.grants","plugins.build","plugins.release","review.rounds","routing.setup","coders.usage","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"e03c720388afe89a026ef2c285e1fabc4fda3d40463090e6d75a80979fff4c3e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","coders.capture","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"2bb9f27dfdd9413665c54655b0bdfb6b9ec5c6c4cd85a41d86065fff238412f2"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","plugins.parity","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","phase.state","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","phase.state","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","commits.choices","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"292ad75e817fb7f145ec1d9c51adeecf87863416312593981e2dc17697243d83"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","phase.state","coders.usage","commits.audit","commits.check","commits.choices","components.index","milestone.preview","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","commits.check","components.index","cleanup.scan","phase.coder_pool","phase.state","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"66ea3437c5033cb05896157073df342afab1dff547ea3e88fd2b33cf1a6a3f49"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","coders.capture","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection","review.rounds"],"positive":"enforce milestone action grants","source_sha256":"01f89df4687baccf514e47d49db28ac775d9f4061afafc4cb9934f0487e4f957"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","plugins.release","review.rounds","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","coders.capture","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.controller","coders.usage","commits.audit","commits.install","components.reach","components.rules","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","review.rounds","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","components.rules","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"c52df8b535628b5995a6afb0c4dd97a94017bd71f237e35bfab7a1716bbe4b43"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","coders.usage","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"b0c5cf4942ca413824d3e515bb14055b07a20f26dba98a04460d0f671a92a65e"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"37af4d869bbb8576cc8c0ed044b180c47974f5c30084ece4a870018d5213eb68"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","coders.controller","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.capture","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"57ead2b45004ece9d31cde9c5a4e9ac272d4cc2bd8a24227051989134da043cc"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.capture","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"1d83f3c586f916e60ed57c100ec92efce5ea0bd944512f0e3900b14290bba150"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","plugins.parity","coders.capture","coders.controller","components.reach","review.rounds","commits.install","components.index","components.rules","handoff.notes","plugins.build","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.capture","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","milestone.grants","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","components.rules","plugins.build","routing.prompt","coders.usage","commits.choices","commits.install","phase.codex_gate","phase.state","routing.setup","coders.capture","coders.controller","commits.audit","components.index","handoff.notes","migrate.from_gsd","phase.coder_pool","phase.test_selection","plugins.parity","review.rounds"],"positive":"copy skills into project using devtools.toml","source_sha256":"579e43640f3471a27d7d42730a0154a1b74534182572eda7d4ccbf0c891a7700"}],"inventory_sha256":"6d6522e1aa8af13b9b3f4e2bf23968b91f4fd760e98963b9e6f57ce1261eb5ba","version":1}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 0a42fd82..d6f9125c 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -8,7 +8,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "Merge replay in reach_gate.py run. Base lines 178–179 still freeze staged phase inputs and read their proposed policy before comparison. test_phase_replays_partial_publication covers both plugins and detects a local deletion. Build replay checks packaging only.",
++      "disposition": "Merge replay in reach_gate.py run. Base lines 178\u2013179 still freeze staged phase inputs and read their proposed policy before comparison. test_phase_replays_partial_publication covers both plugins and detects a local deletion. Build replay checks packaging only.",
+       "head": {
+         "argv": [
+           "--check"
+diff --git a/.planning/milestones/objective-coverage/notes/phase-4-REACH-START.json b/.planning/milestones/objective-coverage/notes/phase-4-REACH-START.json
+new file mode 100644
+index 00000000..00a21043
+--- /dev/null
++++ b/.planning/milestones/objective-coverage/notes/phase-4-REACH-START.json
+@@ -0,0 +1 @@
++{"base": "25e15a31d532b3b0adcda7ec127816dc0536c248", "start": "3590931ca3c534c45adfb356db23f62a51572b83", "target": "origin/main", "target_sha": "25e15a31d532b3b0adcda7ec127816dc0536c248", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/objective-coverage/notes/phase-4-progress.json b/.planning/milestones/objective-coverage/notes/phase-4-progress.json
+new file mode 100644
+index 00000000..938c9a3b
+--- /dev/null
++++ b/.planning/milestones/objective-coverage/notes/phase-4-progress.json
+@@ -0,0 +1,10 @@
++{
++  "action": "start",
++  "approval_sha256": "2ec5217ab457a8da0e13cb569c5106d966f10b47b31095bbeb5a864ebd3fc25d",
++  "head": "3590931ca3c534c45adfb356db23f62a51572b83",
++  "milestone": "objective-coverage",
++  "phase": "phase-4",
++  "planning_dir": ".planning",
++  "previous": null,
++  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
++}
+diff --git a/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/BRIEF.md b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/BRIEF.md
+new file mode 100644
+index 00000000..7e544773
+--- /dev/null
++++ b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/BRIEF.md
+@@ -0,0 +1,103 @@
++# Review brief: a phase's diff
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Independent phase 4 diff review for #323. Part 1 is in phase_tool.py StageSnapshot.results. A phase completed under releases 0.3.21 to 0.3.26 has a version 1 proof and no objective report. The new tool called it pending. It now accepts the missing report on replay only, when every assigned proof is version 1. Look for any way that current work, or a version 2 phase, could reach this branch and pass without outcome evidence, in the milestone and the roadmap workflow, including attestation, completion, dependencies and close. Part 2 is in tests/test_objective_coverage.py. The three close tests now run their cases in separate processes. Compare the case lists before and after and look for a dropped case or argument, a swallowed failure, or shared state that makes parallel runs unreliable. The long close tests have not been run on this revision. They run once at close. Start each finding with a unique label in the form F1: description. If there are none say No findings.
++
++## The change under review
++
++The work from `3590931ca3c534c45adfb356db23f62a51572b83` to the working tree at `9e2077ed4708`. Its diff is `.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/diff.patch`.
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/diff.patch` | `6cfdd9a9b5296adf4a5bcdd66013d159f285be02089b1baa34eca484cb559aa4` |
++| `.devtools/components/COMPONENTS.md` | `38506b3b3b79b6d1c7ecee613e60c9e07b0932e4bccc445b6bdce6ce15f74c1b` |
++| `.devtools/components/modules/skills.md` | `8471c8eb56b0fff2d0ea74e957c7c8d548cf2e96588c6a238470db9de0e190dd` |
++| `.devtools/components/verification.json` | `d7909fef754e13a258569bf64fd904b526dde86b3f2d4b56312aea595b6479cd` |
++| `.devtools/reach-evidence.json` | `ce98de13fec768f51ae464206263e691d9044106fc6652192e84fe2061e6aaba` |
++| `.planning/milestones/objective-coverage/notes/phase-4-REACH-START.json` | `d155adf4f086f75c493be781d1be5ae1f4d7535f72ea6d9fc3ec8d4b1d831325` |
++| `.planning/milestones/objective-coverage/notes/phase-4-progress.json` | `867bec5a3304d832f061d77a85ca58b85d413453a84c980fddc6b0ad020e748c` |
++| `devtools/release_plugins.py` | `0733ece35834489a81324b5c6838796d114a38964bea6d8ecab286cf410c8c3b` |
++| `plugins/dvtm/skills/commit-checks/references/phase_tool.sha256` | `380e1560fe3ceb8cbc08b756aa77a441de3957246a5c3e5ff4397c17544cfcba` |
++| `plugins/dvtm/skills/process-phase/scripts/phase_tool.py` | `af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211` |
++| `plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py` | `af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211` |
++| `plugins/dvtp/skills/commit-checks/references/phase_tool.sha256` | `380e1560fe3ceb8cbc08b756aa77a441de3957246a5c3e5ff4397c17544cfcba` |
++| `plugins/dvtp/skills/process-phase/scripts/phase_tool.py` | `af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211` |
++| `plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py` | `af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211` |
++| `skills/phase/process-phase/scripts/phase_tool.py` | `af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211` |
++| `tests/test_objective_coverage.py` | `d73c96670b382c1559d2ef8d5992f7339325e72b74da0c5f931feff9e0278f09` |
++| `tests/test_objective_repairs.py` | `73ad6c6e1e323e7c10841b70b2b150f6f91b95f17d02c41329a311fac1928297` |
++| `.planning/milestones/objective-coverage/notes/phase-4-spec.md` | `b116c10205420a655665b9f72fc4effc297de3ecd664ec9db7f18608ff2d7b47` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++Form your initial opinion independently. Compare the diff with its approved baseline.
++For each material new or changed decision, check the following evidence.
++
++- GND-first. Name the decision owner and guarded rule for each changed public outcome.
++  Trace facts to sources. Unless Legacy applies, compare the diff with the declarations
++  even when checks are clean. Challenge a procedural claim. Flag an undeclared policy or
++  ignored verdict with an input and consumer. For an external predicate, inspect the unsupported
++  capability, input and result contracts, unavailable case, scoped ruling and regression.
++- MVP-first. Identify the first real input, public action, expected output and checkpoint.
++  Challenge each prerequisite with an omission result or a scoped constraint.
++- Structured inputs. Follow the existing reader from source bytes to typed values
++  and check each consumer for a second parse of rendered output.
++- General repairs. State the failed invariant. Reproduce the original case, then vary
++  a legal input with the model fixed. For a modeled decision, try a changed model
++  with the original input fixed. Show which public result changes in each challenge.
++- Reuse first. Name the existing component, the search or implementation evidence,
++  and what the change reuses, adapts or adds.
++- Executable evidence. Record independent expected and observed public outcomes for
++  the allowed case, refusal and bypass control. Report missing proof, a second decision
++  owner or a reproduced failure against the affected change in the existing ledger.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/FINDINGS.md b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/FINDINGS.md
+new file mode 100644
+index 00000000..f0cd9347
+--- /dev/null
++++ b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/FINDINGS.md
+@@ -0,0 +1,21 @@
++# Findings ledger: phase-4-r1
++
++One row per finding the review returned, under the reviewer's own id. Fill every cell:
++
++- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
++- Class: blocking, hardening or completeness, assigned here, not by the reviewer
++  (review-convergence.md).
++- Disposition: fixed, deferred, rejected or open.
++- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
++  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
++- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
++  for a rejected one.
++
++If the review returned no findings, replace the table with the line: No findings.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | A version 1 phase that is still open can complete without outcome evidence when an earlier release attested it | yes | hardening | rejected | — | Accepted limit under the delegated ruling. The candidate refuses to start or attest a version 1 phase. Reaching the branch needs a phase started and attested by 0.3.21 to 0.3.26, or a receipt written by hand, and a hand can write any committed receipt. No committed fact separates the two dates. The output now names the unjudged outcomes. The maintainer is told at close. |
++| F2 | The replay case runs only on history the candidate wrote for itself | yes | completeness | fixed | 6b998b17 | test_completed_version_one_replay now uses the real 0.3.26 writer in the milestone and roadmap workflows of both plugins. The candidate also reports phase 3 of this milestone as complete. |
++| F3 | Nothing reads the mark that says no report was judged | yes | hardening | fixed | 6b998b17 | test_completed_version_one_replay checks unjudged_outcomes. It failed at 9e2077ed with a missing key and exits 0 now. |
++| F4 | Three weaker diagnostics in the parallel tests | yes | completeness | rejected | — | Every failed case still fails the test and is named. The weaker messages are accepted for the shorter run. |
+diff --git a/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/brief.json b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/brief.json
+new file mode 100644
+index 00000000..1b7e685a
+--- /dev/null
++++ b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/brief.json
+@@ -0,0 +1,89 @@
++{
++  "base": "3590931ca3c534c45adfb356db23f62a51572b83",
++  "base_commit": "3590931ca3c534c45adfb356db23f62a51572b83",
++  "claims": [],
++  "created": "2026-12-30T16:07:34.909828+00:00",
++  "deleted": [],
++  "dirty": false,
++  "files": [
++    {
++      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/diff.patch",
++      "sha256": "6cfdd9a9b5296adf4a5bcdd66013d159f285be02089b1baa34eca484cb559aa4"
++    },
++    {
++      "path": ".devtools/components/COMPONENTS.md",
++      "sha256": "38506b3b3b79b6d1c7ecee613e60c9e07b0932e4bccc445b6bdce6ce15f74c1b"
++    },
++    {
++      "path": ".devtools/components/modules/skills.md",
++      "sha256": "8471c8eb56b0fff2d0ea74e957c7c8d548cf2e96588c6a238470db9de0e190dd"
++    },
++    {
++      "path": ".devtools/components/verification.json",
++      "sha256": "d7909fef754e13a258569bf64fd904b526dde86b3f2d4b56312aea595b6479cd"
++    },
++    {
++      "path": ".devtools/reach-evidence.json",
++      "sha256": "ce98de13fec768f51ae464206263e691d9044106fc6652192e84fe2061e6aaba"
++    },
++    {
++      "path": ".planning/milestones/objective-coverage/notes/phase-4-REACH-START.json",
++      "sha256": "d155adf4f086f75c493be781d1be5ae1f4d7535f72ea6d9fc3ec8d4b1d831325"
++    },
++    {
++      "path": ".planning/milestones/objective-coverage/notes/phase-4-progress.json",
++      "sha256": "867bec5a3304d832f061d77a85ca58b85d413453a84c980fddc6b0ad020e748c"
++    },
++    {
++      "path": "devtools/release_plugins.py",
++      "sha256": "0733ece35834489a81324b5c6838796d114a38964bea6d8ecab286cf410c8c3b"
++    },
++    {
++      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
++      "sha256": "380e1560fe3ceb8cbc08b756aa77a441de3957246a5c3e5ff4397c17544cfcba"
++    },
++    {
++      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
++      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
++    },
++    {
++      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
++      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
++    },
++    {
++      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
++      "sha256": "380e1560fe3ceb8cbc08b756aa77a441de3957246a5c3e5ff4397c17544cfcba"
++    },
++    {
++      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
++      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
++    },
++    {
++      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
++      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
++    },
++    {
++      "path": "skills/phase/process-phase/scripts/phase_tool.py",
++      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
++    },
++    {
++      "path": "tests/test_objective_coverage.py",
++      "sha256": "d73c96670b382c1559d2ef8d5992f7339325e72b74da0c5f931feff9e0278f09"
++    },
++    {
++      "path": "tests/test_objective_repairs.py",
++      "sha256": "73ad6c6e1e323e7c10841b70b2b150f6f91b95f17d02c41329a311fac1928297"
++    },
++    {
++      "path": ".planning/milestones/objective-coverage/notes/phase-4-spec.md",
++      "sha256": "b116c10205420a655665b9f72fc4effc297de3ecd664ec9db7f18608ff2d7b47"
++    }
++  ],
++  "head": "9e2077ed47083745d4159b7a783f2aa1b26c68c8",
++  "left_out": [],
++  "notes": [],
++  "pr": null,
++  "question": "Independent phase 4 diff review for #323. Part 1 is in phase_tool.py StageSnapshot.results. A phase completed under releases 0.3.21 to 0.3.26 has a version 1 proof and no objective report. The new tool called it pending. It now accepts the missing report on replay only, when every assigned proof is version 1. Look for any way that current work, or a version 2 phase, could reach this branch and pass without outcome evidence, in the milestone and the roadmap workflow, including attestation, completion, dependencies and close. Part 2 is in tests/test_objective_coverage.py. The three close tests now run their cases in separate processes. Compare the case lists before and after and look for a dropped case or argument, a swallowed failure, or shared state that makes parallel runs unreliable. The long close tests have not been run on this revision. They run once at close. Start each finding with a unique label in the form F1: description. If there are none say No findings.",
++  "subject": "phase",
++  "version": 1
++}
+diff --git a/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/review.md b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/review.md
+new file mode 100644
+index 00000000..e7fd5f17
+--- /dev/null
++++ b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/review.md
+@@ -0,0 +1,83 @@
++All 18 SHA-256 values in the brief match, so this review reads the bytes the brief names. I request changes: Part 1 lets a version 1 phase that is still open complete with no outcome evidence, and the plan says to keep refusing that. Part 2 holds.
++
++I ran no test. This session is read only, so I read the files, read the retained logs on `beast-3`, and ran the proof reader in memory.
++
++## Findings
++
++**F1: `complete` cannot tell a historical completion from a version 1 phase that is still open, so current work can reach the new branch and pass without outcome evidence.**
++`skills/phase/process-phase/scripts/phase_tool.py:2745-2747`; `phase_verification.py:531`, `:570-582`; `milestone_state.py:1272`, `:1511`; `tests/test_objective_repairs.py:140-176`; plan `:105`; spec §6.
++- **What is wrong.** The new branch keys on `not self.live`. In the milestone workflow `complete` is never live: `completion()` always replays at the parent of the record commit. A first completion today therefore reaches the same branch as a completion from last month.
++- **What guards it.** Only two live commands refuse version 1: `start` when no start checkpoint exists (`milestone_state.py:1511`), and `attest` (`:1535` with `current=live`). Neither leaves anything in Git that `complete` checks.
++- **Why that is not enough.** The attestation is deterministic. Replay accepts any committed bytes equal to `encode(expected)` (`phase_verification.py:581`), and `expected` no longer depends on a report. A release 0.3.21 to 0.3.26 `attest` writes those bytes with no objective check; the receipt format on `origin/main` (0.3.26) is the same dict. So can a hand.
++- **The diff's own test shows it.** `test_completed_version_one_replay[completed]` uses only the candidate. It seeds the start checkpoint by hand (`historical_start`, `tests/test_tools.py:7226`), writes the attestation by hand (`:156-165`) and gets `status: complete` (`:175`). The `active` case is the same project at the same commit, and the live check refuses it at `:141-143`.
++- **Consequence.** A phase started under 0.3.21 to 0.3.26 and still open at the upgrade gets "renew the version 1 approval" from the candidate's `attest`. If its attestation comes from the older client or is written by hand, `complete` returns complete, dependent phases may start, and close counts its outcomes as proven. The base refused this input with EVIDENCE. Plan `:105` says "Keep refusing a version 1 proof on active work", and the spec's "no current work can use it" holds only for the two live commands.
++- **Roadmap.** Its `complete` is live (`phase_tool.py:9946`) and still refuses version 1, so the gap is in the milestone workflow. Roadmap replay reaches the branch only after an older tool recorded the completion.
++- **Reproduce.** Run `tests/test_objective_repairs.py::test_completed_version_one_replay` and compare the `active` and `completed` cases. On `beast-3`, `/private/tmp/obj323-red-1.log` shows the base refusing `[dvtm-completed]` and `[dvtp-completed]` with "missing committed … objective-results.json"; `obj323-green-1.log` shows 8 passed at `9e2077ed`.
++- **Resolution.** I see no committed fact that separates the two cases, so this needs either new state or an owner ruling that accepts the limit and states it in the guide. No scope reduction is delegated.
++
++**F2: Completeness. The allowed case is proven only on a history the candidate wrote for itself.**
++`tests/test_objective_repairs.py:132-187`; `tests/test_objective_coverage.py:297-310`.
++- **No released writer.** The fixture builds the checkpoint and attestation with the candidate's own `encode`. The existing `old_writer` helper already archives a real revision for `roadmap_history`, `native_history` and `proof_history`, and `origin/main` (0.3.26) is in the clone.
++- **No roadmap case.** The test uses the milestone workflow only. No test drives roadmap replay (`roadmap_replay`, `phase_verification.py:811`) through the new branch: `roadmap_history` takes the legacy exemption and `proof_history` has a report.
++- **No real input.** The defect was found on this repository's phase 3. I found no retained run of the candidate against it.
++- **Consequence.** None observed. By reading, phase 3 and a roadmap phase with a verification selection both reach the branch and pass. If a released history differs from the fixture anywhere earlier in replay, this test would not show it.
++
++**F3: Hardening. The `report_judged` mark has no reader.**
++`phase_tool.py:2747`; `phase_verification.py:531`; `milestone_state.py:1277-1284`; `phase_verification.py:663-667`, `:676`.
++- **What is wrong.** `report_judged` occurs once in the product. `inspect` discards the return value of `self.stages(...)`. `completion()` then sets the phase scope under the comment "Replay above verified the exact proof and results", and `close_check` adds it to `proven`.
++- **Consequence.** `complete` and `close` report an unjudged phase in the same shape as a judged one. The only public trace is that `verification.evidence` lacks `objective-results.json`. At this milestone's close, phase 3's six outcomes will satisfy `require_scope` with no tool having judged them, which is the open F1 of close-attempt-1.
++- **Reproduce.** `grep -rn report_judged skills tests`. The new test reads the mark by calling `StageSnapshot.results` directly (`:178-187`).
++
++**F4: Style. Three weaker diagnostics in the parallel tests.**
++`tests/test_objective_coverage.py:489-504`, `:556-571`, `:1059-1073`, `:1641-1648`.
++- Cases now run in spawned children that import the test modules without pytest's assertion rewriting. A bare `assert` there reports the source line and no values.
++- `seen` is filled while the cases are queued, so the two inventory assertions no longer say anything about execution. `run_cases` covers that instead.
++- If `run_cases` raises in `test_scope_at_close`, the test waits for the auto close run and then drops its result. The test still fails.
++
++## What I checked and found true
++
++- **No version 2 phase reaches the branch.** `objective_declaration` accepts only integer versions 1 and 2. Version 2 requires `entry` on every row, version 1 forbids it, and plans must share one version. So "no `entry`" equals "version 1" for any assigned outcome.
++- **Matcher tried.** I ran `objective_proofs` at `9e2077ed` in memory and applied the new condition (`proofs.keys() == set(assigned)` and no `entry`):
++
++  | Input | Result |
++  |---|---|
++  | Version 1, one row | accepted, branch true |
++  | Version 2, one row with `entry` | accepted, branch false |
++  | Version 2, row without `entry` | refused |
++  | Version 1, row with `entry` | refused |
++  | Version 1, row with `entry` written as `\u0065ntry` | refused |
++  | Version `true`, `1.0`, `"1"`, `3` | refused |
++  | Duplicate `version` key | refused |
++  | Version 1 and version 2 plans mixed, either order | refused |
++  | Version 2 with empty rows beside version 1 rows | refused |
++  | Version 2, `entry` null | refused |
++  | Version 1 with `current=True` | refused with the renew message |
++  | One proof against two assigned outcomes | branch false |
++
++- **Live paths stay strict.** Milestone `attest`, `check --objective-evidence` and `observe` use a live snapshot and `current=True`. Roadmap `check`, `observe`, `complete` and live verification do the same.
++- **Reports are still judged.** Any committed report, valid or not, skips the branch because `raw` is not `None`.
++- **The approval mapping is still replayed.** `state(rev)` re-runs approval history and coverage before the branch is reached.
++- **Case lists, before and after.**
++  - `test_spec_coverage`: 18 jobs. Each side and workflow has proofs, intake, effect and history; milestone adds native. `legacy_authority` moved into the proofs job with the same plugin folder.
++  - `test_stage_evidence`: 12 jobs, with the same folders and the same `effect` argument.
++  - `test_scope_at_close`: 22 names on two sides, 44 jobs. The ten transition names, four defects, both branch values and both `amended` values are the same. The auto close call and both of its assertions are unchanged.
++- **No swallowed failure.** `run_cases` reads `job.exception()` for every job. A child exception that cannot be pickled, a crashed child and a broken pool all come back as named failures. A `pytest.skip` inside a case would now fail, not skip.
++- **No shared state found.** Each case has its own home, plugin copy, `HOME` and archived old writer. The repository is only read. `REAL_GND` reaches the children through the initializer.
++- **Pins and copies.** I recomputed `AUTO_CLOSE_SHA256` and the new `AUTO_CLOSE_DEPS_SHA256` and both match. The five `phase_tool.py` copies are identical and both `phase_tool.sha256` files hold their digest.
++- **Retained logs on `beast-3`.** The clean checkout `/private/tmp/obj323-green` is at `9e2077ed`.
++  - `obj323-green-1.log`: 8 passed in 27.10s.
++  - `obj323-green-2.log`: 1 passed in 2.37s.
++  - `obj323-green-3.log`: 212 passed in 160.18s; it does not name its selection.
++  - `obj323-smoke.log`: 26 short close cases passed through `run_cases` in 22 s.
++- **Release facts.** Tags 0.3.21 and 0.3.24 and `origin/main` (0.3.26) have `milestone-phase/3` and no `objective-results`.
++- **Reuse.** The repair reuses `StageSnapshot.results`. `run_cases` is new; I found no existing case runner.
++
++## What I could not check, and why
++
++- **Any test run.** The session is read only. The pass results above come from the logs.
++- **The three close tests at this revision.** They have not been run, as the brief says. `test_scope_at_close` now runs the auto close exercise beside up to eight workers with its 780 and 720 second limits unchanged, and I could not measure that.
++- **The candidate against this repository's phase 3, and a roadmap replay.** Both are from reading (F2).
++- **A phase written by a real 0.3.26 `start` and `attest`, then completed by the candidate.** I compared only the receipt format.
++- **`modules/skills.md` and `verification.json`.** I did not regenerate the index or run `build_plugins.py --check`. The `reach-evidence.json` change is an escape of one en dash and reads as the same JSON.
++
++VERDICT: CHANGES_REQUESTED
+diff --git a/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/run.json b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/run.json
+new file mode 100644
+index 00000000..4d6cc355
+--- /dev/null
++++ b/.planning/milestones/objective-coverage/notes/reviews/phase-4-r1/run.json
+@@ -0,0 +1,37 @@
++{
++  "argv": [
++    "claude",
++    "-p",
++    "--model",
++    "claude-fable-5-2",
++    "--permission-mode",
++    "plan",
++    "--effort",
++    "high",
++    "--settings",
++    "{\"maxEffortLevel\":\"high\"}",
++    "--disable-slash-commands",
++    "--no-chrome",
++    "--strict-mcp-config",
++    "--mcp-config",
++    "{\"mcpServers\":{}}",
++    "--tools",
++    "Read,Grep,Glob,Bash",
++    "--add-dir",
++    "{dir}",
++    "--",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "02ab848573f16c3a32a2340a7f24b54b6b692da1ce3f491eadeba2d4a4e47282",
++  "effort": "high",
++  "exit": 0,
++  "finished": "2026-12-30T16:19:43+00:00",
++  "model": "claude-fable-5-2",
++  "pid": 1910,
++  "review_sha256": "9987473b5c3994299e28a936d365fd5c4a67354d9acb8c5daba4bf14b404595f",
++  "reviewer": "claude",
++  "started": "2026-12-30T16:07:35+00:00",
++  "state": "done",
++  "stdout": "review.md",
++  "timeout_minutes": 60
++}
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index d8084b05..af33a633 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -51,7 +51,7 @@ PREFIX = "plugins-v"
+ RELEASE_BRANCH = "main"
+ AUTO_CLOSE = "devtools/auto_close.py"
+ AUTO_CLOSE_SHA256 = "85ddaa75125a923ba3e022a3d08312d30f4c1b48297c0f5b4a42d87d801e58d1"
+-AUTO_CLOSE_DEPS_SHA256 = "719da161baa4772cd356977f9fafc1aa5cd8104c1aa5104ddf73d37bb66bfefe"
++AUTO_CLOSE_DEPS_SHA256 = "5b2ad11998bf6478a542ffc5eeba7c9597df36d970397411f05d73d6e08b18aa"
+ AUTO_CLOSE_SUMMARY = "auto close: dvtm dvtp, 1 prompt each, 4 reviews each, 2 verified, 0 skipped"
+ # What a plugin is built from: a change here changes plugins/.
+ SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", build_plugins.INVENTORY, "devtools/PLUGIN_VERSION",
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index 370f505d..cf41400f 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-7877f0e01bffddd08c4922b6993dfa8c2198cfab2816e824081e69ee1aef644a
+\ No newline at end of file
++83ab433fbaed834cf3585459d018834eda89db89f49a5a49e2497e2043c49cfc
+\ No newline at end of file
+diff --git a/plugins/dvtm/skills/process-phase/scripts/milestone_state.py b/plugins/dvtm/skills/process-phase/scripts/milestone_state.py
+index 48b98c03..8a3a209e 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/milestone_state.py
++++ b/plugins/dvtm/skills/process-phase/scripts/milestone_state.py
+@@ -1269,13 +1269,13 @@ class Milestone:
+             result.update(self.execution.frontier(state, rev, evidence=evidence, landing=landing))
+             retained.update(self.execution.artifacts)
+         if "verification" in state.receipt:
+-            result["verification"] = verification()["replay"](self, state, rev, path, evidence)
++            result.update(verification()["replay"](self, state, rev, path, evidence))
+         self.git.visiting.remove(self.target)
+         for proof in self.prerequisites.values():
+             retained.update(proof.artifacts)
+         scope = None
+         if state.receipt["format"] == "milestone-phase/3":
+-            # Replay above verified the exact proof and results under the phase's own approval.
++            # Compare the approved scope even when version 1 replay had no results to judge.
+             scope = self.objectives[rev].scope(self.phase)
+             head = self.git.head
+             if head not in self.objectives:
+diff --git a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+index 78521ee6..86880d54 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+@@ -2741,6 +2741,12 @@ class StageSnapshot:
+             raw = self.read(name, optional=True)
+             if raw is None and not assigned:
+                 return check_stage_results(self.pl, raw, head, source, outcomes, proofs, phase, None)
++            # New starts and attestations refuse version 1. In normal use only a phase
++            # attested by an earlier release can reach this replay without a report.
++            # The bytes alone cannot prove which release wrote them or when the phase finished.
++            if (raw is None and not self.live and proofs.keys() == set(assigned)
++                    and all("entry" not in row for _, row in proofs.values())):
++                return dict(outcomes=assigned, constrained=[], report_judged=False)
+             dedup_require(raw is not None, f"missing committed {name}" + witness_help(proofs))
+             if read is not None:
+                 dedup_require(read(name, "EVIDENCE") == raw, f"changed committed {name}")
+diff --git a/plugins/dvtm/skills/process-phase/scripts/phase_verification.py b/plugins/dvtm/skills/process-phase/scripts/phase_verification.py
+index 5e4db6a5..0b134f41 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/phase_verification.py
++++ b/plugins/dvtm/skills/process-phase/scripts/phase_verification.py
+@@ -230,6 +230,13 @@ class Verification:
+         self.proof = {}
+         self.prior_rounds = set()
+         self.close = scope == "close"
++        self.unjudged_outcomes = set()
++
++    def command_output(self, **data):
++        """Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact."""
++        if self.unjudged_outcomes:
++            data["unjudged_outcomes"] = sorted(self.unjudged_outcomes)
++        return data
+ 
+     def read(self, path, code=BAD):
+         db = self.db
+@@ -528,7 +535,9 @@ class Verification:
+         gates = self.policy_checks(policy_base, target)
+         if self.stages is not None:
+             try:
+-                self.stages(rev, head=self.head, read=self.read)
++                stages = self.stages(rev, head=self.head, read=self.read)
++                if stages.get("report_judged") is False:
++                    self.unjudged_outcomes.update(stages["outcomes"])
+             except (self.db.tool.ToolError, ValueError, OSError, KeyError, TypeError, AttributeError,
+                     IndexError, RecursionError, subprocess.SubprocessError) as exc:
+                 raise Refusal("EVIDENCE", f"{self.scope} objective evidence: {exc}") from exc
+@@ -618,7 +627,7 @@ def replay(m, state, rev, path, citations):
+     extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if governed else []
+     result = check.replay(rev, path, citations, extra)
+     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
+-    return result
++    return check.command_output(verification=result)
+ 
+ 
+ def question_sweep(questions, sweep):
+@@ -651,6 +660,7 @@ def close_check(m, state, rev):
+     questions = set(contract["questions"])
+     files = [m.plan]
+     proven = {}
++    unjudged = set()
+     covered = False
+     for name in inventory:
+         scope = name[4:-3]
+@@ -659,6 +669,7 @@ def close_check(m, state, rev):
+         if scope in phases:
+             peer = Milestone(db, m.unit["planning_dir"], m.name, scope)
+             proof = peer.completion()
++            unjudged.update(proof.details.get("unjudged_outcomes", ()))
+             require(proof.details["record_sha256"] == digest(m.read(rev, path, BAD)), BAD, "stale phase record")
+             if proof.scope is not None:
+                 covered = True
+@@ -680,6 +691,7 @@ def close_check(m, state, rev):
+     check = Verification(db, unit, digest(plan), "close", state.activation, m.home + "/evidence/close",
+                          m.notes + "/reviews", selection, contract["requirements"], files,
+                          state.receipt["base_branch"], f"{m.notes}/{m.phase}")
++    check.unjudged_outcomes = unjudged
+     check.results(rev)
+     terminal = m.introduction(rev, f"{m.home}/{m.latest(rev, m.phase, 'MISSING_RECORD')}")
+     require(ancestor(db, terminal, check.head) and all(p.startswith(m.home + "/") for p in
+@@ -703,7 +715,7 @@ def attest(m, state, pl, args, close, reroute):
+     result = check.live(pl, args, state.receipt, m.phase, db.root / m.notes, (m.name, m.phase))
+     reroute()
+     m.publish_note(check.receipt, result, True, ".verification-")
+-    return dict(result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
++    return check.command_output(**result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
+ 
+ 
+ def close_record(m, state, *, refresh=False):
+@@ -741,7 +753,7 @@ def close_record(m, state, *, refresh=False):
+     except (OSError, RuntimeError, Refusal) as exc:
+         if refresh:
+             raise Refusal("CLOSE_CACHE", "could not publish the private close receipt") from exc
+-    return dict(status="closed", record=name, record_sha256=sha, verification=result)
++    return check.command_output(status="closed", record=name, record_sha256=sha, verification=result)
+ 
+ 
+ def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py
+index 48b98c03..8a3a209e 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py
+@@ -1269,13 +1269,13 @@ class Milestone:
+             result.update(self.execution.frontier(state, rev, evidence=evidence, landing=landing))
+             retained.update(self.execution.artifacts)
+         if "verification" in state.receipt:
+-            result["verification"] = verification()["replay"](self, state, rev, path, evidence)
++            result.update(verification()["replay"](self, state, rev, path, evidence))
+         self.git.visiting.remove(self.target)
+         for proof in self.prerequisites.values():
+             retained.update(proof.artifacts)
+         scope = None
+         if state.receipt["format"] == "milestone-phase/3":
+-            # Replay above verified the exact proof and results under the phase's own approval.
++            # Compare the approved scope even when version 1 replay had no results to judge.
+             scope = self.objectives[rev].scope(self.phase)
+             head = self.git.head
+             if head not in self.objectives:
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+index 78521ee6..86880d54 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -2741,6 +2741,12 @@ class StageSnapshot:
+             raw = self.read(name, optional=True)
+             if raw is None and not assigned:
+                 return check_stage_results(self.pl, raw, head, source, outcomes, proofs, phase, None)
++            # New starts and attestations refuse version 1. In normal use only a phase
++            # attested by an earlier release can reach this replay without a report.
++            # The bytes alone cannot prove which release wrote them or when the phase finished.
++            if (raw is None and not self.live and proofs.keys() == set(assigned)
++                    and all("entry" not in row for _, row in proofs.values())):
++                return dict(outcomes=assigned, constrained=[], report_judged=False)
+             dedup_require(raw is not None, f"missing committed {name}" + witness_help(proofs))
+             if read is not None:
+                 dedup_require(read(name, "EVIDENCE") == raw, f"changed committed {name}")
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py
+index 5e4db6a5..0b134f41 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py
+@@ -230,6 +230,13 @@ class Verification:
+         self.proof = {}
+         self.prior_rounds = set()
+         self.close = scope == "close"
++        self.unjudged_outcomes = set()
++
++    def command_output(self, **data):
++        """Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact."""
++        if self.unjudged_outcomes:
++            data["unjudged_outcomes"] = sorted(self.unjudged_outcomes)
++        return data
+ 
+     def read(self, path, code=BAD):
+         db = self.db
+@@ -528,7 +535,9 @@ class Verification:
+         gates = self.policy_checks(policy_base, target)
+         if self.stages is not None:
+             try:
+-                self.stages(rev, head=self.head, read=self.read)
++                stages = self.stages(rev, head=self.head, read=self.read)
++                if stages.get("report_judged") is False:
++                    self.unjudged_outcomes.update(stages["outcomes"])
+             except (self.db.tool.ToolError, ValueError, OSError, KeyError, TypeError, AttributeError,
+                     IndexError, RecursionError, subprocess.SubprocessError) as exc:
+                 raise Refusal("EVIDENCE", f"{self.scope} objective evidence: {exc}") from exc
+@@ -618,7 +627,7 @@ def replay(m, state, rev, path, citations):
+     extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if governed else []
+     result = check.replay(rev, path, citations, extra)
+     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
+-    return result
++    return check.command_output(verification=result)
+ 
+ 
+ def question_sweep(questions, sweep):
+@@ -651,6 +660,7 @@ def close_check(m, state, rev):
+     questions = set(contract["questions"])
+     files = [m.plan]
+     proven = {}
++    unjudged = set()
+     covered = False
+     for name in inventory:
+         scope = name[4:-3]
+@@ -659,6 +669,7 @@ def close_check(m, state, rev):
+         if scope in phases:
+             peer = Milestone(db, m.unit["planning_dir"], m.name, scope)
+             proof = peer.completion()
++            unjudged.update(proof.details.get("unjudged_outcomes", ()))
+             require(proof.details["record_sha256"] == digest(m.read(rev, path, BAD)), BAD, "stale phase record")
+             if proof.scope is not None:
+                 covered = True
+@@ -680,6 +691,7 @@ def close_check(m, state, rev):
+     check = Verification(db, unit, digest(plan), "close", state.activation, m.home + "/evidence/close",
+                          m.notes + "/reviews", selection, contract["requirements"], files,
+                          state.receipt["base_branch"], f"{m.notes}/{m.phase}")
++    check.unjudged_outcomes = unjudged
+     check.results(rev)
+     terminal = m.introduction(rev, f"{m.home}/{m.latest(rev, m.phase, 'MISSING_RECORD')}")
+     require(ancestor(db, terminal, check.head) and all(p.startswith(m.home + "/") for p in
+@@ -703,7 +715,7 @@ def attest(m, state, pl, args, close, reroute):
+     result = check.live(pl, args, state.receipt, m.phase, db.root / m.notes, (m.name, m.phase))
+     reroute()
+     m.publish_note(check.receipt, result, True, ".verification-")
+-    return dict(result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
++    return check.command_output(**result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
+ 
+ 
+ def close_record(m, state, *, refresh=False):
+@@ -741,7 +753,7 @@ def close_record(m, state, *, refresh=False):
+     except (OSError, RuntimeError, Refusal) as exc:
+         if refresh:
+             raise Refusal("CLOSE_CACHE", "could not publish the private close receipt") from exc
+-    return dict(status="closed", record=name, record_sha256=sha, verification=result)
++    return check.command_output(status="closed", record=name, record_sha256=sha, verification=result)
+ 
+ 
+ def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index 370f505d..cf41400f 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-7877f0e01bffddd08c4922b6993dfa8c2198cfab2816e824081e69ee1aef644a
+\ No newline at end of file
++83ab433fbaed834cf3585459d018834eda89db89f49a5a49e2497e2043c49cfc
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/process-phase/scripts/milestone_state.py b/plugins/dvtp/skills/process-phase/scripts/milestone_state.py
+index 48b98c03..8a3a209e 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/milestone_state.py
++++ b/plugins/dvtp/skills/process-phase/scripts/milestone_state.py
+@@ -1269,13 +1269,13 @@ class Milestone:
+             result.update(self.execution.frontier(state, rev, evidence=evidence, landing=landing))
+             retained.update(self.execution.artifacts)
+         if "verification" in state.receipt:
+-            result["verification"] = verification()["replay"](self, state, rev, path, evidence)
++            result.update(verification()["replay"](self, state, rev, path, evidence))
+         self.git.visiting.remove(self.target)
+         for proof in self.prerequisites.values():
+             retained.update(proof.artifacts)
+         scope = None
+         if state.receipt["format"] == "milestone-phase/3":
+-            # Replay above verified the exact proof and results under the phase's own approval.
++            # Compare the approved scope even when version 1 replay had no results to judge.
+             scope = self.objectives[rev].scope(self.phase)
+             head = self.git.head
+             if head not in self.objectives:
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index 78521ee6..86880d54 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -2741,6 +2741,12 @@ class StageSnapshot:
+             raw = self.read(name, optional=True)
+             if raw is None and not assigned:
+                 return check_stage_results(self.pl, raw, head, source, outcomes, proofs, phase, None)
++            # New starts and attestations refuse version 1. In normal use only a phase
++            # attested by an earlier release can reach this replay without a report.
++            # The bytes alone cannot prove which release wrote them or when the phase finished.
++            if (raw is None and not self.live and proofs.keys() == set(assigned)
++                    and all("entry" not in row for _, row in proofs.values())):
++                return dict(outcomes=assigned, constrained=[], report_judged=False)
+             dedup_require(raw is not None, f"missing committed {name}" + witness_help(proofs))
+             if read is not None:
+                 dedup_require(read(name, "EVIDENCE") == raw, f"changed committed {name}")
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_verification.py b/plugins/dvtp/skills/process-phase/scripts/phase_verification.py
+index 5e4db6a5..0b134f41 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_verification.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_verification.py
+@@ -230,6 +230,13 @@ class Verification:
+         self.proof = {}
+         self.prior_rounds = set()
+         self.close = scope == "close"
++        self.unjudged_outcomes = set()
++
++    def command_output(self, **data):
++        """Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact."""
++        if self.unjudged_outcomes:
++            data["unjudged_outcomes"] = sorted(self.unjudged_outcomes)
++        return data
+ 
+     def read(self, path, code=BAD):
+         db = self.db
+@@ -528,7 +535,9 @@ class Verification:
+         gates = self.policy_checks(policy_base, target)
+         if self.stages is not None:
+             try:
+-                self.stages(rev, head=self.head, read=self.read)
++                stages = self.stages(rev, head=self.head, read=self.read)
++                if stages.get("report_judged") is False:
++                    self.unjudged_outcomes.update(stages["outcomes"])
+             except (self.db.tool.ToolError, ValueError, OSError, KeyError, TypeError, AttributeError,
+                     IndexError, RecursionError, subprocess.SubprocessError) as exc:
+                 raise Refusal("EVIDENCE", f"{self.scope} objective evidence: {exc}") from exc
+@@ -618,7 +627,7 @@ def replay(m, state, rev, path, citations):
+     extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if governed else []
+     result = check.replay(rev, path, citations, extra)
+     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
+-    return result
++    return check.command_output(verification=result)
+ 
+ 
+ def question_sweep(questions, sweep):
+@@ -651,6 +660,7 @@ def close_check(m, state, rev):
+     questions = set(contract["questions"])
+     files = [m.plan]
+     proven = {}
++    unjudged = set()
+     covered = False
+     for name in inventory:
+         scope = name[4:-3]
+@@ -659,6 +669,7 @@ def close_check(m, state, rev):
+         if scope in phases:
+             peer = Milestone(db, m.unit["planning_dir"], m.name, scope)
+             proof = peer.completion()
++            unjudged.update(proof.details.get("unjudged_outcomes", ()))
+             require(proof.details["record_sha256"] == digest(m.read(rev, path, BAD)), BAD, "stale phase record")
+             if proof.scope is not None:
+                 covered = True
+@@ -680,6 +691,7 @@ def close_check(m, state, rev):
+     check = Verification(db, unit, digest(plan), "close", state.activation, m.home + "/evidence/close",
+                          m.notes + "/reviews", selection, contract["requirements"], files,
+                          state.receipt["base_branch"], f"{m.notes}/{m.phase}")
++    check.unjudged_outcomes = unjudged
+     check.results(rev)
+     terminal = m.introduction(rev, f"{m.home}/{m.latest(rev, m.phase, 'MISSING_RECORD')}")
+     require(ancestor(db, terminal, check.head) and all(p.startswith(m.home + "/") for p in
+@@ -703,7 +715,7 @@ def attest(m, state, pl, args, close, reroute):
+     result = check.live(pl, args, state.receipt, m.phase, db.root / m.notes, (m.name, m.phase))
+     reroute()
+     m.publish_note(check.receipt, result, True, ".verification-")
+-    return dict(result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
++    return check.command_output(**result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
+ 
+ 
+ def close_record(m, state, *, refresh=False):
+@@ -741,7 +753,7 @@ def close_record(m, state, *, refresh=False):
+     except (OSError, RuntimeError, Refusal) as exc:
+         if refresh:
+             raise Refusal("CLOSE_CACHE", "could not publish the private close receipt") from exc
+-    return dict(status="closed", record=name, record_sha256=sha, verification=result)
++    return check.command_output(status="closed", record=name, record_sha256=sha, verification=result)
+ 
+ 
+ def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py
+index 48b98c03..8a3a209e 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py
+@@ -1269,13 +1269,13 @@ class Milestone:
+             result.update(self.execution.frontier(state, rev, evidence=evidence, landing=landing))
+             retained.update(self.execution.artifacts)
+         if "verification" in state.receipt:
+-            result["verification"] = verification()["replay"](self, state, rev, path, evidence)
++            result.update(verification()["replay"](self, state, rev, path, evidence))
+         self.git.visiting.remove(self.target)
+         for proof in self.prerequisites.values():
+             retained.update(proof.artifacts)
+         scope = None
+         if state.receipt["format"] == "milestone-phase/3":
+-            # Replay above verified the exact proof and results under the phase's own approval.
++            # Compare the approved scope even when version 1 replay had no results to judge.
+             scope = self.objectives[rev].scope(self.phase)
+             head = self.git.head
+             if head not in self.objectives:
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+index 78521ee6..86880d54 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -2741,6 +2741,12 @@ class StageSnapshot:
+             raw = self.read(name, optional=True)
+             if raw is None and not assigned:
+                 return check_stage_results(self.pl, raw, head, source, outcomes, proofs, phase, None)
++            # New starts and attestations refuse version 1. In normal use only a phase
++            # attested by an earlier release can reach this replay without a report.
++            # The bytes alone cannot prove which release wrote them or when the phase finished.
++            if (raw is None and not self.live and proofs.keys() == set(assigned)
++                    and all("entry" not in row for _, row in proofs.values())):
++                return dict(outcomes=assigned, constrained=[], report_judged=False)
+             dedup_require(raw is not None, f"missing committed {name}" + witness_help(proofs))
+             if read is not None:
+                 dedup_require(read(name, "EVIDENCE") == raw, f"changed committed {name}")
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py
+index 5e4db6a5..0b134f41 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py
+@@ -230,6 +230,13 @@ class Verification:
+         self.proof = {}
+         self.prior_rounds = set()
+         self.close = scope == "close"
++        self.unjudged_outcomes = set()
++
++    def command_output(self, **data):
++        """Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact."""
++        if self.unjudged_outcomes:
++            data["unjudged_outcomes"] = sorted(self.unjudged_outcomes)
++        return data
+ 
+     def read(self, path, code=BAD):
+         db = self.db
+@@ -528,7 +535,9 @@ class Verification:
+         gates = self.policy_checks(policy_base, target)
+         if self.stages is not None:
+             try:
+-                self.stages(rev, head=self.head, read=self.read)
++                stages = self.stages(rev, head=self.head, read=self.read)
++                if stages.get("report_judged") is False:
++                    self.unjudged_outcomes.update(stages["outcomes"])
+             except (self.db.tool.ToolError, ValueError, OSError, KeyError, TypeError, AttributeError,
+                     IndexError, RecursionError, subprocess.SubprocessError) as exc:
+                 raise Refusal("EVIDENCE", f"{self.scope} objective evidence: {exc}") from exc
+@@ -618,7 +627,7 @@ def replay(m, state, rev, path, citations):
+     extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if governed else []
+     result = check.replay(rev, path, citations, extra)
+     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
+-    return result
++    return check.command_output(verification=result)
+ 
+ 
+ def question_sweep(questions, sweep):
+@@ -651,6 +660,7 @@ def close_check(m, state, rev):
+     questions = set(contract["questions"])
+     files = [m.plan]
+     proven = {}
++    unjudged = set()
+     covered = False
+     for name in inventory:
+         scope = name[4:-3]
+@@ -659,6 +669,7 @@ def close_check(m, state, rev):
+         if scope in phases:
+             peer = Milestone(db, m.unit["planning_dir"], m.name, scope)
+             proof = peer.completion()
++            unjudged.update(proof.details.get("unjudged_outcomes", ()))
+             require(proof.details["record_sha256"] == digest(m.read(rev, path, BAD)), BAD, "stale phase record")
+             if proof.scope is not None:
+                 covered = True
+@@ -680,6 +691,7 @@ def close_check(m, state, rev):
+     check = Verification(db, unit, digest(plan), "close", state.activation, m.home + "/evidence/close",
+                          m.notes + "/reviews", selection, contract["requirements"], files,
+                          state.receipt["base_branch"], f"{m.notes}/{m.phase}")
++    check.unjudged_outcomes = unjudged
+     check.results(rev)
+     terminal = m.introduction(rev, f"{m.home}/{m.latest(rev, m.phase, 'MISSING_RECORD')}")
+     require(ancestor(db, terminal, check.head) and all(p.startswith(m.home + "/") for p in
+@@ -703,7 +715,7 @@ def attest(m, state, pl, args, close, reroute):
+     result = check.live(pl, args, state.receipt, m.phase, db.root / m.notes, (m.name, m.phase))
+     reroute()
+     m.publish_note(check.receipt, result, True, ".verification-")
+-    return dict(result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
++    return check.command_output(**result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
+ 
+ 
+ def close_record(m, state, *, refresh=False):
+@@ -741,7 +753,7 @@ def close_record(m, state, *, refresh=False):
+     except (OSError, RuntimeError, Refusal) as exc:
+         if refresh:
+             raise Refusal("CLOSE_CACHE", "could not publish the private close receipt") from exc
+-    return dict(status="closed", record=name, record_sha256=sha, verification=result)
++    return check.command_output(status="closed", record=name, record_sha256=sha, verification=result)
+ 
+ 
+ def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
+diff --git a/skills/phase/process-phase/scripts/milestone_state.py b/skills/phase/process-phase/scripts/milestone_state.py
+index 48b98c03..8a3a209e 100644
+--- a/skills/phase/process-phase/scripts/milestone_state.py
++++ b/skills/phase/process-phase/scripts/milestone_state.py
+@@ -1269,13 +1269,13 @@ class Milestone:
+             result.update(self.execution.frontier(state, rev, evidence=evidence, landing=landing))
+             retained.update(self.execution.artifacts)
+         if "verification" in state.receipt:
+-            result["verification"] = verification()["replay"](self, state, rev, path, evidence)
++            result.update(verification()["replay"](self, state, rev, path, evidence))
+         self.git.visiting.remove(self.target)
+         for proof in self.prerequisites.values():
+             retained.update(proof.artifacts)
+         scope = None
+         if state.receipt["format"] == "milestone-phase/3":
+-            # Replay above verified the exact proof and results under the phase's own approval.
++            # Compare the approved scope even when version 1 replay had no results to judge.
+             scope = self.objectives[rev].scope(self.phase)
+             head = self.git.head
+             if head not in self.objectives:
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 78521ee6..86880d54 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -2741,6 +2741,12 @@ class StageSnapshot:
+             raw = self.read(name, optional=True)
+             if raw is None and not assigned:
+                 return check_stage_results(self.pl, raw, head, source, outcomes, proofs, phase, None)
++            # New starts and attestations refuse version 1. In normal use only a phase
++            # attested by an earlier release can reach this replay without a report.
++            # The bytes alone cannot prove which release wrote them or when the phase finished.
++            if (raw is None and not self.live and proofs.keys() == set(assigned)
++                    and all("entry" not in row for _, row in proofs.values())):
++                return dict(outcomes=assigned, constrained=[], report_judged=False)
+             dedup_require(raw is not None, f"missing committed {name}" + witness_help(proofs))
+             if read is not None:
+                 dedup_require(read(name, "EVIDENCE") == raw, f"changed committed {name}")
+diff --git a/skills/phase/process-phase/scripts/phase_verification.py b/skills/phase/process-phase/scripts/phase_verification.py
+index 5e4db6a5..0b134f41 100644
+--- a/skills/phase/process-phase/scripts/phase_verification.py
++++ b/skills/phase/process-phase/scripts/phase_verification.py
+@@ -230,6 +230,13 @@ class Verification:
+         self.proof = {}
+         self.prior_rounds = set()
+         self.close = scope == "close"
++        self.unjudged_outcomes = set()
++
++    def command_output(self, **data):
++        """Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact."""
++        if self.unjudged_outcomes:
++            data["unjudged_outcomes"] = sorted(self.unjudged_outcomes)
++        return data
+ 
+     def read(self, path, code=BAD):
+         db = self.db
+@@ -528,7 +535,9 @@ class Verification:
+         gates = self.policy_checks(policy_base, target)
+         if self.stages is not None:
+             try:
+-                self.stages(rev, head=self.head, read=self.read)
++                stages = self.stages(rev, head=self.head, read=self.read)
++                if stages.get("report_judged") is False:
++                    self.unjudged_outcomes.update(stages["outcomes"])
+             except (self.db.tool.ToolError, ValueError, OSError, KeyError, TypeError, AttributeError,
+                     IndexError, RecursionError, subprocess.SubprocessError) as exc:
+                 raise Refusal("EVIDENCE", f"{self.scope} objective evidence: {exc}") from exc
+@@ -618,7 +627,7 @@ def replay(m, state, rev, path, citations):
+     extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if governed else []
+     result = check.replay(rev, path, citations, extra)
+     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
+-    return result
++    return check.command_output(verification=result)
+ 
+ 
+ def question_sweep(questions, sweep):
+@@ -651,6 +660,7 @@ def close_check(m, state, rev):
+     questions = set(contract["questions"])
+     files = [m.plan]
+     proven = {}
++    unjudged = set()
+     covered = False
+     for name in inventory:
+         scope = name[4:-3]
+@@ -659,6 +669,7 @@ def close_check(m, state, rev):
+         if scope in phases:
+             peer = Milestone(db, m.unit["planning_dir"], m.name, scope)
+             proof = peer.completion()
++            unjudged.update(proof.details.get("unjudged_outcomes", ()))
+             require(proof.details["record_sha256"] == digest(m.read(rev, path, BAD)), BAD, "stale phase record")
+             if proof.scope is not None:
+                 covered = True
+@@ -680,6 +691,7 @@ def close_check(m, state, rev):
+     check = Verification(db, unit, digest(plan), "close", state.activation, m.home + "/evidence/close",
+                          m.notes + "/reviews", selection, contract["requirements"], files,
+                          state.receipt["base_branch"], f"{m.notes}/{m.phase}")
++    check.unjudged_outcomes = unjudged
+     check.results(rev)
+     terminal = m.introduction(rev, f"{m.home}/{m.latest(rev, m.phase, 'MISSING_RECORD')}")
+     require(ancestor(db, terminal, check.head) and all(p.startswith(m.home + "/") for p in
+@@ -703,7 +715,7 @@ def attest(m, state, pl, args, close, reroute):
+     result = check.live(pl, args, state.receipt, m.phase, db.root / m.notes, (m.name, m.phase))
+     reroute()
+     m.publish_note(check.receipt, result, True, ".verification-")
+-    return dict(result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
++    return check.command_output(**result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
+ 
+ 
+ def close_record(m, state, *, refresh=False):
+@@ -741,7 +753,7 @@ def close_record(m, state, *, refresh=False):
+     except (OSError, RuntimeError, Refusal) as exc:
+         if refresh:
+             raise Refusal("CLOSE_CACHE", "could not publish the private close receipt") from exc
+-    return dict(status="closed", record=name, record_sha256=sha, verification=result)
++    return check.command_output(status="closed", record=name, record_sha256=sha, verification=result)
+ 
+ 
+ def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
+diff --git a/tests/test_objective_coverage.py b/tests/test_objective_coverage.py
+index f08def7a..344ff4d4 100644
+--- a/tests/test_objective_coverage.py
++++ b/tests/test_objective_coverage.py
+@@ -1,11 +1,18 @@
+ """Objective coverage from installed approval through witnessed execution and replay."""
+ import hashlib
+ import json
++import multiprocessing
++import os
+ import subprocess
+ import sys
++import time
++import traceback
++from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+ from contextlib import contextmanager
+ from copy import deepcopy
+ 
++import pytest
++
+ import test_tools as fixtures
+ from test_tools import APPROVE_SCAN, MvpProject, RoadmapScan, commit, git_in, progress_digest
+ 
+@@ -475,27 +482,92 @@ def legacy_authority(repo, plugin):
+     hooks.observe_close(repo, hooks.closed(revision))
+ 
+ 
++def init_cases(real_gnd):
++    fixtures.REAL_GND = real_gnd
++
++
++def run_cases(cases):
++    """Submit every named case before collecting failures, including child tracebacks."""
++    failures = []
++    with pytest.MonkeyPatch.context() as patch:
++        patch.syspath_prepend(fixtures.ROOT / "tests")
++        with ProcessPoolExecutor(
++            max_workers=min(8, os.cpu_count() or 1), mp_context=multiprocessing.get_context("spawn"),
++            initializer=init_cases, initargs=(fixtures.REAL_GND,),
++        ) as pool:
++            jobs = [(name, pool.submit(case, *args)) for name, case, *args in cases]
++            for name, job in jobs:
++                error = job.exception()
++                if error is not None:
++                    failures.append(name + "\n" + "".join(traceback.format_exception(error)))
++    if failures:
++        raise AssertionError("\n".join(failures))
++
++
++def mark_case(path, peer=None):
++    path.write_text(str(os.getpid()))
++    if peer is not None:
++        assert fixtures.REAL_GND == "parent setting"
++        deadline = time.monotonic() + 10
++        while not peer.exists():
++            if time.monotonic() >= deadline:
++                raise TimeoutError("cases did not overlap")
++            time.sleep(0.01)
++
++
++def fail_case(path):
++    mark_case(path)
++    raise ValueError("deliberate failure")
++
++
++def test_case_runner(tmp_path, monkeypatch):
++    monkeypatch.setattr(os, "cpu_count", lambda: 2)
++    first, second, last = (tmp_path / name for name in ("first", "second", "last"))
++    with pytest.raises(AssertionError) as caught:
++        run_cases([("failure A", fail_case, first), ("failure B", fail_case, second), ("success", mark_case, last)])
++    message = str(caught.value)
++    assert "failure A" in message and "failure B" in message
++    assert "Traceback" in message and "in fail_case" in message
++    assert all(path.is_file() for path in (first, second, last))
++
++    monkeypatch.setattr(fixtures, "REAL_GND", "parent setting")
++    left, right = tmp_path / "left", tmp_path / "right"
++    run_cases([("left", mark_case, left, right), ("right", mark_case, right, left)])
++    assert left.read_text() != right.read_text()
++
++
++def project_case(home, side, workflow, case, *args):
++    case(project(home, side, workflow), *args)
++
++
++def spec_proofs(home, side, workflow):
++    source, proof = declarations()
++    p = project(home / "stages", side, workflow)
++    if workflow == "phase":
++        roadmap(p)
++    else:
++        milestone(p, source)
++    proof_cases(p, source, proof)
++    if workflow == "milestone":
++        legacy_authority(home / "authority", p.plugin)
++
++
+ def test_spec_coverage(tmp_path):
+     seen = set()
++    proofs, cases = [], []
+     for side in ("dvtm", "dvtp"):
+         for workflow in ("phase", "milestone"):
+             home = tmp_path / side / workflow
+-            source, proof = declarations()
+-            p = project(home / "stages", side, workflow)
+-            if workflow == "phase":
+-                roadmap(p)
+-            else:
+-                milestone(p, source)
+-            proof_cases(p, source, proof)
+-            intake(home / "intake", side, workflow)
+-            effect_case(project(home / "effect", side, workflow))
+-            if workflow == "phase":
+-                roadmap_history(home / "history", side)
+-            else:
+-                milestone_history(home / "history", side)
+-                native_history(home / "native", side)
+-                legacy_authority(home / "authority", p.plugin)
++            name = f"{side}/{workflow}"
++            proofs.append((f"{name}/proofs", spec_proofs, home, side, workflow))
++            cases.append((f"{name}/intake", intake, home / "intake", side, workflow))
++            cases.append((f"{name}/effect", project_case, home / "effect", side, workflow, effect_case))
++            history = roadmap_history if workflow == "phase" else milestone_history
++            cases.append((f"{name}/history", history, home / "history", side))
++            if workflow == "milestone":
++                cases.append((f"{name}/native", native_history, home / "native", side))
+             seen.add((side, workflow))
++    run_cases(proofs + cases)
+     assert seen == {("dvtm", "phase"), ("dvtm", "milestone"), ("dvtp", "phase"), ("dvtp", "milestone")}
+ 
+ 
+@@ -655,16 +727,22 @@ def stage_results(p, source, proof, directory, mandatory):
+     return record_stages(p, source, proof, directory, mandatory, output, witness)
+ 
+ 
++def stage_verification(p, directory, output):
++    from test_review_tool import fixture_round
++
++    assert json.loads(p.receipt.read_bytes())["format"] == "milestone-phase/3"
++    review = p.notes / "reviews/phase-1-r1"
++    fixture_round(p, review, p.review_base, [p.spec], driver=p.harness)
++    verification = directory / "verification.json"
++    fixtures.verification_fixture(p, p.receipt, verification, (), gates=[dict(command=COMMAND, exit=0, output=output)])
++    return review, verification
++
++
+ def record_stages(p, source, proof, directory, mandatory, output, witness=None):
+     head = git_in(p.root, "rev-parse", "HEAD")
+     observed = json.loads(output)
+     if mandatory and not isinstance(p, RoadmapScan):
+-        from test_review_tool import fixture_round
+-
+-        assert json.loads(p.receipt.read_bytes())["format"] == "milestone-phase/3"
+-        fixture_round(p, p.notes / "reviews/phase-1-r1", p.review_base, [p.spec], driver=p.harness)
+-        fixtures.verification_fixture(p, p.receipt, directory / "verification.json", (),
+-                                      gates=[dict(command=COMMAND, exit=0, output=output)])
++        stage_verification(p, directory, output)
+     rows = []
+     for proof_row in proof["rows"]:
+         row = {k: proof_row[k] for k in ("id", "phase", "kind", "path", "command")}
+@@ -817,10 +895,39 @@ def amend_report(p, path, report):
+     git_in(p.root, "commit", "-q", "--amend", "--no-edit", "--only", "--", str(path.relative_to(p.root)))
+ 
+ 
++def version_one_proof(proof):
++    return dict(version=1, rows=[{k: v for k, v in row.items() if k != "entry"} for row in proof["rows"]])
++
++
++def roadmap_stage_verification(p, citation):
++    """Select verification so evidence-check replays the original phase attestation."""
++    for plan in (p.first, p.second):
++        plan.with_name(plan.name.replace("PLAN", "SUMMARY")).write_text("See the stage results.\n")
++    (p.folder / "01-VERIFICATION.md").write_text(f"See `01-EVIDENCE/{citation}`.\n")
++    selection = p.planning / "01-DVT-VERIFICATION.json"
++    selection.write_text(json.dumps(dict(
++        format="roadmap-verification/1", project=p.project, planning_dir=p.planning.name,
++        phase="01", branch="phase/01-scan", base_branch="main",
++        base=git_in(p.root, "merge-base", "main", "HEAD"), dec="DEC-008",
++        context_sha256=progress_digest(p.context), driver=p.harness, review=False,
++        capture=False, refactoring=True, requirements={"REQ-CORE-001": COMMAND},
++        regression=fixtures.EXIT_CHECK)))
++    with p.register.open("a") as register:
++        register.write(f"| DEC-008 | 2026-12-30 | verification 01 {progress_digest(selection)} "
++                       "| Checks | owner approved |\n")
++    stage_inputs(p, True)
++    output = p.observe(COMMAND)
++    gates = [dict(command=COMMAND, exit=0, output=output),
++             dict(command=fixtures.EXIT_CHECK, exit=0, output=p.observe(fixtures.EXIT_CHECK))]
++    fixtures.verification_fixture(p, selection, p.evidence / "verification.json", (),
++                                  gates=gates, slow=None, round=None)
++    return output
++
++
+ def proof_history(p, source, proof, directory):
+     """Fork at the same draft. Only the pre-witness writer can complete it with version 1."""
+     draft = git_in(p.root, "rev-parse", "HEAD")
+-    legacy = dict(version=1, rows=[{k: v for k, v in row.items() if k != "entry"} for row in proof["rows"]])
++    legacy = version_one_proof(proof)
+     bind_confirmed(p, source, legacy)
+     refuse(p, "comparisons", "renew the version 1 approval", "dvt-proof version 2")
+     roadmap_phase = isinstance(p, RoadmapScan)
+@@ -828,28 +935,10 @@ def proof_history(p, source, proof, directory):
+     with old_writer(p, writer):
+         approve(p)
+         if roadmap_phase:
+-            # Select verification so evidence-check replays the report at the original revision.
+-            for plan in (p.first, p.second):
+-                plan.with_name(plan.name.replace("PLAN", "SUMMARY")).write_text("See the stage results.\n")
+-            (p.folder / "01-VERIFICATION.md").write_text("See `01-EVIDENCE/objective-results.json`.\n")
+-            selection = p.planning / "01-DVT-VERIFICATION.json"
+-            selection.write_text(json.dumps(dict(
+-                format="roadmap-verification/1", project=p.project, planning_dir=p.planning.name,
+-                phase="01", branch="phase/01-scan", base_branch="main",
+-                base=git_in(p.root, "merge-base", "main", "HEAD"), dec="DEC-008",
+-                context_sha256=progress_digest(p.context), driver=p.harness, review=False,
+-                capture=False, refactoring=True, requirements={"REQ-CORE-001": COMMAND},
+-                regression=fixtures.EXIT_CHECK)))
+-            with p.register.open("a") as register:
+-                register.write(f"| DEC-008 | 2026-12-30 | verification 01 {progress_digest(selection)} "
+-                               "| Checks | owner approved |\n")
+-        stage_inputs(p, True)
+-        output = p.observe(COMMAND)
+-        if roadmap_phase:
+-            gates = [dict(command=COMMAND, exit=0, output=output),
+-                     dict(command=fixtures.EXIT_CHECK, exit=0, output=p.observe(fixtures.EXIT_CHECK))]
+-            fixtures.verification_fixture(p, selection, directory / "verification.json", (),
+-                                          gates=gates, slow=None, round=None)
++            output = roadmap_stage_verification(p, "objective-results.json")
++        else:
++            stage_inputs(p, True)
++            output = p.observe(COMMAND)
+         path, report, _ = record_stages(p, source, legacy, directory, True, output)
+         assert report["version"] == 1 and "witness" not in report
+     check_stage_results(p, [], "comparisons", "renew the version 1 approval")
+@@ -970,19 +1059,24 @@ def finish_stages(p, path, good, refusal, number):
+     done = p.unit("complete")
+     assert done["status"] == "complete" and done["record_sha256"] == progress_digest(record)
+     assert done["verification"]["evidence"][name] == progress_digest(path)
++    assert "unjudged_outcomes" not in done
+     return record
+ 
+ 
+ def test_stage_evidence(tmp_path):
+     seen = set()
++    mandatory, cases = [], []
+     for side in ("dvtm", "dvtp"):
+         for workflow in ("phase", "milestone"):
+-            mandatory_stage_cases(project(tmp_path / side / workflow / "mandatory", side, workflow))
++            home = tmp_path / side / workflow
++            name = f"{side}/{workflow}"
++            mandatory.append((f"{name}/mandatory", project_case, home / "mandatory", side, workflow,
++                              mandatory_stage_cases))
+             for effect in (False, True):
+-                home = tmp_path / side / workflow / ("effect" if effect else "stages")
+-                p = project(home, side, workflow)
+-                stage_cases(p, effect)
++                label = "effect" if effect else "stages"
++                cases.append((f"{name}/{label}", project_case, home / label, side, workflow, stage_cases, effect))
+                 seen.add((side, workflow, effect))
++    run_cases(mandatory + cases)
+     assert seen == {(side, workflow, effect) for side in ("dvtm", "dvtp")
+                     for workflow in ("phase", "milestone") for effect in (False, True)}
+ 
+@@ -1230,6 +1324,7 @@ def close_stages(p, record, number, amended):
+     closed = p.unit("close")
+     assert closed["status"] == "closed" and closed["record_sha256"] == progress_digest(close)
+     assert closed["verification"] == json.loads(receipt.read_bytes())
++    assert "unjudged_outcomes" not in result and "unjudged_outcomes" not in closed
+     if amended:
+         saved = register.read_bytes()
+         for changed in (saved.replace(b"2026-12-30", b"2026-12-29"), b""):
+@@ -1534,25 +1629,31 @@ def scope_branch(p, missing):
+ 
+ 
+ def test_scope_at_close(tmp_path):
+-    for side in ("dvtm", "dvtp"):
+-        for case in ("restore", "checkpoint", "void-receipt", "void-checkpoint", "reformat", "altered-row",
+-                     "wrong-outcome", "intermediate", "pipe", "code-pipe"):
+-            scope_transition_case(project(tmp_path / side / case, side, "milestone"), case)
+-        early_ruling(project(tmp_path / side / "early-ruling", side, "milestone"))
+-        retained_ruling(project(tmp_path / side / "review-fault", side, "milestone"))
+-        for defect in ("no-delta", "list", "comma", "truncated"):
+-            corrected_ruling(project(tmp_path / side / defect, side, "milestone"), defect)
+-        delegated_ranges(project(tmp_path / side / "ranges", side, "phase"))
+-        for missing in (True, False):
+-            scope_branch(project(tmp_path / side / f"branch-{missing}", side, "phase"), missing)
+-        roadmap_scope(project(tmp_path / side / "phase", side, "phase"))
+-        for amended in (False, True):
+-            home = tmp_path / side / "milestone" / ("amended" if amended else "full")
+-            milestone_scope(project(home, side, "milestone"), amended)
+-
+-    result = subprocess.run(
+-        [sys.executable, "-I", "-B", "devtools/auto_close.py"], cwd=fixtures.ROOT,
+-        stdin=subprocess.DEVNULL, capture_output=True, timeout=780,
+-    )
++    # Start the longest cases on both sides first.
++    checks = [
++        ("milestone/amended", "milestone", milestone_scope, True),
++        ("milestone/full", "milestone", milestone_scope, False),
++        ("phase", "phase", roadmap_scope),
++        ("ranges", "phase", delegated_ranges),
++    ]
++    for missing in (True, False):
++        checks.append((f"branch-{missing}", "phase", scope_branch, missing))
++    for case in ("restore", "checkpoint", "void-receipt", "void-checkpoint", "reformat", "altered-row",
++                 "wrong-outcome", "intermediate", "pipe", "code-pipe"):
++        checks.append((case, "milestone", scope_transition_case, case))
++    checks.append(("early-ruling", "milestone", early_ruling))
++    checks.append(("review-fault", "milestone", retained_ruling))
++    for defect in ("no-delta", "list", "comma", "truncated"):
++        checks.append((defect, "milestone", corrected_ruling, defect))
++    cases = [(f"{side}/{name}", project_case, tmp_path / side / name, side, workflow, case, *args)
++             for name, workflow, case, *args in checks for side in ("dvtm", "dvtp")]
++
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        auto = pool.submit(
++            subprocess.run, [sys.executable, "-I", "-B", "devtools/auto_close.py"], cwd=fixtures.ROOT,
++            stdin=subprocess.DEVNULL, capture_output=True, timeout=780,
++        )
++        run_cases(cases)
++        result = auto.result()
+     assert result.returncode == 0, result.stderr.decode(errors="replace")
+     assert result.stdout == b"auto close: dvtm dvtp, 1 prompt each, 4 reviews each, 2 verified, 0 skipped\n"
+diff --git a/tests/test_objective_repairs.py b/tests/test_objective_repairs.py
+index 73e5abfc..7df183b3 100644
+--- a/tests/test_objective_repairs.py
++++ b/tests/test_objective_repairs.py
+@@ -128,6 +128,91 @@ def reviewed_amendment(p, plan, source, number, ruling):
+     p.rule(ruling)
+ 
+ 
++def released_completion(p, source, proof):
++    """Run the 0.3.26 writer from plan approval through completion without an objective report."""
++    with cases.old_writer(p, "25e15a31d532b3b0adcda7ec127816dc0536c248"):
++        if isinstance(p, cases.RoadmapScan):
++            cases.roadmap(p)
++            cases.bind_confirmed(p, source, proof)
++            p.approve_scan()
++            cases.roadmap_stage_verification(p, "verification.json")
++            commit(p.root)
++            done = p.run("complete", "--phase", "01", "--harness", p.harness)
++            assert done["completed_phases"] == ["01"]
++            commit(p.root)
++            return p.evidence, None
++
++        cases.milestone(p, source)
++        cases.bind(p, source, proof)
++        p.transition("start")
++        cases.stage_inputs(p, True)
++        directory = p.notes.parent / "evidence/phase-1"
++        _, verification = cases.stage_verification(p, directory, p.observe(cases.COMMAND))
++        commit(p.root)
++        record = cases.finish_stages(p, verification, json.loads(verification.read_bytes()), None, 2)
++        return directory, record
++
++
++@pytest.mark.parametrize("case", ["completed", "roadmap", "version-two", "active", "invalid-report"])
++def test_completed_version_one_replay(tmp_path, side, case):
++    p = cases.project(tmp_path / side, side, "phase" if case == "roadmap" else "milestone")
++    source, proof = cases.declarations()
++    if case in ("completed", "roadmap"):
++        directory, record = released_completion(p, source, cases.version_one_proof(proof))
++        receipt = directory / "attestation.json"
++        saved = receipt.read_bytes()
++        assert not (directory / "objective-results.json").exists()
++        if case == "roadmap":
++            done = p.run("evidence-check", "--phase", "01")
++            assert not done["unsupported"]
++        else:
++            done = p.unit("complete")
++            assert done["status"] == "complete" and done["record_sha256"] == progress_digest(record)
++            assert done["unjudged_outcomes"] == ["comparisons", "proposals"]
++        assert done["verification"] == json.loads(saved) and receipt.read_bytes() == saved
++        return
++
++    cases.milestone(p, source)
++    if case != "version-two":
++        proof = cases.version_one_proof(proof)
++    cases.bind(p, source, proof)
++    p.review_base = git_in(p.root, "rev-parse", "HEAD")
++    p.historical_start(p.notes)
++    if case == "active":
++        cases.check_stage_results(p, [], "comparisons", "renew the version 1 approval")
++        return
++
++    cases.stage_inputs(p, True)
++    output = p.observe(cases.COMMAND)
++    directory = p.notes.parent / "evidence/phase-1"
++    review, verification = cases.stage_verification(p, directory, output)
++    evidence = [verification, *sorted(review.iterdir())]
++    report = directory / "objective-results.json"
++    if case == "invalid-report":
++        report.write_text("{")
++        evidence.append(report)
++    commit(p.root)
++
++    # Recreate the released public attestation at the evidence commit, before the numbered record.
++    receipt = directory / "attestation.json"
++    claim = dict(format="phase-verification/1", project=p.project, planning_dir=p.planning.name,
++                 milestone="reader", phase=cases.PHASE, scope=cases.PHASE, approval_sha256=progress_digest(p.receipt),
++                 revision=git_in(p.root, "rev-parse", "HEAD"), tested=json.loads(verification.read_bytes())["head"],
++                 base=p.review_base, policy_base=p.project, driver=p.harness,
++                 reviewer=json.loads((review / "run.json").read_bytes())["reviewer"], panel=False, checks={},
++                 usage="observed", evidence={path.relative_to(p.root).as_posix(): progress_digest(path)
++                                             for path in evidence})
++    receipt.write_bytes(installed(p, "milestone_state")["encode"](claim))
++    files = [p.spec, p.receipt, p.notes / "phase-1-progress.json", receipt, *evidence]
++    p.record("reader", cases.PHASE, 2, cases.COMMAND, files, output=output)
++    commit(p.root)
++
++    if case == "version-two":
++        p.unit("complete", error="EVIDENCE", message=f"missing committed {report.relative_to(p.root)}")
++    else:
++        p.unit("complete", error="EVIDENCE", message="invalid objective-results.json")
++
++
+ @pytest.mark.parametrize("target", ["phase-1", "phase-2"])
+ def test_migration_cannot_assign_completed_work(tmp_path, side, target):
+     p = cases.project(tmp_path / side, side, "milestone")

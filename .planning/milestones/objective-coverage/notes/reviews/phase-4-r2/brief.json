@@ -1,0 +1,156 @@
+{
+  "base": "3590931ca3c534c45adfb356db23f62a51572b83",
+  "base_commit": "3590931ca3c534c45adfb356db23f62a51572b83",
+  "claims": [],
+  "created": "2026-12-30T16:29:21.391688+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-4-r2/diff.patch",
+      "sha256": "d1be5b83da4dd969430ed9629c153d61324e0bb54b6770aabf66c5211824ea70"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "f678df4b38fd8f3520100146e4249bb6c4133bd41a93d0f0d5db2b847c6b2228"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "03dff6f6bb0eefbb885712a240fd60c00d9b07cc2a37d16a5b0b91b56be0a1b9"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "8cef1bfe50749fc879d56a39acce6b70d38f4b0a51050c93bbfcb5bc95b2e710"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "ce98de13fec768f51ae464206263e691d9044106fc6652192e84fe2061e6aaba"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-4-REACH-START.json",
+      "sha256": "d155adf4f086f75c493be781d1be5ae1f4d7535f72ea6d9fc3ec8d4b1d831325"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-4-progress.json",
+      "sha256": "867bec5a3304d832f061d77a85ca58b85d413453a84c980fddc6b0ad020e748c"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/BRIEF.md",
+      "sha256": "02ab848573f16c3a32a2340a7f24b54b6b692da1ce3f491eadeba2d4a4e47282"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/FINDINGS.md",
+      "sha256": "d53a985e9e3366a18a458891af8a7efe4bca0125f36bfd5a1098ba68102176c4"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/brief.json",
+      "sha256": "800d9ee648fb6d08d5259a735280ec58451bc878e539707c7045580120fcbb72"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "6cfdd9a9b5296adf4a5bcdd66013d159f285be02089b1baa34eca484cb559aa4"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/review.md",
+      "sha256": "9987473b5c3994299e28a936d365fd5c4a67354d9acb8c5daba4bf14b404595f"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/run.json",
+      "sha256": "b966a2b5e050c4335ffd26505b964e4304295bdae6c93e39240f0ae8ab4518c5"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "6677ca7170728b6d57801fcfe8164249df9d41210988e188bbe9dacbc440f685"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "5e983cdf320e34657c72c99dbeef3bfbd9253d2737c85decc0316431196089c2"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "ceeab4b152596538423749d6ade40c50228414609728ed289ba49c33e7e835d9"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "83ab433fbaed834cf3585459d018834eda89db89f49a5a49e2497e2043c49cfc"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "0ab90280732ccbe0a06f3cef6e4827f2daa9530ff40e30c2b401af9194d670b4"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "ceeab4b152596538423749d6ade40c50228414609728ed289ba49c33e7e835d9"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "83ab433fbaed834cf3585459d018834eda89db89f49a5a49e2497e2043c49cfc"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "0ab90280732ccbe0a06f3cef6e4827f2daa9530ff40e30c2b401af9194d670b4"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "5e983cdf320e34657c72c99dbeef3bfbd9253d2737c85decc0316431196089c2"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "ceeab4b152596538423749d6ade40c50228414609728ed289ba49c33e7e835d9"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "83ab433fbaed834cf3585459d018834eda89db89f49a5a49e2497e2043c49cfc"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "0ab90280732ccbe0a06f3cef6e4827f2daa9530ff40e30c2b401af9194d670b4"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "ceeab4b152596538423749d6ade40c50228414609728ed289ba49c33e7e835d9"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "83ab433fbaed834cf3585459d018834eda89db89f49a5a49e2497e2043c49cfc"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "0ab90280732ccbe0a06f3cef6e4827f2daa9530ff40e30c2b401af9194d670b4"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/milestone_state.py",
+      "sha256": "ceeab4b152596538423749d6ade40c50228414609728ed289ba49c33e7e835d9"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "83ab433fbaed834cf3585459d018834eda89db89f49a5a49e2497e2043c49cfc"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "0ab90280732ccbe0a06f3cef6e4827f2daa9530ff40e30c2b401af9194d670b4"
+    },
+    {
+      "path": "tests/test_objective_coverage.py",
+      "sha256": "6486f1ab2bc475101000132106dd96db3c64a321b1f764fdc7c838153d77d5bf"
+    },
+    {
+      "path": "tests/test_objective_repairs.py",
+      "sha256": "4ecd61ac00fe252ef995f6b8a0b15bf7795c6fc71220774808741de41492ffe4"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-4-spec.md",
+      "sha256": "b116c10205420a655665b9f72fc4effc297de3ecd664ec9db7f18608ff2d7b47"
+    }
+  ],
+  "head": "79cfe8b647667e7a87405ae95f8206a6f0b9fe15",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/diff.patch"
+  ],
+  "question": "Independent phase 4 diff review round 2 for #323. This is the last round in the budget. Round 1 and its ledger are in notes/reviews/phase-4-r1. Since then completion and close output name unjudged_outcomes for a version 1 phase replayed without a report, attestation bytes stay the same, and the replay test uses the real 0.3.26 writer in the milestone and roadmap workflows. Round 1 F1 is an accepted limit under the delegated ruling. The candidate refuses to start or attest a version 1 phase, so only a phase that an earlier release started and attested, or a receipt written by hand, reaches the branch. Check that this statement is true in the code, that the output cannot omit an unjudged outcome, and that judged and legacy completions keep their result. Classify what blocks. The three long close tests run once at close. Four larger cases passed by hand on this product tree in 72s. Logs are in /tmp/obj323-green*.log and /tmp/obj323-smoke2.log on beast-3. Start each finding with a unique label in the form F1: description. If there are none say No findings.",
+  "subject": "phase",
+  "version": 1
+}
