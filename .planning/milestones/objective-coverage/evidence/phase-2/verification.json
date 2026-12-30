@@ -1,0 +1,21 @@
+{
+  "head": "90d238922e82eaf20aff2d923ff4f53222871e14",
+  "approval_sha256": "1971d1000ee2cdc94824376f2ab1947e475fdb4a5327d6d5e113f772eb88b028",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_stage_evidence",
+      "exit": 0,
+      "output": "1 passed in 362.15s (0:06:02)"
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "trigger": "After regeneration and at close on beast-3",
+    "reason": "Verify generated plugin contents against shared source"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Separated per-item observation extraction from the decision about complete evidence. Reused the prerequisite judge and the selected verification reader for replay. Extracted post-approval observations, checkpoint preparation and test lock setup from the installed parity probes. The existing verification and lock diagnostics retain precedence. Shared the configured checkout reader, separated legacy from bound context checks and aligned the approval and evidence observation vocabulary."
+  },
+  "round": 4
+}
