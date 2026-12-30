@@ -148,6 +148,10 @@ def confirm_roadmap_source(p, source):
     p.register.write_text(p.register.read_text() +
                           f"| DEC-007 | 2026-12-29 | objective-source phase-1 {marker} "
                           "| Confirmed all outcomes against the request | owner approved |\n")
+    decision = dict(phase=PHASE, scope="objective-source", decision="owner approved",
+                    objectives_sha256=marker, dec="DEC-007")
+    with (p.folder / "01-DISCUSSION-LOG.md").open("a") as log:
+        log.write("\n" + line("decision", decision) + "\n")
     commit(p.root)
 
 

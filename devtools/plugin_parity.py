@@ -3316,7 +3316,9 @@ sys.exit(code)
         register = project / ".planning/DECISIONS.md"
         register.write_text("# Decisions\n")
         source = digest(OBJECTIVES.encode())
-        close_git(project, "add", "--", register, folder / "01-DISCUSSION-LOG.md", context, plan)
+        log = folder / "01-DISCUSSION-LOG.md"
+        log.touch(exist_ok=True)
+        close_git(project, "add", "--", register, log, context, plan)
         close_git(project, "commit", "-qm", "Complete plans awaiting source comparison")
         before = _snapshot(project)
         pending = json.loads(command(path, *approve, code=1)[0])
@@ -3330,7 +3332,11 @@ sys.exit(code)
         register.write_text(register.read_text() +
                             f"| DEC-007 | 2026-12-29 | {marker} "
                             "| Confirmed both stages against the request | owner approved |\n")
-        close_git(project, "add", "--", register)
+        decision = dict(phase="phase-1", scope="objective-source", decision="owner approved",
+                        objectives_sha256=source, dec="DEC-007")
+        with log.open("a") as stream:
+            stream.write("\ndvt-decision " + json.dumps(decision) + "\n")
+        close_git(project, "add", "--", register, log)
         close_git(project, "commit", "-qm", "Confirm both requested stages")
 
     def roadmap_approval(self, path, project):

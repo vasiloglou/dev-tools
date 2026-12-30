@@ -55,6 +55,23 @@ Each task in `<tasks>` has:
 | `acceptance` | Checkable statements (grep-able or test-backed) |
 | `type` | `auto`, `checkpoint:decision` or `checkpoint:human-verify` |
 
+**Proof commands.** Match each `dvt-proof` row’s `command` exactly to a task `verify` command
+in the same plan. Strip outer spaces and tabs per line. A nonempty line
+without backticks binds as a whole. Otherwise use one or two matching
+backticks around each nonempty command, with no internal backticks.
+Each may start with an optional `Run ` outside the quotes. Separate commands
+with `, then ` and optionally end the line with ` and expect ` and nonempty
+output text. Use spaces or tabs around `then` and after `Run`. Keep the
+literal `and expect` between spaces or tabs. Other prose invalidates
+the quoted sequence.
+
+```text
+Run `./scripts/check_stages.sh`, then ``pytest tests/test_stages.py -q`` and expect `2 passed`
+```
+
+Keep `./scripts/check_stages.sh` exactly, including `./`. The second command
+is `pytest tests/test_stages.py -q`. The quoted `2 passed` is expected output.
+
 **Coverage at approval.** Run `phase_tool.py check --plan PATH` on each plan
 and `phase_tool.py check --plans NN` on the full set. A single plan can be
 valid while a retained test has no claimant. For `mvp_version: 1`,
@@ -210,18 +227,25 @@ a stop criterion and sufficient evidence that no stop has fired.
 
 For manual approval only, when no review is required, selected or previously
 recorded, ask the owner to confirm the comparison explicitly. Record their
-words in `NN-DISCUSSION-LOG.md`. Append one unique DEC row for this phase to
-the planning root's `DECISIONS.md`. Use the unpadded phase and SHA-256 of the
-exact UTF-8 `dvt-objectives` line, including the prefix and excluding the line
-ending. The comparison example in Discuss uses this row.
+words and all gate notes first. End `NN-DISCUSSION-LOG.md` with one unfenced
+`dvt-decision` at column one on the last nonblank line. Use exactly the five
+fields below. Match the DEC ID, unpadded phase and digest to the unique
+`objective-source` row for this phase in the planning root's `DECISIONS.md`.
+Hash the exact UTF-8 `dvt-objectives` line including its prefix and excluding
+its line ending. For the Discuss example, commit this log ending and register row.
+
+```text
+dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner approved","objectives_sha256":"21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67","dec":"DEC-007"}
+```
 
 ```text
 | DEC-007 | 2026-12-29 | objective-source phase-1 21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67 | Confirmed comparisons against the request | owner approved |
 ```
 
-Authority follows the existing `owner approved` row convention. Never supply
-that label on the owner's behalf under delegation. Keep any earlier review
-selection and evidence through gaps.
+Only the owner can give this confirmation. Never infer authority from prose.
+An earlier delegated `dvt-decision` or delegated register ruling for this
+phase still requires independent comparison, even after `auto=false`.
+Keep earlier review selections and evidence through gaps.
 
 1. Run `phase_tool.py check --plan <file>` for every plan (deterministic).
 2. Check coverage and scope in the current session. Confirm that every contract test has a claimant, that plans sharing a wave keep their work separate and that tasks respect LOCKED CX decisions. List every affected test file in `files`. If the project keeps plan rules (`"about": "plans"` in `rules.json`) and the owner requested the trial check, run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py check --phase NN`. It needs GND and prints `skip:` without it. Use focused TDD and one final full regression without repeated evidence reviews.

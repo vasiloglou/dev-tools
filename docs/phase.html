@@ -841,6 +841,15 @@ warnings: []</pre></div>
     <code>requirements</code>, the path under task <code>files</code> and the
     command under <code>verify</code>. Give each outcome one proof row across
     the plan set. Include all its observations in any order.</p>
+  <p>Match the proof command exactly, including any leading <code>./</code>.
+    Trim outer spaces and tabs from each <code>verify</code> line. A line without
+    backticks supplies one whole command. Otherwise enclose each command in
+    one or two matching backticks, optionally prefix each with <code>Run</code>
+    and separate commands with <code>, then</code>. Only the last command may
+    have an <code>and expect</code> suffix.</p>
+  <pre class="code">Run `./scripts/check_stages.sh`, then ``pytest tests/test_stages.py -q`` and expect `2 passed`</pre>
+  <p>This lists two commands. The quoted <code>2 passed</code> is expected output.
+    A command mentioned in other prose cannot supply the binding.</p>
   <pre class="code">dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}</pre>
   <p>Require two distinct nonempty work items in the same stage. Record start
     and finish on one clock, assert positive overlap and check both outputs.
@@ -872,15 +881,19 @@ warnings: []</pre></div>
   <p>One Full panel counts once. The <a href="milestone.html#plan-review">same
     review limits</a> apply to additional rounds, including in delegated work.</p>
   <p>For manual approval only, if no review is required, selected or previously
-    recorded, the owner can personally confirm the comparison. Record the
-    confirmation in the phase log. If the owner revoked delegation, append
-    <code>auto=false</code> to preserve that change. Commit the log with one unique row in the
-    planning root's <code>DECISIONS.md</code>. For the comparison example above,
-    the SHA-256 covers the exact UTF-8 <code>dvt-objectives</code> line without
-    its line ending.</p>
+    recorded, the owner can personally confirm the comparison. Commit both
+    entries below. End <code>01-DISCUSSION-LOG.md</code> with this unfenced
+    line after all other notes. Use exactly these five fields. The digest
+    covers the exact UTF-8 <code>dvt-objectives</code> line above, including
+    its prefix and excluding its line ending.</p>
+  <pre class="code">dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner approved","objectives_sha256":"21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67","dec":"DEC-007"}</pre>
+  <p>Use the same decision ID, unpadded phase and SHA-256 in the single
+    <code>objective-source</code> row for this phase in the planning root's
+    <code>DECISIONS.md</code>.</p>
   <pre class="code">| DEC-007 | 2026-12-29 | objective-source phase-1 21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67 | Confirmed comparisons against the request | owner approved |</pre>
-  <p>The gate trusts the existing <code>owner approved</code> label. Use it only
-    for an explicit owner decision. It cannot replace delegated review.</p>
+  <p>Only an explicit owner ruling permits this label. Never infer authority
+    from prose. A prior structured delegation for this phase in either file
+    still requires independent review, even after a return to manual control.</p>
   <h2>Your project's own rules</h2>
   <p>The shared skill knows nothing about your product. Rules that only make sense in your project (an invariant that must never break, an extra check before release, the command that runs your tests) go in one file your project owns, <code>references/project.md</code>, beside the skill. The agent reads it in Orient, and it wins over the shared text on anything project-specific. Updating the shared skill never touches it.</p>
   <h2 id="review-usage">Account for a review round</h2>

@@ -8162,6 +8162,27 @@ def roadmap_objective_history(pl, nn):
     return None, prior
 
 
+def roadmap_verify_commands(verify):
+    """Read standalone commands and explicit command sequences without normalizing paths."""
+    command = re.compile(r"(?:Run[ \t]+)?(`{1,2})([^`]+)\1(?!`)")
+    for line in spec_commands(verify):
+        if "`" not in line:
+            if line:
+                yield line
+            continue
+        sequence = []
+        while match := command.match(line):
+            sequence.append(match[2])
+            tail = line[match.end():]
+            if not tail or re.fullmatch(r"[ \t]+and expect[ \t]+.+", tail):
+                yield from sequence
+                break
+            connector = re.match(r",[ \t]+then[ \t]+", tail)
+            if not connector:
+                break
+            line = tail[connector.end():]
+
+
 def roadmap_objectives(pl, nn, folder, *, approval=None):
     context = folder / f"{nn}-CONTEXT.md"
     dedup_require(context.resolve() == context and context.is_relative_to(pl.root) and context.is_file(),
@@ -8179,8 +8200,7 @@ def roadmap_objectives(pl, nn, folder, *, approval=None):
         plan = parse_plan(text, unique=planning_fields)
         commands = set()
         for task in plan["tasks"]:
-            verify = task["verify"]
-            commands.update(listed(verify) if "`" in verify else [verify.strip()])
+            commands.update(roadmap_verify_commands(task["verify"]))
         requirements[path.name] = {key: commands for key in plan["requirements"]}
         scopes[path.name] = [entry for task in plan["tasks"] for entry in task["files"]]
     _, proofs = objective_proofs(documents)
@@ -8232,29 +8252,37 @@ def roadmap_source_decision(pl, folder, nn, phase, source):
     log = db.read(f"{home}/{nn}-DISCUSSION-LOG.md")
     marker = f"objective-source {phase} {source}"
     candidates = []
-    for shared, data in ((True, register), (False, log)):
-        delegated = False
-        for _, line, _, _ in _prove_lines(data.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
-            if not line:
-                continue
-            if shared:
-                cells = decision_cells(line)
-                decision = cells[2].strip() if len(cells) >= 3 else line
-                phases = re.findall(r"\bphase[- ]+([0-9]+(?:\.[0-9]+){0,3})\b", decision, re.I)
-                if phases and nn not in {norm_phase(value) for value in phases}:
-                    continue
-                if phases and re.match(r"objective-source\b", decision, re.I):
-                    candidates.append(line)
-            text = re.sub(r"[*_~`]", "", line).casefold()
-            text = re.sub(r"\bauto\s*=\s*true\s*\|\s*auto\s*=\s*false\b", "", text)
-            for event in re.finditer(r"\bauto\s*=\s*(true|false)\b|\bdelegat(?:e[ds]?|ing|ion)\b", text):
-                delegated = event[1] != "false"
-        dedup_require(not delegated, "delegated approval requires independent plan review")
+    for _, line, _, _ in _prove_lines(register.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
+        if not DEC_ROW.match(line):
+            continue
+        cells = decision_cells(line)
+        if len(cells) < 3:
+            continue
+        decision = cells[2].strip()
+        phases = re.findall(r"\bphase[- ]+([0-9]+(?:\.[0-9]+){0,3})\b", decision, re.I)
+        if nn not in {norm_phase(value) for value in phases}:
+            continue
+        if re.match(r"objective-source\b", decision, re.I):
+            candidates.append(line)
+        elif len(cells) >= 5 and re.search(r"\bdelegated\b|\bauto\s*=\s*true\b", cells[4], re.I):
+            raise ValueError("delegated approval requires independent plan review")
     dedup_require(len(candidates) == 1, f"need one owner DEC for {marker}")
     match = DEC_ROW.match(candidates[0])
     dedup_require(match, f"expected DEC-NNN for {marker}")
     row = native["Milestone"].owner_row(db.tool, register, match[1], marker)
     dedup_require(row.strip() == candidates[0], f"ambiguous {match[1]} for {marker}")
+    expected = dict(phase=phase, scope="objective-source", decision="owner approved",
+                    objectives_sha256=source, dec=match[1])
+    native["decision_note"](log, expected)
+    notes = list(planning_rows(log.rstrip().decode(), "dvt-decision"))
+    dedup_require(notes and notes[-1] == expected,
+                  "need an exact dvt-decision for this scope and revision")
+    for note in notes[:-1]:
+        delegated = note.get("auto") is True or re.search(
+            r"\bdelegated\b|\bauto\s*=\s*true\b", str(note.get("decision", "")), re.I)
+        if delegated:
+            target = str(note.get("phase", phase)).removeprefix("phase-")
+            dedup_require(norm_phase(target) != nn, "delegated approval requires independent plan review")
     return row
 
 

@@ -408,8 +408,10 @@ Delegated approval and migration of an approved legacy set require independent
 plan review. A legacy set may finish under its existing approval. Have the
 independent reviewer compare the verbatim excerpts with the original at the
 recorded revision and check each requested stage against its outcome and proof.
-Only a manual gate with no required, selected or prior review may use explicit
-owner confirmation instead. Follow the [selection, log and DEC procedure](references/plan.md#5-plan-review-and-gate).
+Only a manual gate with no required, selected or prior review and no structured
+delegation for this phase may use the owner's explicit confirmation. Commit
+the final `dvt-decision` and matching `objective-source` row together.
+Follow the [selection, log and DEC procedure](references/plan.md#5-plan-review-and-gate).
 Commit the discussion log before advancing. Hold the gate if authority is
 missing. `auto=true` authorizes neither reviewer launch nor spending.
 Keep `dvt-plan-review` and evidence for any selected or required review

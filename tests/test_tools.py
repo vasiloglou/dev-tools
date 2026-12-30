@@ -7269,7 +7269,7 @@ None needed for a Git observation.
 @pytest.mark.parametrize("side", ["dvtm"])
 @pytest.mark.parametrize("workflow", ["phase", "milestone"])
 def test_plugin_activation(tmp_path, side, workflow):
-    p = ProgressProject(tmp_path, side, workflow)
+    p = ProgressProject(tmp_path, side, workflow, objectives=True)
     tool = p.plugin / "skills/process-phase/scripts/phase_tool.py"
     version = json.loads((p.plugin / ".claude-plugin/plugin.json").read_text())["version"]
     selected = f"{side}@{version}"
@@ -7292,7 +7292,7 @@ def test_plugin_activation(tmp_path, side, workflow):
         invoke(selected, *setup)
         status = ["status", "--brief"]
     else:
-        p.prepare()
+        p.prepare(verification=VERIFICATION)
         status = ["milestone", "status", "--name", "reader", "--phase", "phase-1", "--harness", "codex"]
     invoke(selected, *status)
     other = "dvtp" if side == "dvtm" else "dvtm"
@@ -7482,7 +7482,7 @@ def test_progress_native_delivery(native_progress):
 
 def test_progress_identity_and_routing(native_progress):
     p = native_progress
-    notes = p.prepare()
+    notes = p.prepare(verification=VERIFICATION)
     for name in ("../reader", "reader/../reader", "."):
         p.unit("start", name, error="BAD_UNIT")
     for phase_id in ("1", "phase-01", "phase-0", "phase-1/.."):
@@ -7511,8 +7511,8 @@ def test_progress_identity_and_routing(native_progress):
 
 def test_progress_stale_and_foreign_inputs(native_progress):
     p = native_progress
-    notes = p.prepare()
-    other = p.prepare("writer")
+    notes = p.prepare(verification=VERIFICATION)
+    other = p.prepare("writer", verification=VERIFICATION)
     approval = notes / "phase-1-approval.json"
     original = approval.read_bytes()
     token = p.unit("status")["token"]
@@ -7663,7 +7663,7 @@ def test_progress_native_admission_and_branch(native_progress):
 
 def test_progress_duplicate_selector(native_progress):
     p = native_progress
-    p.prepare()
+    p.prepare(verification=VERIFICATION)
     token = p.unit("status")["token"]
     p.run("milestone", "start", "--name", "writer", "--name", "reader", "--phase", "phase-1",
           "--harness", "codex", "--expect", token, error="USAGE", code=2)
@@ -7671,7 +7671,7 @@ def test_progress_duplicate_selector(native_progress):
 
 def test_progress_ignored_checkpoint(native_progress):
     p = native_progress
-    p.prepare()
+    p.prepare(verification=VERIFICATION)
     (p.root / ".gitignore").write_text("phase-1-progress.json\n")
     p.unit("start", expect=p.unit("status")["token"], error="UNTRACKABLE")
 
@@ -8490,6 +8490,7 @@ def test_guard():
                              cases={self.node: dict(requirement="REQ-1", red="wrong total"),
                                     self.guard: dict(requirement="REQ-1", red=None)},
                              fixtures=[f"data/{name}"], goldens=goldens or [f"expected/{name}.txt"])
+        self.verification = verification
         self.notes = project.prepare(name, delegated, self.contract, execution, verification)
         self.red = self.notes / "phase-1-red.json"
         self.green = self.notes / "phase-1-green.json"
@@ -8514,12 +8515,13 @@ def test_guard():
         git_in(self.p.root, "commit", "-q", "--amend", "--no-edit")
 
     def start(self):
-        data = self.p.unit("status", self.name)
-        assert data["acceptance"] == self.contract
-        if "verification" in data:
-            self.p.move("start", self.name, harness=data["verification"]["driver"])
+        if self.verification is None:
+            data = self.p.legacy_start(self.name)
         else:
-            self.p.legacy_start(self.name)
+            data = self.p.unit("status", self.name)
+            assert data["verification"] == self.verification
+            self.p.move("start", self.name, harness=data["verification"]["driver"])
+        assert data["acceptance"] == self.contract
 
     def act(self, action, *args, run=False, **options):
         if action in ("red", "green", "lock", "relock"):
@@ -8582,7 +8584,8 @@ def test_acceptance_contract_and_authority(native_progress):
                  "agents/phase-test-writer.md"):
         guide = (p.plugin / path).read_text()
         assert "dvt-acceptance" in guide and "milestones/" in guide and "human" in guide
-    a.act("red", run=True, error="INVALID_TRANSITION")
+    with prior_progress_writer(p):
+        a.act("red", run=True, error="INVALID_TRANSITION")
     a.start()
     a.act("red", error="USAGE", message="--run-pytest")
     a.act("lock", error="MISSING_RED")
@@ -8842,7 +8845,7 @@ def test_acceptance_historical_base(native_progress):
 
 def test_acceptance_branch_and_delivery(native_progress):
     p = native_progress
-    a = LockedUnit(p)
+    a = LockedUnit(p, verification=VERIFICATION)
     p.settings.write_text(json.dumps(dict(json.loads(p.settings.read_text()), phase_branch_check=True)))
     commit(p.root)
     git_in(p.root, "switch", "-qc", "other")
@@ -8990,7 +8993,8 @@ def test_acceptance_shared_history(native_progress):
     template = json.loads(a.approval.read_bytes())
     del template["acceptance"]
     p.successor(a.notes, record, template=template)
-    assert p.unit("status", phase="phase-2")["status"] == "ready"
+    with prior_progress_writer(p):
+        assert p.unit("status", phase="phase-2")["status"] == "ready"
     a.helper.write_text("tampered")
     commit(p.root)
     p.unit("status", phase="phase-2", error="LOCK_DRIFT")
@@ -9045,7 +9049,7 @@ def test_acceptance_project_config(native_progress):
 @pytest.mark.parametrize("form", ["- {}", "> {}", "`{}`", "prose"])
 def test_acceptance_marker_syntax(native_progress, form):
     p = native_progress
-    a = LockedUnit(p)
+    a = LockedUnit(p, verification=VERIFICATION)
     if form == "prose":
         a.revise_spec("dvt-acceptance is optional for this phase.\n# About `dvt-acceptance`")
         assert "acceptance" not in p.unit("status")
@@ -9264,8 +9268,7 @@ def prove_combined(p):
 def execution_ready(p, contract, name="reader"):
     execution_search(p, contract)
     p.notes = p.prepare(name, execution=contract)
-    assert p.unit("status", name)["execution"] == contract
-    p.legacy_start(name)
+    assert p.legacy_start(name)["execution"] == contract
 
 
 def wave_command(p, action, number, *args, name="reader", token=None, harness="codex", **options):
@@ -9675,7 +9678,7 @@ def test_execution_lock_and_completion(native_progress):
 
 def test_execution_opt_in_and_delivery(native_progress):
     p = native_progress
-    p.prepare("ordinary")
+    p.prepare("ordinary", verification=VERIFICATION)
     wave_command(p, "resume", 1, name="ordinary", error="BAD_EXECUTION")
     contract = execution_tracks(p, ["reader"])
     execution_ready(p, contract)
@@ -10174,9 +10177,9 @@ def test_execution_r1_json_separators(native_progress, kind):
         contract = execution_tracks(p, ["reader"])
         contract["waves"][0][0]["rehearsal"] = dict(entry="report", request={"prompt": value},
                                                    assets=["sample"], modes=["start", "resume"], dec="DEC-010")
-        notes = p.prepare(execution=contract)
+        notes = p.prepare(execution=contract, verification=VERIFICATION)
     else:
-        unit = LockedUnit(p)
+        unit = LockedUnit(p, verification=VERIFICATION)
         unit.contract["fixtures"] = ["data/" + value]
         unit.revise_spec()
         notes = unit.notes
@@ -10998,6 +11001,10 @@ class RoadmapScan(MvpProject):
             self.register.write_text(self.register.read_text() +
                                      f"| DEC-098 | 2026-01-01 | objective-source phase-1 {source} "
                                      "| Confirmed scan goals against the request | owner approved |\n")
+            decision = dict(phase="phase-1", scope="objective-source", decision="owner approved",
+                            objectives_sha256=source, dec="DEC-098")
+            with (self.folder / "01-DISCUSSION-LOG.md").open("a") as log:
+                log.write("\ndvt-decision " + json.dumps(decision) + "\n")
         commit(self.root)
         self.run("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
         self.tests = self.root / ROADMAP_NODE.split("::")[0]
@@ -12797,12 +12804,23 @@ def test_mvp_roadmap_compatibility_legacy(roadmap_scan):
 def test_verified_native_floor(native_progress):
     p = native_progress
     p.prepare()
-    p.unit("start", expect=p.unit("status")["token"], error="VERIFICATION_REQUIRED")
-    notes = p.prepare("other", verification=VERIFICATION)
+    with prior_progress_writer(p):
+        token = p.unit("status")["token"]
+        p.unit("start", expect=token, error="VERIFICATION_REQUIRED")
+    p.unit("start", expect=token, error="COVERAGE", message="milestone-phase/3")
+    assert p.legacy_start()["status"] == "active"
+    # Retain a real /2 start so the downgrade exercises verification history.
+    with prior_progress_writer(p):
+        notes = p.prepare("other", verification=VERIFICATION)
+        token = p.unit("status", "other")["token"]
+    p.unit("start", "other", expect=token, error="COVERAGE", message="milestone-phase/3")
+    with prior_progress_writer(p):
+        p.move("start", "other")
+    assert p.unit("status", "other")["status"] == "active"
     script = p.plugin / "skills/process-phase/scripts/phase_verification.py"
     script.rename(script.with_suffix(".held"))
     p.unit("status", "other", error="MISSING_HELPER")
-    assert p.unit("status")["status"] == "ready"
+    assert p.unit("status")["status"] == "active"
     script.with_suffix(".held").rename(script)
     path = notes / "phase-1-approval.json"
     original = json.loads(path.read_bytes())

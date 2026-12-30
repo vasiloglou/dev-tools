@@ -93,22 +93,28 @@ def test_decorated_duplicate(phase, marker):
         read(f"{line}\n{duplicate}\n", "dvt-proof")
 
 
-@pytest.mark.parametrize("verify", [
-    "`pytest a`, then `{cmd}`", "Run `{cmd}` and expect exit 0", "``{cmd}``",
+@pytest.mark.parametrize("verify,command,unlisted", [
+    ("`pytest a`, then `{cmd}`", cases.COMMAND, "python unlisted.py"),
+    ("Run `{cmd}` and expect exit 0", cases.COMMAND, "python unlisted.py"),
+    ("``{cmd}``", cases.COMMAND, "python unlisted.py"),
+    ("`{cmd}`", "./scripts/check_stages.sh", "scripts/check_stages.sh"),
+    ("Run `{cmd}` and expect `2 passed`", "pytest tests/test_stages.py -q", "2 passed"),
 ])
-def test_roadmap_listed_commands(phase, verify):
+def test_roadmap_listed_commands(phase, verify, command, unlisted):
     p, tool = phase
     source, proof = cases.declarations()
+    for row in proof["rows"]:
+        row["command"] = command
     folder = p.planning / "phases/01-scan"
     folder.mkdir(parents=True)
     (folder / "01-CONTEXT.md").write_text(cases.line("objectives", source) + "\n")
-    plan = plan_text("01", files="`src/scan.py`").replace("`pytest tests/unit -q`", verify.format(cmd=cases.COMMAND))
+    plan = plan_text("01", files="`src/scan.py`").replace("`pytest tests/unit -q`", verify.format(cmd=command))
     path = folder / "01-01-PLAN.md"
     pl = tool["Planning"](p.root)
     path.write_text(plan + cases.line("proof", proof) + "\n")
     binding, _ = tool["roadmap_objectives"](pl, "01", folder)
     assert binding["objectives_sha256"] == cases.digest(cases.line("objectives", source))
-    proof["rows"][1]["command"] = "python unlisted.py"
+    proof["rows"][1]["command"] = unlisted
     path.write_text(plan + cases.line("proof", proof) + "\n")
     with pytest.raises(ValueError, match="comparisons.*command"):
         tool["roadmap_objectives"](pl, "01", folder)
@@ -166,11 +172,39 @@ def test_roadmap_source_comparison(phase, change):
         cases.approve(p)
 
 
-@pytest.mark.parametrize("case", [
-    "manual", "uncommitted", "stale", "wrong-phase", "unrelated", "delegated",
-    "mixed", "duplicate-id", "delegated-log", "migration",
+MISSING_OWNER = "need one owner DEC for objective-source phase-1"
+INVALID_OWNER = "need one human-approved DEC-007 row for objective-source phase-1"
+INVALID_NOTE = "need an exact dvt-decision for this scope and revision"
+
+
+@pytest.mark.parametrize("case,reason", [
+    ("manual", None),
+    ("manual-prose", None),
+    ("release-notes", None),
+    ("uncommitted", r"commit or restore .*DECISIONS\.md"),
+    ("uncommitted-log", r"commit or restore .*01-DISCUSSION-LOG\.md"),
+    ("stale", INVALID_OWNER),
+    ("wrong-phase", MISSING_OWNER),
+    ("unrelated", MISSING_OWNER),
+    ("delegated", INVALID_OWNER),
+    ("mixed", MISSING_OWNER),
+    ("duplicate-id", MISSING_OWNER),
+    ("missing-log-decision", INVALID_NOTE),
+    ("delegated-log", INVALID_NOTE),
+    ("auto-colon", INVALID_NOTE),
+    ("auto-negated", INVALID_NOTE),
+    ("auto-granted", INVALID_NOTE),
+    ("not-final", INVALID_NOTE),
+    ("wrong-label", INVALID_NOTE),
+    ("delegated-decision", INVALID_NOTE),
+    ("stale-decision", INVALID_NOTE),
+    ("wrong-phase-decision", INVALID_NOTE),
+    ("unrelated-decision", INVALID_NOTE),
+    ("wrong-dec", INVALID_NOTE),
+    ("extra-field", INVALID_NOTE),
+    ("migration", "plan review|plan-r1"),
 ])
-def test_roadmap_manual_source_confirmation(phase, case):
+def test_roadmap_manual_source_confirmation(phase, case, reason):
     p, _ = phase
     if case == "migration":
         with cases.old_writer(p):
@@ -195,18 +229,56 @@ def test_roadmap_manual_source_confirmation(phase, case):
         row += source_dec(digest, delegated, "DEC-008")
     elif case == "duplicate-id":
         row += row
-    elif case == "delegated-log":
-        log = p.folder / "01-DISCUSSION-LOG.md"
-        log.write_text(log.read_text() + f"\nPhase 01 plan delegated approval (auto=true) objective-source phase-1 {digest}\n")
-    p.register.write_text(p.register.read_text() + row)
+    elif case == "release-notes":
+        row += ("| DEC-008 | 2026-12-29 | Delegate release notes to the docs team "
+                "| Publication schedule | owner approved |\n")
+
+    decision = dict(phase=cases.PHASE, scope="objective-source", decision="owner approved",
+                    objectives_sha256=digest, dec="DEC-007")
+    changes = {
+        "wrong-label": dict(decision="owner selected"),
+        "delegated-decision": dict(decision=delegated),
+        "stale-decision": dict(objectives_sha256=cases.digest(p.context.read_text())),
+        "wrong-phase-decision": dict(phase="phase-2"),
+        "unrelated-decision": dict(scope="verification"),
+        "wrong-dec": dict(dec="DEC-008"),
+        "extra-field": dict(auto=False),
+    }
+    decision.update(changes.get(case, {}))
+    note = cases.line("decision", decision)
+    prose_only = {
+        "missing-log-decision": "",
+        "delegated-log": f"Phase 01 plan delegated approval (auto=true) objective-source phase-1 {digest}",
+        "auto-colon": "auto: true",
+        "auto-negated": "auto=true granted; auto=false was not given",
+        "auto-granted": "the owner granted auto mode",
+    }
+    if case in prose_only:
+        note = prose_only[case]
+    elif case == "manual-prose":
+        note = "The owner keeps plan approval manual and does not delegate it.\n" + note
+    elif case == "not-final":
+        note += "\nDiscussion continued."
+
+    log = p.folder / "01-DISCUSSION-LOG.md"
+    register_text = p.register.read_text() + row
+    log_text = log.read_text() + "\n" + note + "\n"
     if case != "uncommitted":
-        commit(p.root)
-    if case == "manual":
+        p.register.write_text(register_text)
+    if case != "uncommitted-log":
+        log.write_text(log_text)
+    commit(p.root)
+    if case == "uncommitted":
+        p.register.write_text(register_text)
+    elif case == "uncommitted-log":
+        log.write_text(log_text)
+
+    if reason is None:
         cases.approve(p)
     elif case == "migration":
-        cases.refuse(p, "plan review|plan-r1")
+        cases.refuse(p, reason)
     else:
-        cases.refuse(p, "plan review|plan-r1|source comparison|objective-source|DEC-007|delegated approval")
+        cases.refuse(p, "plan review required for source comparison", reason)
 
 
 def test_receipt_directory_boundary(tmp_path, side):
