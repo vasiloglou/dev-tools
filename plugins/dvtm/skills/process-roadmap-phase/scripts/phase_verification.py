@@ -230,6 +230,13 @@ class Verification:
         self.proof = {}
         self.prior_rounds = set()
         self.close = scope == "close"
+        self.unjudged_outcomes = set()
+
+    def command_output(self, **data):
+        """Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact."""
+        if self.unjudged_outcomes:
+            data["unjudged_outcomes"] = sorted(self.unjudged_outcomes)
+        return data
 
     def read(self, path, code=BAD):
         db = self.db
@@ -528,7 +535,9 @@ class Verification:
         gates = self.policy_checks(policy_base, target)
         if self.stages is not None:
             try:
-                self.stages(rev, head=self.head, read=self.read)
+                stages = self.stages(rev, head=self.head, read=self.read)
+                if stages.get("report_judged") is False:
+                    self.unjudged_outcomes.update(stages["outcomes"])
             except (self.db.tool.ToolError, ValueError, OSError, KeyError, TypeError, AttributeError,
                     IndexError, RecursionError, subprocess.SubprocessError) as exc:
                 raise Refusal("EVIDENCE", f"{self.scope} objective evidence: {exc}") from exc
@@ -618,7 +627,7 @@ def replay(m, state, rev, path, citations):
     extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if governed else []
     result = check.replay(rev, path, citations, extra)
     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
-    return result
+    return check.command_output(verification=result)
 
 
 def question_sweep(questions, sweep):
@@ -651,6 +660,7 @@ def close_check(m, state, rev):
     questions = set(contract["questions"])
     files = [m.plan]
     proven = {}
+    unjudged = set()
     covered = False
     for name in inventory:
         scope = name[4:-3]
@@ -659,6 +669,7 @@ def close_check(m, state, rev):
         if scope in phases:
             peer = Milestone(db, m.unit["planning_dir"], m.name, scope)
             proof = peer.completion()
+            unjudged.update(proof.details.get("unjudged_outcomes", ()))
             require(proof.details["record_sha256"] == digest(m.read(rev, path, BAD)), BAD, "stale phase record")
             if proof.scope is not None:
                 covered = True
@@ -680,6 +691,7 @@ def close_check(m, state, rev):
     check = Verification(db, unit, digest(plan), "close", state.activation, m.home + "/evidence/close",
                          m.notes + "/reviews", selection, contract["requirements"], files,
                          state.receipt["base_branch"], f"{m.notes}/{m.phase}")
+    check.unjudged_outcomes = unjudged
     check.results(rev)
     terminal = m.introduction(rev, f"{m.home}/{m.latest(rev, m.phase, 'MISSING_RECORD')}")
     require(ancestor(db, terminal, check.head) and all(p.startswith(m.home + "/") for p in
@@ -703,7 +715,7 @@ def attest(m, state, pl, args, close, reroute):
     result = check.live(pl, args, state.receipt, m.phase, db.root / m.notes, (m.name, m.phase))
     reroute()
     m.publish_note(check.receipt, result, True, ".verification-")
-    return dict(result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
+    return check.command_output(**result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
 
 
 def close_record(m, state, *, refresh=False):
@@ -741,7 +753,7 @@ def close_record(m, state, *, refresh=False):
     except (OSError, RuntimeError, Refusal) as exc:
         if refresh:
             raise Refusal("CLOSE_CACHE", "could not publish the private close receipt") from exc
-    return dict(status="closed", record=name, record_sha256=sha, verification=result)
+    return check.command_output(status="closed", record=name, record_sha256=sha, verification=result)
 
 
 def roadmap_selection(db, pl, nn, path, rev, *, entry=False):

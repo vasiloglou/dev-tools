@@ -899,6 +899,31 @@ def version_one_proof(proof):
     return dict(version=1, rows=[{k: v for k, v in row.items() if k != "entry"} for row in proof["rows"]])
 
 
+def roadmap_stage_verification(p, citation):
+    """Select verification so evidence-check replays the original phase attestation."""
+    for plan in (p.first, p.second):
+        plan.with_name(plan.name.replace("PLAN", "SUMMARY")).write_text("See the stage results.\n")
+    (p.folder / "01-VERIFICATION.md").write_text(f"See `01-EVIDENCE/{citation}`.\n")
+    selection = p.planning / "01-DVT-VERIFICATION.json"
+    selection.write_text(json.dumps(dict(
+        format="roadmap-verification/1", project=p.project, planning_dir=p.planning.name,
+        phase="01", branch="phase/01-scan", base_branch="main",
+        base=git_in(p.root, "merge-base", "main", "HEAD"), dec="DEC-008",
+        context_sha256=progress_digest(p.context), driver=p.harness, review=False,
+        capture=False, refactoring=True, requirements={"REQ-CORE-001": COMMAND},
+        regression=fixtures.EXIT_CHECK)))
+    with p.register.open("a") as register:
+        register.write(f"| DEC-008 | 2026-12-30 | verification 01 {progress_digest(selection)} "
+                       "| Checks | owner approved |\n")
+    stage_inputs(p, True)
+    output = p.observe(COMMAND)
+    gates = [dict(command=COMMAND, exit=0, output=output),
+             dict(command=fixtures.EXIT_CHECK, exit=0, output=p.observe(fixtures.EXIT_CHECK))]
+    fixtures.verification_fixture(p, selection, p.evidence / "verification.json", (),
+                                  gates=gates, slow=None, round=None)
+    return output
+
+
 def proof_history(p, source, proof, directory):
     """Fork at the same draft. Only the pre-witness writer can complete it with version 1."""
     draft = git_in(p.root, "rev-parse", "HEAD")
@@ -910,28 +935,10 @@ def proof_history(p, source, proof, directory):
     with old_writer(p, writer):
         approve(p)
         if roadmap_phase:
-            # Select verification so evidence-check replays the report at the original revision.
-            for plan in (p.first, p.second):
-                plan.with_name(plan.name.replace("PLAN", "SUMMARY")).write_text("See the stage results.\n")
-            (p.folder / "01-VERIFICATION.md").write_text("See `01-EVIDENCE/objective-results.json`.\n")
-            selection = p.planning / "01-DVT-VERIFICATION.json"
-            selection.write_text(json.dumps(dict(
-                format="roadmap-verification/1", project=p.project, planning_dir=p.planning.name,
-                phase="01", branch="phase/01-scan", base_branch="main",
-                base=git_in(p.root, "merge-base", "main", "HEAD"), dec="DEC-008",
-                context_sha256=progress_digest(p.context), driver=p.harness, review=False,
-                capture=False, refactoring=True, requirements={"REQ-CORE-001": COMMAND},
-                regression=fixtures.EXIT_CHECK)))
-            with p.register.open("a") as register:
-                register.write(f"| DEC-008 | 2026-12-30 | verification 01 {progress_digest(selection)} "
-                               "| Checks | owner approved |\n")
-        stage_inputs(p, True)
-        output = p.observe(COMMAND)
-        if roadmap_phase:
-            gates = [dict(command=COMMAND, exit=0, output=output),
-                     dict(command=fixtures.EXIT_CHECK, exit=0, output=p.observe(fixtures.EXIT_CHECK))]
-            fixtures.verification_fixture(p, selection, directory / "verification.json", (),
-                                          gates=gates, slow=None, round=None)
+            output = roadmap_stage_verification(p, "objective-results.json")
+        else:
+            stage_inputs(p, True)
+            output = p.observe(COMMAND)
         path, report, _ = record_stages(p, source, legacy, directory, True, output)
         assert report["version"] == 1 and "witness" not in report
     check_stage_results(p, [], "comparisons", "renew the version 1 approval")
@@ -1052,6 +1059,7 @@ def finish_stages(p, path, good, refusal, number):
     done = p.unit("complete")
     assert done["status"] == "complete" and done["record_sha256"] == progress_digest(record)
     assert done["verification"]["evidence"][name] == progress_digest(path)
+    assert "unjudged_outcomes" not in done
     return record
 
 
@@ -1316,6 +1324,7 @@ def close_stages(p, record, number, amended):
     closed = p.unit("close")
     assert closed["status"] == "closed" and closed["record_sha256"] == progress_digest(close)
     assert closed["verification"] == json.loads(receipt.read_bytes())
+    assert "unjudged_outcomes" not in result and "unjudged_outcomes" not in closed
     if amended:
         saved = register.read_bytes()
         for changed in (saved.replace(b"2026-12-30", b"2026-12-29"), b""):

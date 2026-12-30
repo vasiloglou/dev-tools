@@ -51,7 +51,7 @@ PREFIX = "plugins-v"
 RELEASE_BRANCH = "main"
 AUTO_CLOSE = "devtools/auto_close.py"
 AUTO_CLOSE_SHA256 = "85ddaa75125a923ba3e022a3d08312d30f4c1b48297c0f5b4a42d87d801e58d1"
-AUTO_CLOSE_DEPS_SHA256 = "28ec3af643e2b4f18c51f146fa6b4e8c59417fbbfb4f06ff032e46ea23d0904a"
+AUTO_CLOSE_DEPS_SHA256 = "5b2ad11998bf6478a542ffc5eeba7c9597df36d970397411f05d73d6e08b18aa"
 AUTO_CLOSE_SUMMARY = "auto close: dvtm dvtp, 1 prompt each, 4 reviews each, 2 verified, 0 skipped"
 # What a plugin is built from: a change here changes plugins/.
 SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", build_plugins.INVENTORY, "devtools/PLUGIN_VERSION",

@@ -1269,13 +1269,13 @@ class Milestone:
             result.update(self.execution.frontier(state, rev, evidence=evidence, landing=landing))
             retained.update(self.execution.artifacts)
         if "verification" in state.receipt:
-            result["verification"] = verification()["replay"](self, state, rev, path, evidence)
+            result.update(verification()["replay"](self, state, rev, path, evidence))
         self.git.visiting.remove(self.target)
         for proof in self.prerequisites.values():
             retained.update(proof.artifacts)
         scope = None
         if state.receipt["format"] == "milestone-phase/3":
-            # Replay above verified the exact proof and results under the phase's own approval.
+            # Compare the approved scope even when version 1 replay had no results to judge.
             scope = self.objectives[rev].scope(self.phase)
             head = self.git.head
             if head not in self.objectives:

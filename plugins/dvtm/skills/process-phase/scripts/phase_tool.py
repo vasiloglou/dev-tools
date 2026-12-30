@@ -2741,7 +2741,9 @@ class StageSnapshot:
             raw = self.read(name, optional=True)
             if raw is None and not assigned:
                 return check_stage_results(self.pl, raw, head, source, outcomes, proofs, phase, None)
-            # Early version 1 completions had no report to judge.
+            # New starts and attestations refuse version 1. In normal use only a phase
+            # attested by an earlier release can reach this replay without a report.
+            # The bytes alone cannot prove which release wrote them or when the phase finished.
             if (raw is None and not self.live and proofs.keys() == set(assigned)
                     and all("entry" not in row for _, row in proofs.values())):
                 return dict(outcomes=assigned, constrained=[], report_judged=False)

@@ -128,10 +128,50 @@ def reviewed_amendment(p, plan, source, number, ruling):
     p.rule(ruling)
 
 
-@pytest.mark.parametrize("case", ["completed", "version-two", "active", "invalid-report"])
+def released_completion(p, source, proof):
+    """Run the 0.3.26 writer from plan approval through completion without an objective report."""
+    with cases.old_writer(p, "25e15a31d532b3b0adcda7ec127816dc0536c248"):
+        if isinstance(p, cases.RoadmapScan):
+            cases.roadmap(p)
+            cases.bind_confirmed(p, source, proof)
+            p.approve_scan()
+            cases.roadmap_stage_verification(p, "verification.json")
+            commit(p.root)
+            done = p.run("complete", "--phase", "01", "--harness", p.harness)
+            assert done["completed_phases"] == ["01"]
+            commit(p.root)
+            return p.evidence, None
+
+        cases.milestone(p, source)
+        cases.bind(p, source, proof)
+        p.transition("start")
+        cases.stage_inputs(p, True)
+        directory = p.notes.parent / "evidence/phase-1"
+        _, verification = cases.stage_verification(p, directory, p.observe(cases.COMMAND))
+        commit(p.root)
+        record = cases.finish_stages(p, verification, json.loads(verification.read_bytes()), None, 2)
+        return directory, record
+
+
+@pytest.mark.parametrize("case", ["completed", "roadmap", "version-two", "active", "invalid-report"])
 def test_completed_version_one_replay(tmp_path, side, case):
-    p = cases.project(tmp_path / side, side, "milestone")
+    p = cases.project(tmp_path / side, side, "phase" if case == "roadmap" else "milestone")
     source, proof = cases.declarations()
+    if case in ("completed", "roadmap"):
+        directory, record = released_completion(p, source, cases.version_one_proof(proof))
+        receipt = directory / "attestation.json"
+        saved = receipt.read_bytes()
+        assert not (directory / "objective-results.json").exists()
+        if case == "roadmap":
+            done = p.run("evidence-check", "--phase", "01")
+            assert not done["unsupported"]
+        else:
+            done = p.unit("complete")
+            assert done["status"] == "complete" and done["record_sha256"] == progress_digest(record)
+            assert done["unjudged_outcomes"] == ["comparisons", "proposals"]
+        assert done["verification"] == json.loads(saved) and receipt.read_bytes() == saved
+        return
+
     cases.milestone(p, source)
     if case != "version-two":
         proof = cases.version_one_proof(proof)
@@ -164,27 +204,13 @@ def test_completed_version_one_replay(tmp_path, side, case):
                                              for path in evidence})
     receipt.write_bytes(installed(p, "milestone_state")["encode"](claim))
     files = [p.spec, p.receipt, p.notes / "phase-1-progress.json", receipt, *evidence]
-    record = p.record("reader", cases.PHASE, 2, cases.COMMAND, files, output=output)
+    p.record("reader", cases.PHASE, 2, cases.COMMAND, files, output=output)
     commit(p.root)
 
     if case == "version-two":
         p.unit("complete", error="EVIDENCE", message=f"missing committed {report.relative_to(p.root)}")
-    elif case == "invalid-report":
-        p.unit("complete", error="EVIDENCE", message="invalid objective-results.json")
     else:
-        done = p.unit("complete")
-        assert done["status"] == "complete" and done["record_sha256"] == progress_digest(record)
-        assert done["verification"] == claim and not report.exists()
-
-        # The public attestation retains only evidence digests. Check the replay marker at its source.
-        tool = installed(p)
-        snapshot = tool["StageSnapshot"](tool["Planning"](p.root), claim["revision"])
-        digest, outcomes = tool["objective_source"](p.plan.read_text(), {cases.PHASE})
-        _, proofs = tool["objective_proofs"]({p.spec.name: p.spec.read_text()})
-        reviews = (review.parent / cases.PHASE).relative_to(p.root).as_posix()
-        result = snapshot.results(directory.relative_to(p.root).as_posix(), reviews, claim["approval_sha256"],
-                                  cases.PHASE, digest, outcomes, proofs, selected=[cases.COMMAND])
-        assert result == dict(outcomes=["comparisons", "proposals"], constrained=[], report_judged=False)
+        p.unit("complete", error="EVIDENCE", message="invalid objective-results.json")
 
 
 @pytest.mark.parametrize("target", ["phase-1", "phase-2"])
