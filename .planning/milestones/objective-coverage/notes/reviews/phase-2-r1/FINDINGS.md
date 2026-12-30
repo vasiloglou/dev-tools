@@ -15,9 +15,9 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | CRLF expansion rejected by evidence reader | yes | blocking | open | — | test_progress_r1_crlf exited 1 with EVIDENCE at cc2fb952. |
-| F2 | Legacy gap approvals with a changed plan set cannot finish | yes | blocking | open | — | The first and latest pointer equality test rejects a second historical approval after gaps. |
-| F3 | Global ignores disagree with the verification cleanliness check | yes | hardening | open | — | The isolated Git environment resets global settings before status. |
-| F4 | Roadmap guide requests objective checks without an active binding | yes | hardening | open | — | Step 6 gives an unconditional instruction. Legacy work can have no active declaration. |
-| F5 | Roadmap filenames use two different selectors | yes | hardening | open | — | The prefix and suffix overlap on 01-PLAN.md while the approved glob excludes it. |
-| F6 | Dependency evidence represented as positive overlap | yes | completeness | open | — | The serial chain control enters the same recorded positive-overlap fact as simultaneous work. |
+| F1 | CRLF expansion rejected by evidence reader | yes | blocking | fixed | 19b6b018a91543561de31dd65ee9fe80b7876550 | test_progress_r1_crlf and test_roadmap_evidence_crlf cover exact expansion and reject mixed or staged changes. |
+| F2 | Legacy gap approvals with a changed plan set cannot finish | yes | blocking | fixed | 19b6b018a91543561de31dd65ee9fe80b7876550 | test_legacy_gap_completion exercises both valid historical approvals and substitution. |
+| F3 | Global ignores disagree with the verification cleanliness check | yes | hardening | fixed | 19b6b018a91543561de31dd65ee9fe80b7876550 | test_roadmap_evidence_global_ignore varies only the active global excludes file. |
+| F4 | Roadmap guide requests objective checks without an active binding | yes | hardening | fixed | 19b6b018a91543561de31dd65ee9fe80b7876550 | Step 6 limits the command to bound work. The legacy cases and document parity exercise the boundary. |
+| F5 | Roadmap filenames use two different selectors | yes | hardening | fixed | 19b6b018a91543561de31dd65ee9fe80b7876550 | test_roadmap_evidence_plan_glob excludes the overlapping filename. |
+| F6 | Dependency evidence represented as positive overlap | yes | completeness | fixed | 19b6b018a91543561de31dd65ee9fe80b7876550 | test_stage_evidence checks actual overlap, explicit permission, observed linkage, GND reversal and unconditional refusal. |
