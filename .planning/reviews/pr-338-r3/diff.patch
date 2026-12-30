@@ -1,0 +1,1130 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 5ed97e56..0e759c86 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -936,7 +936,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - tests: tests/test_feature_choices.py, tests/test_sync.py, tests/test_reach_upgrade.py, tests/test_plugin_parity.py, tests/test_plugins.py
+ 
+ ### commits.check
+-- does: Validate governed milestone approvals and retain their rulings for versions 2 and 3. Distinguish a property setter from its getter in pinned reachability comparisons. Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, launch each distinct scenario probe once and judge evidence with GND. Require replay of a removal only when its old code was provably reachable, and report the rest as unexercised. Observe exact function entries under a pinned console command with an explicit trace window and independent process stdout and outcome reporting (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade options, inspect committed wiring against release files and suggest revision-bound Python entry points, and run Git-local opt-in token backfill after a plugin update (reach_upgrade.py). Select and replay required Python safety contracts from committed test and input bytes using pytest settings from the nearest ancestor config. Check watched import origins while excluding standard-library module names (python_contracts.py). Replay relative file, directory and chained links within the snapshot, reject unstaged registered inputs, and guide migration of legacy phases from their recorded entry commits. Preserve filesystem bytes in link targets and resolve phase state paths before querying their history. Pass the selected Git view and tip to configured repository commands so an extension can verify the same staged or committed inputs. Resolve passive feature context using the selected client, trusted routing, sync destinations, validated checkout skill links and authorized plugin files. Verify the installed manual or managed reader and compare clean reviewed inputs before attestation. Enforce target policy, retain rulings and scoped decisions, normalize roadmap phase numbers and distinguish inherited completion evidence from new merge changes in staged and historical trees (governed.py). Resolve public feature context for a proposed route and refuse to combine that projection with private inspection. Read the protected reach policy and fallback preference from the same tree through the passive inspector’s isolated Git reader. Use roadmap_capture to resolve governed capture decisions for passive status and roadmap_exception to validate a scoped hook exception at entry and completion. Resolve Python regex calls, distinguish uncertain bindings and check inventory decisions against the trusted target.
++- does: Validate governed milestone approvals and retain their rulings for versions 2 and 3. Distinguish a property setter from its getter in pinned reachability comparisons. Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, launch each distinct scenario probe once and judge evidence with GND. Require replay of a removal only when its old code was provably reachable, and report the rest as unexercised. Do not count header lines shared with a removed body as proof that the body ran. Observe exact function entries under a pinned console command with an explicit trace window and independent process stdout and outcome reporting (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade options, inspect committed wiring against release files and suggest revision-bound Python entry points, and run Git-local opt-in token backfill after a plugin update (reach_upgrade.py). Select and replay required Python safety contracts from committed test and input bytes using pytest settings from the nearest ancestor config. Check watched import origins while excluding standard-library module names (python_contracts.py). Replay relative file, directory and chained links within the snapshot, reject unstaged registered inputs, and guide migration of legacy phases from their recorded entry commits. Preserve filesystem bytes in link targets and resolve phase state paths before querying their history. Pass the selected Git view and tip to configured repository commands so an extension can verify the same staged or committed inputs. Resolve passive feature context using the selected client, trusted routing, sync destinations, validated checkout skill links and authorized plugin files. Verify the installed manual or managed reader and compare clean reviewed inputs before attestation. Enforce target policy, retain rulings and scoped decisions, normalize roadmap phase numbers and distinguish inherited completion evidence from new merge changes in staged and historical trees (governed.py). Resolve public feature context for a proposed route and refuse to combine that projection with private inspection. Read the protected reach policy and fallback preference from the same tree through the passive inspector’s isolated Git reader. Use roadmap_capture to resolve governed capture decisions for passive status and roadmap_exception to validate a scoped hook exception at entry and completion. Resolve Python regex calls, distinguish uncertain bindings and check inventory decisions against the trusted target.
+ - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge, Python safety contracts, nearest pytest config, pytest 8.0 locator, watched module origin, select workflow checks, milestone override path, feature context, passive routing, client delivery, provider settings, governed completion Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND. Observe exact function entries under a pinned console command with an explicit trace window and independent process stdout and outcome reporting (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade options, inspect committed wiring against release files and suggest revision-bound Python entry points, and run Git-local opt-in token backfill after a plugin update (reach_upgrade.py). Select and replay required Python safety contracts from committed test and input bytes using pytest settings from the nearest ancestor config. Check watched import origins while excluding standard-library module names (python_contracts.py). Replay relative file, directory and chained links within the snapshot, reject unstaged registered inputs, and guide migration of legacy phases from their recorded entry commits. Preserve filesystem bytes in link targets and resolve phase state paths before querying their history. Pass the selected Git view and tip to configured repository commands so an extension can verify the same staged or committed inputs. Resolve passive feature context using the selected client, trusted routing, sync destinations, validated checkout skill links and authorized plugin files. Verify the installed manual or managed reader and compare clean reviewed inputs before attestation. Enforce target policy, retain rulings and scoped decisions, normalize roadmap phase numbers and distinguish inherited completion evidence from new merge changes in staged and historical trees (governed.py). Resolve public feature context for a proposed route and refuse to combine that projection with private inspection. Read the protected reach policy and fallback preference from the same tree through the passive inspector’s isolated Git reader. Compare Python regex calls by lexical scope and count against protected decisions, retain inventory history and combine the staged or cumulative verdict with other checks (regex_review.py and check.py)., governed completion, regex review, resolve calls, pattern flags, inventory events, compare decisions, staged merge parents, component scope approval variable
+ - status: canonical
+ - modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/governed.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py, skills/commit-checks/scripts/python_contracts.py, skills/commit-checks/scripts/regex_review.py
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index e43fc636..72f21e47 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -779,21 +779,22 @@ Collect and verify revision-bound Python reachability evidence.
+ | `changed_calls(row, snap, old)` | function | 176 | Identify calls on added lines absent from the corresponding old function. |
+ | `run_case(snap, entry, case, row)` | function | 239 | (no docstring) |
+ | `shared_runs()` | function | 257 | Launch each distinct replay once. Callers judge their own lines against the result. |
+-| `removal_outcome(info, record)` | function | 275 | Say what a removal's replay showed. An unexercised removal is not proof of dead code. |
+-| `load_worker(path)` | function | 283 | Load the trusted source worker without importing GND. |
+-| `judge(req)` | function | 291 | (no docstring) |
+-| `replacement_anchored(old, new, before, after)` | function | 324 | (no docstring) |
+-| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 341 | (no docstring) |
+-| `retired_outcome(snap, entry)` | function | 523 | (no docstring) |
+-| `literal_covers(snap, row, record, run)` | function | 531 | (no docstring) |
+-| `observe_console(repo, *, trusted_base, revision, scenario)` | function | 552 | Observe one explicitly authorized console invocation at a pinned revision. |
+-| `console_cli(argv)` | function | 636 | Run the opt-in observation command without changing the gate CLI. |
+-| `joined_target_ids(report)` | function | 655 | Return ordered definition identities without their lane-specific verdicts. |
+-| `console_binding_available(report, key)` | function | 673 | (no docstring) |
+-| `unbound_console_report(report)` | function | 680 | (no docstring) |
+-| `console_lane_details(observed, analyzed)` | function | 692 | (no docstring) |
+-| `join_console(observed, analyzed)` | function | 703 | Reconcile reports of the same pinned invocation without rerunning either lane. |
+-| `join_console_cli(argv)` | function | 757 | (no docstring) |
++| `header_lines(tree)` | function | 275 | Find lines a compound statement's header shares with its body. A hit there may be the header alone. |
++| `removal_outcome(info, record)` | function | 291 | Say what a removal's replay showed. An unexercised removal is not proof of dead code. |
++| `load_worker(path)` | function | 299 | Load the trusted source worker without importing GND. |
++| `judge(req)` | function | 307 | (no docstring) |
++| `replacement_anchored(old, new, before, after)` | function | 340 | (no docstring) |
++| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 357 | (no docstring) |
++| `retired_outcome(snap, entry)` | function | 543 | (no docstring) |
++| `literal_covers(snap, row, record, run)` | function | 551 | (no docstring) |
++| `observe_console(repo, *, trusted_base, revision, scenario)` | function | 572 | Observe one explicitly authorized console invocation at a pinned revision. |
++| `console_cli(argv)` | function | 656 | Run the opt-in observation command without changing the gate CLI. |
++| `joined_target_ids(report)` | function | 675 | Return ordered definition identities without their lane-specific verdicts. |
++| `console_binding_available(report, key)` | function | 693 | (no docstring) |
++| `unbound_console_report(report)` | function | 700 | (no docstring) |
++| `console_lane_details(observed, analyzed)` | function | 712 | (no docstring) |
++| `join_console(observed, analyzed)` | function | 723 | Reconcile reports of the same pinned invocation without rerunning either lane. |
++| `join_console_cli(argv)` | function | 777 | (no docstring) |
+ 
+ ## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
+ Components: commits.check
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 95de2de3..e19cc169 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","coders.capture","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"f25bd4cbc93e0f87fe968ec37de6fd53070c67787610f200421ac9523adaa94e"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"b53a2e719eaf900ee570aba97471ddc690884aae274e66ac54a55c916d6bfa4d"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","phase.state","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"b56d2ebd8798d1ad120acf5f61b277267c11b599fb8be6a3556e0706f75a68b6"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","plugins.parity","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"68351941c6385f59e492973c088a2d7b17be2953e91bcb84fc7c72bb1f04ca56"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","coders.capture","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"2bb9f27dfdd9413665c54655b0bdfb6b9ec5c6c4cd85a41d86065fff238412f2"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","plugins.parity","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","commits.choices","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"dc6ee2b770c224920699c7fc46ce5a73b1d7e7c1d44a420a203434a82bf9b6ef"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","commits.check","components.index","cleanup.scan","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"acdf57c3bd022821015a5acc2415dfa5dbecea09a9abd2c29da2b0975ad4402e"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","coders.capture","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"01f89df4687baccf514e47d49db28ac775d9f4061afafc4cb9934f0487e4f957"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","coders.capture","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"411875dbb934e9e81e8aea3fc6ce2af2a4b2cebfe471cfe5402d2ac79980f1e9"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"b0c5cf4942ca413824d3e515bb14055b07a20f26dba98a04460d0f671a92a65e"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"114aa81be24d81fd7de40ebcb4548ac42acba4d249c97144aaf91526c3b62d46"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","coders.controller","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.capture","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"529247aaf71f8d35671f26b8e8bd0d5b7506fb6afee6460054a40280df6beb28"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.capture","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"574fb607cd8d4a871f4672732fdbd79e1ca669735e6d24a4d09e6ab740d6d0ed"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","plugins.parity","review.rounds","commits.install","components.index","components.rules","handoff.notes","plugins.build","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.capture","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","milestone.grants","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.choices","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.capture","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"579e43640f3471a27d7d42730a0154a1b74534182572eda7d4ccbf0c891a7700"}],"inventory_sha256":"d4e32166c9f388261feb37070239ed3567c6da95eaa2bd0456c6f2c180335174","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","coders.capture","commits.check","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"e15be5e597f9c05357c5283e7245c77fe440fcfc996bb029bf1afa370a630dac"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"f25bd4cbc93e0f87fe968ec37de6fd53070c67787610f200421ac9523adaa94e"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","milestone.preview","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"b53a2e719eaf900ee570aba97471ddc690884aae274e66ac54a55c916d6bfa4d"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","phase.state","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.controller","coders.dashboard","commits.check","components.index","milestone.preview","phase.state","phase.test_selection","plugins.build","plugins.parity","routing.prompt","coders.attribution","commits.install","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"b56d2ebd8798d1ad120acf5f61b277267c11b599fb8be6a3556e0706f75a68b6"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","components.index","milestone.preview","cleanup.scan","coders.attribution","commits.install","components.ontology","components.reach","handoff.notes","phase.state","plugins.parity","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.build","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"c8daca7fb8e9b8b0e144eaabfef0e1d76fab7247281905345253b7d808b8049f"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","coders.capture","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"2bb9f27dfdd9413665c54655b0bdfb6b9ec5c6c4cd85a41d86065fff238412f2"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","plugins.parity","routing.setup","sync.copies","coders.attribution","commits.audit","components.index","migrate.from_gsd","milestone.preview","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","coders.capture","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.controller","coders.usage","commits.choices","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"dc6ee2b770c224920699c7fc46ce5a73b1d7e7c1d44a420a203434a82bf9b6ef"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","commits.check","components.index","cleanup.scan","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"acdf57c3bd022821015a5acc2415dfa5dbecea09a9abd2c29da2b0975ad4402e"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","coders.capture","commits.check","phase.state","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","components.index","phase.state","cleanup.scan","coders.capture","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","milestone.preview","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.index","components.ontology","milestone.intake","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"01f89df4687baccf514e47d49db28ac775d9f4061afafc4cb9934f0487e4f957"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.index","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","coders.capture","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.controller","coders.usage","commits.audit","commits.install","components.reach","milestone.preview","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","coders.controller","milestone.grants","plugins.parity","coders.attribution","coders.usage","commits.check","commits.install","components.index","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"10871e9e0ff9357ec45d9f96e7d47120a4f7c0154d0679741d2b286a0711b3c1"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","plugins.release","routing.setup","cleanup.scan","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","milestone.preview","phase.coder_pool","plugins.build","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","milestone.preview","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.capture","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.usage","components.reach","handoff.notes","migrate.from_gsd","milestone.preview","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"411875dbb934e9e81e8aea3fc6ce2af2a4b2cebfe471cfe5402d2ac79980f1e9"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","coders.controller","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","milestone.preview","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"b0c5cf4942ca413824d3e515bb14055b07a20f26dba98a04460d0f671a92a65e"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.capture","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","milestone.preview","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"114aa81be24d81fd7de40ebcb4548ac42acba4d249c97144aaf91526c3b62d46"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","coders.controller","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.capture","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"529247aaf71f8d35671f26b8e8bd0d5b7506fb6afee6460054a40280df6beb28"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.capture","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","milestone.preview","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"574fb607cd8d4a871f4672732fdbd79e1ca669735e6d24a4d09e6ab740d6d0ed"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","plugins.parity","review.rounds","commits.install","components.index","components.rules","handoff.notes","plugins.build","sync.copies"],"positive":"native prompt write guard","source_sha256":"d13720430cfedd26e1431329fc10f9e6e07227b62e028b07602841df6b1005b6"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.capture","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","milestone.grants","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"74de71c678229d1dd4bcd17621c9e02453b208ec0e41f14b4590076cdd8b2b71"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.choices","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.capture","coders.controller","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"579e43640f3471a27d7d42730a0154a1b74534182572eda7d4ccbf0c891a7700"}],"inventory_sha256":"cfe78d290d5e93fd2471eeecae96d09dc47e71b6317f12dc5ec7ff427d7c0cbf","version":1}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index c255d187..0a42fd82 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -147479,7 +147479,7 @@
+         "stdout": ""
+       }
+     },
+-    "8722b3999a9349b25d20b8047d145c1611ae3ba9aa30c734e5d33e83f6d6b8ef": {
++    "598abaff5b64791bcde9b9da3d1f1b9a035915e64c37b43db85a92f6eaf84959": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -147487,7 +147487,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "Reach removal rule, reach_evidence.py verify base lines 438\u2013438. The replay checks packaging only and does not run these lines. tests/test_reach_evidence.py exercises shared runs and the exercised, acknowledged and unexercised removal outcomes.",
++      "disposition": "Reach removal rule, reach_evidence.py verify base lines 438\u2013438. The replay checks packaging only and does not run these lines. tests/test_reach_evidence.py exercises shared runs, shared header lines and the exercised, acknowledged and unexercised removal outcomes.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -147496,7 +147496,7 @@
+         "stdout": ""
+       }
+     },
+-    "acf5048677f7dee3842bf62b46bf63db4fce46337d9adb12b30991261eb7f5dd": {
++    "22f58f6fbd3c27caf028893c235c01b268377a63717b935f006be149eb7fa27e": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -147504,7 +147504,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "Reach removal rule, reach_evidence.py verify base lines 455\u2013457. The replay checks packaging only and does not run these lines. tests/test_reach_evidence.py exercises shared runs and the exercised, acknowledged and unexercised removal outcomes.",
++      "disposition": "Reach removal rule, reach_evidence.py verify base lines 455\u2013457. The replay checks packaging only and does not run these lines. tests/test_reach_evidence.py exercises shared runs, shared header lines and the exercised, acknowledged and unexercised removal outcomes.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -147513,7 +147513,7 @@
+         "stdout": ""
+       }
+     },
+-    "a078e29d2f42f97a9589a5a6fc9d1ce110cb87220444427ce6b7ac9a914bcc2b": {
++    "adf4fe336e877363c62c5aa9377599e19b013420852e8eea299ef79ae4514471": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -147521,7 +147521,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "Reach removal rule, reach_evidence.py verify base lines 469\u2013469. The replay checks packaging only and does not run these lines. tests/test_reach_evidence.py exercises shared runs and the exercised, acknowledged and unexercised removal outcomes.",
++      "disposition": "Reach removal rule, reach_evidence.py verify base lines 469\u2013469. The replay checks packaging only and does not run these lines. tests/test_reach_evidence.py exercises shared runs, shared header lines and the exercised, acknowledged and unexercised removal outcomes.",
+       "head": {
+         "argv": [
+           "--check"
+diff --git a/.planning/milestones/reach-gate-reduction/notes/phase-1-spec.md b/.planning/milestones/reach-gate-reduction/notes/phase-1-spec.md
+index 385e4359..3b2ac6ab 100644
+--- a/.planning/milestones/reach-gate-reduction/notes/phase-1-spec.md
++++ b/.planning/milestones/reach-gate-reduction/notes/phase-1-spec.md
+@@ -186,3 +186,14 @@ analyzer cannot follow. An optional import bound at module level is one example,
+ while repairing those fixtures. In the history, replays ran the old code of 9 removals.
+ The analyzer had proved 5 of them reachable. The new rule reports the other kind as
+ `unexercised` and accepts it. The old rule accepted it too, after any successful replay.
++
++**Review.** Gemini could not launch because of local `agy` settings, so the owner chose
++Claude Fable for the one round. It asked for changes. All three findings were reproduced
++and repaired, each with a test:
++
++1. A one-line `if x: return 1` counted as exercised when only the condition ran. A line
++   that a header shares with its body no longer counts.
++2. The model called an obligation satisfied while the gate refused it for a failed supplied
++   scenario. The model now needs `unsupplied` or `observed`, so it has three new facts and
++   five new rules, not two and three.
++3. A missing disposition was reported as code that never ran. The error now names it.
+diff --git a/.planning/reviews/pr-338-r2-target.json b/.planning/reviews/pr-338-r2-target.json
+new file mode 100644
+index 00000000..2381c9db
+--- /dev/null
++++ b/.planning/reviews/pr-338-r2-target.json
+@@ -0,0 +1 @@
++{"base":"0aeac973e20f61a4ae1bbf0ad7c4f369fdea9b9e","branch":"main","head":"60a969599ff599bba11968c5e6b39189bd2632d3","tip":"0aeac973e20f61a4ae1bbf0ad7c4f369fdea9b9e"}
+diff --git a/.planning/reviews/pr-338-r2/BRIEF.md b/.planning/reviews/pr-338-r2/BRIEF.md
+new file mode 100644
+index 00000000..f7aac104
+--- /dev/null
++++ b/.planning/reviews/pr-338-r2/BRIEF.md
+@@ -0,0 +1,98 @@
++# Review brief: a pull request
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Does this change do what the approved spec sets out to do, and what does it break? Look for ways a growth obligation, a root transition or a provably reachable removal could now be accepted when it should be refused, and for cases where a shared run gives an obligation the wrong result.
++
++## Claims to test
++
++The author claims what follows. For each, try to show where it is false: a claim is
++met only if you looked for the case that breaks it and did not find one.
++
++- C1. Growth and root replacement or retirement rules are unchanged.
++- C2. Identical replays run once. Each obligation is still judged on its own lines.
++- C3. A provably reachable removal whose old code never ran is refused unless its row gives an unexercised reason.
++
++## The change under review
++
++Pull request #338, https://github.com/vasiloglou/dev-tools/pull/338, at head `60a969599ff599bba11968c5e6b39189bd2632d3` (base `0aeac973e20f61a4ae1bbf0ad7c4f369fdea9b9e`). Its diff is `.planning/reviews/pr-338-r2/diff.patch`.
++Your checkout is at that head, so the files in it are the PR's.
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.planning/reviews/pr-338-r2/diff.patch` | `f3796b5181f38283857e59860dbed650314d3572fd7a6114cda7dfd7ed93ec8e` |
++| `.planning/reviews/pr-338-r2-target.json` | `77b666e769bd3cf80bee77d99b1fb20e196cab684f75d3549224d5d1e7e05649` |
++| `.planning/milestones/reach-gate-reduction/notes/phase-1-spec.md` | `65bc05579e268918dfd4ff1edd01260555f60a943fc0ed63b789fc13f49783b7` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++Form your initial opinion independently. Compare the diff with its approved baseline.
++For each material new or changed decision, check the following evidence.
++
++- GND-first. Name the decision owner and guarded rule for each changed public outcome.
++  Trace facts to sources. Unless Legacy applies, compare the diff with the declarations
++  even when checks are clean. Challenge a procedural claim. Flag an undeclared policy or
++  ignored verdict with an input and consumer. For an external predicate, inspect the unsupported
++  capability, input and result contracts, unavailable case, scoped ruling and regression.
++- MVP-first. Identify the first real input, public action, expected output and checkpoint.
++  Challenge each prerequisite with an omission result or a scoped constraint.
++- Structured inputs. Follow the existing reader from source bytes to typed values
++  and check each consumer for a second parse of rendered output.
++- General repairs. State the failed invariant. Reproduce the original case, then vary
++  a legal input with the model fixed. For a modeled decision, try a changed model
++  with the original input fixed. Show which public result changes in each challenge.
++- Reuse first. Name the existing component, the search or implementation evidence,
++  and what the change reuses, adapts or adds.
++- Executable evidence. Record independent expected and observed public outcomes for
++  the allowed case, refusal and bypass control. Report missing proof, a second decision
++  owner or a reproduced failure against the affected change in the existing ledger.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.planning/reviews/pr-338-r2/FINDINGS.md b/.planning/reviews/pr-338-r2/FINDINGS.md
+new file mode 100644
+index 00000000..c6e85070
+--- /dev/null
++++ b/.planning/reviews/pr-338-r2/FINDINGS.md
+@@ -0,0 +1,24 @@
++# Findings ledger: pr-338-r2
++
++One row per finding the review returned, under the reviewer's own id. Fill every cell:
++
++- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
++- Class: blocking, hardening or completeness, assigned here, not by the reviewer
++  (review-convergence.md).
++- Disposition: fixed, deferred, rejected or open.
++- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
++  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
++- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
++  for a rejected one.
++
++If the review returned no findings, replace the table with the line: No findings.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | A one-line arm counts as exercised when only its header ran | yes | blocking | fixed | b87f26fa | test_header_line_does_not_exercise_its_arm, five inputs, failed before the repair |
++| F2 | The model certifies an obligation the gate refuses when a supplied scenario fails | yes | hardening | fixed | b87f26fa | test_unreached_removal_is_reported_without_a_replay now checks missing and policy_proofs |
++| F3 | A missing disposition is reported as code that never ran | yes | completeness | fixed | b87f26fa | test_missing_disposition_is_named |
++
++The reviewer's style note on zero-width spaces in a reason was not acted on. It names no failing input, and a reviewer reads the reason in the diff.
++
++The repairs are unreviewed. The owner allows one review round per pull request and asked for the findings to be fixed and the pull request merged.
+diff --git a/.planning/reviews/pr-338-r2/brief.json b/.planning/reviews/pr-338-r2/brief.json
+new file mode 100644
+index 00000000..e89c0344
+--- /dev/null
++++ b/.planning/reviews/pr-338-r2/brief.json
+@@ -0,0 +1,39 @@
++{
++  "base": null,
++  "base_commit": null,
++  "claims": [
++    "Growth and root replacement or retirement rules are unchanged.",
++    "Identical replays run once. Each obligation is still judged on its own lines.",
++    "A provably reachable removal whose old code never ran is refused unless its row gives an unexercised reason."
++  ],
++  "created": "2026-12-30T09:41:11.002147+00:00",
++  "deleted": [],
++  "dirty": false,
++  "files": [
++    {
++      "path": ".planning/reviews/pr-338-r2/diff.patch",
++      "sha256": "f3796b5181f38283857e59860dbed650314d3572fd7a6114cda7dfd7ed93ec8e"
++    },
++    {
++      "path": ".planning/reviews/pr-338-r2-target.json",
++      "sha256": "77b666e769bd3cf80bee77d99b1fb20e196cab684f75d3549224d5d1e7e05649"
++    },
++    {
++      "path": ".planning/milestones/reach-gate-reduction/notes/phase-1-spec.md",
++      "sha256": "65bc05579e268918dfd4ff1edd01260555f60a943fc0ed63b789fc13f49783b7"
++    }
++  ],
++  "head": "60a969599ff599bba11968c5e6b39189bd2632d3",
++  "left_out": [],
++  "notes": [],
++  "pr": {
++    "base": "0aeac973e20f61a4ae1bbf0ad7c4f369fdea9b9e",
++    "head": "60a969599ff599bba11968c5e6b39189bd2632d3",
++    "number": 338,
++    "title": "Stop replaying removals that prove nothing in the reach gate",
++    "url": "https://github.com/vasiloglou/dev-tools/pull/338"
++  },
++  "question": "Does this change do what the approved spec sets out to do, and what does it break? Look for ways a growth obligation, a root transition or a provably reachable removal could now be accepted when it should be refused, and for cases where a shared run gives an obligation the wrong result.",
++  "subject": "pr",
++  "version": 1
++}
+diff --git a/.planning/reviews/pr-338-r2/review.md b/.planning/reviews/pr-338-r2/review.md
+new file mode 100644
+index 00000000..161cc8c3
+--- /dev/null
++++ b/.planning/reviews/pr-338-r2/review.md
+@@ -0,0 +1,85 @@
++# Review of PR #338, round 2
++
++The three brief hashes match, and the checkout is at `60a969599ff599bba11968c5e6b39189bd2632d3`. I ran everything on beast-3 from a snapshot of the head and the base in a temp directory, which I removed afterwards. Nothing in the checkout changed.
++
++## 1. Findings
++
++### F1. A one-line arm counts as exercised when the replay skips it (C3 is false for this input)
++
++- **Where:** `skills/commit-checks/scripts/reach_evidence.py:489-490`, which now decides the verdict through `removal_outcome` at `:278` and `:505`.
++- **What is wrong:** `base_span_observed` is true when any traced line falls inside the removed span. When the arm's body sits on the header's line, evaluating the header alone hits that line.
++- **Consequence:** a provably reachable removal whose code never ran is accepted as `exercised`, with a certificate and no `unexercised` reason.
++- **Reproduce:**
++  - Base `def root(x):\n    if x: return 1\n    return 0\n`, head `def root(x):\n    return 0\n`, root `app.py:root`, threshold 30.
++  - Rows carry a disposition, with base and head `{"args":[False],"expect":0}`.
++  - Observed: `ok=True`, `static=proved`, `outcome=exercised`, base hits `[2, 3]`. Expected: refused.
++  - Control: the same arm on two lines is refused with "the base replay never ran the removed code".
++  - A second input, `for x in xs: n += x` replayed with `[]`, is also accepted as `exercised`.
++- **Scope:** `devtools/build_plugins.py` has 0 such arms out of 239, so this project's own root is not affected today. The script is shared product, so adopters are.
++- **Suggested repair:** do not count a hit on a line that also holds code outside the removed span. Such an arm then stays `unexercised` and needs the acknowledgement.
++
++### F2. A refusal the model does not know about (GND-first: second decision owner)
++
++- **Where:** `reach_evidence.py:466-467` and `:507-508`; rules at `reach_evidence.orm.json:323-379`.
++- **What is wrong:** the rule "supplied evidence must be true" for an unproved or unanalyzable removal lives only in Python's `errors`. The model derives `satisfied` from `removal` plus `fallback` or `bounded`, whatever the replay did.
++- **Consequence:** the report refuses the obligation while showing `missing: []` and a `policy_proofs` certificate that it is satisfied. The `--summary` line would say "0 missing" above the error row (I read that line, I did not run it).
++- **Reproduce:**
++  - Base `def unused(): return 1\ndef root(x): return x\n`, head without `unused`.
++  - Row with base `{"args":[2],"expect":2}` and head `{"args":[2],"expect":3}`.
++  - Observed: `ok=False`, `missing=0`, one certificate, error "named entry, trace control or expected public outcome failed".
++- **Suggested repair:** give the model a fact for "no scenario supplied", so the two rules read removal, fallback or bounded, and either unsupplied or observed.
++
++### F3. The new error text is wrong when the disposition is missing
++
++- **Where:** `reach_evidence.py:516-518`.
++- **What is wrong:** every missing removal without an earlier error gets "the base replay never ran the removed code; exercise it or give an unexercised reason". A proved removal is also missing when its row has no disposition.
++- **Consequence:** the author is told the old code never ran when it did, or told to give a reason they already gave.
++- **Reproduce:**
++  - The fixture of `test_reachable_removal_runs_the_old_code`, with `disposition` dropped from each row.
++  - Observed: `outcome=exercised`, `base_span_observed=True`, and that error.
++  - With `"unexercised": "needs a device"` and no disposition: `outcome=acknowledged`, same error.
++
++### Style, no breaking input
++
++- `removal_outcome` and the disposition check use `str.strip()`, so a zero-width space would count as a reason. I only read this; it was not run.
++
++## 2. What I checked and found true
++
++- **C1 holds.**
++  - I ran 16 fixtures through the base and head verifiers side by side: six growth cases, six replacement cases and four retirement cases.
++  - The overall `ok` and the verdict of every growth and root transition row were identical in all 16.
++  - A separate growth replay that skips the added arm is refused by both with "head replay must hit a changed statement or verify changed metadata".
++  - The three new rules all require a `removal` fact, which is added only for kinds other than `growth` and `root_transition` (`:443-445`).
++- **C2 holds.**
++  - Two removed arms of one function with one identical scenario cost two launches, one per side.
++  - Each arm was judged on its own lines: the arm that ran was `exercised`, the other was refused.
++  - The cache key covers every obligation-dependent field of the probe request: snapshot, entry, case, subject path and name. This part is from reading.
++  - Nothing mutates a shared result after the run.
++- **C3 holds apart from F1.**
++  - The spec's example (helper deleted, replay takes the other branch) is refused.
++  - A reason without a replay is refused; a blank or non-string reason is refused.
++  - Outcomes are still checked for an acknowledged row.
++  - A deleted function in a deleted module is `proved` and refused when not run.
++- **Spec table, remaining rows.**
++  - An unknown analyzer refusal raises before any route fact is added, so it stays an error (reading).
++  - A removal under a root already retired at the phase start is now accepted with no row; the base verifier asked for one. That fits the approved "not analyzable" row.
++  - A removed method arm that the root always runs is accepted with no evidence, even though the head returns 0 where the base returned 1. This also fits the approved row, but it is a wider class than the optional-import example the spec names.
++- **Matchers tried (standing check).** The change adds no regular expression, split or slice over structured text. I tried:
++  - the kind test `not in ("growth","root_transition")` with `deleted_module`, `deleted_definition` (function, class, method) and `removed_arm`;
++  - `{"base","head"} & set(record)` with rows holding both keys, base only, and only an `unexercised` reason;
++  - `fact in facts["removal"]` through the missing-disposition case in F3.
++- **Reuse.** `shared_runs` follows the existing `cache` in `investigate`. Evidence is read once as JSON by the gate, with no second parse.
++- **Generated copies.** `reach_evidence.py`, `reach_evidence.orm.json` and `reach_gate.py` are byte-identical in `skills/`, `plugins/dvtm` and `plugins/dvtp`. `reach_probe.py`, `reach_changes.py` and `skills/phase` are untouched.
++- **Focused tests on beast-3.** `test_reach_evidence.py`, `test_reach_gate.py` and `test_reach_upgrade.py`: 124 passed, 8 failed. All 8 failures are down to my snapshot, as section 3 explains.
++
++## 3. What I could not check, and why
++
++- **Eight tests.** Six in `test_reach_upgrade.py` need Git history that an archive snapshot lacks (`git cat-file` exited 128). Two in `test_reach_gate.py` (`test_normal_entry_points_refuse_then_accept`, `test_automatic_begin_and_trusted_phase_coordinator`) fail the same way on the base snapshot with `INDEX_REQUIRED`.
++- **The benchmark** (114.8 s to 55.1 s, 159 launches to 4) and the history counts in the spec. Both need the full repository on beast-3, and project rules keep such runs off this machine.
++- **A shared timeout.** I read that `TimeoutExpired` is cached, but did not wait 120 s to see it.
++- **Other gates.** I did not run `build_plugins.py --check`, the export check, `ci_local.sh parity` or the component index check.
++- **PR checks.** When I looked, "Phase checks" had passed and the `gates` matrix job showed as skipping, so I saw no macOS result.
++
++F1 gives a legal input for which C3 is false, and F2 has the model certify an obligation the gate refuses. Neither loosens the gate relative to `main`, and the repairs look small.
++
++VERDICT: CHANGES_REQUESTED
+diff --git a/.planning/reviews/pr-338-r2/run.json b/.planning/reviews/pr-338-r2/run.json
+new file mode 100644
+index 00000000..e4f83123
+--- /dev/null
++++ b/.planning/reviews/pr-338-r2/run.json
+@@ -0,0 +1,37 @@
++{
++  "argv": [
++    "claude",
++    "-p",
++    "--model",
++    "claude-fable-5-2",
++    "--permission-mode",
++    "plan",
++    "--effort",
++    "high",
++    "--settings",
++    "{\"maxEffortLevel\":\"high\"}",
++    "--disable-slash-commands",
++    "--no-chrome",
++    "--strict-mcp-config",
++    "--mcp-config",
++    "{\"mcpServers\":{}}",
++    "--tools",
++    "Read,Grep,Glob,Bash",
++    "--add-dir",
++    "{dir}",
++    "--",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "8514d7c51940664024c522a0985ef7bd621a5861704a47923fcb7886707acd18",
++  "effort": "high",
++  "exit": 0,
++  "finished": "2026-12-30T09:59:38+00:00",
++  "model": "claude-fable-5-2",
++  "pid": 11659,
++  "review_sha256": "89e0a87da0937954d84befadbefa9f046e3e24b5e7bf4a38c539cba64f832dc7",
++  "reviewer": "claude",
++  "started": "2026-12-30T09:41:11+00:00",
++  "state": "done",
++  "stdout": "review.md",
++  "timeout_minutes": 60
++}
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.orm.json b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.orm.json
+index bf03da28..a8efd211 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.orm.json
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.orm.json
+@@ -127,6 +127,20 @@
+         }
+       ]
+     },
++    {
++      "id": "unsupplied",
++      "reading": "{Value} {Value}",
++      "roles": [
++        {
++          "role_name": "id",
++          "object_type": "value"
++        },
++        {
++          "role_name": "root",
++          "object_type": "value"
++        }
++      ]
++    },
+     {
+       "id": "acknowledged",
+       "reading": "{Value} {Value}",
+@@ -346,6 +360,85 @@
+                   "id": "$id",
+                   "root": "$root"
+                 }
++              },
++              {
++                "fact_type": "unsupplied",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              }
++            ]
++          },
++          {
++            "head": {
++              "id": "$id",
++              "root": "$root"
++            },
++            "body": [
++              {
++                "fact_type": "required",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "removal",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "fallback",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "observed",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              }
++            ]
++          },
++          {
++            "head": {
++              "id": "$id",
++              "root": "$root"
++            },
++            "body": [
++              {
++                "fact_type": "required",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "removal",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "bounded",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "unsupplied",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
+               }
+             ]
+           },
+@@ -375,6 +468,13 @@
+                   "id": "$id",
+                   "root": "$root"
+                 }
++              },
++              {
++                "fact_type": "observed",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
+               }
+             ]
+           },
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
+index c7bfe2f1..7777870d 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
+@@ -272,6 +272,22 @@ def shared_runs():
+     return replay
+ 
+ 
++def header_lines(tree):
++    """Find lines a compound statement's header shares with its body. A hit there may be the header alone."""
++    shared = set()
++    for node in ast.walk(tree):
++        body = getattr(node,"body",None)
++        if not isinstance(body,list) or not body or isinstance(node,(ast.Module,ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
++            continue
++        ends = [getattr(node,"lineno",0)]
++        for part in ast.iter_child_nodes(node):
++            if not isinstance(part,(ast.stmt,ast.excepthandler)):
++                ends += [n.end_lineno for n in ast.walk(part) if hasattr(n,"end_lineno")]
++        if body[0].lineno == max(ends):
++            shared.add(body[0].lineno)
++    return shared
++
++
+ def removal_outcome(info, record):
+     """Say what a removal's replay showed. An unexercised removal is not proof of dead code."""
+     reason = record.get("unexercised")
+@@ -369,7 +385,7 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+     worker = worker_path()
+     bindings = [hashlib.sha256(p.read_bytes()).hexdigest() for p in
+                 (worker,worker.with_suffix(".orm.json"),HERE / "reach_evidence.orm.json",Path(__file__), HERE/"reach_probe.py")]
+-    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered","removal","acknowledged")}
++    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered","removal","acknowledged","unsupplied")}
+     reports, errors, growth_seen = [], [], set()
+     replay = shared_runs()
+     with tempfile.TemporaryDirectory() as tmp:
+@@ -464,6 +480,7 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+                                  "context_limit":"bounded","output_limit":"bounded","ambiguous_definitions":"bounded","retired_root":"bounded"}[code]
+                         facts[route].append(fact)
+                         if removal and route != "witness" and not {"base","head"} & set(record):
++                            facts["unsupplied"].append(fact)
+                             continue
+                         if not record:
+                             raise ValueError("supply a disposition and replay scenario")
+@@ -485,7 +502,9 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+                             info["retirement"] = observed
+                         info["head"] = run
+                         if side == "base":
+-                            points = info["base"]["hits"].get(row["path"], [])
++                            points = set(info["base"]["hits"].get(row["path"], []))
++                            if row["kind"] in ("removed_arm","removed_lines"):
++                                points -= header_lines(old.tree(row["path"]))
+                             info["base_span_observed"] = (any(a["line"] in points for a in row["anchors"])
+                                 if row["kind"] == "removed_lines" else any(span[0] <= n <= span[1] for n in points))
+                         facts["observed"].append(fact)
+@@ -514,7 +533,8 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+                     errors.append({"id":info["id"],"reason":"head replay must hit a changed statement or verify changed metadata"})
+         decision = execute(python_for_gnd(),Path(__file__),{"worker":str(worker),"facts":facts},d,"--judge")
+         explained = {error["id"] for error in errors}
+-        errors += [{"id":fact["id"],"reason":"the base replay never ran the removed code; exercise it or give an unexercised reason"}
++        errors += [{"id":fact["id"],"reason":"the base replay never ran the removed code; exercise it or give an unexercised reason"
++                    if fact in facts["disposition"] else "supply a disposition"}
+                    for fact in decision["missing"] if fact in facts["removal"] and fact["id"] not in explained]
+         return dict(version=1,ok=not errors and not decision["missing"],obligations=(history["obligations"] if history else []) + reports,errors=errors,
+                     missing=decision["missing"],policy_proofs=(history["policy_proofs"] if history else []) + decision["certificates"],diagnostic=decision["diagnostic"])
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.orm.json b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.orm.json
+index bf03da28..a8efd211 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.orm.json
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.orm.json
+@@ -127,6 +127,20 @@
+         }
+       ]
+     },
++    {
++      "id": "unsupplied",
++      "reading": "{Value} {Value}",
++      "roles": [
++        {
++          "role_name": "id",
++          "object_type": "value"
++        },
++        {
++          "role_name": "root",
++          "object_type": "value"
++        }
++      ]
++    },
+     {
+       "id": "acknowledged",
+       "reading": "{Value} {Value}",
+@@ -346,6 +360,85 @@
+                   "id": "$id",
+                   "root": "$root"
+                 }
++              },
++              {
++                "fact_type": "unsupplied",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              }
++            ]
++          },
++          {
++            "head": {
++              "id": "$id",
++              "root": "$root"
++            },
++            "body": [
++              {
++                "fact_type": "required",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "removal",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "fallback",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "observed",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              }
++            ]
++          },
++          {
++            "head": {
++              "id": "$id",
++              "root": "$root"
++            },
++            "body": [
++              {
++                "fact_type": "required",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "removal",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "bounded",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "unsupplied",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
+               }
+             ]
+           },
+@@ -375,6 +468,13 @@
+                   "id": "$id",
+                   "root": "$root"
+                 }
++              },
++              {
++                "fact_type": "observed",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
+               }
+             ]
+           },
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
+index c7bfe2f1..7777870d 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
+@@ -272,6 +272,22 @@ def shared_runs():
+     return replay
+ 
+ 
++def header_lines(tree):
++    """Find lines a compound statement's header shares with its body. A hit there may be the header alone."""
++    shared = set()
++    for node in ast.walk(tree):
++        body = getattr(node,"body",None)
++        if not isinstance(body,list) or not body or isinstance(node,(ast.Module,ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
++            continue
++        ends = [getattr(node,"lineno",0)]
++        for part in ast.iter_child_nodes(node):
++            if not isinstance(part,(ast.stmt,ast.excepthandler)):
++                ends += [n.end_lineno for n in ast.walk(part) if hasattr(n,"end_lineno")]
++        if body[0].lineno == max(ends):
++            shared.add(body[0].lineno)
++    return shared
++
++
+ def removal_outcome(info, record):
+     """Say what a removal's replay showed. An unexercised removal is not proof of dead code."""
+     reason = record.get("unexercised")
+@@ -369,7 +385,7 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+     worker = worker_path()
+     bindings = [hashlib.sha256(p.read_bytes()).hexdigest() for p in
+                 (worker,worker.with_suffix(".orm.json"),HERE / "reach_evidence.orm.json",Path(__file__), HERE/"reach_probe.py")]
+-    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered","removal","acknowledged")}
++    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered","removal","acknowledged","unsupplied")}
+     reports, errors, growth_seen = [], [], set()
+     replay = shared_runs()
+     with tempfile.TemporaryDirectory() as tmp:
+@@ -464,6 +480,7 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+                                  "context_limit":"bounded","output_limit":"bounded","ambiguous_definitions":"bounded","retired_root":"bounded"}[code]
+                         facts[route].append(fact)
+                         if removal and route != "witness" and not {"base","head"} & set(record):
++                            facts["unsupplied"].append(fact)
+                             continue
+                         if not record:
+                             raise ValueError("supply a disposition and replay scenario")
+@@ -485,7 +502,9 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+                             info["retirement"] = observed
+                         info["head"] = run
+                         if side == "base":
+-                            points = info["base"]["hits"].get(row["path"], [])
++                            points = set(info["base"]["hits"].get(row["path"], []))
++                            if row["kind"] in ("removed_arm","removed_lines"):
++                                points -= header_lines(old.tree(row["path"]))
+                             info["base_span_observed"] = (any(a["line"] in points for a in row["anchors"])
+                                 if row["kind"] == "removed_lines" else any(span[0] <= n <= span[1] for n in points))
+                         facts["observed"].append(fact)
+@@ -514,7 +533,8 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+                     errors.append({"id":info["id"],"reason":"head replay must hit a changed statement or verify changed metadata"})
+         decision = execute(python_for_gnd(),Path(__file__),{"worker":str(worker),"facts":facts},d,"--judge")
+         explained = {error["id"] for error in errors}
+-        errors += [{"id":fact["id"],"reason":"the base replay never ran the removed code; exercise it or give an unexercised reason"}
++        errors += [{"id":fact["id"],"reason":"the base replay never ran the removed code; exercise it or give an unexercised reason"
++                    if fact in facts["disposition"] else "supply a disposition"}
+                    for fact in decision["missing"] if fact in facts["removal"] and fact["id"] not in explained]
+         return dict(version=1,ok=not errors and not decision["missing"],obligations=(history["obligations"] if history else []) + reports,errors=errors,
+                     missing=decision["missing"],policy_proofs=(history["policy_proofs"] if history else []) + decision["certificates"],diagnostic=decision["diagnostic"])
+diff --git a/skills/commit-checks/scripts/reach_evidence.orm.json b/skills/commit-checks/scripts/reach_evidence.orm.json
+index bf03da28..a8efd211 100644
+--- a/skills/commit-checks/scripts/reach_evidence.orm.json
++++ b/skills/commit-checks/scripts/reach_evidence.orm.json
+@@ -127,6 +127,20 @@
+         }
+       ]
+     },
++    {
++      "id": "unsupplied",
++      "reading": "{Value} {Value}",
++      "roles": [
++        {
++          "role_name": "id",
++          "object_type": "value"
++        },
++        {
++          "role_name": "root",
++          "object_type": "value"
++        }
++      ]
++    },
+     {
+       "id": "acknowledged",
+       "reading": "{Value} {Value}",
+@@ -346,6 +360,85 @@
+                   "id": "$id",
+                   "root": "$root"
+                 }
++              },
++              {
++                "fact_type": "unsupplied",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              }
++            ]
++          },
++          {
++            "head": {
++              "id": "$id",
++              "root": "$root"
++            },
++            "body": [
++              {
++                "fact_type": "required",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "removal",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "fallback",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "observed",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              }
++            ]
++          },
++          {
++            "head": {
++              "id": "$id",
++              "root": "$root"
++            },
++            "body": [
++              {
++                "fact_type": "required",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "removal",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "bounded",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
++              },
++              {
++                "fact_type": "unsupplied",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
+               }
+             ]
+           },
+@@ -375,6 +468,13 @@
+                   "id": "$id",
+                   "root": "$root"
+                 }
++              },
++              {
++                "fact_type": "observed",
++                "bind": {
++                  "id": "$id",
++                  "root": "$root"
++                }
+               }
+             ]
+           },
+diff --git a/skills/commit-checks/scripts/reach_evidence.py b/skills/commit-checks/scripts/reach_evidence.py
+index c7bfe2f1..7777870d 100644
+--- a/skills/commit-checks/scripts/reach_evidence.py
++++ b/skills/commit-checks/scripts/reach_evidence.py
+@@ -272,6 +272,22 @@ def shared_runs():
+     return replay
+ 
+ 
++def header_lines(tree):
++    """Find lines a compound statement's header shares with its body. A hit there may be the header alone."""
++    shared = set()
++    for node in ast.walk(tree):
++        body = getattr(node,"body",None)
++        if not isinstance(body,list) or not body or isinstance(node,(ast.Module,ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
++            continue
++        ends = [getattr(node,"lineno",0)]
++        for part in ast.iter_child_nodes(node):
++            if not isinstance(part,(ast.stmt,ast.excepthandler)):
++                ends += [n.end_lineno for n in ast.walk(part) if hasattr(n,"end_lineno")]
++        if body[0].lineno == max(ends):
++            shared.add(body[0].lineno)
++    return shared
++
++
+ def removal_outcome(info, record):
+     """Say what a removal's replay showed. An unexercised removal is not proof of dead code."""
+     reason = record.get("unexercised")
+@@ -369,7 +385,7 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+     worker = worker_path()
+     bindings = [hashlib.sha256(p.read_bytes()).hexdigest() for p in
+                 (worker,worker.with_suffix(".orm.json"),HERE / "reach_evidence.orm.json",Path(__file__), HERE/"reach_probe.py")]
+-    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered","removal","acknowledged")}
++    facts = {k:[] for k in ("obligation","disposition","witness","fallback","bounded","observed","covered","removal","acknowledged","unsupplied")}
+     reports, errors, growth_seen = [], [], set()
+     replay = shared_runs()
+     with tempfile.TemporaryDirectory() as tmp:
+@@ -464,6 +480,7 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+                                  "context_limit":"bounded","output_limit":"bounded","ambiguous_definitions":"bounded","retired_root":"bounded"}[code]
+                         facts[route].append(fact)
+                         if removal and route != "witness" and not {"base","head"} & set(record):
++                            facts["unsupplied"].append(fact)
+                             continue
+                         if not record:
+                             raise ValueError("supply a disposition and replay scenario")
+@@ -485,7 +502,9 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+                             info["retirement"] = observed
+                         info["head"] = run
+                         if side == "base":
+-                            points = info["base"]["hits"].get(row["path"], [])
++                            points = set(info["base"]["hits"].get(row["path"], []))
++                            if row["kind"] in ("removed_arm","removed_lines"):
++                                points -= header_lines(old.tree(row["path"]))
+                             info["base_span_observed"] = (any(a["line"] in points for a in row["anchors"])
+                                 if row["kind"] == "removed_lines" else any(span[0] <= n <= span[1] for n in points))
+                         facts["observed"].append(fact)
+@@ -514,7 +533,8 @@ def verify(repo, base, head, policy, *, evidence=None, local_only=False, policy_
+                     errors.append({"id":info["id"],"reason":"head replay must hit a changed statement or verify changed metadata"})
+         decision = execute(python_for_gnd(),Path(__file__),{"worker":str(worker),"facts":facts},d,"--judge")
+         explained = {error["id"] for error in errors}
+-        errors += [{"id":fact["id"],"reason":"the base replay never ran the removed code; exercise it or give an unexercised reason"}
++        errors += [{"id":fact["id"],"reason":"the base replay never ran the removed code; exercise it or give an unexercised reason"
++                    if fact in facts["disposition"] else "supply a disposition"}
+                    for fact in decision["missing"] if fact in facts["removal"] and fact["id"] not in explained]
+         return dict(version=1,ok=not errors and not decision["missing"],obligations=(history["obligations"] if history else []) + reports,errors=errors,
+                     missing=decision["missing"],policy_proofs=(history["policy_proofs"] if history else []) + decision["certificates"],diagnostic=decision["diagnostic"])
+diff --git a/tests/fixtures/plugin-parity/documents.json b/tests/fixtures/plugin-parity/documents.json
+index a93277ee..21f267e3 100644
+--- a/tests/fixtures/plugin-parity/documents.json
++++ b/tests/fixtures/plugin-parity/documents.json
+@@ -31,7 +31,7 @@
+   "skills/commit-checks/references/components-check.yml": "31b2043235a6ee2c9a7aa1b5fa4404b3e5cfcdcd02675345c1c6c76ef8825491",
+   "skills/commit-checks/references/toolchain.json": "f2356fce2711f0e1ed2ed908baf5e31950643fb8d185557ec78bffb9bef72f0a",
+   "skills/commit-checks/references/upgrade-prior.json": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f",
+-  "skills/commit-checks/scripts/reach_evidence.orm.json": "d65d94e57077b5312347fec548c445707651dfa48bf13336ecdf62a38ec9c579",
++  "skills/commit-checks/scripts/reach_evidence.orm.json": "c08270f10a76903689b575f6912c23c28e13ec9ba8f66b549484e19f1077e5d4",
+   "skills/components/SKILL.md": {
+     "dvtm": "741ce0b5e8e194c3de9907151099761baff6a0eb0590d11ac0e96e5daff2923d",
+     "dvtp": "9752cc86f088998e0304b11472509fd758b19c31b62d6cb3a27cb76e58bea800"
+diff --git a/tests/test_reach_evidence.py b/tests/test_reach_evidence.py
+index 617fda5c..b162ff14 100644
+--- a/tests/test_reach_evidence.py
++++ b/tests/test_reach_evidence.py
+@@ -104,6 +104,60 @@ def test_reachable_removal_runs_the_old_code(comparison):
+     assert not ev.verify(repo,base,head,policy,evidence=evidence)["ok"]
+ 
+ 
++@pytest.mark.parametrize(("before","skipped","ran"), [
++    ("def root(x):\n    if x: return 1\n    return 0\n", (0,0), (5,1)),
++    ("def root(x):\n    if (x and\n        x): return 1\n    return 0\n", (0,0), (5,1)),
++    ("def root(x):\n    n = 0\n    for i in range(x): n += i\n    return n\n", (0,0), (3,3)),
++    ("def root(x):\n    match x:\n        case 5: return 1\n    return 0\n", (0,0), (5,1)),
++    ("def root(x):\n    try:\n        return 1 // x\n    except KeyError: return 7\n    except ZeroDivisionError:\n        return 0\n",
++     (0,0), None),
++])
++def test_header_line_does_not_exercise_its_arm(comparison, before, skipped, ran):
++    """A line shared by a condition and its body cannot show that the body ran."""
++    repo, _, _, policy = comparison
++    base = commit_file(repo,"app.py",before)
++    head = commit_file(repo,"app.py","def root(x):\n    return {0:0,3:3,5:1}[x]\n")
++    policy["threshold"] = 30
++    rows = ev.verify(repo,base,head,policy)["obligations"]
++    for case in filter(None,(skipped,ran)):
++        scenario = {"args":[case[0]],"expect":case[1]}
++        evidence = receipts(rows,base=scenario,head=scenario)
++        report = ev.verify(repo,base,head,policy,evidence=evidence)
++        lines = [r["outcome"] for r in report["obligations"] if r["subject"]["span"][0] == r["subject"]["span"][1]]
++        assert lines and not report["ok"] and "unexercised" in lines
++        for spec in evidence["rows"].values():
++            spec["unexercised"] = "The condition and body share a line"
++        assert ev.verify(repo,base,head,policy,evidence=evidence)["ok"]
++
++
++def test_body_on_its_own_line_and_one_line_function_count(comparison):
++    repo, _, _, policy = comparison
++    base = commit_file(repo,"app.py","def helper(): return 1\ndef root(x):\n    if x:\n        if x > 1: return 3\n        return helper()\n    return 0\n")
++    head = commit_file(repo,"app.py","def root(x):\n    return x\n")
++    policy["threshold"] = 30
++    rows = ev.verify(repo,base,head,policy)["obligations"]
++    scenario = {"args":[1],"expect":1}
++    report = ev.verify(repo,base,head,policy,evidence=receipts(rows,base=scenario,head=scenario))
++    outcomes = {(r["subject"]["kind"],*r["subject"]["span"]):r["outcome"] for r in report["obligations"]}
++    assert outcomes[("deleted_definition",1,1)] == "exercised"
++    assert outcomes[("removed_arm",4,5)] == "exercised"
++    assert outcomes[("removed_arm",4,4)] == "unexercised"
++
++
++def test_missing_disposition_is_named(comparison):
++    repo, _, _, policy = comparison
++    base = commit_file(repo,"app.py","def helper(): return 1\ndef root(x): return helper()\n")
++    head = commit_file(repo,"app.py","def root(x): return 1\n")
++    policy["threshold"] = 30
++    rows = ev.verify(repo,base,head,policy)["obligations"]
++    evidence = receipts(rows,base={"args":[1],"expect":1},head={"args":[1],"expect":1})
++    for spec in evidence["rows"].values():
++        del spec["disposition"]
++    report = ev.verify(repo,base,head,policy,evidence=evidence)
++    assert not report["ok"] and {r["outcome"] for r in report["obligations"]} == {"exercised"}
++    assert [e["reason"] for e in report["errors"]] == ["supply a disposition"] * len(rows)
++
++
+ @pytest.fixture
+ def probes(monkeypatch):
+     """Record each replay the verifier launches."""
+@@ -130,8 +184,11 @@ def test_unreached_removal_is_reported_without_a_replay(comparison, probes, befo
+     assert report["ok"], report["errors"]
+     assert [(r["static"]["code"],r["outcome"]) for r in report["obligations"]] == [(code,"unexercised")]
+     assert probes == []
+-    evidence = receipts(report["obligations"],base={"args":[2],"expect":2},head={"args":[2],"expect":3})
+-    assert not ev.verify(repo,base,head,policy,evidence=evidence)["ok"]
++    rows = report["obligations"]
++    evidence = receipts(rows,base={"args":[2],"expect":2},head={"args":[2],"expect":3})
++    failed = ev.verify(repo,base,head,policy,evidence=evidence)
++    assert not failed["ok"] and failed["errors"]
++    assert [m["id"] for m in failed["missing"]] == [r["id"] for r in rows] and not failed["policy_proofs"]
+     for spec in evidence["rows"].values():
+         spec["head"]["expect"] = 2
+     supplied = ev.verify(repo,base,head,policy,evidence=evidence)
+@@ -246,7 +303,7 @@ def test_unsupported_method_requires_behavior(comparison):
+ def test_policy_certificate_rejects_tamper(tmp_path):
+     fact = {"root":"r","id":"id"}
+     facts = {name:[fact] for name in ("obligation","disposition","witness","observed","covered")}
+-    facts.update(fallback=[],bounded=[],removal=[],acknowledged=[])
++    facts.update(fallback=[],bounded=[],removal=[],acknowledged=[],unsupplied=[])
+     out = ev.execute(ev.python_for_gnd(),Path(ev.__file__),
+                      {"worker":str(ev.worker_path()),"facts":facts},tmp_path,"--judge")
+     cert = out["certificates"][0]

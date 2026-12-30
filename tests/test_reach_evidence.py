@@ -144,6 +144,54 @@ def test_body_on_its_own_line_and_one_line_function_count(comparison):
     assert outcomes[("removed_arm",4,4)] == "unexercised"
 
 
+@pytest.mark.parametrize(("before","after","case","outcomes"), [
+    ("def root(x):\n    if x:\n        try: return 1\n        except KeyError:\n            return 2\n    return 0\n",
+     "def root(x):\n    return 1 if x else 0\n", (1,1), {(3,3):"exercised",(3,5):"exercised",(5,5):"unexercised"}),
+    ("def root(x):\n    try:\n        return 1 // x\n    except: return 0\n",
+     "def root(x):\n    return 0 if x == 0 else 1 // x\n", (0,0), {(3,3):"exercised",(4,4):"exercised"}),
+    ("def root(x):\n    match x:\n        case 5:\n            return 1\n        case _: return 0\n",
+     "def root(x):\n    return int(x == 5)\n", (0,0), {(4,4):"unexercised",(5,5):"exercised"}),
+    ("def root(x):\n    match x:\n        case y if y > 4: return 1\n    return 0\n",
+     "def root(x):\n    return int(x > 4)\n", (0,0), {(3,3):"unexercised"}),
+    ("def root(x):\n    if x:\n        if x > 1: return 3\n        if x > 2: return 4\n    return 0\n",
+     "def root(x):\n    return 0\n", (1,0), {(3,3):"unexercised",(3,4):"exercised",(4,4):"unexercised"}),
+    ("def root(x):\n    if x: return max(x,\n                      0)\n    return 0\n",
+     "def root(x):\n    return x\n", (1,1), {(2,3):"exercised"}),
+])
+def test_shared_line_is_judged_for_its_own_arm(comparison, before, after, case, outcomes):
+    """Only a header that can skip its body makes their shared line ambiguous, and only for that body."""
+    repo, _, _, policy = comparison
+    base, head = commit_file(repo,"app.py",before), commit_file(repo,"app.py",after)
+    policy["threshold"] = 30
+    rows = ev.verify(repo,base,head,policy)["obligations"]
+    scenario = {"args":[case[0]],"expect":case[1]}
+    report = ev.verify(repo,base,head,policy,evidence=receipts(rows,base=scenario,head=scenario))
+    assert {tuple(r["subject"]["span"]):r["outcome"] for r in report["obligations"]} == outcomes
+    assert report["ok"] == ("unexercised" not in outcomes.values())
+
+
+@pytest.mark.parametrize("before", [
+    "def root(x):\n    if x:\n        if x > 1: return 3\n    return 0\n",
+    "def root(x):\n    if x > 1:\n        return 3\n    elif x > 0: return 0\n    return 0\n",
+])
+def test_arms_on_the_same_lines_are_one_obligation(comparison, before):
+    """The line cannot show whether the inner arm ran, so their single obligation needs a reason."""
+    repo, _, _, policy = comparison
+    base = commit_file(repo,"app.py",before)
+    head = commit_file(repo,"app.py","def root(x):\n    return 0\n")
+    policy["threshold"] = 30
+    rows = ev.verify(repo,base,head,policy)["obligations"]
+    assert len({r["id"] for r in rows}) == len(rows)
+    scenario = {"args":[1],"expect":0}
+    evidence = receipts(rows,base=scenario,head=scenario)
+    report = ev.verify(repo,base,head,policy,evidence=evidence)
+    shared = [r for r in report["obligations"] if r["subject"]["span"][0] == before[:before.index(": return")].count("\n") + 1]
+    assert not report["ok"] and [r["outcome"] for r in shared] == ["unexercised"]
+    for spec in evidence["rows"].values():
+        spec["unexercised"] = "The condition and body share a line"
+    assert ev.verify(repo,base,head,policy,evidence=evidence)["ok"]
+
+
 def test_missing_disposition_is_named(comparison):
     repo, _, _, policy = comparison
     base = commit_file(repo,"app.py","def helper(): return 1\ndef root(x): return helper()\n")
