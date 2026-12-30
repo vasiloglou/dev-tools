@@ -15,6 +15,8 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import subprocess
+import tempfile
 import tokenize
 
 from check import git
@@ -24,7 +26,7 @@ DEFINITIONS = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
-def local_base(repo, start, original_target, current_base):
+def local_base(repo, start, original_target, current_base, *, runtime_inputs=None):
     """Carry the start snapshot forward across an upstream merge or rebase."""
     for arg in (start, original_target, current_base):
         if not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", arg):
@@ -35,8 +37,44 @@ def local_base(repo, start, original_target, current_base):
         return start
     if git(repo, "merge-base", "--all", original_target, current_base).decode().split() != [original_target]:
         raise ValueError("upstream history changed; re-establish phase attribution")
-    return git(repo, "merge-tree", "--write-tree", "--merge-base=" + original_target,
-               start, current_base).decode().strip()
+    # An intermediate publication can already contain part of the phase
+    # branch. Let Git merge from that common history, not the old anchor.
+    merge = subprocess.run(["git", "-C", str(repo), "merge-tree", "--write-tree", "-z",
+                            "--no-messages", start, current_base], capture_output=True)
+    tree, *entries = merge.stdout.rstrip(b"\0").split(b"\0")
+    if merge.returncode == 0:
+        return tree.decode()
+    if merge.returncode != 1 or not entries:
+        raise ValueError("git merge-tree: " + os.fsdecode(merge.stderr or merge.stdout))
+    return reconcile_metadata(repo, tree, entries, runtime_inputs)
+
+
+def reconcile_metadata(repo, tree, entries, runtime_inputs):
+    """Keep phase-start bytes for conflicting non-Python files in the comparison tree."""
+    # Never copy a later resolution into the baseline: it could mask phase
+    # work. Require ordinary files on all three sides and retain stage 2.
+    stages = defaultdict(dict)
+    for entry in entries:
+        header, path = entry.split(b"\t", 1)
+        mode, oid, stage = header.split()
+        stages[path][stage] = (mode, oid)
+    updates = []
+    for path, versions in stages.items():
+        name = Path(os.fsdecode(path))
+        # Safety contracts can watch arbitrary inputs. Only reachability
+        # supplies the complete set of additional paths it reads.
+        if (runtime_inputs is None or path.endswith(b".py") or path == b"pyproject.toml"
+                or any(name.is_relative_to(item) for item in runtime_inputs)
+                or versions.keys() != {b"1", b"2", b"3"}
+                or any(mode not in (b"100644", b"100755") for mode, _ in versions.values())):
+            raise ValueError(f"git merge-tree: unresolved conflict in {name}")
+        mode, oid = versions[b"2"]
+        updates.append(mode + b" " + oid + b"\t" + path + b"\0")
+    with tempfile.TemporaryDirectory() as tmp:
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
+        git(repo, "read-tree", tree.decode(), env=env)
+        git(repo, "update-index", "-z", "--index-info", data=b"".join(updates), env=env)
+        return git(repo, "write-tree", env=env).decode().strip()
 
 
 def inventory(repo, revision):

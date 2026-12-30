@@ -1135,7 +1135,11 @@ pytest tests/test_reader.py</pre>
     the verdict, ledgers and repair history. Public replay checks consistency.
     It cannot authenticate a private run or an unsigned attestation. Later plan amendments and
     project edits leave those approvals intact. Merge commits preserve the
-    original history. Before squashing, keep the original commits available.
+    original history. A merge may bring in an older approval from a branch
+    that diverged before completion. Every descendant of the completion record
+    must retain the approved receipt and checkpoint, even on a side branch.
+    Reverting a later edit does not restore that history.
+    Before squashing, keep the original commits available.
     Follow the phase protocol to pin the record commit in
     <code>notes/phase-1-origin.json</code>. Without verifiable history the
     phase cannot serve as a prerequisite.</p>

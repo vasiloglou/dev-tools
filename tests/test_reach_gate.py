@@ -70,6 +70,39 @@ def test_cumulative_phase_pr(project):
         assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_phase_replays_partial_publication(project, side):
+    repo = project
+    script = SCRIPTS.parents[2] / "plugins" / side / "skills/commit-checks/scripts/reach_gate.py"
+    index = repo / "index.json"
+    index.write_text("original\n")
+    shared = commit(repo)
+    index.write_text("phase\n")
+    (repo / "earlier.py").write_text("def earlier(): pass\n")
+    start = commit(repo)
+    args = ("--target", "main", "--state", "anchor.json")
+    command(repo, sys.executable, script, "begin", *args).check_returncode()
+    commit(repo)
+    git(repo, "switch", "-q", "main")
+    git(repo, "merge", "--ff-only", shared)
+    index.write_text("upstream\n")
+    commit(repo)
+    git(repo, "switch", "-q", "feature")
+    git(repo, "merge", "--no-edit", "-Xtheirs", "main")
+    clean = command(repo, sys.executable, script, "phase", *args)
+    assert clean.returncode == 0, clean.stderr + clean.stdout
+    report = json.loads(clean.stdout)
+    assert report["phase_start"] == start and report["head_tree"] == git(repo, "write-tree")
+    assert git(repo, "show", report["local_base"] + ":index.json") == "phase"
+    assert index.read_text() == "upstream\n"
+    (repo / "earlier.py").unlink()
+    commit(repo)
+    missing = command(repo, sys.executable, script, "phase", *args)
+    assert missing.returncode == 1, missing.stderr + missing.stdout
+    result = json.loads(missing.stdout)
+    assert result["cumulative"]["ok"] and result["local"]["missing"]
+
+
 def test_local_deletion_only(project):
     repo = project
     (repo/"new.py").write_text("def previous(): return 1\n")

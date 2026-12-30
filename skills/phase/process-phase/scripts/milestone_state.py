@@ -350,6 +350,15 @@ class Checkout:
         require(len(parents) == 1, code, "expected a distinct commit on the phase branch")
         return parents[0]
 
+    def unchanged_since(self, landing, path):
+        """Check every descendant branch, excluding history imported from before completion."""
+        # Path simplification can hide a discarded edit. Compare each tree
+        # directly to the landing in a single Git process, including merges.
+        revisions = git(self.root, "rev-list", "--ancestry-path", f"{landing}..{self.head}")
+        pairs = b"".join(rev + b" " + landing.encode() + b"\n" for rev in revisions.splitlines())
+        return not git(self.root, "diff-tree", "--stdin", "-r", "--no-renames", "--name-only",
+                       "--no-commit-id", "--", ":(literal)" + path, data=pairs)
+
     def tree(self, rev, path):
         key = (rev, path)
         if key not in self.trees:
@@ -1036,7 +1045,7 @@ class Milestone:
                     and self.git.tree(landing, source) == self.git.tree(self.git.head, source),
                     "BAD_RECORD", f"changed phase evidence: {source}")
         for source in (self.progress, self.approval):
-            require(self.git.history(self.git.head, source) == self.git.history(landing, source),
+            require(self.git.unchanged_since(landing, source),
                     "BAD_RECORD", f"changed phase history after completion: {source}")
         if "acceptance" in state.receipt:
             self.tests.complete(state, rev, landing, evidence)
