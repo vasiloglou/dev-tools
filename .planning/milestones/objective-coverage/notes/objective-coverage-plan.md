@@ -97,6 +97,13 @@ Before integrating, check PR 336 and main. Preserve PR 333 intake behavior from 
 
 The owner selected two plan rounds total. Repairs after round 2 use dvt-plan-delta and carry no new reviewer opinion. The offline implementation and close review assertions apply to the scenario only.
 
+### Phase 4 — Replay completed phases and shorten the gates
+
+dvt-obligation {"id":"history-replay","producer":"phase-4","consumer":"phase-4"}
+dvt-obligation {"id":"parallel-gates","producer":"phase-4","consumer":"phase-4"}
+
+Depends on the verified phase-3 record. The first close review found that the candidate reports a phase completed under a version 1 proof as pending, against section 2. Replay such a phase on its original protocol when it has no objective report. Keep refusing a version 1 proof on active work, a missing report for a version 2 proof and an invalid report of either version. Run the independent cases of the three close commands in parallel with every case and assertion retained. No outcome is added, moved or removed.
+
 ## 5. Documentation, installation and compatibility
 
 Each phase owns its tests, skill instructions, paired installed cases, component index and corresponding docs/milestone.html and docs/phase.html changes. Follow CONTRIBUTING.md under Every feature ships in both plugins. Check devtools/plugin_inventory.json and tests/fixtures/plugin-parity/cells.json, keep transitional maps empty and exercise Claude Code and Codex invocation paths. Regenerate through devtools/release_plugins.py bump for skill changes. Never edit generated packages by hand. Phase 3 owns final compatibility evidence.
@@ -119,8 +126,8 @@ Run focused commands only on beast-3. The selectors below are planned tests. Pha
 
 Each selected pytest node must install and invoke both generated packages through their public entry points in isolated projects in both modes. Assert package origin and the four executed combinations, fail on any skip, and include paired success and refusal cases in the installed parity catalog. The build comparison alone cannot establish behavior. Run the listed focused cases and their targeted wiring and refusal controls on beast-3.
 
-dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which owner outcomes were implemented and which were explicitly changed?","What observations establish overlap or justify a constraint for each eligible stage?","Which approval and close paths were exercised in both plugins?"],"requirements":{"coverage":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_spec_coverage","evidence":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_stage_evidence","continuity":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_scope_at_close"},"slow":{"command":"uv run --no-project --python 3.11 python devtools/build_plugins.py --check","trigger":"After regeneration and at close on beast-3","reason":"Verify generated plugin contents against shared source"}}
+dvt-close {"phases":["phase-1","phase-2","phase-3","phase-4"],"questions":["Which owner outcomes were implemented and which were explicitly changed?","What observations establish overlap or justify a constraint for each eligible stage?","Which approval and close paths were exercised in both plugins?"],"requirements":{"coverage":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_spec_coverage","evidence":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_stage_evidence","continuity":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_scope_at_close"},"slow":{"command":"uv run --no-project --python 3.11 python devtools/build_plugins.py --check","trigger":"After regeneration and at close on beast-3","reason":"Verify generated plugin contents against shared source"}}
 
 ## 10. Owner decisions and open questions
 
-The owner delegated milestone rulings with auto=true. No scope reduction is delegated. Verify the version boundary with the phase-1 cases. Specs may refine serialization and diagnostic wording while retaining all required observations. Record missing evidence as pending. No implementation or review budget is inferred from the first-result checkpoint.
+The owner delegated milestone rulings with auto=true. On 2026-12-30 the owner chose Fix both for the two phase 4 obligations, with one rerun of the close commands and one more close review. No scope reduction is delegated. Verify the version boundary with the phase-1 cases. Specs may refine serialization and diagnostic wording while retaining all required observations. Record missing evidence as pending. No implementation or review budget is inferred from the first-result checkpoint.

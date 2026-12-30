@@ -45,3 +45,7 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 2026-12-30. The owner approved component scope digest 7272e819d9902578a32ceff4ce1b8e29aa34b0b220eef3c39be201514e0ec473 for this clone in the active session, together with later digests until the milestone closes when only the devtools/ci_local.sh row changes. The recorded auto=true authority covers the remaining test repair. Keep commits local.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","phase":"phase-3","scope":"spec","plan_sha256":"db03e42218d19483678a241389ed620484bb9f5db268bff327d43d788e3d7666","spec_sha256":"d4467006cbe4a00e1099a09a6627e8b69cc894b6264df3cd554339060615173e","decision":"owner delegated (auto=true)"}
+
+2026-12-30. Shown that the close review requested changes, the owner chose “Fix both” in the active session. That covers the upgrade repair, running the main gate in parallel, a small plan addition for phase 4, one rerun of the close commands and one more close review. The owner also wrote “please don't run long tests again”. Use small targeted checks until that single rerun. Publication, merge, tag and GitHub writes stay excluded.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"objective-coverage","scope":"plan","plan_sha256":"591f2170a86b97533ab8c70b2c72c0945bc0913cecbd181ab40136129596dfe9","decision":"owner delegated (auto=true)"}
