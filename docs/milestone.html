@@ -1153,7 +1153,9 @@ pytest tests/test_reader.py</pre>
     before consumer start. A <code>live-effect</code> requires execution without
     an overlap requirement.</p>
   <p>A committed witness can be edited by hand. A stub inside the entry still
-    counts as a call. Code that forges the entry's file path and qualified name
+    counts as a call. For example, an approved function that returns canned
+    answers passes. The tool sees that the function ran. It cannot tell
+    whether the function did the work. Code that forges the entry's file path and qualified name
     also counts. Only the outermost call to the same entry on a stack counts.
     If the entry starts a worker that calls it again, both calls count.</p>
   <p>The reporter sets each item's time window. A real call elsewhere in the
@@ -1163,6 +1165,16 @@ pytest tests/test_reader.py</pre>
     They verify that the command runs only the claimed work and can repeat
     <code>observe</code> on the tested commit. Status, check, attest, complete and
     replay never run objective commands. A review exception cannot change scope.</p>
+  <p id="unjudged-outcomes">Check <code>unjudged_outcomes</code> after an upgrade. Releases 0.3.21 to 0.3.26 could complete a phase with a version 1 proof
+    and no results report. Release 0.3.27 still reports that phase as complete.
+    <code>milestone complete</code>, <code>attest-close</code> and <code>close</code>
+    list its outcomes in <code>unjudged_outcomes</code>. The tool judged no
+    result for them. The field is absent when there is nothing to list.</p>
+  <p>The list blocks nothing. The committed files cannot show when the phase
+    finished. A phase still open at the upgrade can finish on its earlier
+    release and then appear here too. Before you rely on a listed outcome,
+    read its test and output yourself or prove it again in a new phase with
+    a version 2 proof.</p>
   <p>Attestation checks the report again and records its digest. Cite it in
     the numbered record and keep its exact bytes for replay.
     Use <code>milestone attest --expect TOKEN --usage-stdin</code> with
