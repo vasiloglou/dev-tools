@@ -559,10 +559,8 @@ def _record_lines(body):
     require(not fence, "BAD_RECORD", "unterminated output fence")
 
 
-def check_sections(body, scope):
-    sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
-    if scope != "plan":
-        sections.append("## Refactoring review")
+def section_lines(body, sections):
+    """List the lines under each occurrence of the given titles."""
     occurrences = {title: [] for title in sections}
     lines = None
     for line in _record_lines(body):
@@ -575,8 +573,15 @@ def check_sections(body, scope):
                     break
         elif lines is not None:
             lines.append(line)
+    return occurrences
+
+
+def check_sections(body, scope):
+    sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
+    if scope != "plan":
+        sections.append("## Refactoring review")
     content = {}
-    for title, matches in occurrences.items():
+    for title, matches in section_lines(body, sections).items():
         value = "\n".join(matches[0]).strip() if len(matches) == 1 else ""
         require(len(matches) == 1 and (value or title == "## Open questions"),
                 "BAD_RECORD", f"missing or ambiguous record section: {title}")
@@ -646,7 +651,8 @@ def decision_note(raw, expected, *, decisions=None):
 
 def verification():
     return Milestone.companion("phase_verification.py", record_header=record_header, literal_path=literal_path,
-                               check_sections=check_sections, Milestone=Milestone, PHASE=PHASE,
+                               check_sections=check_sections, section_lines=section_lines,
+                               Milestone=Milestone, PHASE=PHASE,
                                run_command=run_command, close_selection=close_selection, declaration=declaration)
 
 
@@ -924,14 +930,19 @@ class Milestone:
                         "Assign the objective to an unstarted phase and review the plan.")
         return None
 
-    def reviewed_objective_ruling(self, gate, record, plan):
-        """Replay authority and review at introduction, even for an unchanged declaration."""
+    def reviewed_objective_ruling(self, rev, gate, record, plan):
+        """Replay authority and review at introduction, even for an unchanged declaration.
+
+        A corrected record still anchors its declaration, so its correction cannot drop an objective.
+        """
         try:
             revision, path = self.plan_ruling(gate, record, plan)
         except Refusal as exc:
             if exc.args[0] in {"PLAN_GATE", "BAD_APPROVAL"}:
                 return False
-            raise
+            if exc.args[0] != "BAD_RECORD" or not self.corrected(rev, record):
+                raise
+            revision, path = gate, f"{self.home}/{record}"
         return self.plan_review(revision, path, False, historical=True)
 
     def objective_plan(self, plan):
@@ -941,7 +952,7 @@ class Milestone:
         outcomes = tool.objective_inventory(source, phases)
         return ObjectivePlan(digest(plan), identity, source, outcomes)
 
-    def historical_objective_anchor(self, gate, record, plan, *, first):
+    def historical_objective_anchor(self, rev, gate, record, plan, *, first):
         """Consider each ruling under its own plan, review and phase history."""
         tool = self.git.tool
         try:
@@ -955,7 +966,7 @@ class Milestone:
             return None
         if first and self.objective_assignment_problem(gate, candidate.outcomes):
             return None
-        if not self.reviewed_objective_ruling(gate, record, plan):
+        if not self.reviewed_objective_ruling(rev, gate, record, plan):
             return None
         facts = tool.objective_facts(candidate.outcomes, {}, None, {})
         findings = tool.judge_phase_facts(tool.Planning(self.git.root), facts, family="prerequisites")
@@ -1075,7 +1086,7 @@ class Milestone:
                     self.scope_transition(rev, gate, previous, current, used)
                 return void
 
-            candidate = self.historical_objective_anchor(gate, record, original, first=previous is None)
+            candidate = self.historical_objective_anchor(rev, gate, record, original, first=previous is None)
             if candidate is None:
                 continue
             if previous is None:
@@ -1190,6 +1201,22 @@ class Milestone:
             data = self.read(revision, source, "BAD_RECORD")
             require(digest(data) == sha, "BAD_RECORD", f"stale citation: {source}")
         return gates, citations
+
+    def corrected(self, rev, name):
+        """Does a later, valid plan record cite this plan record by path and SHA-256?"""
+        path = f"{self.home}/{name}"
+        plans = [r for r in self.inventory(rev) if r[4:] == "plan.md"]
+        if name not in plans:
+            return False
+        sha = digest(self.read(rev, path, "BAD_RECORD"))
+        for later in plans[plans.index(name) + 1:]:
+            try:
+                _, citations = record_fields(self.read(rev, f"{self.home}/{later}", "BAD_RECORD"), self.name, "plan")
+            except Refusal:
+                continue
+            if citations.get(path) == sha:
+                return True
+        return False
 
     def original(self, landing, path, sha):
         """A squash may retain the bytes but lose the parents. Require the actual proof."""

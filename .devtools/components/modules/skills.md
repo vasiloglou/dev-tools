@@ -2190,65 +2190,67 @@ Native milestone progress for phase_tool. Only transitions write a checkpoint.
 | `Checkout.publish_note(self, path, value, create, prefix, milestone)` | method | 449 | (no docstring) |
 | `scalar(text)` | function | 479 | Read one plain, single-quoted or JSON string, with an optional comment. |
 | `record_header(header)` | function | 497 | Parse the record's two levels of block mappings and lists. No YAML coercion. |
-| `check_sections(body, scope)` | function | 562 | (no docstring) |
-| `run_command(value)` | function | 587 | Recognize explicit collection options in quoted or compound commands. Never execute them. |
-| `record_fields(raw, name, scope)` | function | 600 | Recognize the block form of milestone-record-format.md and the phase extensions. |
-| `decision_note(raw, expected, *, decisions)` | function | 635 | Only a final, explicit machine decision can bind the surrounding native note. |
-| `verification()` | function | 647 | (no docstring) |
-| `roadmap(pl, args, tool, nn, state, path, replay)` | function | 653 | (no docstring) |
-| `Milestone` | class | 668 | (no docstring) |
-| `Milestone.companion(name, **extra)` | method | 696 | (no docstring) |
-| `Milestone.execution(self)` | method | 705 | (no docstring) |
-| `Milestone.tests(self)` | method | 711 | Load only the selected installation's helper, sharing this run's refusal type and Git API. |
-| `Milestone.read(self, rev, path, code)` | method | 717 | (no docstring) |
-| `Milestone.decision_row(self, rev, dec, marker)` | method | 725 | Return the unique human ruling for this exact re-lock, spend or adoption. |
-| `Milestone.owner_row(tool, register, dec, marker, *, scope)` | method | 731 | (no docstring) |
-| `Milestone.legacy(self, rev, record, *, optional)` | method | 748 | Verify the first committed pin and the unchanged pair, including during replay. |
-| `Milestone.plan_review(self, revision, path, live, *, historical)` | method | 783 | Verify the ruling at introduction. Later evidence cannot backfill it. |
-| `Milestone.ancestor(self, before, after)` | method | 802 | (no docstring) |
-| `Milestone.prerequisite_policy(self, rev)` | method | 810 | Follow plan rulings in order. Only the first ruling reads a project default. |
-| `Milestone.plan_prerequisites(self, plan, gate, rev)` | method | 831 | The plan ruling retains the declaration, input tree and transitive evidence digests. |
-| `Milestone.plan_ruling(self, rev, record, plan)` | method | 856 | Check the exact plan bytes and authority at a numbered ruling. |
-| `Milestone.recover_source(line)` | method | 874 | Salvage readable source fields only. Eligibility always uses the strict reader. |
-| `Milestone.objective_source_fields(self, text)` | method | 898 | Recover each usable source field independently of version, mapping and proof errors. |
-| `Milestone.objective_assignment_problem(self, gate, outcomes)` | method | 916 | Only progress through the ruling counts. Later starts must survive replay. |
-| `Milestone.reviewed_objective_ruling(self, gate, record, plan)` | method | 927 | Replay authority and review at introduction, even for an unchanged declaration. |
-| `Milestone.objective_plan(self, plan)` | method | 937 | (no docstring) |
-| `Milestone.historical_objective_anchor(self, gate, record, plan, *, first)` | method | 944 | Consider each ruling under its own plan, review and phase history. |
-| `Milestone.scope_register(self, rev)` | method | 967 | (no docstring) |
-| `Milestone.scope_assignment(self, gate, key, phase)` | method | 974 | An amendment cannot rewrite completed work or assign work to a legacy start. |
-| `Milestone.no_scope_progress(self, rev, gate, successor)` | method | 983 | Include the ruling commits and any intervening checkpoints, even if later removed. |
-| `Milestone.scope_introduction(self, gate, old, new, changes, used, args)` | method | 993 | Decide eligibility using only the ruling, its parent and previously accepted decisions. |
-| `Milestone.scope_transition(self, rev, gate, old, new, used, *, successor)` | method | 1011 | (no docstring) |
-| `Milestone.check_deferrals(self, text, outcomes)` | method | 1041 | (no docstring) |
-| `Milestone.original_fields_match(self, plan, floor, *, latest)` | method | 1048 | (no docstring) |
-| `Milestone.objective_history(self, rev, latest, current, superseded)` | method | 1058 | Keep the source floor until the first eligible ruling, then replay every transition. |
-| `Milestone.check_plan_outcomes(self, rev)` | method | 1091 | (no docstring) |
-| `Milestone.objective_binding(self, rev, plan, latest, *, superseded)` | method | 1098 | (no docstring) |
-| `Milestone.binding(self, rev, *, replay, objectives, superseded)` | method | 1114 | (no docstring) |
-| `Milestone.inventory(self, rev, *, refresh)` | method | 1130 | Check landing order on the base. Follow individual records through merges separately. |
-| `Milestone.latest(self, rev, scope, code)` | method | 1153 | (no docstring) |
-| `Milestone.introduction(self, rev, path)` | method | 1159 | (no docstring) |
-| `Milestone.cache_close(self, receipt)` | method | 1164 | (no docstring) |
-| `Milestone.record(self, revision, path, scope)` | method | 1187 | (no docstring) |
-| `Milestone.original(self, landing, path, sha)` | method | 1194 | A squash may retain the bytes but lose the parents. Require the actual proof. |
-| `Milestone.completion(self)` | method | 1221 | Replay the same proof for a requested phase and each of its prerequisites. |
-| `Milestone.require_scope(expected, proven, phase)` | method | 1290 | (no docstring) |
-| `Milestone.objective_coverage(self, rev, receipt, spec)` | method | 1294 | (no docstring) |
-| `Milestone.coverage(self, rev, receipt, spec)` | method | 1326 | (no docstring) |
-| `Milestone.approval_at(self, rev, *, superseded)` | method | 1383 | Validate a receipt against the plan gate, ruling and dependencies then present. |
-| `Milestone.approval_history(self, revision)` | method | 1451 | Validate the approval chain independently of later execution checkpoints. |
-| `Milestone.state(self, revision)` | method | 1504 | (no docstring) |
-| `Milestone.stage_results(self, state, rev, *, head, read, observe)` | method | 1519 | Use the approval at the evidence revision even when replaying a later numbered record. |
-| `Milestone.matches_previous(self, parent, path, previous)` | method | 1548 | (no docstring) |
-| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 1553 | Account only for exact declarations approved for other units on this topic. |
-| `Milestone.checkpoint(self, revision, versions, latest)` | method | 1589 | (no docstring) |
-| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1618 | (no docstring) |
-| `Milestone.publish(self, checkpoint)` | method | 1635 | Serialize cooperating writers and replace only after rechecking the snapshot. |
-| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1639 | (no docstring) |
-| `objective_evidence(pl, tool, name, nn, *, observe)` | function | 1643 | (no docstring) |
-| `observe(pl, args, tool)` | function | 1653 | (no docstring) |
-| `run(pl, args, tool)` | function | 1797 | Check or advance exactly the requested milestone unit. |
+| `section_lines(body, sections)` | function | 562 | List the lines under each occurrence of the given titles. |
+| `check_sections(body, scope)` | function | 579 | (no docstring) |
+| `run_command(value)` | function | 592 | Recognize explicit collection options in quoted or compound commands. Never execute them. |
+| `record_fields(raw, name, scope)` | function | 605 | Recognize the block form of milestone-record-format.md and the phase extensions. |
+| `decision_note(raw, expected, *, decisions)` | function | 640 | Only a final, explicit machine decision can bind the surrounding native note. |
+| `verification()` | function | 652 | (no docstring) |
+| `roadmap(pl, args, tool, nn, state, path, replay)` | function | 659 | (no docstring) |
+| `Milestone` | class | 674 | (no docstring) |
+| `Milestone.companion(name, **extra)` | method | 702 | (no docstring) |
+| `Milestone.execution(self)` | method | 711 | (no docstring) |
+| `Milestone.tests(self)` | method | 717 | Load only the selected installation's helper, sharing this run's refusal type and Git API. |
+| `Milestone.read(self, rev, path, code)` | method | 723 | (no docstring) |
+| `Milestone.decision_row(self, rev, dec, marker)` | method | 731 | Return the unique human ruling for this exact re-lock, spend or adoption. |
+| `Milestone.owner_row(tool, register, dec, marker, *, scope)` | method | 737 | (no docstring) |
+| `Milestone.legacy(self, rev, record, *, optional)` | method | 754 | Verify the first committed pin and the unchanged pair, including during replay. |
+| `Milestone.plan_review(self, revision, path, live, *, historical)` | method | 789 | Verify the ruling at introduction. Later evidence cannot backfill it. |
+| `Milestone.ancestor(self, before, after)` | method | 808 | (no docstring) |
+| `Milestone.prerequisite_policy(self, rev)` | method | 816 | Follow plan rulings in order. Only the first ruling reads a project default. |
+| `Milestone.plan_prerequisites(self, plan, gate, rev)` | method | 837 | The plan ruling retains the declaration, input tree and transitive evidence digests. |
+| `Milestone.plan_ruling(self, rev, record, plan)` | method | 862 | Check the exact plan bytes and authority at a numbered ruling. |
+| `Milestone.recover_source(line)` | method | 880 | Salvage readable source fields only. Eligibility always uses the strict reader. |
+| `Milestone.objective_source_fields(self, text)` | method | 904 | Recover each usable source field independently of version, mapping and proof errors. |
+| `Milestone.objective_assignment_problem(self, gate, outcomes)` | method | 922 | Only progress through the ruling counts. Later starts must survive replay. |
+| `Milestone.reviewed_objective_ruling(self, rev, gate, record, plan)` | method | 933 | Replay authority and review at introduction, even for an unchanged declaration. |
+| `Milestone.objective_plan(self, plan)` | method | 948 | (no docstring) |
+| `Milestone.historical_objective_anchor(self, rev, gate, record, plan, *, first)` | method | 955 | Consider each ruling under its own plan, review and phase history. |
+| `Milestone.scope_register(self, rev)` | method | 978 | (no docstring) |
+| `Milestone.scope_assignment(self, gate, key, phase)` | method | 985 | An amendment cannot rewrite completed work or assign work to a legacy start. |
+| `Milestone.no_scope_progress(self, rev, gate, successor)` | method | 994 | Include the ruling commits and any intervening checkpoints, even if later removed. |
+| `Milestone.scope_introduction(self, gate, old, new, changes, used, args)` | method | 1004 | Decide eligibility using only the ruling, its parent and previously accepted decisions. |
+| `Milestone.scope_transition(self, rev, gate, old, new, used, *, successor)` | method | 1022 | (no docstring) |
+| `Milestone.check_deferrals(self, text, outcomes)` | method | 1052 | (no docstring) |
+| `Milestone.original_fields_match(self, plan, floor, *, latest)` | method | 1059 | (no docstring) |
+| `Milestone.objective_history(self, rev, latest, current, superseded)` | method | 1069 | Keep the source floor until the first eligible ruling, then replay every transition. |
+| `Milestone.check_plan_outcomes(self, rev)` | method | 1102 | (no docstring) |
+| `Milestone.objective_binding(self, rev, plan, latest, *, superseded)` | method | 1109 | (no docstring) |
+| `Milestone.binding(self, rev, *, replay, objectives, superseded)` | method | 1125 | (no docstring) |
+| `Milestone.inventory(self, rev, *, refresh)` | method | 1141 | Check landing order on the base. Follow individual records through merges separately. |
+| `Milestone.latest(self, rev, scope, code)` | method | 1164 | (no docstring) |
+| `Milestone.introduction(self, rev, path)` | method | 1170 | (no docstring) |
+| `Milestone.cache_close(self, receipt)` | method | 1175 | (no docstring) |
+| `Milestone.record(self, revision, path, scope)` | method | 1198 | (no docstring) |
+| `Milestone.corrected(self, rev, name)` | method | 1205 | Does a later, valid plan record cite this plan record by path and SHA-256? |
+| `Milestone.original(self, landing, path, sha)` | method | 1221 | A squash may retain the bytes but lose the parents. Require the actual proof. |
+| `Milestone.completion(self)` | method | 1248 | Replay the same proof for a requested phase and each of its prerequisites. |
+| `Milestone.require_scope(expected, proven, phase)` | method | 1317 | (no docstring) |
+| `Milestone.objective_coverage(self, rev, receipt, spec)` | method | 1321 | (no docstring) |
+| `Milestone.coverage(self, rev, receipt, spec)` | method | 1353 | (no docstring) |
+| `Milestone.approval_at(self, rev, *, superseded)` | method | 1410 | Validate a receipt against the plan gate, ruling and dependencies then present. |
+| `Milestone.approval_history(self, revision)` | method | 1478 | Validate the approval chain independently of later execution checkpoints. |
+| `Milestone.state(self, revision)` | method | 1531 | (no docstring) |
+| `Milestone.stage_results(self, state, rev, *, head, read, observe)` | method | 1546 | Use the approval at the evidence revision even when replaying a later numbered record. |
+| `Milestone.matches_previous(self, parent, path, previous)` | method | 1575 | (no docstring) |
+| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 1580 | Account only for exact declarations approved for other units on this topic. |
+| `Milestone.checkpoint(self, revision, versions, latest)` | method | 1616 | (no docstring) |
+| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1645 | (no docstring) |
+| `Milestone.publish(self, checkpoint)` | method | 1662 | Serialize cooperating writers and replace only after rechecking the snapshot. |
+| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1666 | (no docstring) |
+| `objective_evidence(pl, tool, name, nn, *, observe)` | function | 1670 | (no docstring) |
+| `observe(pl, args, tool)` | function | 1680 | (no docstring) |
+| `run(pl, args, tool)` | function | 1824 | Check or advance exactly the requested milestone unit. |
 
 ## skills.phase.process-phase.scripts.milestone_tests — `skills/phase/process-phase/scripts/milestone_tests.py`
 Components: phase.state
@@ -2719,42 +2721,43 @@ Live finalization and public replay for selected native units.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `text(value)` | function | 30 | (no docstring) |
-| `command(value)` | function | 34 | (no docstring) |
-| `validate(receipt)` | function | 38 | (no docstring) |
-| `validate_commands(requirements, slow)` | function | 45 | (no docstring) |
-| `installed(db, path)` | function | 53 | (no docstring) |
-| `driver_check(db, args, milestone, phase)` | function | 73 | (no docstring) |
-| `changes(db, before, after, *, history)` | function | 94 | (no docstring) |
-| `ancestor(db, before, after)` | function | 105 | (no docstring) |
-| `clean(db)` | function | 110 | (no docstring) |
-| `target_base(db, branch)` | function | 117 | (no docstring) |
-| `begin(m, pl, receipt, args)` | function | 127 | (no docstring) |
-| `findings(helper, db, ledger, answer, reviewed, tested)` | function | 138 | (no docstring) |
-| `single_review(helper, run, peer, settings, raw, rendered, answer)` | function | 164 | Validate the completed run and return the reviewer credited for this round. |
-| `check_handoff(source, required, gates)` | function | 186 | Read the offline public-entry probe from an existing approved gate. Never rerun it on replay. |
-| `Verification` | class | 217 | Bind both structures to their own selection, tested revision and retained artifacts. |
-| `Verification.command_output(self, **data)` | method | 235 | Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact. |
-| `Verification.read(self, path, code)` | method | 241 | (no docstring) |
-| `Verification.results(self, rev)` | method | 252 | (no docstring) |
-| `Verification.review(self, live, panel)` | method | 287 | (no docstring) |
-| `Verification.review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live)` | method | 318 | Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point. |
-| `Verification.close_findings(self, helper, rows, reviewed)` | method | 395 | Carry verified dispositions across rounds, independent of reviewer numbering. |
-| `Verification.review_inputs(self, helper, prefix, base, reviewed, brief)` | method | 430 | (no docstring) |
-| `Verification.status(self, script, prefix, superseded)` | method | 461 | Only the old unit verification may have been replaced after its full diff was reviewed. |
-| `Verification.policy_checks(self, policy_base, target)` | method | 472 | Check committed gate selection and start bindings without executing a historical runner. |
-| `Verification.inspect(self, rev, policy_base, target)` | method | 498 | (no docstring) |
-| `Verification.live(self, pl, args, state, nn, folder, binding)` | method | 552 | (no docstring) |
-| `Verification.replay(self, rev, path, citations, extra)` | method | 579 | (no docstring) |
-| `phase_check(m, state)` | function | 615 | (no docstring) |
-| `replay(m, state, rev, path, citations)` | function | 624 | (no docstring) |
-| `question_sweep(questions, sweep)` | function | 633 | (no docstring) |
-| `close_check(m, state, rev)` | function | 642 | (no docstring) |
-| `attest(m, state, pl, args, close, reroute)` | function | 703 | (no docstring) |
-| `close_record(m, state, *, refresh)` | function | 721 | (no docstring) |
-| `roadmap_selection(db, pl, nn, path, rev, *, entry)` | function | 759 | (no docstring) |
-| `roadmap(db, pl, args, nn, state, path)` | function | 802 | (no docstring) |
-| `roadmap_replay(db, pl, nn, path)` | function | 814 | Follow the original state transition, even if the project later changes settings. |
+| `text(value)` | function | 31 | (no docstring) |
+| `command(value)` | function | 35 | (no docstring) |
+| `validate(receipt)` | function | 39 | (no docstring) |
+| `validate_commands(requirements, slow)` | function | 46 | (no docstring) |
+| `installed(db, path)` | function | 54 | (no docstring) |
+| `driver_check(db, args, milestone, phase)` | function | 74 | (no docstring) |
+| `changes(db, before, after, *, history)` | function | 95 | (no docstring) |
+| `ancestor(db, before, after)` | function | 106 | (no docstring) |
+| `clean(db)` | function | 111 | (no docstring) |
+| `target_base(db, branch)` | function | 118 | (no docstring) |
+| `begin(m, pl, receipt, args)` | function | 128 | (no docstring) |
+| `findings(helper, db, ledger, answer, reviewed, tested)` | function | 139 | (no docstring) |
+| `single_review(helper, run, peer, settings, raw, rendered, answer)` | function | 165 | Validate the completed run and return the reviewer credited for this round. |
+| `check_handoff(source, required, gates)` | function | 187 | Read the offline public-entry probe from an existing approved gate. Never rerun it on replay. |
+| `Verification` | class | 218 | Bind both structures to their own selection, tested revision and retained artifacts. |
+| `Verification.command_output(self, **data)` | method | 236 | Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact. |
+| `Verification.read(self, path, code)` | method | 242 | (no docstring) |
+| `Verification.results(self, rev)` | method | 253 | (no docstring) |
+| `Verification.review(self, live, panel)` | method | 288 | (no docstring) |
+| `Verification.review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live)` | method | 319 | Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point. |
+| `Verification.close_findings(self, helper, rows, reviewed)` | method | 396 | Carry verified dispositions across rounds, independent of reviewer numbering. |
+| `Verification.review_inputs(self, helper, prefix, base, reviewed, brief)` | method | 431 | (no docstring) |
+| `Verification.status(self, script, prefix, superseded)` | method | 462 | Only the old unit verification may have been replaced after its full diff was reviewed. |
+| `Verification.policy_checks(self, policy_base, target)` | method | 473 | Check committed gate selection and start bindings without executing a historical runner. |
+| `Verification.inspect(self, rev, policy_base, target)` | method | 499 | (no docstring) |
+| `Verification.live(self, pl, args, state, nn, folder, binding)` | method | 553 | (no docstring) |
+| `Verification.replay(self, rev, path, citations, extra)` | method | 580 | (no docstring) |
+| `phase_check(m, state)` | function | 616 | (no docstring) |
+| `replay(m, state, rev, path, citations)` | function | 625 | (no docstring) |
+| `question_sweep(questions, sweep)` | function | 634 | (no docstring) |
+| `open_questions(m, rev, name, scope)` | function | 643 | Read a record's questions. A malformed plan record needs a correction, and still keeps its own. |
+| `close_check(m, state, rev)` | function | 657 | (no docstring) |
+| `attest(m, state, pl, args, close, reroute)` | function | 716 | (no docstring) |
+| `close_record(m, state, *, refresh)` | function | 734 | (no docstring) |
+| `roadmap_selection(db, pl, nn, path, rev, *, entry)` | function | 772 | (no docstring) |
+| `roadmap(db, pl, args, nn, state, path)` | function | 815 | (no docstring) |
+| `roadmap_replay(db, pl, nn, path)` | function | 827 | Follow the original state transition, even if the project later changes settings. |
 
 ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
 Components: review.rounds

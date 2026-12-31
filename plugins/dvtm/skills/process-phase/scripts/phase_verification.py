@@ -16,7 +16,8 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from milestone_state import (Milestone, PHASE, Refusal, check_sections, decision_note, declaration, digest,
-                                 document, encode, git, literal_path, record_header, require, run_command, safe)
+                                 document, encode, git, literal_path, record_header, require, run_command, safe,
+                                 section_lines)
 
 
 BAD = "BAD_VERIFICATION"
@@ -639,6 +640,20 @@ def question_sweep(questions, sweep):
                 "give an evidenced answer, assigned residual or reason, owner and target for deferral")
 
 
+def open_questions(m, rev, name, scope):
+    """Read a record's questions. A malformed plan record needs a correction, and still keeps its own."""
+    title = "## Open questions"
+    record = m.read(rev, f"{m.home}/{name}", BAD).decode().replace("\r\n", "\n")
+    try:
+        section = check_sections(record.partition("\n---\n")[2], scope)[title]
+    except Refusal:
+        if not m.corrected(rev, name):
+            raise
+        # The whole file, every occurrence: the header or this very section may be what is malformed.
+        section = "\n".join(line for lines in section_lines(record, [title])[title] for line in lines)
+    return {line.strip() for line in section.splitlines() if line.strip() not in ("", "None.")}
+
+
 def close_check(m, state, rev):
     db = m.git
     plan = m.read(rev, m.plan, BAD)
@@ -679,9 +694,7 @@ def close_check(m, state, rev):
             core = m.contracts[rev]
             if core and scope == core["core"][-1]:
                 require(proof.core == core, "DEPENDENCY", "the completed core must prove the approved dvt-mvp")
-        body = m.read(rev, path, BAD).decode().replace("\r\n", "\n").partition("\n---\n")[2]
-        section = check_sections(body, scope if scope in phases else "plan")["## Open questions"]
-        questions.update(line.strip() for line in section.splitlines() if line.strip() not in ("", "None."))
+        questions |= open_questions(m, rev, name, scope if scope in phases else "plan")
     if covered:
         current = m.objective_binding(rev, plan, m.latest(rev, "plan", "MISSING_PLAN_GATE"))
         m.require_scope(current.scope(), proven, "close")

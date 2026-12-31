@@ -1181,7 +1181,9 @@ pytest tests/test_reader.py</pre>
     of Git. Installed phase and close reviews discard diagnostic streams.</p>
   <p>Bind the phase list, questions and exit checks with <code>dvt-close</code>
     in the approved plan. After the terminal phase, commit the exit evidence
-    and question sweep. Obtain a distinct independent close review. Run
+    and question sweep. A malformed plan record blocks the work until a later
+    valid plan record cites it by path and SHA-256. Its open questions stay in
+    the sweep and its objectives stay in force. Obtain a distinct independent close review. Run
     <code>milestone attest-close</code> with a fresh status token, obtain the
     separate close ruling and commit both with the numbered close record.
     Verify it with <code>milestone close</code>. These commands authorize no
