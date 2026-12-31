@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "The reach probe shows that a line can run in a chosen probe. It records no start, finish, thread or process for the calls of an approved command, so it cannot match reported items to real work or measure overlap. A small standard library module loaded into the command records completed calls. phase_tool.py keeps the judgment through the existing evidence_sufficient rule.",
+  "files": [
+    "skills/phase/process-phase/scripts/objective_witness.py"
+  ],
+  "receipts": [
+    "19a0911e313e4dd09aec4d0133cf0ab3"
+  ],
+  "version": 1,
+  "id": "2cad12c6cea440b891f1fce032004785"
+}

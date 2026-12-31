@@ -48,13 +48,25 @@ def test_only_minimal_macos_checks_run_automatically():
     triggers, jobs = WORKFLOW.split("jobs:\n", 1)
     phase, close = jobs.split("\n  gates:\n", 1)
     manual, minimal = phase.split("\n  minimal:\n", 1)
-    assert "  pull_request:\n" in triggers and "  push:" not in triggers
+    assert "on:\n  pull_request:\n  workflow_dispatch:\n" in triggers and "  push:" not in triggers
     assert "ubuntu" not in WORKFLOW
-    assert "if: github.event_name == 'pull_request'" in minimal
-    assert "runs-on: macos-latest" in minimal and "name: Phase checks" in minimal
-    assert minimal.split("    steps:\n")[1].split() == [
-        "-", "*checkout_pr", "-", "*setup_python", "-", "*compare_exports", "-", "*generated", "-", "*index",
-    ]
+    assert minimal == """    if: github.event_name == 'pull_request'
+    name: Phase checks
+    runs-on: macos-latest
+    timeout-minutes: 25
+    env: *pr_revisions
+    steps:
+      - *checkout_pr
+      - *setup_python
+      - *compare_exports
+      - *generated
+      - *index
+      - *setup_uv
+      - *install_judge
+      - name: Verify automatic milestone close in both plugins offline
+        timeout-minutes: 15
+        run: uv run --no-project --python 3.11 --with pytest python -I -B devtools/auto_close.py
+"""
     assert manual.count("github.event_name == 'workflow_dispatch' && inputs.pr_number") == 3
     assert "if: github.event_name == 'workflow_dispatch' && !inputs.pr_number" in close
     grants = (ROOT / ".github/workflows/macos-grants.yml").read_text()
@@ -247,6 +259,8 @@ def test_parity_wiring(extra):
 
 @pytest.mark.parametrize("before,addition", [
     pytest.param("    name: Phase checks", "    needs: [gates]", id="needs"),
+    pytest.param("        run: uv run --no-project --python 3.11 --with pytest python -I -B devtools/auto_close.py",
+                 "        continue-on-error: true", id="ignore-auto-close"),
     pytest.param("    name: Plugin checks", "    needs: [gates]", id="plugin-needs"),
     pytest.param("    name: Commit checks", "    continue-on-error: true", id="ignore-commits"),
     pytest.param("jobs:", "defaults:\n  run:\n    shell: 'true {0}'", id="workflow-shell"),

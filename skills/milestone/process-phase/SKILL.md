@@ -11,6 +11,7 @@ with Python 3.11+ at entry. Use the current client and stop on a conflict.
 Verify the selected provider before work. If monitoring is off or permission
 is missing, include explicit enablement in auto intake or ask separately in
 manual mode. Do not inspect private settings. Stop if unresolved.
+Silence grants no authority or exemption from fresh evidence.
 
 In a project with committed `.devtools/governed-completion.json`, leave planning available. Before editing on each prompt, including hand-off, arm and check the driver as below and run the commit-checks skill's `governed.py enter`. For native start, resume, amend and wave entry also pass `--usage-stdin` with the private journal and session. The trusted launcher must supply `DVT_CURRENT_TURN` independently of the journal. Refuse a missing binding. After measured stop, run native attest with the same binding and completed run. Prepare the numbered record, run `governed.py attest --record PATH` with the full scope, then include completion.json in the record commit. Replay the public proof before reporting completion. Procedural projects follow the same entry and record checks using the approved procedural format in commit-checks.
 
@@ -75,6 +76,37 @@ revisions. Never strip a declaration or rewrite an approval to qualify.
 
 ### Bind the planned proof
 
+Even in Legacy mode, objective coverage requires pinned GND on `PATH` for
+milestone setup and every `milestone-phase/3` entry.
+If your release reports a different pin, use the install command in its refusal.
+
+```bash
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
+```
+
+If setup rejected an invalid declaration, correct the plan and obtain a
+new independently reviewed plan ruling before entry. Preserve the first
+valid approved declaration byte for byte and leave earlier records intact.
+
+Require independent plan review comparing the clauses to the original
+source for both manual and delegated milestone rulings. Never infer a
+change of owner intent from intake, a review exception or a residual.
+For an explicit change, have the owner rule separately on each affected
+outcome. Before the amended plan ruling commit a unique `DEC-NNN` row for
+each in the planning root's `DECISIONS.md`. Replace OLD and NEW with the
+successive whole plan SHA-256 digests. Copy exact behavior text, using
+`absent` before an addition or `removed` after a deletion.
+
+`| DEC-009 | 2026-12-30 | objective-change O1 OLD NEW | old: Read the file and preserve line order -> new: Read only the first line | owner approved |`
+
+Retain every ruling unchanged. Require fresh approval and current proof
+and results for all remaining and revised outcomes. In whole-milestone
+auto intake cover missing permissions once, including retries and every
+plan, phase and independent close review. Within the grant and budget,
+keep a failed gate pending, repair the gap, reverify and repeat required
+reviews on the corrected revision. Continue through verified close
+without another owner prompt or wait.
+
 Before personal or delegated approval compare the spec with the approved
 `dvt-objectives` and the original excerpts. Put one unfenced `dvt-proof`
 line in `notes/phase-N-spec.md` at column one. Use exactly these fields.
@@ -84,7 +116,7 @@ command on its own line too. For the reader example exercise a real file
 and assert both lines in order.
 
 ```text
-dvt-proof {"version":1,"rows":[{"id":"O1","phase":"phase-1","kind":"live-effect","path":"src/reader.py","requirement":"REQ-1","command":"pytest tests/test_reader.py","observations":["effect","outputs"]}]}
+dvt-proof {"version":2,"rows":[{"id":"O1","phase":"phase-1","kind":"live-effect","path":"src/reader.py","entry":"read_lines","requirement":"REQ-1","command":"pytest tests/test_reader.py","observations":["effect","outputs"]}]}
 pytest tests/test_reader.py
 ```
 
@@ -93,8 +125,15 @@ the file is planned. Map the outcome ID to the requirement in `obligations`
 and the requirement to the exact command in `requirements`. A dry run
 cannot demonstrate a live effect. For each `live-overlap` stage require
 two distinct nonempty work items, start and finish times on one clock,
-positive overlap and checked outputs. The [offline timer](https://github.com/vasiloglou/dev-tools/issues/323)
-missed live comparisons. Report the outcome and missing proof before approval.
+positive overlap and checked outputs.
+
+In [#323](https://github.com/vasiloglou/dev-tools/issues/323) simulated
+comparisons labeled live could satisfy the timer. Set `entry` to the qualified
+name of the Python function in `path` that does the requested work. Never
+choose a wrapper that takes the operation as an argument because it can
+also run a substitute.
+
+Report the outcome and missing proof before approval.
 This check establishes planned assertions only. Execution remains unproven.
 
 Use exactly these fields, replacing example values with the approved inputs.
@@ -133,9 +172,9 @@ reachability succeeds. Reuse existing focused results.
 The earlier checkpoint proved approval and progress but could reach a record
 without checking the final review or observed driver turn. New native starts
 require version 3. Replay committed version 1 and 2 starts and records on
-their original protocol. An old approval alone cannot start work. If the
-plan lacks objectives, obtain a reviewed plan amendment first. Renew a
-pending spec approval under version 3 and cite the previous receipt.
+their original protocol. An old approval alone cannot start work. If the plan lacks objectives, obtain a reviewed plan amendment first.
+Keep the original source revision and every usable clause ID and excerpt, even from rejected rulings. The first ruling that meets all of these conditions at its own gate fixes the declaration byte for byte. It has valid approval, full independent plan review and a valid `dvt-close`. Each outcome belongs to a listed phase with no prior start or completion. Every clause maps to an outcome and each outcome specifies the required proof kind and observations.
+Renew a pending spec approval under version 3 and cite the previous receipt.
 Add one line to the spec matching the receipt exactly.
 
 ```text
@@ -156,14 +195,57 @@ reviewer ask for unique `F1: description` labels and run
 repeating the installed matrix.
 
 1. Commit the tested work, including selected locks and wave evidence.
-   On this clean revision, use the installed review helper's
+   For assigned outcomes run `observe` as described below before writing
+   review files. Save the reply outside the checkout. On this clean revision,
+   use the installed review helper's
    `brief notes/reviews/phase-N-r1 --subject phase --base BASE --file SPEC --question QUESTION`
    with repository-relative paths including the milestone folder, the full
    `review_base` from status and the approved spec. Obtain the independently
    authorized review. Keep the brief, patch, answer and completed ledger.
-2. Follow the [verification contract](references/verification-selection.md#installed-verification).
-   Commit `evidence/phase-N/verification.json` and the round. After the
-   measured driver stops, run the same milestone command with
+2. For assigned v3 outcomes, [record objective results](https://vasiloglou.github.io/dev-tools/milestone.html#objective-results) in `evidence/phase-N/objective-results.json`. Bind each live stage or effect to the clean reviewed commit. Retain actual output for independent comparison.
+   Renew active version 1 proofs with version 2 before collecting evidence.
+   Completed version 1 history replays under its original protocol.
+   On the clean tested commit, run
+   `phase_tool.py observe --phase NN [--milestone NAME] [--timeout SECONDS]`
+   with `--milestone NAME`. Only `observe` runs the approved objective commands.
+   Check `ok`. Write `objective-results.json` version 2 as one UTF-8 JSON object.
+   Set `version` to 2, `witness` to the entire unchanged `data` object and
+   `head` to its tested commit. Set `objectives_sha256` to the digest of the
+   exact approved `dvt-objectives` line including the label, without its line
+   ending. Use lowercase SHA-256 hex for all digests. In the `rows` array include
+   one object per outcome assigned to this phase.
+
+   Copy only `id`, `phase`, `kind`, `path` and `command` from each approved
+   proof row. Add `stage` equal to `id`, `mode` set to `"live"` for real work,
+   integer `exit` 0 for a successful command, `implementation_sha256` of the
+   Git blob bytes at `head` for `path` and an `items` array. Give each item a
+   distinct `work` ID, `input_sha256` for nonempty input, `expected_sha256`,
+   `output_sha256`, `clock` set to `"monotonic_ns"` and integer `start` and
+   `finish` enclosing a distinct completed call to the approved entry.
+   Check nonempty output against independently expected bytes. Omit extra fields.
+
+   For `live-effect` use one item and add `readback_sha256` from the actual
+   effect. It must match both output and expected digests. For `live-overlap`
+   use at least two distinct nonempty inputs. The latest witnessed start must
+   precede the earliest witnessed finish. Only for a serial dependency allowed
+   by the request and marked `dependency-allowed` in both declarations, use
+   exactly two items and add a row `constraint` with `reason`, `producer` and
+   `consumer`. Name both by work ID. The producer call must finish by the
+   consumer's start and its output digest must match the consumer's input digest.
+
+   A committed witness can be edited by hand. A stub inside the entry still
+   counts as a call. Code that forges the entry's file path and qualified name
+   also counts. Only the outermost call to the same entry on a stack counts.
+   If the entry starts a worker that calls it again, both calls count.
+
+   The reporter sets each item's time window. A real call elsewhere in the
+   same command can fall inside that window and back a simulated item.
+   Give each objective command only the work it proves.
+   The independent reviewer checks the entry, item windows, inputs, outputs
+   and readback. They verify that the command runs only the claimed work.
+   They can repeat `observe` on the clean tested commit.
+   Commit `evidence/phase-N/verification.json`, the final round and any required report together. Follow the [verification contract](references/verification-selection.md#installed-verification). For active v3 work run `phase_tool.py check --objective-evidence --phase NN --milestone NAME` before attestation. Keep missing outcomes pending.
+   After the measured driver stops, run the same milestone command with
    `attest --expect TOKEN --usage-stdin` and fresh status. Supply the private
    check on stdin. Use `--safety-python PYTHON` for the project interpreter
    when needed. This reads existing observations and runs configured safety

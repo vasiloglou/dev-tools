@@ -5,5 +5,5 @@
   "root": "plugins/dvtm",
   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
   "pin": "paths",
-  "inventory_sha256": "449d8ef88739f8d5f965df9d2fc27496bea47334bbfb493253ed8957717d7217"
+  "inventory_sha256": "228d5d27420fac3da80ad8ae36c54d17377e3f82ba81b1d7daa8b8142f80bcf6"
 }

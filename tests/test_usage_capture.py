@@ -937,7 +937,7 @@ class VerifiedDriverTest(unittest.TestCase):
 
         for side in ("dvtp", "dvtm"):
             with tempfile.TemporaryDirectory() as folder:
-                project = ProgressProject(Path(folder).resolve(), side, "milestone")
+                project = ProgressProject(Path(folder).resolve(), side, "milestone", objectives=True)
                 verified_candidate(project, change=index_reader)
                 private = fixture_driver(project)
                 journal = Path(private["journal"])

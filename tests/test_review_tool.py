@@ -99,10 +99,12 @@ def project(tmp_path):
     return root
 
 
-def commit(root, message):
+def commit(root, message, *, amend=False):
     subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
-    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", message],
-                   check=True)
+    # Alternate answers for one tested head belong in the same evidence commit.
+    options = ["--amend"] if amend else []
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t",
+                    "commit", *options, "-qm", message], check=True)
     return subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
 
 
@@ -3363,11 +3365,12 @@ def fixture_round(project, out, base=None, files=(), driver="codex", answer="No 
 
 @pytest.mark.parametrize("side", ["dvtm"])
 def test_verified_native_review(tmp_path, side):
-    from test_tools import ProgressProject, verified_candidate, attest, commit, git_in, progress_digest
+    from test_tools import ProgressProject, verified_candidate, attest, git_in, progress_digest
     from test_usage_capture import fixture_driver
 
-    project = ProgressProject(tmp_path, side, "milestone")
+    project = ProgressProject(tmp_path, side, "milestone", objectives=True)
     _, _, out = verified_candidate(project)
+    good = git_in(project.root, "rev-parse", "HEAD")
     private = fixture_driver(project)
     run = json.loads((out / "run.json").read_bytes())
     brief = json.loads((out / "brief.json").read_bytes())
@@ -3382,20 +3385,20 @@ def test_verified_native_review(tmp_path, side):
             path.unlink()
         else:
             path.write_text(json.dumps(value))
-        commit(project.root)
+        commit(project.root, "damage review artifact", amend=True)
         attest(project, private, error="BAD_REVIEW")
-        git_in(project.root, "reset", "--hard", "HEAD~")
+        git_in(project.root, "reset", "--hard", good)
 
     newer = out.with_name("phase-1-r2")
     newer.mkdir()
     (newer / "FINDINGS.md").write_text("Open blocking finding.")
-    commit(project.root)
+    commit(project.root, "add incomplete round", amend=True)
     attest(project, private, error="BAD_REVIEW")
-    git_in(project.root, "reset", "--hard", "HEAD~")
+    git_in(project.root, "reset", "--hard", good)
     review = out / "review.md"
     review.write_text("F1. Review the fixture.\nVERDICT: CHANGES_REQUESTED\n")
     (out / "run.json").write_text(json.dumps(dict(run, review_sha256=progress_digest(review))))
-    commit(project.root)
+    commit(project.root, "retain finding", amend=True)
     attest(project, private, error="FINDINGS")
     ledger = out / "FINDINGS.md"
     header = "| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |\n|---|---|---|---|---|---|---|\n"
@@ -3403,10 +3406,10 @@ def test_verified_native_review(tmp_path, side):
                 "F1 | Risk | yes | blocking | deferred | | later", "F1 | Risk | no | blocking | fixed | | case",
                 "F1 | Risk | no | other | rejected | | reason", "F2 | Risk | no | blocking | rejected | | reason"):
         ledger.write_text(header + "| " + row + " |\n")
-        commit(project.root)
+        commit(project.root, "invalid finding disposition", amend=True)
         attest(project, private, error="FINDINGS")
     ledger.write_text(header + "| F1 | Risk | no | blocking | rejected | | Fixture reproduced the expected output. |\n")
-    commit(project.root)
+    commit(project.root, "reject unreproduced finding", amend=True)
     assert attest(project, private)["reviewer"] == "claude"
 
 
@@ -3427,7 +3430,7 @@ def test_verified_native_required_panel(panel, tmp_path, side):
     from test_tools import CLOSE, VERIFICATION, ProgressProject, verified_candidate, attest, commit, git_in
     from test_usage_capture import fixture_driver
 
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
     m, settings, seen, *_ = panel
     coordinator = settings["coordinator"]
     # Enable the phase policy after the independent plan ruling, before the phase base.
@@ -4098,14 +4101,16 @@ def test_verified_native_forward_retry(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, git_in, verification_fixture, verified_record
     from test_usage_capture import fixture_driver
 
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
     notes, path, out = verified_candidate(p, change=index_reader)
     private = fixture_driver(p)
     brief = json.loads((out / "brief.json").read_bytes())
     fixture_answer(out, DEFECT, finding_ledger("open"))
-    refused = commit(p.root, "retain failed verification")
+    refused = commit(p.root, "retain failed verification", amend=True)
     attest(p, private, error="FINDINGS")
-    (p.root / "src/reader.py").write_text("answer = 43\n")
+    (p.root / "src/reader.py").write_text("answer = 43\ndef reader(): return answer\n")
+    # Keep the superseded report in history, outside the new review's inventory.
+    path.with_name("objective-results.json").unlink()
     index_reader(p)
     repair = commit(p.root, "repair after the reviewed head")
     (out / "FINDINGS.md").write_text(finding_ledger("fixed", repair))
@@ -4131,7 +4136,7 @@ def test_verified_native_forward_retry(tmp_path, side):
 def test_verified_native_raw_patch(tmp_path, side, content):
     from test_tools import ProgressProject, verified_candidate, attest, verified_record
     from test_usage_capture import fixture_driver
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
 
     def raw_patch(project):
         (project.root / "src/raw").write_bytes(content)
@@ -4141,11 +4146,11 @@ def test_verified_native_raw_patch(tmp_path, side, content):
     patch = out / "diff.patch"
     original = patch.read_bytes()
     patch.write_bytes(original + b"+unexpected\n")
-    commit(p.root, "tampered patch")
+    commit(p.root, "tampered patch", amend=True)
     private = fixture_driver(p)
     attest(p, private, error="BAD_REVIEW", message="patch")
     patch.write_bytes(original)
-    commit(p.root, "restore reviewed bytes")
+    commit(p.root, "restore reviewed bytes", amend=True)
     result = attest(p, private)
     assert b"+" + content.split(b"\n")[0] + b"\n" in original
     verified_record(p, notes, path, result)
@@ -4164,16 +4169,16 @@ def test_verified_native_declarations(tmp_path, side):
                    "2. **Missing row**", "1. **Missing row**\n2. Plain step",
                    "VERDICT: CHANGES_REQUESTED"):
         fixture_answer(out, answer + "\nVERDICT: APPROVE\n")
-        commit(p.root, "inconsistent approval")
+        commit(p.root, "inconsistent approval", amend=True)
         attest(p, private, error="FINDINGS")
     ledger = finding_ledger("deferred").replace("blocking", "hardening")
     fixture_answer(out, "F1: First\n## F1: Second\nVERDICT: APPROVE\n",
                    ledger + ledger.splitlines(keepends=True)[-1])
-    commit(p.root, "matching duplicates still invalidate the review")
+    commit(p.root, "matching duplicates still invalidate the review", amend=True)
     attest(p, private, error="FINDINGS")
     fixture_answer(out, "**VERDICT: APPROVE**\nNo findings. The F1 score and F401 are unchanged.\n"
                         "Round 1's F2 is resolved.\nVERDICT: APPROVE\n")
-    commit(p.root, "prose and repeated summary")
+    commit(p.root, "prose and repeated summary", amend=True)
     assert attest(p, private)["reviewer"] == "claude"
 
 
@@ -4183,7 +4188,7 @@ def test_verified_native_private_log(tmp_path, side, monkeypatch):
     import runpy
     from test_tools import ProgressProject, verified_candidate, attest, git_in
     from test_usage_capture import fixture_driver
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
     _, path, out = verified_candidate(p)
     # Keep the verified brief, but let the ordinary runner produce both results
     # in place of the completed fixture supplied by verified_candidate.
@@ -4203,7 +4208,7 @@ def test_verified_native_private_log(tmp_path, side, monkeypatch):
     monkeypatch.setitem(main.__globals__, "session_round", lambda *args: pytest.fail("launched a client session"))
     assert main(["run", str(out), "--reviewer", "claude", "--no-reuse-session", "--wait"]) == 0
     git_in(p.root, "add", "--", str(out / "run.json"))
-    git_in(p.root, "commit", "-qm", "fixture command completed")
+    git_in(p.root, "commit", "--amend", "-qm", "fixture command completed")
     private = fixture_driver(p)
     other = out / "unexpected.log"
     other.write_text("unrelated")
@@ -4220,7 +4225,7 @@ def test_verified_native_private_log(tmp_path, side, monkeypatch):
 def test_verified_native_product_links(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, git_in, verified_record
     from test_usage_capture import fixture_driver
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
 
     def product_links(project):
         # The index accepts tracked links to a file or a real directory, outside the source root.
@@ -4254,11 +4259,11 @@ def test_verified_native_product_links(tmp_path, side):
     data = ledger.read_bytes()
     ledger.unlink()
     ledger.symlink_to("review.md")
-    commit(p.root, "unsafe evidence")
+    commit(p.root, "unsafe evidence", amend=True)
     attest(p, private, error="UNSAFE_PATH")
     ledger.unlink()
     ledger.write_bytes(data)
-    commit(p.root, "restore ordinary ledger")
+    commit(p.root, "restore ordinary ledger", amend=True)
     result = attest(p, private)
     files = linked(out)
     assert files["latest"] == hashlib.sha256(b"src/reader.py").hexdigest()
@@ -4273,7 +4278,8 @@ def untrusted_record(p, notes, path, out, **overrides):
     from test_tools import git_in, verified_record
     approval = json.loads((notes / "phase-1-approval.json").read_bytes())
     brief = json.loads((out / "brief.json").read_bytes())
-    evidence = {f.relative_to(p.root).as_posix(): sha(f) for f in [path, *out.iterdir()]}
+    files = [path, path.with_name("objective-results.json"), *out.iterdir()]
+    evidence = {f.relative_to(p.root).as_posix(): sha(f) for f in files}
     unit = {k: approval[k] for k in ("milestone", "phase", "project", "planning_dir")}
     receipt = path.with_name("attestation.json")
     claim = dict(format="phase-verification/1", **unit, scope="phase-1", approval_sha256=sha(notes / "phase-1-approval.json"),
@@ -4290,7 +4296,7 @@ def untrusted_record(p, notes, path, out, **overrides):
 def test_verified_native_public_replay(tmp_path, side, case):
     from test_tools import ProgressProject, verified_candidate, attest, git_in, verified_record
     from test_usage_capture import fixture_driver
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
     if case == "settings":
         (p.root / ".devtools/review_tool.settings.json").write_text('{"claude_model":"self-selected"}')
         commit(p.root, "supply own review settings before the approval")
@@ -4319,7 +4325,7 @@ def test_verified_native_public_replay(tmp_path, side, case):
     elif case == "command":
         run.write_text(json.dumps(dict(json.loads(run.read_bytes()), argv=["other"])))
     if case != "settings":
-        commit(p.root, "change reviewed evidence")
+        commit(p.root, "change reviewed evidence", amend=True)
     untrusted_record(p, notes, path, out)
     expected = {"open": "FINDINGS", "repair": "FINDINGS", "verdict": "FINDINGS", "settings": "BAD_VERIFICATION"}
     p.unit("complete", error=expected.get(case, "BAD_REVIEW"))
@@ -4347,10 +4353,11 @@ def test_verified_native_repair_history(tmp_path, side):
     brief = json.loads((out / "brief.json").read_bytes())
     for revision in (brief["base"], brief["head"]):
         fixture_answer(out, DEFECT, finding_ledger("fixed", revision))
-        commit(p.root, "claim a repair already read by the reviewer")
+        commit(p.root, "claim a repair already read by the reviewer", amend=True)
         attest(p, private, error="FINDINGS")
-    (p.root / "src/reader.py").write_text("answer = 43\n")
+    (p.root / "src/reader.py").write_text("answer = 43\ndef reader(): return answer\n")
     index_reader(p)
+    path.with_name("objective-results.json").unlink()
     fixed = commit(p.root, "actual later repair")
     sibling = git_in(p.root, "commit-tree", brief["base"] + "^{tree}", "-p", brief["base"], "-m", "other branch")
     git_in(p.root, "merge", "--no-edit", sibling)
@@ -4364,6 +4371,7 @@ def test_verified_native_repair_history(tmp_path, side):
         commit(p.root, "wrong side of the review or test boundary")
         attest(p, private, error="FINDINGS")
     (out / "FINDINGS.md").write_text(finding_ledger("fixed", fixed))
+    path.with_name("objective-results.json").unlink()
     commit(p.root, "correct ledger")
     # A ledger also read by the latest round must be current. Review the correction.
     fixture_round(p, out.with_name("phase-1-r3"), brief["base"], [notes / "phase-1-spec.md"])
@@ -4376,12 +4384,13 @@ def test_verified_native_repair_history(tmp_path, side):
 def test_verified_native_review_policy_introduction(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, verification_fixture
     from test_usage_capture import fixture_driver
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
     settings = p.root / ".devtools/review_tool.settings.json"
     notes, path, out = verified_candidate(p, change=lambda p: settings.write_text('{"claude_model":"self-selected"}'))
     private = fixture_driver(p)
     attest(p, private, error="BAD_VERIFICATION", message="protected settings")
     settings.unlink()
+    path.with_name("objective-results.json").unlink()
     commit(p.root, "restore the protected absence")
     brief = json.loads((out / "brief.json").read_bytes())
     fixture_round(p, out.with_name("phase-1-r2"), brief["base"], [notes / "phase-1-spec.md"])
@@ -4394,7 +4403,7 @@ def test_verified_native_review_policy_introduction(tmp_path, side):
 def test_verified_native_panel_retry(panel, tmp_path, side):
     from test_tools import CLOSE, VERIFICATION, ProgressProject, verified_candidate, attest, git_in, verification_fixture, verified_record
     from test_usage_capture import fixture_driver
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
     helper, settings, seen, *_ = panel
     coordinator = settings["coordinator"]
     # Enable the phase policy after the independent plan ruling, before the phase base.
@@ -4425,6 +4434,8 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     (p.root / "extra.txt").write_text("unreviewed")
     commit(p.root, "change after verification")
     attest(p, private, error="STALE_VERIFICATION")
+    path.with_name("objective-results.json").unlink()
+    commit(p.root, "retire the previous objective report before review")
     second = out.with_name("phase-1-r2")
     fixture_round(p, second, first["base"], [notes / "phase-1-spec.md"])
     _, binding = bind(second)
@@ -5105,7 +5116,7 @@ def test_native_kimi_compact_phase_packet(project, monkeypatch):
 def native_kimi_candidate(tmp_path, side, **policy):
     from test_tools import CLOSE, VERIFICATION, ProgressProject, git_in, verified_candidate
 
-    p = ProgressProject(tmp_path, side, "milestone")
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
     notes = p.prepare(verification=VERIFICATION, close=CLOSE)
     settings = {"kimi_model": "k3.1-pro", **policy}
     (p.root / ".devtools/review_tool.settings.json").write_text(json.dumps(settings))
@@ -5136,7 +5147,7 @@ def test_native_kimi_phase_and_close_replay(tmp_path, side):
 
     p, notes, path, out = native_kimi_candidate(tmp_path, side, reviewer="kimi")
     native_kimi_run(p, out)
-    commit(p.root, "retain Kimi phase review")
+    commit(p.root, "retain Kimi phase review", amend=True)
     private = fixture_driver(p)
     phase = attest(p, private)
     assert phase["reviewer"] == "kimi"
@@ -5191,10 +5202,10 @@ def test_native_kimi_run_proof(tmp_path, side):
         else:
             damaged[field] = value
         (out / "run.json").write_text(json.dumps(damaged))
-        commit(p.root, f"damage Kimi {field}")
+        commit(p.root, f"damage Kimi {field}", amend=True)
         attest(p, private, error="BAD_REVIEW")
     (out / "run.json").write_text(json.dumps(run))
-    commit(p.root, "restore Kimi proof under automatic reviewer policy")
+    commit(p.root, "restore Kimi proof under automatic reviewer policy", amend=True)
     assert attest(p, private)["reviewer"] == "kimi"
 
 
@@ -5207,7 +5218,7 @@ def test_native_kimi_protected_policy(tmp_path, side, policy):
 
     p, _, _, out = native_kimi_candidate(tmp_path, side, **policy)
     native_kimi_run(p, out)
-    commit(p.root, "retain single Kimi run under the selected policy")
+    commit(p.root, "retain single Kimi run under the selected policy", amend=True)
     attest(p, fixture_driver(p), error="BAD_REVIEW")
 
 

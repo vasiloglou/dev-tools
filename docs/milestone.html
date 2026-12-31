@@ -1055,6 +1055,9 @@ PY</pre>
     before attestation. Keep the original answer and the review stop across
     resumes. A required final independent review still applies.</p>
   <h3 id="objective-coverage">What will prove the requested behavior?</h3>
+  <p>Even in Legacy mode, milestone setup and every <code>milestone-phase/3</code> entry require the pinned GND executable on <code>PATH</code>.
+    If your release reports a different pin, use the install command in its refusal.</p>
+  <pre class="code">uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"</pre>
   <p>In the milestone plan, quote each request at its source revision.
     Give every clause at least one outcome and assign each outcome to a
     phase in <code>dvt-close</code>. Compare the excerpts in the review brief
@@ -1064,7 +1067,7 @@ PY</pre>
   <p>In the phase spec, give each assigned outcome one proof row. Write each
     declaration on one unfenced line starting in column one. Repeat the
     acceptance command on its own line.</p>
-  <pre class="code">dvt-proof {"version":1,"rows":[{"id":"O1","phase":"phase-1","kind":"live-effect","path":"src/reader.py","requirement":"REQ-1","command":"pytest tests/test_reader.py","observations":["effect","outputs"]}]}
+  <pre class="code">dvt-proof {"version":2,"rows":[{"id":"O1","phase":"phase-1","kind":"live-effect","path":"src/reader.py","entry":"read_lines","requirement":"REQ-1","command":"pytest tests/test_reader.py","observations":["effect","outputs"]}]}
 pytest tests/test_reader.py</pre>
   <p>Include the path in the receipt and map <code>O1</code> to <code>REQ-1</code>
     and that requirement to the command. A preview cannot prove a file operation.
@@ -1074,12 +1077,94 @@ pytest tests/test_reader.py</pre>
   <p>New native starts require <code>milestone-phase/3</code> and a matching
     <code>dvt-verification</code> line in the spec. Set <code>objectives_sha256</code>
     and <code>proof_sha256</code> to the lowercase SHA-256 digests of the respective
-    UTF-8 declaration lines, including labels and excluding line endings. Keep the
-    first approved objective line unchanged. Review and approve an amendment if
-    an older plan lacks it. Committed version 1 and 2 starts and records remain
-    readable. An old receipt alone cannot start a phase.</p>
-  <p>After the selected gates and independent diff review,
-    commit <code>evidence/phase-N/verification.json</code> and the round.
+    UTF-8 declaration lines, including labels and excluding line endings.</p>
+  <p>If setup rejects a ruling, correct the plan, obtain independent plan
+    review and record a new ruling. Leave earlier records intact. Keep the
+    original source revision and every usable clause ID and excerpt, even
+    from rejected rulings.</p>
+  <p>The first ruling that meets all of these conditions at its own gate fixes
+    the declaration byte for byte. It has valid approval, full independent plan
+    review and a valid <code>dvt-close</code>. Each outcome belongs to a listed phase with
+    no prior start or completion. Every clause maps to an outcome and each
+    outcome specifies the required proof kind and observations. Mirror the
+    exact observation set in the proof row, including any permitted
+    <code>dependency-allowed</code> flag for <code>live-overlap</code>.
+    Use only <code>effect</code> and <code>outputs</code> for <code>live-effect</code>.</p>
+  <p>If an older plan lacks a declaration, review and approve an amendment
+    before entry. Committed version 1 and 2 starts and records remain readable.
+    An old receipt alone cannot start a phase.</p>
+  <h3>What if the owner changes the request?</h3>
+  <p>For both manual and delegated milestone rulings, have the independent
+    plan reviewer compare the clauses with the original request at its
+    recorded revision. Neither a review exception nor an earlier grant
+    authorizes a change of intent.</p>
+  <p>Before the amended plan ruling, commit a separate, unique
+    <code>DEC-NNN</code> row in the planning root's <code>DECISIONS.md</code>
+    for each outcome the owner explicitly changes. Replace <code>OLD</code>
+    and <code>NEW</code> with the lowercase SHA-256 digests of the previous
+    and revised plan files. Copy both <code>behavior</code> values exactly.</p>
+  <pre class="code">| DEC-009 | 2026-12-30 | objective-change O1 OLD NEW | old: Read the file and preserve line order -&gt; new: Read only the first line | owner approved |</pre>
+  <p>Keep the original approval and all intermediate rows intact. Reapprove
+    the amendment and require current proof and results for all remaining
+    and revised outcomes. A residual cannot waive missing evidence.</p>
+  <p>With <code>auto=true</code>, collect missing permissions once at intake
+    for the plan, every phase, retries and all reviews through independent
+    close. Within the grant and budget, a failed gate stays pending while the
+    agent repairs the evidence, repeats verification and required reviews
+    on the corrected revision, then verifies the close record without another
+    owner prompt or wait.</p>
+  <h3 id="objective-results">What did the test observe?</h3>
+  <p>In <a href="https://github.com/vasiloglou/dev-tools/issues/323">#323</a>
+    a timer accepted simulated comparisons labeled live. Choose the qualified
+    Python function doing the work in <code>path</code> as <code>entry</code>.
+    Name <code>comparisons</code> in that case and <code>read_lines</code> for
+    the reader above. A wrapper taking the operation can run a substitute.
+    Renew active version 1 proofs with version 2. Completed version 1 history
+    still replays. On the clean tested commit, before writing review files, run</p>
+  <pre class="code">phase_tool.py observe --phase 01 --milestone reader</pre>
+  <p>This runs each distinct approved command once without a shell, here
+    <code>pytest tests/test_reader.py</code>. Use Python 3.11 or later with
+    <code>sitecustomize</code> enabled. The default limit is 300 seconds per
+    command. Adjust it with <code>--timeout SECONDS</code>. Save the JSON reply
+    outside the project. For each item use <code>clock</code> set to
+    <code>monotonic_ns</code> and integer <code>start</code> and <code>finish</code>
+    enclosing a distinct completed entry call. For <code>O1</code> read a real
+    file and check line order. Record one item with a nonempty input digest and
+    matching SHA-256 digests of the expected bytes, output and actual readback.</p>
+  <p>For assigned outcomes commit <code>evidence/phase-N/objective-results.json</code>
+    version 2 with the entire successful observe reply’s <code>data</code> object as
+    <code>witness</code>. Include <code>evidence/phase-N/verification.json</code> and the
+    independent review round. Use the exact tested commit for both
+    <code>head</code> fields and the review. Bind each row to the approved
+    proof command and implementation bytes. On the clean evidence commit
+    check the active phase. This example uses milestone <code>reader</code>.</p>
+  <pre class="code">phase_tool.py check --objective-evidence --phase 01 --milestone reader --format json</pre>
+  <p>For an unconditional parallel stage, even linked work must overlap.
+    Only if the original clause explicitly permits a serial dependency,
+    add <code>dependency-allowed</code> to <code>observations</code> in both
+    the plan’s <code>dvt-objectives</code> outcome and the spec’s
+    <code>dvt-proof</code> row before approval. Keep <code>live-overlap</code>
+    and all seven observations, including <code>positive-overlap</code>.
+    For the serial case <a href="phase.html#objective-results">document the
+    ordered dependency</a> between exactly two items and check both outputs.</p>
+  <p>On success <code>data.outcomes</code> lists all assigned IDs.
+    <code>data.constrained</code> lists the subset accepted on a serial dependency.
+    The checker uses the witnessed calls to verify overlap or producer completion
+    before consumer start. A <code>live-effect</code> requires execution without
+    an overlap requirement.</p>
+  <p>A committed witness can be edited by hand. A stub inside the entry still
+    counts as a call. Code that forges the entry's file path and qualified name
+    also counts. Only the outermost call to the same entry on a stack counts.
+    If the entry starts a worker that calls it again, both calls count.</p>
+  <p>The reporter sets each item's time window. A real call elsewhere in the
+    same command can fall inside that window and back a simulated item.
+    Give each objective command only the work it proves.
+    The independent reviewer checks the entry and item windows.
+    They verify that the command runs only the claimed work and can repeat
+    <code>observe</code> on the tested commit. Status, check, attest, complete and
+    replay never run objective commands. A review exception cannot change scope.</p>
+  <p>Attestation checks the report again and records its digest. Cite it in
+    the numbered record and keep its exact bytes for replay.
     Use <code>milestone attest --expect TOKEN --usage-stdin</code> with
     the same unit selectors and the <a href="coders.html#verification">private
     driver check</a>. Resolve every blocking finding, retain the refactoring

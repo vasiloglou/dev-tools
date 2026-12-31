@@ -1,0 +1,138 @@
+{
+  "head": "7ed111eda04b802b1ff2e8a23d3ae8993f240b7c",
+  "approval_sha256": "591f2170a86b97533ab8c70b2c72c0945bc0913cecbd181ab40136129596dfe9",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_spec_coverage",
+      "exit": 0,
+      "output": "1 passed in 140.90s (0:02:20)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_stage_evidence",
+      "exit": 0,
+      "output": "1 passed in 197.84s (0:03:17)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_objective_coverage.py::test_scope_at_close",
+      "exit": 0,
+      "output": "1 passed in 302.84s (0:05:02)"
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "trigger": "After regeneration and at close on beast-3",
+    "reason": "Verify generated plugin contents against shared source"
+  },
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "Phases 3 and 4 recorded their refactoring. The close adds only evidence and changes no product code."
+  },
+  "round": 1,
+  "sweep": {
+    "- A review brief for a milestone close accepts a base revision and then stores a full patch that the close check refuses. Refuse the base earlier.": {
+      "deferred": "The refusal is safe. An earlier message would save a review.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- At close compare the 22 additional source lines with the compatibility benefit. Resolve the pending release number against the new installed release before packaging phase 3.": {
+      "answer": "The 22 lines keep legacy gap approvals readable, which 004-phase-2.md reproduced as failures. That benefit justifies them. The release number moved to 0.3.27, above the published 0.3.26."
+    },
+    "- Close-attempt-1 F4. Codex wrote the product code. Claude Code supervised, wrote the close evidence and supplies the reviewer in a separate session. The maintainer decides whether that separation is enough before delivery.": {
+      "residual": "The review ran in a separate read-only session. The maintainer was told and can ask for another reviewer before delivery.",
+      "owner": "maintainer"
+    },
+    "- Decide whether future estimates count index and reachability files apart from source.": {
+      "deferred": "This changes the planning tool and not the coverage check.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- Outcomes that share a group can be named for a sibling's failure. Report only the outcome at fault.": {
+      "deferred": "The refusal is correct. Only its wording can name a sibling.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- Phase 2 must verify separate live traces and checked outputs for each eligible stage.": {
+      "answer": "Recorded in 004-phase-2.md and strengthened by witnessed calls in 006-phase-3.md. tests/test_objective_coverage.py::test_stage_evidence exits 0."
+    },
+    "- Phase 3 inherits phase-1-r5 F1 and F2. Preserve the original source when review replay fails or a rejected declaration has recoverable malformed text.": {
+      "answer": "The review-fault and early-ruling cases in tests/test_objective_coverage.py::test_scope_at_close retain the source after a failed replay and recover it after correction, in both plugins."
+    },
+    "- Phase 3 must keep missing results pending across changed rulings, deferral and close. Include the outstanding authority and reader findings from phase 1.": {
+      "answer": "The scope transition, corrected ruling, deferral and close cases in tests/test_objective_coverage.py::test_scope_at_close keep missing results pending in both plugins."
+    },
+    "- Phase 3 must reconcile original outcomes, explicit owner scope changes and any remaining gaps at close.": {
+      "answer": "006-phase-3.md lists the observed result for each of the six outcomes. The owner added two clauses and removed none. The results were read by hand from one real run and are in notes/phase-3-observations.json. No released tool judged them, because the phase was approved with a version 1 proof. The new tool lists all six as unjudged_outcomes."
+    },
+    "- Phase 3 must resolve phase-2-r4 F1. The branch at approval may be absent or superseded by a valid branch registration.": {
+      "answer": "The two branch cases in tests/test_objective_coverage.py::test_scope_at_close cover an absent and a superseded branch at approval in both plugins."
+    },
+    "- Phase-3-r5 F1. An observed command can write its own witness calls. Name this beside the forged identity limit.": {
+      "deferred": "The guides already state related forgery limits. Naming this one is a documentation change.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- Phase-3-r5 F2. The focused check runs only Python 3.11. Add a newer Python so that the monitoring path has a standing check.": {
+      "deferred": "008-phase-4.md lists a run by hand on Python 3.11 to 3.14 with exit 0. A standing check needs a workflow change.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- Phase-4-r1 F4. Report values from failed bare assertions in the parallel cases.": {
+      "deferred": "Every failed case still fails the test and is named.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- Phase-4-r2 F3. Mention unjudged_outcomes in the guides.": {
+      "deferred": "The tool output names the outcomes. The guides were outside the approved paths of phase 4.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- Phase-4-r3 F1. Name the unjudged outcomes of a prerequisite in the output of a dependent phase.": {
+      "deferred": "The prerequisite and the close already name them.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- Repair or retire the failures that predate this milestone.": {
+      "deferred": "The failures predate this milestone and touch code outside its scope.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- Replacement phase-1-r3 F1 and F2 assign delegation scope and reader consolidation to phase 3 and observation consistency to phase 2.": {
+      "answer": "The ranges case in tests/test_objective_coverage.py::test_scope_at_close covers grouped and ranged delegation. One marker reader now serves hook exceptions, wave decisions and rulings. Phase 2 compared observations with real evidence."
+    },
+    "- State in the upgrade guide that a version 1 phase finished on its original release replays with unjudged outcomes.": {
+      "deferred": "The tool output already names the outcomes. The guide text was outside the approved paths of phase 4.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- The assignment search grows quickly when many outcomes share one entry. Measure it before a plan with many outcomes per entry.": {
+      "deferred": "Plans so far assign few outcomes to one entry. Measure before changing the method.",
+      "owner": "maintainer",
+      "target": "a follow-up to dev-tools#323"
+    },
+    "- The continuity gate runs 44 independent cases one after another and takes about 16 minutes. Run them in parallel and drop the repeated automatic close scenario where another check covers it.": {
+      "answer": "Phase 4 runs the cases in parallel processes, at most eight at a time. The gate took 302.84s at close against 1118.68s before. The automatic close scenario stays, because it is the only paired run of the standing check."
+    },
+    "- The new release shows a version 3 phase completed under 0.3.21 to 0.3.26 as pending, because it has no objective report. This milestone is one. Decide on a migration path before release.": {
+      "answer": "Phase 4 repaired this. A completed version 1 phase replays without a report and live work stays strict. 008-phase-4.md records the test that failed before the repair."
+    },
+    "- cost-source. At close, compare the source estimate with measured additions and account separately for index and reachability changes when sizing subsequent work.": {
+      "residual": "Phase 3 added 4017 source lines against at most 3500. Component index pages were 1139 of them and reachability evidence 136. Tests were twice the estimate. Size later work with those files listed apart.",
+      "owner": "maintainer"
+    },
+    "At close identify the exact paired results and distinguish local wiring from hosted enforcement. Resolve the three questions in section 9.": {
+      "answer": "The paired results are the dvtm and dvtp cases of devtools/auto_close.py, reported by the continuity gate. The workflow and release check are wired in this branch. GitHub has not run them and branch protection was not changed."
+    },
+    "The three close questions in §9 remain assigned to the close sweep.": {
+      "answer": "Answered by the three plan questions in this sweep."
+    },
+    "What observations establish overlap or justify a constraint for each eligible stage?": {
+      "answer": "Overlap needs two outermost witnessed calls to the approved code that ran at the same time on one clock. A constraint needs the consumer call to start after the producer call ends, with the producer output as its input and dependency-allowed in both declarations. tests/test_objective_coverage.py::test_stage_evidence and tests/test_objective_witness.py show both and refuse simulated and serial work."
+    },
+    "Which approval and close paths were exercised in both plugins?": {
+      "answer": "Milestone and roadmap approval, amendment, resume, completion and milestone close ran in dvtm and dvtp through tests/test_objective_coverage.py::test_scope_at_close. The automatic close ran in both with one prompt and four reviews each."
+    },
+    "Which owner outcomes were implemented and which were explicitly changed?": {
+      "answer": "All six were implemented, with observed results for each in 006-phase-3.md. The owner added c5 and c6 to the four criteria in the issue. Plan 005 carries both. No outcome was removed or reduced."
+    }
+  }
+}

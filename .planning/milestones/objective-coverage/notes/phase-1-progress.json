@@ -1,10 +1,10 @@
 {
   "action": "amend",
-  "approval_sha256": "166d1b4e13ab1bfdd1d39b3fcb75cc0b2043f42ccc3a4eefb800dcc0f5d53624",
-  "head": "109c64abe8788b4b1fa4fde0981533a61fb4dcf5",
+  "approval_sha256": "7e5fe6fdcb0b8e6f7a52c87abe953b69a55357800aa9a1378a3d316b00da4626",
+  "head": "952156a8d397b2f3200f12754990f8b530a5b429",
   "milestone": "objective-coverage",
   "phase": "phase-1",
   "planning_dir": ".planning",
-  "previous": "d6bf6444ff2fc9fa52ccdc02372534dd4d1734da5b5f5a1004121478d8353e17",
+  "previous": "62869835958febf9dae13cd27f3ce1d88557a1c6f1f013980cf485315558eecb",
   "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
 }

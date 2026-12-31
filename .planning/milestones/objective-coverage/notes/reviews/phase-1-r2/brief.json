@@ -1,0 +1,356 @@
+{
+  "base": "19e410db97ac75fe24cf676fa8a12e15c448d1ae",
+  "base_commit": "19e410db97ac75fe24cf676fa8a12e15c448d1ae",
+  "claims": [],
+  "created": "2026-12-30T01:32:06.268185+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "e6a832526e43e0a9119b5ff53fe01c62528da8b1dbec057270965dad45bfa9ef"
+    },
+    {
+      "path": ".claude/settings.json",
+      "sha256": "c8540b1148f6dd35e18aa1720e53cf7ea434e678caaffa959d509764216a1246"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "edf13591abebf9e4bd11928e950d0495d94b137706f6a3a57222961572142c71"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "1b330b5a845e03f796d220ed5d4bb82c3ab3279f342dd0fb1e6ecdb866f2dd62"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "ecf8a35e26c4a838c20aaed390d18332a64ccf9b3fc042e3b6ca663f8a4ae9a7"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "cab0081e9031dc288832d7d3ea5e509801b5fce4e71826e3b09e4223345aa4f7"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "65b55191ec2a84e72b88daa4b42518688002930925e24a2a562cb27834396fd3"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-1-REACH-START.json",
+      "sha256": "932c6798dc275d18adbca1b28d5608eef712024dad54675dbc9bb35d0ce01b15"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-1-approval.json",
+      "sha256": "94b383827563f9476c9962474a2aaa9db9abe095ee16cc03f31fd58f7a8eb61e"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-1-progress.json",
+      "sha256": "b4029a963dffa11fc24f27eb966172f8a90ed54e5f3c274ed1098a7aff777d05"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-1-ruling.md",
+      "sha256": "55f72322974b50a406e6e2ed800299623217a254f1c45fe37ea900c4a343d758"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "c78bed3548d69f217f849232e6ca5b2761c8476b7e6046634f2e13e243a398d8"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "98921afa2fb87128acc49c74a1665605a93c1d41e05871ea25bc0a9e3c88b9a6"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "adcfe47fb844536c4520bb12696f40fa75572fc0e98055fed182d969690d807a"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "371815e75264d47917e2143e93076649d2350f84fa57e916238e2e835aa5ac86"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-1-r1/review.md",
+      "sha256": "bd96e1be9ad7216b0bee5bdcf9def94246fcc67125595f69cef2d2e8290524dd"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-1-r1/run.json",
+      "sha256": "d1b0e28838eda520756bcf94679a440390cd0ccfad51be9cdb1eac6790c90060"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "52f0f7238f6b810629ffd4feb4abfd7c5bc147dbd1372191f8843b2016db5c39"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "5ff324ef8fd2b789a4333a2de8ac78cea97d00d0154141c94b129805eb611f6f"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "57fc54d10372b894ecc537e1d6917e53a440e8e1d3e27ac08779b627f53b63e5"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "76ee6ef1d2f043a54c71cb26aa4de9eb3f4d235e764b95f4e5d124ee54378099"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "354d4422a4b7a5d8c54a0c341888d9a8a034e8c6b2389ed20b1e3f076eb56fba"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_accounting.py",
+      "sha256": "a2735f28d4f38a91a7aa15270de999b67e1d79f14ca857babf48a38f11739fb2"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "050fbf6a6a80b54290ce05242d72cbe884cefd46f9ac5651bc909571b58bbb38"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "8f61ce6b3064b995555e54e5c503c91f3b79abd0d9d850f0b82bd1dfd65fad27"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/governed.py",
+      "sha256": "97a9530b0de10f02db388c9dbb8a6ff751f46916a54f4ed34b6afcbbfb81668a"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/phase-prerequisite-rules.json",
+      "sha256": "725c7aecbdc8f3723446e1bfbc142dc4d2f8bfc9d172f88552816689bb19a120"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/rules_check.py",
+      "sha256": "0d8affa00a20db7ddea943593f1dc62ced4bbd8c330c1f8f36fd8403bee37794"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/SKILL.md",
+      "sha256": "76d101a19b978c066b2a542ddafa0bf0564f367165314315d7e39b7b23aacc4d"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md",
+      "sha256": "3b2714e84c4313a6226bd0015d41992ad4b79443e62cdedcd17df1c3c322e488"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py",
+      "sha256": "e6ffbedaced7258779c2f15ed394d12b30658fd4a78d933e496dd8d876aa034d"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/plan.md",
+      "sha256": "43e5f463aebf9e847d617ff6b7ac68688ed7a115cb9e4e806ef89448bbe268f6"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/review-convergence.md",
+      "sha256": "3b2714e84c4313a6226bd0015d41992ad4b79443e62cdedcd17df1c3c322e488"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "90ecb882f4135caa229789b016a65ad1dbf7f5664882ed2f4d1e38cc685b5c4b"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "135b63b5fdca6d51e775671adbd55c5c777aacb463ae08756a18a2df22c4ba90"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/review_tool.py",
+      "sha256": "e6ffbedaced7258779c2f15ed394d12b30658fd4a78d933e496dd8d876aa034d"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "af07003027990f07f14af632ae15ea0ebbfebc83bb162960f1ae7b12ee470fd1"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/plan.md",
+      "sha256": "43e5f463aebf9e847d617ff6b7ac68688ed7a115cb9e4e806ef89448bbe268f6"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "90ecb882f4135caa229789b016a65ad1dbf7f5664882ed2f4d1e38cc685b5c4b"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "135b63b5fdca6d51e775671adbd55c5c777aacb463ae08756a18a2df22c4ba90"
+    },
+    {
+      "path": "plugins/dvtm/skills/start-milestone/SKILL.md",
+      "sha256": "9aba79fc5eb1a5fca74d079994cbbc3b92f3062eae4204b3ccbca857522deab0"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "80af0e0ec52782898e07533c5aaba2c8d41095d7f367ce3fb510af209583e3fa"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_accounting.py",
+      "sha256": "a2735f28d4f38a91a7aa15270de999b67e1d79f14ca857babf48a38f11739fb2"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "050fbf6a6a80b54290ce05242d72cbe884cefd46f9ac5651bc909571b58bbb38"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "8f61ce6b3064b995555e54e5c503c91f3b79abd0d9d850f0b82bd1dfd65fad27"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/governed.py",
+      "sha256": "97a9530b0de10f02db388c9dbb8a6ff751f46916a54f4ed34b6afcbbfb81668a"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/phase-prerequisite-rules.json",
+      "sha256": "725c7aecbdc8f3723446e1bfbc142dc4d2f8bfc9d172f88552816689bb19a120"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/rules_check.py",
+      "sha256": "0d8affa00a20db7ddea943593f1dc62ced4bbd8c330c1f8f36fd8403bee37794"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/SKILL.md",
+      "sha256": "152fb3fab33baa51a8d1c7d82989bf7a300005ad68ff9223c2aae48ba4031509"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md",
+      "sha256": "3b2714e84c4313a6226bd0015d41992ad4b79443e62cdedcd17df1c3c322e488"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py",
+      "sha256": "e6ffbedaced7258779c2f15ed394d12b30658fd4a78d933e496dd8d876aa034d"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/plan.md",
+      "sha256": "4b54c386bb1e26a3f9f0db032748c099d2422f7b799df1c98b0e2601fe62f3c3"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/review-convergence.md",
+      "sha256": "3b2714e84c4313a6226bd0015d41992ad4b79443e62cdedcd17df1c3c322e488"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "90ecb882f4135caa229789b016a65ad1dbf7f5664882ed2f4d1e38cc685b5c4b"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "135b63b5fdca6d51e775671adbd55c5c777aacb463ae08756a18a2df22c4ba90"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/review_tool.py",
+      "sha256": "e6ffbedaced7258779c2f15ed394d12b30658fd4a78d933e496dd8d876aa034d"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "78eedbc6b60360455af6220327aacf793fe86e1c60375aa13d9ee87b6cb8cf37"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/plan.md",
+      "sha256": "4b54c386bb1e26a3f9f0db032748c099d2422f7b799df1c98b0e2601fe62f3c3"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "90ecb882f4135caa229789b016a65ad1dbf7f5664882ed2f4d1e38cc685b5c4b"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "135b63b5fdca6d51e775671adbd55c5c777aacb463ae08756a18a2df22c4ba90"
+    },
+    {
+      "path": "plugins/dvtp/skills/start-milestone/SKILL.md",
+      "sha256": "d0f7f9f934c42e2298780b5534f73d7046e002609b4bfb4384a0d78835397a42"
+    },
+    {
+      "path": "skills/coders/references/gnd-decisions.json",
+      "sha256": "a793472e1f85b3e48c7f827f8f935f946b2ec72c166e0bfb19647aea7e4dd0fc"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "a2735f28d4f38a91a7aa15270de999b67e1d79f14ca857babf48a38f11739fb2"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "050fbf6a6a80b54290ce05242d72cbe884cefd46f9ac5651bc909571b58bbb38"
+    },
+    {
+      "path": "skills/commit-checks/scripts/governed.py",
+      "sha256": "97a9530b0de10f02db388c9dbb8a6ff751f46916a54f4ed34b6afcbbfb81668a"
+    },
+    {
+      "path": "skills/components/references/phase-prerequisite-rules.json",
+      "sha256": "725c7aecbdc8f3723446e1bfbc142dc4d2f8bfc9d172f88552816689bb19a120"
+    },
+    {
+      "path": "skills/components/scripts/rules_check.py",
+      "sha256": "0d8affa00a20db7ddea943593f1dc62ced4bbd8c330c1f8f36fd8403bee37794"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "15c6b88e5c04ef6de5257b9a81051affd40ba78df2ca84f910b80e0601496262"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/review-convergence.md",
+      "sha256": "3b2714e84c4313a6226bd0015d41992ad4b79443e62cdedcd17df1c3c322e488"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "e6ffbedaced7258779c2f15ed394d12b30658fd4a78d933e496dd8d876aa034d"
+    },
+    {
+      "path": "skills/milestone/start-milestone/SKILL.md",
+      "sha256": "1f33a72ba07dea98b7d23a4d59d25d528f3c29185ca59521d41e4b7aff3d79bf"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "780f0586e6ca34041a47e0638d33823628eabdcea58937875acd4e5ab31851b6"
+    },
+    {
+      "path": "skills/phase/process-phase/references/plan.md",
+      "sha256": "337a3176abc5f2c406bcb884dc2e20c2eeb451e1e2e63c107b04e245ad61e570"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/milestone_state.py",
+      "sha256": "90ecb882f4135caa229789b016a65ad1dbf7f5664882ed2f4d1e38cc685b5c4b"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "135b63b5fdca6d51e775671adbd55c5c777aacb463ae08756a18a2df22c4ba90"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/review_tool.py",
+      "sha256": "e6ffbedaced7258779c2f15ed394d12b30658fd4a78d933e496dd8d876aa034d"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "a263b1f362ccc15de0b703efee44001d2fdc35f4c10d45eca698921e4b8358b5"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/documents.json",
+      "sha256": "dfd38957c8e4da51b28f5b8a4634b61d2839ba7f082e126a8fef73f9ede62107"
+    },
+    {
+      "path": "tests/test_governed_completion.py",
+      "sha256": "691a935e45d432bce2fdaa7674e0b6447889a984e8722cea163a90daa120979c"
+    },
+    {
+      "path": "tests/test_objective_coverage.py",
+      "sha256": "1c0483aac14c50c7f378c58448cb6c480f40420584d8a733f387dc9221199214"
+    },
+    {
+      "path": "tests/test_objective_repairs.py",
+      "sha256": "b1b82b63eb6834793693d00098646a98dd198c62aa6b5feda77b618bc0a95f0e"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "26ac8dd27d0c0ef9ae0ee6bf26318f2cd395867467735b87e6d4243dda204334"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "084c05b324ee048ba0bda201575d108f4a65027548d916d72b0bd84e9429031e"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-1-spec.md",
+      "sha256": "c75279560fb808364713e997e4fc5ff35347600bbe7b66bd7e1b4963877d2bb2"
+    }
+  ],
+  "head": "8493b77320bbbede209c035235ed29edb21d4ad5",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/milestones/objective-coverage/notes/reviews/phase-1-r1/diff.patch"
+  ],
+  "question": "Read only. Do not execute any code under review, including extracted functions. The owner ruled on F5: require independent source comparison for delegated roadmap approvals and allow explicit owner confirmation for manual approvals. Review the full current phase including repairs to the twelve prior findings. The earlier review of a superseded branch also identified pre-start legacy fixtures, free-prose delegation detection, command normalization and missing approval paths. Check these corrections. Prioritize concrete remaining defects against the acceptance criteria. Do not run checks, tests or builds on this Mac. Review the phase-1 diff against the approved spec, cases and #323 plan. Can weakened or missing evidence gain approval in either workflow or either plugin? Check historical compatibility, GND consumer and parity catalog, and identify concrete refactoring needs. Scope phase 1 to intent and binding. Live evidence and scope changes belong to phases 2 and 3.",
+  "subject": "phase",
+  "version": 1
+}

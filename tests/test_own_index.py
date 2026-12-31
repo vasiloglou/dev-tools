@@ -187,7 +187,8 @@ def test_the_index_shows_which_script_runs_which():
     phase_script = f"{scripts}/phase_tool.py"
     verification_script = f"{scripts}/phase_verification.py"
     state = entry("phase.state")
-    state_modules = [execution_script, milestone_script, f"{scripts}/milestone_tests.py", phase_script, verification_script]
+    state_modules = [execution_script, milestone_script, f"{scripts}/milestone_tests.py",
+                     f"{scripts}/objective_witness.py", phase_script, verification_script]
     assert f"- modules: {', '.join(state_modules)}\n" in state
     state_targets = ["coders.attribution", "coders.capture", "coders.usage", "commits.check",
                      "components.index", "components.rules", "phase.coder_pool",
@@ -195,7 +196,8 @@ def test_the_index_shows_which_script_runs_which():
     for field in ("runs", "also_runs"):
         assert f"- {field}: {', '.join(state_targets)}\n" in state
     assert reverse_edges("phase.state") == [
-        "commits.check", "components.rules", "milestone.grants", "phase.codex_gate", "plugins.parity"]
+        "commits.check", "components.rules", "milestone.grants", "milestone.preview", "phase.codex_gate",
+        "plugins.parity"]
     assert reverse_edges("coders.attribution") == ["commits.audit", "milestone.grants", "phase.state", "plugins.parity"]
     assert reverse_edges("coders.capture") == ["commits.check", "milestone.grants", "phase.state", "plugins.parity"]
     assert reverse_edges("coders.usage") == ["coders.attribution", "commits.check", "phase.state", "plugins.parity"]

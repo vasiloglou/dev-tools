@@ -26,11 +26,29 @@ autonomous: true
 
 # Plan {{PHASE}}-01: <title> (Phase {{PHASE}}: {{TITLE}})
 
-<!-- Independent review defaults to zero rounds. If selected, put the owner's
-     dvt-plan-review line in NN-01 only. See references/plan.md §5. -->
+<!-- Delegation (including prior delegation) and legacy migration require independent
+     plan review and source comparison. Every delegated DEC row counts unless it is
+     an exact tool marker for another subject or selects only other phases.
+     Obtain owner selection and authorization.
+     Put the selected dvt-plan-review line in NN-01 only. See references/plan.md §5. -->
 
 ## Objective
 <!-- What this plan delivers, in one paragraph, and which acceptance tests it turns green. -->
+<!-- If this plan owns outcomes, replace this comment with one unfenced dvt-proof
+     JSON line at column one. See the version 2 example in references/plan.md
+     under Objective declarations and proof. Give each assigned outcome one
+     row with its requirement, task path, exact verify command, observations
+     and entry. Name the qualified Python function doing
+     the work. In #323 use comparisons because a wrapper taking the operation
+     can run a substitute. On the clean tested commit run
+     phase_tool.py observe --phase NN and save its data object as witness
+     in objective-results.json version 2.
+     Give each objective command only the work it proves. Have the independent
+     reviewer check this. The reporter sets item windows, so a real call elsewhere
+     in the command can back a simulated item. A committed witness can be edited
+     by hand. A stub inside the entry still counts. So does code that forges the
+     entry's file path and qualified name. If the entry starts a worker that calls
+     it again, both calls count. See references/plan.md for independent review. -->
 
 ## Obligations and estimated additions
 <!-- Replace the examples with one line per stable ID and one dvt-estimate for this plan.
@@ -64,8 +82,9 @@ Proven method: <prove.md section this plan automates, with its measured cost, ti
 - **files:** `src/<package>/<pkg>/<module>.py`
 - **adds:** []
 - **action:** <concrete change>
-- **verify:** `.venv/bin/python -m pytest tests/unit/<pkg>/test_<topic>.py -q` plus directly affected acceptance ids
+- **verify:** `.venv/bin/python -m pytest tests/unit/<pkg>/test_<topic>.py -q`
 - **acceptance:**
+  - Run all directly affected acceptance ids and check the results.
   - <checkable statement>
 - **done:** [ ]
 

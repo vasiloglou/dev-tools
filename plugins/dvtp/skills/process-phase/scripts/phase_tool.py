@@ -15,6 +15,8 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
     phase_tool.py init --phase NN
     phase_tool.py activate --phase NN --dec DEC-NNN
     phase_tool.py roadmap list | roadmap get NN
+    phase_tool.py check --objective-evidence --phase NN [--milestone NAME]
+    phase_tool.py observe --phase NN [--milestone NAME] [--timeout SECONDS]
     phase_tool.py check [--all] [--context F] [--plan F] [--skill DIR] [--ignored]
                         [--testlock NN] [--prove NN] [--docs] [--roadmap] [--requirements] [--state]
                         [--plans NN] [--scope NN [--base REF]]
@@ -55,6 +57,7 @@ import hashlib
 import io
 import tokenize
 import json
+import keyword
 import shutil
 import re
 import runpy
@@ -66,6 +69,7 @@ import tempfile
 import uuid
 import warnings
 from contextlib import contextmanager, redirect_stdout
+from contextvars import ContextVar
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -74,7 +78,7 @@ from typing import NamedTuple
 
 VERSION = "1.0.0"
 # Refresh after reviewing changes to skills/commit-checks/scripts/governed.py.
-GOVERNED_SHA256 = "8a7b57d3177148e305bad999e55324a0be3628bc9bd0838d79c956b6af6ca208"
+GOVERNED_SHA256 = "97a9530b0de10f02db388c9dbb8a6ff751f46916a54f4ed34b6afcbbfb81668a"
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = SCRIPT_DIR.parent / "templates"
 GATES_FILE = SCRIPT_DIR / "gates.json"
@@ -262,6 +266,10 @@ STATE_KEYS = [
 ROADMAP_FIELDS = ["Slug", "Status", "Depends on", "Requirements", "Reuses", "Acceptance tests"]
 QUOTED_KEYS = {"current_phase", "completed_phases", "requested_phases"}
 PHASE_ID = r"\d+(?:\.\d+){0,3}"
+HOOK_EXCEPTION_MARKER = rf"hook-exception {PHASE_ID}"
+WAVE_ADOPT_MARKER = rf"wave-adopt {PHASE_ID} [0-9a-f]{{64}}"
+WAVE_OVERRIDE_MARKER = rf"wave-override {PHASE_ID} \d+ [0-9a-f]{{64}}"
+OBJECTIVE_ID = r"[a-zA-Z0-9]+(?:[_.-][a-zA-Z0-9]+)*"
 PHASE_HEADING = re.compile(r"^## Phase (\d+(?:\.\d+)*): (.+?)\s*$", re.M)
 FIELD_LINE = re.compile(r"^- \*\*(.+?):\*\*\s*(.*)$")
 SKILL_NAME = re.compile(r"^[a-z0-9-]{1,64}$")
@@ -2037,7 +2045,9 @@ def objective_declaration(text, label, *, optional=False):
         json.dumps(row, ensure_ascii=False, allow_nan=False).encode()
     except (ValueError, RecursionError) as exc:
         raise ValueError(f"invalid {label}: {exc}") from exc
-    dedup_require(type(row.get("version")) is int and row["version"] == 1, f"{label} requires version 1")
+    versions = (1, 2) if label == "dvt-proof" else (1,)
+    dedup_require(type(row.get("version")) is int and row["version"] in versions,
+                  f"{label} requires version " + " or ".join(map(str, versions)))
     return dedup_digest(lines[0].encode()), row
 
 
@@ -2056,7 +2066,7 @@ def parse_objective_text(value, field):
 
 def objective_id(value, field):
     key = parse_objective_text(value, field)
-    dedup_require(re.fullmatch(r"[a-zA-Z0-9]+(?:[_.-][a-zA-Z0-9]+)*", key),
+    dedup_require(re.fullmatch(OBJECTIVE_ID, key),
                   f"{field}: supply a stable id in place of {key!r}")
     return key
 
@@ -2078,12 +2088,25 @@ def objective_rows(rows, label, fields):
         for index, observation in enumerate(observations):
             parse_objective_text(observation, f"{where} observations[{index}]")
         dedup_require(len(set(observations)) == len(observations), f"{where}: duplicate observations")
+        dedup_require("dependency-allowed" not in observations or row["kind"] == "live-overlap",
+                      f"{where}: dependency-allowed requires live-overlap")
         yield key, row
+
+
+def check_observation_extras(row, allowed):
+    extra = set(row["observations"]) - set(allowed)
+    dedup_require(not extra, f"{row['id']}: unsupported observations {sorted(extra)}")
 
 
 def objective_source(text, phases):
     digest, source = objective_declaration(text, "dvt-objectives")
+    return digest, objective_inventory(source, phases)
+
+
+def objective_inventory(source, phases=None):
+    """Validate decoded declarations, including historical ones with their own phase lists."""
     objective_fields(source, {"version", "revision", "clauses", "outcomes"}, "dvt-objectives")
+    dedup_require(type(source["version"]) is int and source["version"] == 1, "dvt-objectives requires version 1")
     revision = parse_objective_text(source["revision"], "objective source revision")
     dedup_require(revision.isprintable(), "supply a printable single-line objective source revision")
     clauses = source["clauses"]
@@ -2094,31 +2117,140 @@ def objective_source(text, phases):
     outcomes = {}
     for key, row in objective_rows(source["outcomes"], "objective", {"clause", "behavior"}):
         dedup_require(row["clause"] in clauses, f"{key}: unknown objective clause {row['clause']}")
-        dedup_require(row["phase"] in phases, f"{key}: unknown phase {row['phase']}")
+        if phases is not None:
+            dedup_require(row["phase"] in phases, f"{key}: unknown phase {row['phase']}")
         kind = row["kind"]
         dedup_require(kind in OBJECTIVE_OBSERVATIONS, f"{key}: clarify unresolved proof kind {kind} with the owner")
+        check_observation_extras(row, OBJECTIVE_OBSERVATIONS[kind] | {"dependency-allowed"})
         outcomes[key] = row
     unmapped = clauses.keys() - {row["clause"] for row in outcomes.values()}
     dedup_require(not unmapped, f"map or clarify objective clauses with the owner: {sorted(unmapped)}")
-    return digest, outcomes
+    return outcomes
 
 
-def objective_proofs(documents):
+def scope_changes(old_source, new_source):
+    """A revision binds every outcome. A clause binds only its own outcomes."""
+    old = objective_inventory(old_source)
+    new = objective_inventory(new_source)
+    changes = {}
+    for key in sorted(old.keys() | new.keys()):
+        before, after = old.get(key), new.get(key)
+        if (before is not None and before == after and old_source["revision"] == new_source["revision"]
+                and old_source["clauses"][before["clause"]] == new_source["clauses"][after["clause"]]):
+            continue
+        previous = before["behavior"] if before else "absent"
+        replacement = after["behavior"] if after else "removed"
+        changes[key] = f"old: {previous} -> new: {replacement}"
+    return changes
+
+
+def scope_rulings(register, descriptions, owner_row):
+    """Index visible, unique owner decisions by exact marker, retaining physical bytes."""
+    if not isinstance(register, bytes):
+        return {}
+    try:
+        text = register.decode()
+    except UnicodeDecodeError:
+        return {}
+    lines = register.splitlines(keepends=True)
+    candidates = {}
+    for number, line, cells, _ in _prove_lines(text.replace("\r\n", "\n").replace("\r", "\n"), 1):
+        if cells and len(cells) >= 3 and cells[2] in descriptions:
+            candidates.setdefault(cells[2], []).append((number, line, cells))
+    rulings = {}
+    for marker, matches in candidates.items():
+        if len(matches) != 1:
+            continue
+        number, line, cells = matches[0]
+        match = DEC_ROW.match(line)
+        if not match or len(cells) != 5:
+            continue
+        try:
+            row = owner_row(sys.modules[__name__], register, match[1], marker, scope=True)
+        except ValueError:
+            continue
+        physical = lines[number - 1]
+        if (row.encode() == physical.rstrip(b"\r\n") and row.rstrip() == line
+                and cells[3] == descriptions[marker].rstrip(" \t")):
+            rulings[marker] = physical
+    return rulings
+
+
+class MissingScopeRuling(ValueError):
+    """The compared registers lack a common, unchanged owner ruling."""
+
+
+def check_scope_change(pl, old_source, new_source, old_digest, new_digest, register, current_register):
+    """Judge one transition between whole plans or plan sets using committed register snapshots."""
+    remedy = "obtain explicit owner approval in a unique committed DEC-NNN row in DECISIONS.md"
+    try:
+        changes = scope_changes(old_source, new_source)
+    except ValueError as exc:
+        raise ValueError(f"pending objective: {exc}. Restore the approved source and {remedy} for changes") from exc
+    if not changes:
+        return {}
+    pending = ", ".join(changes)
+    digests = (old_digest, new_digest)
+    valid = all(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) for value in digests)
+    dedup_require(valid and old_digest != new_digest,
+                  f"pending {pending}: supply distinct plan or plan-set SHA256 digests and {remedy}")
+    markers = {key: f"objective-change {key} {old_digest} {new_digest}" for key in changes}
+    descriptions = {marker: changes[key] for key, marker in markers.items()}
+    selected = [dict(outcome=key) for key in changes]
+    facts = dict(selected_outcome=selected, edge_scan=selected, proposed_edge=[], failed_omission=[],
+                 approved_constraint=[], required_scope_change=[], approved_scope_change=[])
+    retained = {}
+    try:
+        owner_row = native_adapter()["Milestone"].owner_row
+        original = scope_rulings(register, descriptions, owner_row)
+        current = scope_rulings(current_register, descriptions, owner_row)
+        for key, marker in markers.items():
+            binding = dict(outcome=key, evidence=marker)
+            facts["required_scope_change"].append(binding)
+            if marker in original and current.get(marker) == original[marker]:
+                facts["approved_scope_change"].append(binding)
+                retained[key] = original[marker]
+        findings = judge_phase_facts(pl, facts, family="prerequisites")
+    except ToolError as exc:
+        raise ValueError(f"pending {pending}: scope judgment unavailable: {exc.message}. {remedy}") from exc
+    if findings:
+        details = " ".join(f"{row['rule']}: {row['message']}" for row in findings)
+        missing = ", ".join(key for key in changes if key not in retained)
+        message = f"pending {missing or pending}: {details} Restore the original ruling or {remedy}."
+        if missing and all(row["rule"] == "scope_change_valid" for row in findings):
+            raise MissingScopeRuling(message)
+        raise ValueError(message)
+    return retained
+
+
+def objective_proofs(documents, *, current=False):
     """Retain the file owning each proof so another plan cannot lend it a command."""
     digests, proofs = {}, {}
+    version = None
     for name, text in documents.items():
         digest, proof = objective_declaration(text, "dvt-proof", optional=True)
         if proof is None:
             continue
         objective_fields(proof, {"version", "rows"}, f"{name} dvt-proof")
         digests[name] = digest
-        for key, row in objective_rows(proof["rows"], "dvt-proof", {"path", "requirement", "command"}):
+        dedup_require(version in (None, proof["version"]), f"{name}: use one dvt-proof version across plans")
+        version = proof["version"]
+        fields = {"path", "requirement", "command"}
+        if version == 2:
+            fields.add("entry")
+        for key, row in objective_rows(proof["rows"], "dvt-proof", fields):
+            if version == 2:
+                parts = row["entry"].replace(".<locals>.", ".").split(".")
+                dedup_require(all(part.isidentifier() and not keyword.iskeyword(part) for part in parts),
+                              f"{key}: replace {row['entry']!r} with a qualified Python function entry in {row['path']}")
             dedup_require(key not in proofs, f"{key}: duplicate proof across plans")
             try:
                 _exposure_path(row["path"])
             except ValueError as exc:
                 raise ValueError(f"{key}: supply a repository-relative implementation path") from exc
             proofs[key] = name, row
+    dedup_require(not current or version != 1,
+                  f"{sorted(proofs)}: renew the version 1 approval with dvt-proof version 2 and an entry per outcome")
     return digests, proofs
 
 
@@ -2190,6 +2322,450 @@ def check_objectives(pl, plan, spec, phase, requirements, *, comparison=None):
         if comparison:
             missing.append(comparison)
         raise ValueError(f"{scope}: objective coverage: {details} " + ", ".join(missing))
+    # Let GND explain missing minima and wrong proof kinds before checking extras.
+    for key, (_, proof) in spec.items():
+        check_observation_extras(proof, plan[key]["observations"])
+
+
+def witness_help(proofs):
+    entries = [f"{key} ({row['path']}:{row['entry']})" for key, (_, row) in proofs.items() if "entry" in row]
+    if not entries:
+        return ""
+    return f" for {', '.join(entries)}. Run observe on the clean tested commit and save its witness"
+
+
+def witness_calls(witness, head, proofs):
+    """Index only calls to approved entries from the command that owns them."""
+    objective_fields(witness, {"head", "commands"}, "witness")
+    dedup_require(witness["head"] == head, "stale witness head")
+    dedup_require(isinstance(witness["commands"], list), "list the witnessed commands")
+    calls = {(row["command"], row["path"], row["entry"]): [] for _, row in proofs.values()}
+    remaining = {command for command, _, _ in calls}
+    seen = set()
+    for run in witness["commands"]:
+        objective_fields(run, {"command", "exit", "output", "calls"}, "witness command")
+        command = parse_objective_text(run["command"], "witness command")
+        dedup_require(command in remaining, f"unexpected or repeated witness command {command}")
+        remaining.remove(command)
+        dedup_require(type(run["exit"]) is int and run["exit"] == 0 and isinstance(run["output"], str)
+                      and isinstance(run["calls"], list), f"{command}: witness exit 0, stdout and calls required")
+        previous = None
+        for call in run["calls"]:
+            numbers = {"process", "thread", "start", "finish"}
+            objective_fields(call, numbers | {"path", "entry"}, "witness call")
+            target = command, parse_objective_text(call["path"], "path"), parse_objective_text(call["entry"], "entry")
+            dedup_require(target in calls, f"unapproved witness path or entry {target}")
+            dedup_require(all(type(call[k]) is int for k in numbers) and call["process"] > 0 and call["thread"] > 0
+                          and call["start"] < call["finish"] and (previous is None or previous <= call["start"]),
+                          "expected completed witness calls sorted by start")
+            previous = call["start"]
+            identity = call["process"], call["thread"], call["start"]
+            dedup_require(identity not in seen, "duplicate witness call")
+            seen.add(identity)
+            calls[target].append(call)
+    dedup_require(not remaining, f"missing witness commands {sorted(remaining)}")
+    return calls
+
+
+def stage_report_rows(raw, head, source, assigned, proofs):
+    """Read a versioned report without interpreting its commands."""
+    if raw is None and not assigned:
+        return {}, None
+    dedup_require(isinstance(raw, bytes), "missing objective-results.json report")
+    try:
+        report = json.loads(raw.decode("utf-8"), object_pairs_hook=planning_fields)
+        json.dumps(report, ensure_ascii=False, allow_nan=False).encode()
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f"invalid objective-results.json: {exc}") from exc
+    version = 2 if any("entry" in proof for _, proof in proofs.values()) else 1
+    fields = {"version", "head", "objectives_sha256", "rows"}
+    if version == 2:
+        fields.add("witness")
+    objective_fields(report, fields, "objective-results.json")
+    dedup_require(type(report["version"]) is int and report["version"] == version, f"expected report version {version}")
+    dedup_require(isinstance(head, str) and re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", head)
+                  and report["head"] == head, "head must match the full tested commit")
+    dedup_require(isinstance(source, str) and re.fullmatch("[0-9a-f]{64}", source)
+                  and report["objectives_sha256"] == source, "stale objectives_sha256")
+    dedup_require(isinstance(report["rows"], list), "expected a list of result rows")
+    rows = {}
+    for row in report["rows"]:
+        dedup_require(isinstance(row, dict), "expected a result row object")
+        key = objective_id(row.get("id"), "result row id")
+        dedup_require(key in assigned, f"{key}: unexpected result row")
+        dedup_require(key not in rows, f"{key}: duplicate result row")
+        rows[key] = row
+    return rows, witness_calls(report["witness"], head, proofs) if version == 2 else None
+
+
+def stage_dependency(link, items, *, witnessed=False):
+    """Resolve the two ends by work ID, independently of report order."""
+    objective_fields(link, {"reason", "producer", "consumer"}, "constraint")
+    for field in link:
+        parse_objective_text(link[field], f"constraint {field}")
+    by_work = {item["work"]: item for item in items}
+    producer, consumer = link["producer"], link["consumer"]
+    dedup_require(len(items) == 2 and producer != consumer and {producer, consumer} == by_work.keys(),
+                  "constraint needs exactly two distinct producer and consumer work items")
+    first, second = by_work[producer], by_work[consumer]
+    return ((witnessed or first["finish"] <= second["start"])
+            and first["output_sha256"] == second["input_sha256"])
+
+
+def stage_observations(row, proof, implementation, seen):
+    """Extract independent observations from the bound run, including functional results."""
+    key = row["id"]
+    overlap = proof["kind"] == "live-overlap"
+    fields = {"id", "phase", "kind", "path", "implementation_sha256", "command", "exit", "stage", "mode", "items"}
+    if overlap and "constraint" in row:
+        fields.add("constraint")
+    objective_fields(row, fields, key)
+    for field in ("phase", "kind", "path", "command"):
+        dedup_require(row[field] == proof[field], f"{key}: {field} must match the approved proof")
+    parse_objective_text(row["stage"], f"{key} stage")
+    if not overlap:
+        dedup_require(row["stage"] == key, f"{key}: wrong effect stage")
+    dedup_require(row["mode"] == "live", f"{key}: expected live mode")
+    dedup_require(type(row["exit"]) is int and row["exit"] == 0, f"{key}: expected integer exit 0")
+    digest = implementation(_exposure_path(row["path"]))
+    dedup_require(isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest)
+                  and row["implementation_sha256"] == digest, f"{key}: stale implementation_sha256")
+
+    items = row["items"]
+    dedup_require(isinstance(items, list), f"{key}: expected an items list")
+    if overlap:
+        dedup_require(len(items) >= 2, f"{key}: live overlap needs at least two work items")
+    else:
+        dedup_require(len(items) == 1, f"{key}: live effect needs exactly one readback item")
+    hashes = {"input_sha256", "expected_sha256", "output_sha256"}
+    if not overlap:
+        hashes.add("readback_sha256")
+    timed = overlap or "entry" in proof
+    item_fields = hashes | {"work"}
+    if timed:
+        item_fields.update({"clock", "start", "finish"})
+    empty = dedup_digest(b"")
+    for index, item in enumerate(items):
+        where = f"{key} item {index}"
+        objective_fields(item, item_fields, where)
+        parse_objective_text(item["work"], f"{where} work")
+        for field in sorted(hashes):
+            value = item[field]
+            dedup_require(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value),
+                          f"{where}: invalid {field} digest")
+        if timed:
+            parse_objective_text(item["clock"], f"{where} clock")
+            dedup_require(type(item["start"]) is int and type(item["finish"]) is int,
+                          f"{where}: expected integer interval start and finish")
+        previous = seen.setdefault(tuple(sorted(item.items())), key)
+        dedup_require(previous == key, f"{key}: borrowed trace item shared with stage {previous}")
+
+    outputs = all(item["output_sha256"] == item["expected_sha256"] != empty for item in items)
+    if not overlap:
+        item = items[0]
+        return {"effect": item["input_sha256"] != empty and item["readback_sha256"] == item["expected_sha256"],
+                "outputs": outputs}
+
+    witnessed = "entry" in proof
+    if "constraint" in row:
+        dedup_require(stage_dependency(row["constraint"], items, witnessed=witnessed),
+                      f"{key}: constraint requires ordered intervals and producer output matching consumer input")
+    inputs = {item["input_sha256"] for item in items}
+    observed = {
+        "stage": row["stage"] == key,
+        "work-ids": len({item["work"] for item in items}) == len(items),
+        "nonempty": empty not in inputs and len(inputs) == len(items),
+        "common-clock": len({item["clock"] for item in items}) == 1,
+        "outputs": outputs,
+    }
+    if not witnessed:
+        observed["intervals"] = all(item["start"] < item["finish"] for item in items)
+        observed["positive-overlap"] = max(item["start"] for item in items) < min(item["finish"] for item in items)
+    return observed
+
+
+def witnessed_observations(rows, proofs, calls, observations):
+    """A dependency can excuse overlap alone. It still needs distinct completed calls in order."""
+    witness = runpy.run_path(str(SCRIPT_DIR / "objective_witness.py"))
+    groups = {}
+    for key, row in rows.items():
+        target = row["command"], row["path"], proofs[key][1]["entry"]
+        groups.setdefault(target, {})[key] = row
+    for target, group in groups.items():
+        for key, picked in witness["assign"](group, calls[target]).items():
+            observed = observations[key]
+            observed["execution"] = True
+            if group[key]["kind"] == "live-overlap":
+                observed["intervals"] = all(call["start"] < call["finish"] for call in picked)
+                name = "dependency" if "constraint" in group[key] else "positive-overlap"
+                observed[name] = witness["timing_met"](group[key], picked)
+
+
+def check_stage_results(pl, raw, head, source, outcomes, proofs, phase, implementation):
+    """Judge the observations for exactly the objectives assigned to this phase."""
+    assigned = sorted(key for key, row in outcomes.items() if row["phase"] == phase)
+    scope = f"{phase} objective-results.json {assigned}" + witness_help(proofs)
+    selected = [dict(outcome=key) for key in assigned]
+    facts = dict(selected_outcome=selected, edge_scan=selected, proposed_edge=[], failed_omission=[],
+                 approved_constraint=[], expected_observation=[], recorded_observation=[],
+                 permitted_dependency=[], observed_dependency=[])
+    seen = {}
+    context = scope
+    try:
+        dedup_require(proofs.keys() == set(assigned), "proof IDs must match assigned objectives")
+        rows, calls = stage_report_rows(raw, head, source, assigned, proofs)
+        observations = {key: stage_observations(rows[key], proofs[key][1], implementation, seen)
+                        for key in assigned if key in rows}
+        if calls is not None:
+            witnessed_observations(rows, proofs, calls, observations)
+        if not assigned:
+            return dict(outcomes=[], constrained=[])
+        for key in assigned:
+            context = f"{scope}: {key}"
+            outcome = outcomes[key]
+            _, proof = proofs[key]
+            kind = outcome["kind"]
+            required = OBJECTIVE_OBSERVATIONS[kind]
+            dedup_require(proof["id"] == key and proof["phase"] == phase and proof["kind"] == kind,
+                          f"{key}: wrong proof id, phase or kind")
+            check_observation_extras(proof, outcome["observations"])
+            declared = set(outcome["observations"])
+            permitted = kind == "live-overlap" and "dependency-allowed" in declared
+            expected = required | {"dependency-allowed"} if permitted else required
+            dedup_require(declared == expected == set(proof["observations"]),
+                          f"{key}: expected exactly these observations: {sorted(expected)}")
+            observed = observations.get(key, {})
+            if calls is not None:
+                required = required | {"execution"}
+            if permitted:
+                facts["permitted_dependency"].append(dict(outcome=key, evidence="positive-overlap"))
+            if key in rows and "constraint" in rows[key] and (calls is None or observed.get("dependency")):
+                facts["observed_dependency"].append(dict(outcome=key, evidence="positive-overlap"))
+            for observation in sorted(required):
+                binding = dict(outcome=key, evidence=observation)
+                facts["expected_observation"].append(binding)
+                if observed.get(observation):
+                    facts["recorded_observation"].append(binding)
+        context = scope
+        findings = judge_phase_facts(pl, facts, family="prerequisites")
+    except ValueError as exc:
+        raise ValueError(f"{context}: {exc}") from exc
+    except ToolError as exc:
+        raise ValueError(f"{scope}: evidence judgment unavailable: {exc.message}") from exc
+    if findings:
+        details = " ".join(f"{row['rule']}: {row['message']}" for row in findings)
+        hints = {"work-ids": "distinct work IDs",
+                 "execution": "distinct completed execution for every item within its monotonic_ns interval",
+                 "outputs": "nonempty outputs matching expected digests",
+                 "effect": "nonempty input and expected live readback",
+                 "nonempty": "distinct nonempty input digests",
+                 "positive-overlap": "positive intersection"}
+        missing = []
+        for binding in facts["expected_observation"]:
+            if binding not in facts["recorded_observation"]:
+                key, item = binding["outcome"], binding["evidence"]
+                if binding in facts["observed_dependency"]:
+                    if binding not in facts["permitted_dependency"]:
+                        missing.append(f"pending {key}: dependency requires explicit approved scope or live overlap")
+                    continue
+                detail = hints.get(item, item) if key in rows else "result row"
+                if item == "positive-overlap" and "constraint" in rows.get(key, {}):
+                    detail = "witnessed producer completion before consumer start"
+                missing.append(f"{key}: missing {detail}")
+        raise ValueError(f"{scope}: {details} " + ", ".join(dict.fromkeys(missing)))
+    return dict(outcomes=assigned, constrained=[row["outcome"] for row in facts["observed_dependency"]])
+
+
+def checkout_git(root, *args):
+    """Consult the user's checkout configuration without refreshing the index on disk."""
+    return subprocess.run(["git", "--no-replace-objects", "--no-optional-locks", *args], cwd=root,
+                          capture_output=True, timeout=30, check=True).stdout
+
+
+def _crlf_checkout(git, root, path, data, work):
+    """Only the exact LF to CRLF expansion, without running Git filters."""
+    if b"\0" in data or b"\r" in data or work != data.replace(b"\n", b"\r\n"):
+        return False
+    fields = git(root, "check-attr", "-z", "text", "eol", "crlf", "filter", "ident",
+                 "working-tree-encoding", "--", path).split(b"\0")
+    text, eol, legacy, *transforms = fields[2::3]
+    if (text not in (b"set", b"auto", b"unspecified") or legacy != b"unspecified"
+            or any(v not in (b"unset", b"unspecified") for v in transforms)):
+        return False
+    if eol != b"unspecified":
+        return eol == b"crlf"
+    auto = git(root, "config", "--default", "false", "--get", "core.autocrlf").strip().lower()
+    if auto in (b"true", b"yes", b"on", b"1"):
+        return True
+    setting = git(root, "config", "--default", "native", "--get", "core.eol").strip().lower()
+    return (auto != b"input" and text != b"unspecified"
+            and (setting == b"crlf" or setting == b"native" and os.linesep == "\r\n"))
+
+
+class StageSnapshot:
+    """Read the evidence revision, checking the index and worktree only for a live invocation."""
+
+    def __init__(self, pl, revision=None):
+        self.pl = pl
+        self.live = revision is None
+        self.rev = revision or self.git("rev-parse", "--verify", "HEAD").decode().strip()
+        dedup_require(re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", self.rev), "expected a full evidence revision")
+
+    def git(self, *args):
+        return _exposure_git(self.pl.root, *args)
+
+    def read(self, name, *, optional=False):
+        path = self.pl.root / dedup_path(name)
+        literal = ":(literal)" + name
+        entry = self.git("ls-tree", "-z", self.rev, "--", literal)
+        if self.live:
+            dedup_require(path.resolve() == path and not path.is_symlink(), f"redirected worktree path {name}")
+            stage = self.git("ls-files", "--stage", "-z", "--", literal)
+            if not entry:
+                dedup_require(not stage and not path.exists(), f"commit or restore {name}")
+        if not entry and optional:
+            return None
+        meta, _, filename = entry.partition(b"\t")
+        dedup_require(filename == os.fsencode(name) + b"\0", f"missing committed {name}")
+        mode, kind, oid = meta.split()
+        dedup_require(mode in (b"100644", b"100755") and kind == b"blob", f"expected ordinary file {name}")
+        data = self.git("cat-file", "blob", oid.decode())
+        if self.live:
+            dedup_require(stage == mode + b" " + oid + b" 0\t" + filename and path.is_file()
+                          and path.stat().st_nlink == 1, f"index or worktree bytes differ from committed {name}")
+            work = path.read_bytes()
+            dedup_require(work == data or _crlf_checkout(checkout_git, self.pl.root, name, data, work),
+                          f"index or worktree bytes differ from committed {name}")
+        return data
+
+    def tested(self, folder, reviews, approval, proofs, selected):
+        """Permit only the report and the selected verification artifacts after testing."""
+        report = folder + "/objective-results.json"
+        verification = folder + "/verification.json"
+        raw = self.read(verification, optional=True)
+        allowed = {report}
+        if raw is None:
+            parents = self.git("rev-list", "--parents", "-1", self.rev).decode().split()[1:]
+            dedup_require(len(parents) == 1, "expected one tested parent of the evidence commit")
+            head, = parents
+        else:
+            row = json.loads(raw.decode(), object_pairs_hook=planning_fields)
+            json.dumps(row, ensure_ascii=False, allow_nan=False).encode()
+            dedup_require(isinstance(row, dict) and approval and row.get("approval_sha256") == approval,
+                          "verification.json must match the active approval")
+            head = row.get("head")
+            dedup_require(isinstance(head, str) and re.fullmatch("[0-9a-f]{%d}" % len(self.rev), head)
+                          and self.git("merge-base", head, self.rev).decode().strip() == head,
+                          "invalid verified head")
+            gates = row.get("gates")
+            dedup_require(isinstance(gates, list) and all(isinstance(gate, dict) for gate in gates),
+                          "verification.json must record the selected gates")
+            for key, (_, proof) in proofs.items():
+                command = proof["command"]
+                matches = [gate for gate in gates if gate.get("command") == command]
+                dedup_require(command in selected and len(matches) == 1
+                              and type(matches[0].get("exit")) is int and matches[0]["exit"] == 0,
+                              f"{key}: require the approved command at a selected gate with exit 0")
+            allowed.add(verification)
+            number = row.get("round")
+            if number is not None:
+                dedup_require(type(number) is int and 0 < number <= 9999, "invalid verification round")
+                prefix = f"{reviews}-r{number}/"
+                allowed.update(prefix + name for name in
+                               ("brief.json", "BRIEF.md", "diff.patch", "review.md", "FINDINGS.md",
+                                "run.json", "panel-round.json"))
+        # Inspect each commit so a revert cannot hide a change, or an empty tip reuse an old snapshot.
+        history = self.git("rev-list", "--parents", head + ".." + self.rev).decode().splitlines()
+        changed = set()
+        # Visit the initial evidence before any verification-only corrections.
+        for line in reversed(history):
+            parts = line.split()
+            dedup_require(len(parts) == 2, "expected linear evidence history")
+            delta = self.git("diff-tree", "-r", "--no-renames", "--name-only", "-z", parts[1], parts[0], "--")
+            paths = {os.fsdecode(p) for p in delta.split(b"\0") if p}
+            dedup_require(paths and paths <= allowed and (paths.isdisjoint(changed) or paths == {verification}),
+                          "unrelated or repeated changes after the tested commit")
+            changed.update(paths)
+        dedup_require(report in changed and (raw is None or verification in changed),
+                      "commit current results after the tested head")
+        return head
+
+    def clean(self):
+        tracked = self.git("ls-files", "-v", "-z").split(b"\0")
+        status = checkout_git(self.pl.root, "status", "--porcelain", "-z", "--untracked-files=all",
+                              "--ignore-submodules=none")
+        dedup_require(not status and all(entry.startswith(b"H ") for entry in tracked if entry)
+                      and self.git("rev-parse", "HEAD").decode().strip() == self.rev,
+                      "dirty worktree, index or changed evidence commit")
+
+    def entries(self, proofs):
+        definitions = {}
+        for key, (_, row) in proofs.items():
+            if "entry" not in row:
+                continue
+            path, entry = row["path"], row["entry"]
+            if path not in definitions:
+                try:
+                    definitions[path] = audit_definitions(self.read(path), entries=True)
+                except (SyntaxError, ValueError) as exc:
+                    raise ValueError(f"{key}: restore committed Python source for {path}:{entry}: {exc}") from exc
+            dedup_require(entry in definitions[path],
+                          f"{key}: define {entry} in {path} or renew the approved dvt-proof entry")
+
+    def observe(self, proofs):
+        dedup_require(self.live and proofs and all("entry" in row for _, row in proofs.values()),
+                      "observe requires active dvt-proof version 2 entries")
+        self.entries(proofs)
+        self.clean()
+        branch = self.git("symbolic-ref", "HEAD")
+        run = runpy.run_path(str(SCRIPT_DIR / "objective_witness.py"))["run_command"]
+        commands = {}
+        for _, row in proofs.values():
+            commands.setdefault(row["command"], []).append(row)
+        results = []
+        for command, rows in commands.items():
+            try:
+                results.append(run(self.pl.root, command, rows, timeout=OBSERVE_TIMEOUT.get()))
+            except (ValueError, OSError, subprocess.SubprocessError) as exc:
+                raise ValueError(str(exc) + witness_help(proofs)) from exc
+            finally:
+                self.clean()
+                dedup_require(self.git("symbolic-ref", "HEAD") == branch, "restore the approved branch after observe")
+        return dict(head=self.rev, commands=results)
+
+    def results(self, folder, reviews, approval, phase, source, outcomes, proofs, *, selected, head=None, read=None):
+        """Verification.inspect can supply its tested head and retain the exact report for replay."""
+        assigned = sorted(key for key, row in outcomes.items() if row["phase"] == phase)
+        try:
+            name = folder + "/objective-results.json"
+            raw = self.read(name, optional=True)
+            if raw is None and not assigned:
+                return check_stage_results(self.pl, raw, head, source, outcomes, proofs, phase, None)
+            # New starts and attestations refuse version 1. In normal use only a phase
+            # attested by an earlier release can reach this replay without a report.
+            # The bytes alone cannot prove which release wrote them or when the phase finished.
+            if (raw is None and not self.live and proofs.keys() == set(assigned)
+                    and all("entry" not in row for _, row in proofs.values())):
+                return dict(outcomes=assigned, constrained=[], report_judged=False)
+            dedup_require(raw is not None, f"missing committed {name}" + witness_help(proofs))
+            if read is not None:
+                dedup_require(read(name, "EVIDENCE") == raw, f"changed committed {name}")
+            tested = self.tested(folder, reviews, approval, proofs, selected)
+            dedup_require(head is None or tested == head, "verification head differs from tested commit")
+            if self.live:
+                self.clean()
+            self.entries(proofs)
+
+            def implementation(path):
+                data = self.read(path)
+                dedup_require(data and self.git("ls-tree", "-z", tested, "--", ":(literal)" + path)
+                              == self.git("ls-tree", "-z", self.rev, "--", ":(literal)" + path),
+                              f"missing or changed implementation {path} since tested head")
+                return dedup_digest(data)
+
+            return check_stage_results(self.pl, raw, tested, source, outcomes, proofs, phase, implementation)
+        except (ValueError, OSError, subprocess.SubprocessError, RecursionError) as exc:
+            raise ValueError(f"{phase} pending {assigned}: {exc}") from exc
 
 
 def spec_commands(spec):
@@ -5629,16 +6205,18 @@ def audit_scope(pl, scope):
     return nn, members, evidence / "audits" / scope
 
 
-def audit_definitions(data):
-    """All definitions, including private, nested and conditional functions, with qualified names."""
+def audit_definitions(data, *, entries=False):
+    """Index definitions, optionally using runtime qualified names for callable entries only."""
     result = {}
     pending = [(ast.parse(data), "")]
     while pending:
         node, prefix = pending.pop()
         if isinstance(node, (ast.ClassDef, ast.AsyncFunctionDef, ast.FunctionDef)):
             name = prefix + node.name
-            result.setdefault(name, []).append(node.lineno)
-            prefix = name + "."
+            function = not isinstance(node, ast.ClassDef)
+            if not entries or function:
+                result.setdefault(name, []).append(node.lineno)
+            prefix = name + (".<locals>." if entries and function else ".")
         pending.extend((child,prefix) for child in reversed(list(ast.iter_child_nodes(node))))
     return result
 
@@ -7091,8 +7669,7 @@ def wave_override_result(pl, nn, w, base, tip, findings, decision, row):
     scope = wave_override_scope(pl, nn, w, base, tip, findings)
     result = dict(scope=scope, findings=findings)
     if decision:
-        pattern = rf"wave-override {PHASE_ID} \d+ [0-9a-f]{{64}}"
-        markers = [marker for cell in decision_cells(row) for marker in approval_markers(cell, pattern)]
+        markers = [marker for cell in decision_cells(row) for marker in approval_markers(cell, WAVE_OVERRIDE_MARKER)]
         dedup_require(markers == [scope], f"{decision} does not approve this exact refusal; required marker: {scope}")
         result.update(decision=decision, decision_sha256=dedup_digest(row.encode()))
     return result
@@ -7671,8 +8248,7 @@ def wave_adoption(pl, nn, ref, tip, reviewed, decision=None, *, run_pytest=False
     dedup_require(changed is not None and set(filter(None, changed.split("\0"))) == {register},
                   "the phase branch may only add the scoped DEC after the reviewed head")
     cells = decision_cells(row)
-    pattern = rf"wave-adopt {PHASE_ID} [0-9a-f]{{64}}"
-    dedup_require(len(cells) >= 3 and approval_markers(cells[2], pattern) == [marker],
+    dedup_require(len(cells) >= 3 and approval_markers(cells[2], WAVE_ADOPT_MARKER) == [marker],
                   f"{decision} does not approve this exact adoption: {marker}")
     if roadmap_mvp(pl, nn):
         marker_path, evidence = dedup_locations(pl, nn)
@@ -7942,7 +8518,43 @@ def cmd_wave(pl, args):
         raise ToolError("WAVE_BLOCKED",f"dedup: {exc}",exit_code=1) from exc
 
 
+# Both approval workflows create their own StageSnapshot inside the observation request.
+OBSERVE_TIMEOUT = ContextVar("observe_timeout", default=300)
+
+
+def observe_seconds(value):
+    seconds = float(value)
+    if not 0 < seconds < float("inf"):
+        raise argparse.ArgumentTypeError("expected a positive finite number of seconds")
+    return seconds
+
+
+def cmd_observe(pl, args):
+    token = OBSERVE_TIMEOUT.set(args.timeout if args.timeout is not None else OBSERVE_TIMEOUT.get())
+    try:
+        return objective_evidence(pl, norm_phase(args.phase), args.milestone, observe=True)
+    finally:
+        OBSERVE_TIMEOUT.reset(token)
+
+
+def objective_evidence(pl, nn, milestone=None, *, completing=False, observe=False):
+    try:
+        if milestone is not None:
+            return native_adapter()["objective_evidence"](pl, sys.modules[__name__], milestone, nn, observe=observe)
+        return roadmap_stage_results(pl, nn, completing=completing, observe=observe)
+    except (ToolError, ValueError, OSError, KeyError, TypeError, AttributeError, IndexError,
+            RecursionError, subprocess.SubprocessError) as exc:
+        raise ToolError("EVIDENCE", f"{nn} objective evidence: {exc}", exit_code=1) from exc
+
+
 def cmd_check(pl: Planning, args) -> dict:
+    if getattr(args, "objective_evidence", False):
+        other = set(vars(args)) - {"cmd", "root", "format", "expect_plugin", "objective_evidence", "phase", "milestone"}
+        if args.phase is None or any(getattr(args, key) for key in other):
+            raise ToolError("USAGE", "use --objective-evidence --phase NN [--milestone NAME] alone", exit_code=2)
+        return objective_evidence(pl, norm_phase(args.phase), args.milestone)
+    if args.prerequisites and args.phase is not None and args.milestone is not None:
+        raise ToolError("USAGE", "select only one prerequisite subject", exit_code=2)
     if args.prerequisites != (args.phase is not None or args.milestone is not None):
         raise ToolError("USAGE", "use --prerequisites with exactly one of --milestone or --phase", exit_code=2)
     pl.require()
@@ -8047,7 +8659,7 @@ def require_dec(pl: Planning, dec, *, hook_phase=None) -> str:
     if hook_phase is not None:
         cells = decision_cells(rows[0]) if len(rows) == 1 else []
         marker = f"hook-exception {hook_phase}"
-        if len(cells) < 3 or approval_markers(cells[2], rf"hook-exception {PHASE_ID}") != [marker]:
+        if len(cells) < 3 or approval_markers(cells[2], HOOK_EXCEPTION_MARKER) != [marker]:
             raise ToolError("HOOK_EXCEPTION_SCOPE", f"{dec} does not authorize a missing hook for phase {hook_phase}",
                             f"put {marker} in the Decision cell of a single owner-approved row", 1)
     return dec
@@ -8133,33 +8745,141 @@ def objective_bindings(state):
     return bindings
 
 
-def roadmap_objective_history(pl, nn):
-    """Use the first committed approved set, never an intervening context draft."""
+class RoadmapScope:
+    """Track approved declarations separately from edits made while drafting the next set."""
+
+    def __init__(self, snapshot, nn):
+        self.snapshot = snapshot
+        self.nn = nn
+        self.legacy = False
+        self.ident = self.digest = self.source = None
+        self.bindings = {}
+        self.used = set()
+
+    def reconcile(self, ident, digest, source, approval=None):
+        nn = self.nn
+        dedup_require(isinstance(ident, str) and re.fullmatch("[0-9a-f]{64}", ident),
+                      f"{nn}: missing approved plan set")
+        changed = self.source is not None and self.digest != digest
+        changes = scope_changes(self.source, source) if changed else {}
+        dedup_require(self.bindings.get(ident, digest) == digest and (not changed or changes),
+                      f"{nn} pending {sorted(changes)}: restore the original approved objectives for this plan set")
+        if not changes:
+            return
+        pending = ", ".join(changes)
+        name = f"{PLANNING}/DECISIONS.md"
+        try:
+            current = self.snapshot.read(name, optional=True)
+            original = approval.read(name, optional=True) if approval else current
+            if approval:
+                parent = approval.git("rev-parse", "--verify", approval.rev + "^1").decode().strip()
+                prior = StageSnapshot(approval.pl, parent).read(name, optional=True)
+                check_scope_change(approval.pl, self.source, source, self.ident, ident, prior, original)
+            rows = check_scope_change(self.snapshot.pl, self.source, source, self.ident, ident, original, current)
+        except (ValueError, OSError) as exc:
+            raise ValueError(f"{nn} pending {pending}: restore committed scope rulings: {exc}") from exc
+        dedup_require(rows.keys() == changes.keys() and self.used.isdisjoint(rows.values()),
+                      f"{nn} pending {pending}: supply a separate owner DEC for each scope change")
+        self.used.update(rows.values())
+
+    def require_binding(self, state):
+        saved = objective_bindings(state).get(self.nn)
+        dedup_require(roadmap_plan_pointer(state, self.nn) == self.ident,
+                      f"{self.nn}: restore the approved plan-set pointer")
+        dedup_require(saved and saved["objectives_sha256"] == self.digest,
+                      f"{self.nn}: restore the approved objective binding")
+
+    def proposal(self, state, paths, digest, source, selection):
+        if self.digest is None:
+            dedup_require(self.nn not in objective_bindings(state),
+                          f"{self.nn}: restore the original objective binding and committed approval")
+            return
+        self.require_binding(state)
+        dedup_require(state["phase_status"] == "gaps_found" or digest == self.digest,
+                      f"{self.nn}: restore the original approved objectives")
+        files = {path.name: dedup_digest(path.read_bytes()) for path in paths}
+        self.reconcile(plan_set_id(files, selection), digest, source)
+
+    def record(self, rev, state, files, transition):
+        nn = self.nn
+        saved = objective_bindings(state).get(nn)
+        ident = roadmap_plan_pointer(state, nn)
+        if not transition:
+            if self.digest is not None:
+                self.require_binding(state)
+            else:
+                dedup_require(saved is None, f"{nn}: missing matching plan approval")
+            return
+        contexts = [raw for name, raw in files.items() if name.endswith(f"/{nn}-CONTEXT.md")]
+        dedup_require(len(contexts) <= 1, f"{nn}: ambiguous approved objective context")
+        digest, source = objective_declaration(contexts[0].decode() if contexts else "", "dvt-objectives",
+                                               optional=True)
+        if saved is None and self.digest is None and digest is None:
+            self.legacy = True
+            return
+        dedup_require(saved and saved["objectives_sha256"] == digest,
+                      f"{nn}: restore the objective declaration at first approval and the approved objective binding")
+        phase = "phase-" + ".".join(map(str, phase_key(nn)))
+        outcomes = objective_inventory(source, {phase})
+        approval = StageSnapshot(self.snapshot.pl, rev)
+        folder = roadmap_stage_folder(approval, nn)
+        self.reconcile(ident, digest, source, approval)
+        dedup_require(roadmap_stage_plans(approval, nn, folder, ident, f"{nn} pending {sorted(outcomes)}"),
+                      f"{nn}: missing approved plans")
+        self.bindings[ident] = digest
+        self.ident, self.digest, self.source = ident, digest, source
+        self.legacy = False
+
+
+def roadmap_objective_history(snapshot, nn):
+    """Replay only approval transitions, including reapproval without a committed gap."""
     state_path = f"{PLANNING}/STATE.md"
     contexts = f":(glob){glob.escape(PLANNING)}/phases/{nn}-*/{nn}-CONTEXT.md"
-    dedup_require(git(pl.root, "rev-parse", "--is-shallow-repository") == "false\n",
+    root = snapshot.pl.root
+    dedup_require(git(root, "rev-parse", "--is-shallow-repository") == "false\n",
                   "complete history is required for objective approval")
-    prior = False
-    for _, files in retained_drafts(pl.root, "HEAD", [":(literal)" + state_path, contexts]):
+    history = RoadmapScope(snapshot, nn)
+    previous = None
+    for rev, files in retained_drafts(root, snapshot.rev, [":(literal)" + state_path, contexts]):
         state = parse_frontmatter(files.get(state_path, b"").decode())
-        sets = json.loads(state.get("dedup_plan_sets", "{}"), object_pairs_hook=planning_fields)
-        dedup_require(isinstance(sets, dict), "invalid approved plan sets")
-        active = (state.get("phase_status") in ("plan_approved", "implemented", "verified", "gaps_found")
-                  and norm_phase(state.get("current_phase", "00")) == nn)
-        if nn not in sets and not active:
+        ident = roadmap_plan_pointer(state, nn)
+        current = state.get("current_phase")
+        active = current not in (None, "", "null") and norm_phase(current) == nn
+        status = state.get("phase_status") if active else None
+        transition = status == "plan_approved" and previous != (status, ident)
+        if not transition and history.digest is None and not history.legacy:
+            # Without a plan-set pointer, gaps_found can contain a migration draft.
+            if ident is not None or status in ("implemented", "verified"):
+                dedup_require(not any(objective_lines(raw.decode(), "dvt-objectives")
+                                      for name, raw in files.items() if name != state_path),
+                              f"{nn}: restore the approved objective binding and matching plan approval")
+                history.legacy = True
+        history.record(rev, state, files, transition)
+        if active:
+            previous = status, ident
+    return history
+
+
+def roadmap_verify_commands(verify):
+    """Read standalone commands and explicit command sequences without normalizing paths."""
+    command = re.compile(r"(?:Run[ \t]+)?(`{1,2})([^`]+)\1(?!`)")
+    for line in spec_commands(verify):
+        line = re.sub(r"^[-*+][ \t]+", "", line)
+        if "`" not in line:
+            if line:
+                yield line
             continue
-        saved = objective_bindings(state).get(nn)
-        if prior and saved is None:
-            continue
-        prior = True
-        sources = [raw for name, raw in files.items() if name != state_path]
-        dedup_require(len(sources) <= 1, f"{nn}: ambiguous approved objective context")
-        original, _ = objective_declaration(sources[0].decode() if sources else "", "dvt-objectives", optional=True)
-        if saved is not None or original is not None:
-            dedup_require(saved is None or saved["objectives_sha256"] == original,
-                          f"{nn}: restore the objective declaration at first approval")
-            return original, saved is None
-    return None, prior
+        sequence = []
+        while match := command.match(line):
+            sequence.append(match[2])
+            tail = line[match.end():]
+            if tail in ("", ".") or re.fullmatch(r"[ \t]+and expect[ \t]+.+", tail):
+                yield from sequence
+                break
+            connector = re.match(r"(?:,[ \t]+then|[ \t]+and)[ \t]+", tail)
+            if not connector:
+                break
+            line = tail[connector.end():]
 
 
 def roadmap_objectives(pl, nn, folder, *, approval=None):
@@ -8167,40 +8887,240 @@ def roadmap_objectives(pl, nn, folder, *, approval=None):
     dedup_require(context.resolve() == context and context.is_relative_to(pl.root) and context.is_file(),
                   f"{nn}: supply an ordinary objective context")
     phase = "phase-" + ".".join(map(str, phase_key(nn)))
-    source, outcomes = objective_source(context.read_text(encoding="utf-8"), {phase})
+    source, declaration = objective_declaration(context.read_text(encoding="utf-8"), "dvt-objectives")
+    outcomes = objective_inventory(declaration, {phase})
     binding = dict(version=1, objectives_sha256=source)
-    original, migration = roadmap_objective_history(pl, nn)
-    dedup_require(original is None or original == source, f"{nn}: restore the original approved objectives")
-    documents, requirements, scopes = {}, {}, {}
+    history = roadmap_objective_history(StageSnapshot(pl), nn)
+    migration = history.legacy
+    if approval is None:
+        dedup_require(history.digest in (None, source), f"{nn}: restore the original approved objectives")
+    documents = {}
     for path in sorted(folder.glob(nn + "-*-PLAN.md")):
         dedup_require(path.resolve() == path and path.is_file(), f"expected an ordinary plan: {path.name}")
-        text = path.read_text(encoding="utf-8")
-        documents[path.name] = text
-        plan = parse_plan(text, unique=planning_fields)
-        commands = set()
-        for task in plan["tasks"]:
-            verify = task["verify"]
-            commands.update(listed(verify) if "`" in verify else [verify.strip()])
-        requirements[path.name] = {key: commands for key in plan["requirements"]}
-        scopes[path.name] = [entry for task in plan["tasks"] for entry in task["files"]]
-    _, proofs = objective_proofs(documents)
-    for key, (name, row) in proofs.items():
-        dedup_require(inside(row["path"], scopes[name]), f"{key}: declare the implementation path in {name}")
+        documents[path.name] = path.read_text(encoding="utf-8")
+    proofs, requirements = roadmap_stage_proofs(documents, current=approval is not None)
     comparison = None
     if approval is not None:
-        migration = migration or (approval["phase_status"] == "gaps_found" and nn not in objective_bindings(approval))
+        gap = approval["phase_status"] == "gaps_found"
         paths = [folder / name for name in documents]
+        history.proposal(approval, paths, source, declaration, pl.prerequisite_selection)
+        migration = migration or (gap and nn not in objective_bindings(approval))
         comparison = roadmap_plan_review(pl, paths, required=migration, confirmation=(nn, phase, source))
     check_objectives(pl, outcomes, proofs, phase, requirements, comparison=comparison)
     return binding, migration
+
+
+def roadmap_stage_proofs(documents, *, current=False):
+    requirements, scopes = {}, {}
+    for name, text in documents.items():
+        plan = parse_plan(text, unique=planning_fields)
+        commands = set()
+        for task in plan["tasks"]:
+            commands.update(roadmap_verify_commands(task["verify"]))
+        requirements[name] = {key: commands for key in plan["requirements"]}
+        scopes[name] = [entry for task in plan["tasks"] for entry in task["files"]]
+    _, proofs = objective_proofs(documents, current=current)
+    for key, (name, row) in proofs.items():
+        dedup_require(inside(row["path"], scopes[name]), f"{key}: declare the implementation path in {name}")
+    return proofs, requirements
+
+
+def roadmap_plan_pointer(fields, nn):
+    sets = json.loads(fields.get("dedup_plan_sets", "{}"), object_pairs_hook=planning_fields)
+    dedup_require(isinstance(sets, dict), "invalid approved plan sets")
+    return sets.get(nn)
+
+
+def legacy_approval_needed(nn):
+    return (f"{nn}: legacy completion requires committed STATE.md showing plan_approved, implemented or verified "
+            "for this phase (plan_approved for a plan set). Restore the approval history or migrate through "
+            "independent plan review with dvt-objectives and dvt-proof and commit the new plan approval.")
+
+
+def roadmap_stage_approval(snapshot, nn, state_path, legacy):
+    """Anchor each cycle before implementation can change its plan-set pointer."""
+    trail = retained_drafts(snapshot.pl.root, snapshot.rev, [":(literal)" + state_path])
+    approval = None
+    previous = None
+    had_set = False
+    committed = {}
+    for rev, files in trail:
+        fields = parse_frontmatter(files.get(state_path, b"").decode())
+        committed = fields
+        if legacy:
+            dedup_require(nn not in objective_bindings(fields), f"{nn}: restore the approved objective binding")
+            had_set = had_set or roadmap_plan_pointer(fields, nn) is not None
+        if fields.get("current_phase") in (None, "", "null") or norm_phase(fields["current_phase"]) != nn:
+            continue
+        status = fields.get("phase_status")
+        if status in ("plan_approved", "implemented", "verified"):
+            # A gap amendment may first appear in history at reapproval.
+            if status == "plan_approved" and approval is not None:
+                if previous != status or roadmap_plan_pointer(fields, nn) != roadmap_plan_pointer(approval[1], nn):
+                    approval = None
+            if approval is None:
+                approval = rev, fields
+        else:
+            approval = None
+        previous = status
+    ident = roadmap_plan_pointer(committed, nn)
+    if approval:
+        dedup_require(roadmap_plan_pointer(approval[1], nn) == ident, f"{nn}: restore the approved plan-set pointer")
+    if legacy:
+        dedup_require(approval and norm_phase(committed.get("current_phase", "00")) == nn
+                      and (not had_set or (ident is not None and approval[1]["phase_status"] == "plan_approved")),
+                      legacy_approval_needed(nn))
+    return approval
+
+
+def roadmap_stage_folder(snapshot, nn):
+    base = f"{PLANNING}/phases"
+    folders = snapshot.git("ls-tree", "-d", "--name-only", "-z", snapshot.rev + ":" + base)
+    names = [name for name in folders.decode().split("\0") if name.startswith(nn + "-")]
+    dedup_require(len(names) == 1, f"{nn}: restore the unique approved phase folder")
+    folder = base + "/" + names[0]
+    if snapshot.live:
+        dirs = [p for p in (snapshot.pl.root / base).glob(nn + "-*") if p.is_dir() or p.is_symlink()]
+        dedup_require(dirs == [snapshot.pl.root / folder], f"{nn}: ambiguous phase folder")
+    return folder
+
+
+def check_context_append(pl, context, approved, current):
+    before = StageSnapshot(pl, approved).read(context, optional=True)
+    after = StageSnapshot(pl, current).read(context, optional=True)
+    dedup_require(before is None or (after is not None and after.startswith(before)),
+                  f"{context}: restore the approved context and append wave notes only")
+
+
+def roadmap_stage_plans(snapshot, nn, folder, ident, scope):
+    evidence = f"{folder}/{nn}-EVIDENCE"
+    manifest = f"{evidence}/dedup/plan-sets/{ident}.json"
+    catalog = json.loads(snapshot.read(manifest).decode(), object_pairs_hook=planning_fields)
+    names = snapshot.git("ls-tree", "--name-only", "-z", snapshot.rev + ":" + folder).decode().split("\0")
+    pattern = nn + "-*-PLAN.md"
+    plans = {name for name in names if fnmatch.fnmatchcase(name, pattern)}
+    if snapshot.live:
+        dedup_require(plans == {p.name for p in (snapshot.pl.root / folder).glob(pattern)},
+                      f"{scope}: changed plan inventory")
+    files = {name: snapshot.read(folder + "/" + name) for name in sorted(plans)}
+    # The committed pointer binds approval-time checkout hashes, even on replay elsewhere.
+    dedup_require(isinstance(catalog, dict), f"{scope}: invalid plan-set catalog")
+    hashes = catalog.get("files")
+    dedup_require(isinstance(hashes, dict) and hashes.keys() == files.keys(), f"{scope}: changed plan inventory")
+    for name, data in files.items():
+        if dedup_digest(data) != hashes[name]:
+            dedup_require(b"\0" not in data and b"\r" not in data
+                          and dedup_digest(data.replace(b"\n", b"\r\n")) == hashes[name],
+                          f"{scope}: changed approved plan {name}")
+    selection = catalog.get("prerequisites_sha256")
+    expected = dict(version=1, phase=nn, files=hashes)
+    if selection is not None:
+        expected["prerequisites_sha256"] = selection
+    dedup_require(catalog == expected and type(catalog["version"]) is int and plan_set_id(hashes, selection) == ident,
+                  f"{scope}: changed approved plan set")
+    return files
+
+
+def check_legacy_stage(snapshot, nn, approval, ident):
+    """A verified status edit may be local, but a replacement plan set must have its own approval."""
+    dedup_require(roadmap_plan_pointer(approval[1], nn) == ident, f"{nn}: restore the approved plan-set pointer")
+    if ident is not None:
+        dedup_require(isinstance(ident, str) and re.fullmatch("[0-9a-f]{64}", ident),
+                      f"{nn}: missing approved plan set")
+        folder = roadmap_stage_folder(snapshot, nn)
+        dedup_require(roadmap_stage_plans(snapshot, nn, folder, ident, nn),
+                      f"{nn}: missing approved plans")
+        raw = snapshot.read(f"{folder}/{nn}-CONTEXT.md", optional=True)
+        dedup_require(not raw or not objective_lines(raw.decode(), "dvt-objectives"),
+                      f"{nn}: missing objective binding for new objectives")
+        return
+    folder = snapshot.pl.phase_dir(nn) if snapshot.live else None
+    if folder:
+        context = folder / f"{nn}-CONTEXT.md"
+        dedup_require(context.resolve() == context, f"{nn}: unsafe objective context")
+        if context.is_file():
+            dedup_require(not objective_lines(context.read_text(encoding="utf-8"), "dvt-objectives"),
+                          f"{nn}: missing objective binding for new objectives")
+
+
+def roadmap_stage_branch(snapshot, nn, approved, state):
+    base = approved.get("base_branch")
+    original = approved.get("phase_branch") or base
+    branch = state.get("phase_branch") or state.get("base_branch")
+    dedup_require(branch and state.get("base_branch") == base, f"{nn}: restore the approved base branch")
+    if branch != original:
+        registered = phase_registrations({"registered_branches": state.get("registered_branches", "{}")})
+        match = BRANCH_NAME.fullmatch(branch)
+        dedup_require(branch in registered.get(nn, []) and (branch == base or (match and match[1] == nn)),
+                      f"{nn}: register the current phase branch with branch --set")
+    if snapshot.live:
+        active = snapshot.git("branch", "--show-current").decode().strip()
+        dedup_require(active == branch, f"{nn}: select the approved phase branch {branch}")
+
+
+def roadmap_stage_results(pl, nn, revision=None, *, completing=False, live=False, head=None, read=None,
+                          observe=False):
+    snapshot = StageSnapshot(pl, None if live else revision)
+    dedup_require(revision is None or revision == snapshot.rev, f"{nn}: changed evidence revision")
+    state_path = f"{PLANNING}/STATE.md"
+    history = roadmap_objective_history(snapshot, nn)
+    original, legacy = history.digest, history.legacy
+    if snapshot.live:
+        path = pl.root / state_path
+        dedup_require(path.resolve() == path and path.is_file(), f"{nn}: unsafe phase state")
+    state = pl.state() if snapshot.live else parse_frontmatter(snapshot.read(state_path).decode())
+    binding = objective_bindings(state).get(nn)
+
+    ident = roadmap_plan_pointer(state, nn)
+    exempt = (completing or head is not None) and original is None and binding is None
+    dedup_require(not exempt or legacy, legacy_approval_needed(nn))
+    approval = roadmap_stage_approval(snapshot, nn, state_path, exempt)
+    if exempt:
+        check_legacy_stage(snapshot, nn, approval, ident)
+        return dict(outcomes=[], constrained=[])
+
+    current = parse_frontmatter(snapshot.read(state_path).decode())
+    dedup_require(current == state and norm_phase(state.get("current_phase")) == nn
+                  and state.get("phase_status") in ("plan_approved", "implemented", "verified")
+                  and nn not in phase_list(state.get("completed_phases", "")), f"{nn}: expected active approved phase")
+    folder = roadmap_stage_folder(snapshot, nn)
+    phase = "phase-" + ".".join(map(str, phase_key(nn)))
+    context = f"{folder}/{nn}-CONTEXT.md"
+    raw = snapshot.read(context)
+    source, outcomes = objective_source(raw.decode(), {phase})
+    scope = f"{nn} pending {sorted(outcomes)}"
+    dedup_require(binding and original == source == binding["objectives_sha256"],
+                  f"{scope}: restore the approved objective binding")
+    dedup_require(isinstance(ident, str) and re.fullmatch("[0-9a-f]{64}", ident),
+                  f"{scope}: missing approved plan set")
+    dedup_require(approval and approval[1].get("phase_status") == "plan_approved"
+                  and roadmap_plan_pointer(approval[1], nn) == ident
+                  and objective_bindings(approval[1]).get(nn) == binding,
+                  f"{scope}: missing matching plan approval")
+    roadmap_stage_branch(snapshot, nn, approval[1], state)
+    evidence = f"{folder}/{nn}-EVIDENCE"
+    check_context_append(pl, context, approval[0], snapshot.rev)
+    files = roadmap_stage_plans(snapshot, nn, folder, ident, scope)
+    documents = {name: data.decode() for name, data in files.items()}
+    proofs, requirements = roadmap_stage_proofs(documents, current=snapshot.live)
+    check_objectives(pl, outcomes, proofs, phase, requirements)
+    if observe:
+        return snapshot.observe(proofs)
+    contract = snapshot.read(f"{PLANNING}/{nn}-DVT-VERIFICATION.json", optional=True)
+    selected = []
+    if contract is not None:
+        selection = json.loads(contract.decode(), object_pairs_hook=planning_fields)
+        dedup_require(isinstance(selection, dict) and isinstance(selection.get("requirements"), dict),
+                      f"{scope}: restore the selected verification commands")
+        selected = [*selection["requirements"].values(), selection.get("regression")]
+    return snapshot.results(evidence, f"{evidence}/reviews/phase-{nn}", dedup_digest(contract) if contract else None,
+                            phase, source, outcomes, proofs, selected=selected, head=head, read=read)
 
 
 def approved_objectives(pl, nn, folder):
     state = pl.state()
     binding, migration = roadmap_objectives(pl, nn, folder, approval=state)
     approved = objective_bindings(state)
-    dedup_require(approved.get(nn, binding) == binding,
-                  f"{nn}: restore the original objective binding")
     approved[nn] = binding
     # The existing plan-set hashes bind every proof line in its own plan.
     pl.objective_bindings = json.dumps(approved, sort_keys=True)
@@ -8209,19 +9129,99 @@ def approved_objectives(pl, nn, folder):
 
 def check_wave_objectives(pl, nn):
     """An approved legacy set can finish. A new set must retain its committed source."""
-    original, legacy = roadmap_objective_history(pl, nn)
-    saved = objective_bindings(pl.state()).get(nn)
-    if saved is None and legacy:
+    snapshot = StageSnapshot(pl)
+    history = roadmap_objective_history(snapshot, nn)
+    state = pl.state()
+    saved = objective_bindings(state).get(nn)
+    if saved is None and history.legacy:
         return
-    dedup_require(saved and saved["objectives_sha256"] == original, f"{nn}: restore the approved objective binding")
-    context = pl.phase_dir(nn) / f"{nn}-CONTEXT.md"
-    dedup_require(context.resolve() == context and context.is_file(), f"{nn}: missing objective context")
-    current, _ = objective_declaration(context.read_text(encoding="utf-8"), "dvt-objectives")
-    dedup_require(current == original, f"{nn}: restore the original approved objectives")
+    dedup_require(saved and saved["objectives_sha256"] == history.digest,
+                  f"{nn}: restore the approved objective binding")
+    state_path = f"{PLANNING}/STATE.md"
+    approval = roadmap_stage_approval(snapshot, nn, state_path, False)
+    dedup_require(approval and approval[1]["phase_status"] == "plan_approved"
+                  and roadmap_plan_pointer(state, nn) == history.ident
+                  and roadmap_plan_pointer(approval[1], nn) == history.ident
+                  and objective_bindings(approval[1]).get(nn) == saved,
+                  f"{nn}: missing matching plan approval")
+    roadmap_stage_branch(snapshot, nn, approval[1], state)
+    folder = roadmap_stage_folder(snapshot, nn)
+    context = f"{folder}/{nn}-CONTEXT.md"
+    current, _ = objective_declaration(snapshot.read(context).decode(), "dvt-objectives")
+    dedup_require(current == history.digest, f"{nn}: restore the original approved objectives")
+    check_context_append(pl, context, approval[0], snapshot.rev)
 
 
-def roadmap_source_decision(pl, folder, nn, phase, source):
+ROADMAP_DELEGATION_TOKEN = re.compile(r"\bdelegated\b|\bauto\s*=\s*true\b", re.I)
+
+
+def roadmap_delegation_applies(target, nn):
+    """Exempt only phase selections that unambiguously exclude this phase."""
+    if isinstance(target, list):
+        return not target or any(roadmap_delegation_applies(item, nn) for item in target)
+    target = str(target).strip().lower().removesuffix(".")
+    target = re.sub(r"^(?:objective-source|approve(?: (?:the )?plans?)?|(?:delegate )?plan approvals?)\s+",
+                    "", target)
+    target = re.sub(r"^for\s+|\s+(?:plans?|plan approval|only)$", "", target)
+    phase = rf"(?:phases?[-\s]+)?({PHASE_ID})"
+    current = phase_key(nn)
+    onward = re.fullmatch(rf"(?:from\s+)?{phase}\s*(?:\+|(?:(?:and|or)\s+)?(?:onwards?|later))", target)
+    if onward:
+        return current >= phase_key(onward[1])
+    for part in re.split(r"\s*(?:,\s*(?:and\s+)?|&|\band\b|\bor\b)\s*", target):
+        span = re.fullmatch(rf"{phase}(?:\s*(?:[-–—]|to|through)\s*{phase})?", part)
+        if not span:
+            return True
+        start = phase_key(span[1])
+        end = phase_key(span[2]) if span[2] else start
+        if end < start or start <= current <= end:
+            return True
+    return False
+
+
+def roadmap_source_candidates(register, nn, missing, native):
+    """Only exact markers for other decisions and definite other phases escape review."""
+    sha = native["SHA"]
+    unit = rf"{native['NAME']}/{native['PHASE']}"
+    other = re.compile(
+        rf"{HOOK_EXCEPTION_MARKER}|{WAVE_ADOPT_MARKER}|{WAVE_OVERRIDE_MARKER}|verification {PHASE_ID} {sha}"
+        rf"|objective-change {OBJECTIVE_ID} {sha} {sha}|relock {unit} {sha} {sha}"
+        rf"|wave-(?:spend|adopt) {unit} [1-9][0-9]* {sha}")
+    candidates = {}
+    for _, line, cells, _ in _prove_lines(register.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
+        if not cells or len(cells) < 3:
+            continue
+        decision = cells[2]
+        match = DEC_ROW.match(line)
+        delegated = match and len(cells) >= 5 and ROADMAP_DELEGATION_TOKEN.search(cells[4])
+        source = re.match(r"objective-source\b", decision, re.I)
+        if source:
+            target = re.sub(rf"\s+{sha}$", "", decision)
+        elif delegated and not other.fullmatch(decision):
+            target = decision.lower().removesuffix(".")
+            target = re.sub(r"^delegate\s+(?:the\s+)?", "", target)
+            target = re.sub(r"^(?:plans?|gates?)\s+(?=for\b|from\b)", "", target)
+            target = re.sub(r"\s+gates?$", "", target)
+        else:
+            continue
+        if not roadmap_delegation_applies(target, nn):
+            continue
+        if delegated:
+            reason = (f"{match[1]}: delegated approval requires independent plan review. "
+                      "Alternatively, narrow this row to its phases.")
+            if source:
+                owner = missing if decision in candidates else f"need one human-approved {match[1]} row for {decision}"
+                reason += f" For manual confirmation, {owner}."
+            raise ValueError(reason)
+        dedup_require(match and decision not in candidates, missing)
+        candidates[decision] = (match[1], line)
+    dedup_require(candidates, missing)
+    return candidates
+
+
+def roadmap_source_decision(pl, paths, nn, phase, source):
     """Read a personal confirmation only when plan_approval found no selected review."""
+    folder = paths[0].parent
     native = native_adapter()
     db = native["Checkout"](pl.root, sys.modules[__name__])
     home = folder.relative_to(pl.root).as_posix()
@@ -8231,30 +9231,28 @@ def roadmap_source_decision(pl, folder, nn, phase, source):
     register = db.read((pl.dir / "DECISIONS.md").relative_to(pl.root).as_posix())
     log = db.read(f"{home}/{nn}-DISCUSSION-LOG.md")
     marker = f"objective-source {phase} {source}"
-    candidates = []
-    for shared, data in ((True, register), (False, log)):
-        delegated = False
-        for _, line, _, _ in _prove_lines(data.decode().replace("\r\n", "\n").replace("\r", "\n"), 1):
-            if not line:
-                continue
-            if shared:
-                cells = decision_cells(line)
-                decision = cells[2].strip() if len(cells) >= 3 else line
-                phases = re.findall(r"\bphase[- ]+([0-9]+(?:\.[0-9]+){0,3})\b", decision, re.I)
-                if phases and nn not in {norm_phase(value) for value in phases}:
-                    continue
-                if phases and re.match(r"objective-source\b", decision, re.I):
-                    candidates.append(line)
-            text = re.sub(r"[*_~`]", "", line).casefold()
-            text = re.sub(r"\bauto\s*=\s*true\s*\|\s*auto\s*=\s*false\b", "", text)
-            for event in re.finditer(r"\bauto\s*=\s*(true|false)\b|\bdelegat(?:e[ds]?|ing|ion)\b", text):
-                delegated = event[1] != "false"
-        dedup_require(not delegated, "delegated approval requires independent plan review")
-    dedup_require(len(candidates) == 1, f"need one owner DEC for {marker}")
-    match = DEC_ROW.match(candidates[0])
-    dedup_require(match, f"expected DEC-NNN for {marker}")
-    row = native["Milestone"].owner_row(db.tool, register, match[1], marker)
-    dedup_require(row.strip() == candidates[0], f"ambiguous {match[1]} for {marker}")
+    missing = f"need one owner DEC for {marker}"
+    candidates = roadmap_source_candidates(register, nn, missing, native)
+    # Register order controls supersession. Only the final row can confirm this draft.
+    _, (dec, final) = candidates.popitem()
+    owner_row = native["Milestone"].owner_row
+    row = owner_row(db.tool, register, dec, marker)
+    dedup_require(row.strip() == final, f"ambiguous {dec} for {marker}")
+    for prior, (prior_dec, line) in candidates.items():
+        dedup_require(re.fullmatch(rf"objective-source {re.escape(phase)} [0-9a-f]{{64}}", prior), missing)
+        earlier = owner_row(db.tool, register, prior_dec, prior)
+        dedup_require(earlier.strip() == line, f"ambiguous {prior_dec} for {prior}")
+    expected = dict(phase=phase, scope="objective-source", decision="owner approved",
+                    objectives_sha256=source, dec=dec)
+    expected["plans_sha256"] = plan_set_id({p.name: dedup_digest(p.read_bytes()) for p in paths}, None)
+    native["decision_note"](log, expected)
+    notes = list(planning_rows(log.rstrip().decode(), "dvt-decision"))
+    dedup_require(notes and notes[-1] == expected,
+                  "need an exact dvt-decision for this scope and revision")
+    for note in notes[:-1]:
+        if note.get("auto") is True or ROADMAP_DELEGATION_TOKEN.search(str(note.get("decision", ""))):
+            dedup_require(not roadmap_delegation_applies(note.get("phase", phase), nn),
+                          "delegated approval requires independent plan review")
     return row
 
 
@@ -8276,7 +9274,7 @@ def roadmap_plan_review(pl, paths, *, required=True, confirmation=None):
     if required or not confirmation:
         return "plan review: missing independent source comparison"
     try:
-        roadmap_source_decision(pl, paths[0].parent, *confirmation)
+        roadmap_source_decision(pl, paths, *confirmation)
     except (OSError, ValueError, ToolError, subprocess.SubprocessError) as exc:
         return f"plan review required for source comparison: {exc}"
     return ""
@@ -8285,12 +9283,12 @@ def roadmap_plan_review(pl, paths, *, required=True, confirmation=None):
 def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> list:
     """Check plan coverage, gap constraints, review and reuse before approval."""
     problems = []
+    marker = None
     try:
         if current:
             issues, _ = check_plans(pl, nn, prerequisites=False)
             problems.extend("plans: " + i["message"] for i in issues)
         marker, evidence = dedup_locations(pl, nn)
-        approved_objectives(pl, nn, marker.parent)
         contract = dedup_read(pl.root, marker)
         if current and not problems and pl.state()["phase_status"] == "gaps_found":
             gap_prototype(pl, nn, phase_plans(pl, nn), evidence)
@@ -8298,7 +9296,9 @@ def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> l
                 or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn))):
             dedup_require(contract, f"run dedup-init {nn} before plan approval")
             paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
-            dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
+            if not paths and "legacy" not in contract:
+                problems.append("dedup: no plans in adopted phase")
+                return problems
             for path in paths:
                 dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
                               f"invalid plan ID in {path.name}")
@@ -8308,6 +9308,11 @@ def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> l
                                 check_plan_reuse(pl.root, path.read_text(), rel(pl.root, path), accepted))
     except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
         problems.append("dedup: " + str(exc))
+    if marker is not None:
+        try:
+            approved_objectives(pl, nn, marker.parent)
+        except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
+            problems.append("dedup: " + str(exc))
     return problems
 
 
@@ -8940,6 +9945,7 @@ def cmd_complete(pl: Planning, args) -> dict:
         require_retained_adoption(pl, nn, state)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
+    objective_evidence(pl, nn, completing=True)
     pdir = pl.phase_dir(nn)
     if pdir:
         sources = [pdir / (nn + "-" + suffix + ".md") for suffix in ("DISCUSSION-LOG", "VERIFICATION")]
@@ -9354,7 +10360,7 @@ def cmd_evidence_check(pl: Planning, args) -> dict:
     if nn in phase_list(state.get("completed_phases", "")):
         verified = roadmap_verification(pl, nn, state, args, replay=True)
         if verified is not None:
-            data["verification"] = verified
+            data.update(verified)
     return data
 
 
@@ -9487,7 +10493,8 @@ def native_adapter():
     helper = SCRIPT_DIR / "milestone_state.py"
     if helper.is_symlink() or not helper.is_file() or not helper.stat().st_size:
         raise ToolError("MISSING_HELPER", "install milestone_state.py beside phase_tool.py")
-    return runpy.run_path(str(helper), init_globals={"_declaration_lines": _declaration_lines})
+    return runpy.run_path(str(helper), init_globals={"_declaration_lines": _declaration_lines,
+                                                     "_crlf_checkout": _crlf_checkout})
 
 
 def governed_call(root, *command, private=b""):
@@ -9885,6 +10892,7 @@ COMMANDS = {
     "reader-audit": cmd_reader_audit,
     "adoption": cmd_adoption,
     "milestone": cmd_milestone,
+    "observe": cmd_observe,
     "wave-exposure": cmd_wave_exposure,
     "wave-start": cmd_wave, "wave-accept": cmd_wave, "wave-adopt": cmd_wave_adopt, "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
     "req-coverage": cmd_req_coverage, "testlock": cmd_testlock, "advance": cmd_advance,
@@ -9911,6 +10919,11 @@ def build_parser() -> Parser:
     common.add_argument("--format", choices=["json", "md"], default=argparse.SUPPRESS)
     common.add_argument("--root", default=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="cmd", required=True, parser_class=Parser)
+    p = sub.add_parser("observe", parents=[common], allow_abbrev=False, help="witness approved objective commands")
+    p.add_argument("--phase", required=True, action=SingleValue)
+    p.add_argument("--milestone", action=SingleValue)
+    p.add_argument("--timeout", type=observe_seconds, metavar="SECONDS", action=SingleValue,
+                   help="time limit per approved command in seconds (default 300)")
     p = sub.add_parser("reader-audit", parents=[common], allow_abbrev=False, help="inspect one reader and its consumer")
     for option in ("--source", "--reader", "--consumer"):
         p.add_argument(option, required=True, action=SingleValue)
@@ -9969,10 +10982,11 @@ def build_parser() -> Parser:
     p.add_argument("action", choices=["list", "get"])
     p.add_argument("phase", nargs="?")
     p = sub.add_parser("check", parents=[common])
-    p.add_argument("--prerequisites", action="store_true")
-    subject = p.add_mutually_exclusive_group()
-    subject.add_argument("--phase", action=SingleValue)
-    subject.add_argument("--milestone", action=SingleValue)
+    checks = p.add_mutually_exclusive_group()
+    checks.add_argument("--prerequisites", action="store_true")
+    checks.add_argument("--objective-evidence", action="store_true", help="check committed observations for the approved phase")
+    p.add_argument("--phase", action=SingleValue)
+    p.add_argument("--milestone", action=SingleValue)
     for flag in ("--all", "--ignored", "--docs", "--roadmap", "--requirements", "--state"):
         p.add_argument(flag, action="store_true")
     for flag in ("--context", "--plan", "--skill", "--testlock", "--prove", "--plans", "--scope", "--base", "--candidate", "--dedup"):
@@ -10114,6 +11128,8 @@ def main(argv=None) -> int:
     try:
         args = build_parser().parse_args(argv)
         fmt, cmd = args.format, args.cmd
+        if cmd == "observe":
+            fmt = "json"
         env["tool"] = "phase_tool." + cmd
         if args.expect_plugin is not None:
             try:

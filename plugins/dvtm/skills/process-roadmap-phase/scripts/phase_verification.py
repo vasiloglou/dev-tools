@@ -4,6 +4,7 @@ Only installed helpers read private state. Gate commands, answers, decisions and
 observations are data. The numbered record retains the public proof at its parent.
 """
 
+from functools import partial
 import json
 from pathlib import Path
 import re
@@ -15,7 +16,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from milestone_state import (Milestone, PHASE, Refusal, check_sections, decision_note, declaration, digest,
-                                 document, encode, git, record_header, require, run_command, safe)
+                                 document, encode, git, literal_path, record_header, require, run_command, safe)
 
 
 BAD = "BAD_VERIFICATION"
@@ -217,7 +218,8 @@ class Verification:
     """Bind both structures to their own selection, tested revision and retained artifacts."""
 
     def __init__(self, db, unit, approval, scope, base, folder, reviews, selection, required, files,
-                 branch, anchor_prefix, handoff_source=None):
+                 branch, anchor_prefix, handoff_source=None, *, stages=None):
+        self.stages = stages
         self.handoff_source = handoff_source
         self.db, self.unit, self.approval = db, unit, approval
         self.scope, self.base, self.folder, self.reviews = scope, base, folder, reviews
@@ -228,11 +230,21 @@ class Verification:
         self.proof = {}
         self.prior_rounds = set()
         self.close = scope == "close"
+        self.unjudged_outcomes = set()
+
+    def command_output(self, **data):
+        """Expose replay diagnostics only in command output, keeping the attestation byte-for-byte intact."""
+        if self.unjudged_outcomes:
+            data["unjudged_outcomes"] = sorted(self.unjudged_outcomes)
+        return data
 
     def read(self, path, code=BAD):
         db = self.db
-        safe(db.root, path)
-        data = db.read(path, code) if self.rev == db.head else db.historical(self.rev, path, code)
+        if db.live and self.rev == db.head:
+            data = db.read(path, code)
+        else:
+            literal_path(db.root, path)
+            data = db.historical(self.rev, path, code)
         require(data.strip(), code, "restore non-empty verification evidence")
         self.proof[path] = digest(data)
         return data
@@ -515,10 +527,21 @@ class Verification:
         else:
             require(self.row["round"] is None, REVIEW, "use null for an unselected round")
         delta = changes(db, self.head, rev, history=True)
-        require(delta <= self.proof.keys() and not any(p.rpartition("/")[0] in self.prior_rounds for p in delta)
+        prospective = {self.folder + "/objective-results.json"} if self.stages is not None else set()
+        require(delta - prospective <= self.proof.keys()
+                and not any(p.rpartition("/")[0] in self.prior_rounds for p in delta)
                 and db.tree(self.head, self.path) != db.tree(rev, self.path),
                 STALE, "only the selected verification and review may follow the tested revision")
         gates = self.policy_checks(policy_base, target)
+        if self.stages is not None:
+            try:
+                stages = self.stages(rev, head=self.head, read=self.read)
+                if stages.get("report_judged") is False:
+                    self.unjudged_outcomes.update(stages["outcomes"])
+            except (self.db.tool.ToolError, ValueError, OSError, KeyError, TypeError, AttributeError,
+                    IndexError, RecursionError, subprocess.SubprocessError) as exc:
+                raise Refusal("EVIDENCE", f"{self.scope} objective evidence: {exc}") from exc
+            require(delta <= self.proof.keys(), STALE, "retain the objective report in the verified evidence")
         receipt = dict(format="phase-verification/1", **self.unit, scope=self.scope, approval_sha256=self.approval,
                        revision=rev, tested=self.head, base=self.base, policy_base=policy_base, evidence=self.proof,
                        driver=self.selection["driver"], reviewer=reviewer, panel=panel, checks=gates)
@@ -593,7 +616,9 @@ def phase_check(m, state):
     selection = dict(state.receipt["verification"], review=True, capture=True, refactoring=True)
     return Verification(m.git, m.unit, state.approval, m.phase, state.activation, f"{m.home}/evidence/{m.phase}",
                         m.notes + "/reviews", selection, state.receipt["requirements"], [m.spec],
-                        state.receipt["base_branch"], f"{m.notes}/{m.phase}", m.spec)
+                        state.receipt["base_branch"], f"{m.notes}/{m.phase}", m.spec,
+                        stages=(partial(m.stage_results, state)
+                                if state.receipt["format"] == "milestone-phase/3" else None))
 
 
 def replay(m, state, rev, path, citations):
@@ -602,7 +627,7 @@ def replay(m, state, rev, path, citations):
     extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if governed else []
     result = check.replay(rev, path, citations, extra)
     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
-    return result
+    return check.command_output(verification=result)
 
 
 def question_sweep(questions, sweep):
@@ -634,6 +659,9 @@ def close_check(m, state, rev):
             "complete every approved milestone phase in the selected order before close")
     questions = set(contract["questions"])
     files = [m.plan]
+    proven = {}
+    unjudged = set()
+    covered = False
     for name in inventory:
         scope = name[4:-3]
         path = f"{m.home}/{name}"
@@ -641,19 +669,29 @@ def close_check(m, state, rev):
         if scope in phases:
             peer = Milestone(db, m.unit["planning_dir"], m.name, scope)
             proof = peer.completion()
+            unjudged.update(proof.details.get("unjudged_outcomes", ()))
             require(proof.details["record_sha256"] == digest(m.read(rev, path, BAD)), BAD, "stale phase record")
+            if proof.scope is not None:
+                covered = True
+                repeated = proven.keys() & proof.scope.keys()
+                require(not repeated, "COVERAGE", f"duplicate phase results for {sorted(repeated)}")
+                proven.update(proof.scope)
             core = m.contracts[rev]
             if core and scope == core["core"][-1]:
                 require(proof.core == core, "DEPENDENCY", "the completed core must prove the approved dvt-mvp")
         body = m.read(rev, path, BAD).decode().replace("\r\n", "\n").partition("\n---\n")[2]
         section = check_sections(body, scope if scope in phases else "plan")["## Open questions"]
         questions.update(line.strip() for line in section.splitlines() if line.strip() not in ("", "None."))
+    if covered:
+        current = m.objective_binding(rev, plan, m.latest(rev, "plan", "MISSING_PLAN_GATE"))
+        m.require_scope(current.scope(), proven, "close")
     selection = dict(driver=state.receipt["verification"]["driver"], slow=contract["slow"],
                      review=True, refactoring=True, capture=False)
     unit = {k: v for k, v in m.unit.items() if k != "phase"}
     check = Verification(db, unit, digest(plan), "close", state.activation, m.home + "/evidence/close",
                          m.notes + "/reviews", selection, contract["requirements"], files,
                          state.receipt["base_branch"], f"{m.notes}/{m.phase}")
+    check.unjudged_outcomes = unjudged
     check.results(rev)
     terminal = m.introduction(rev, f"{m.home}/{m.latest(rev, m.phase, 'MISSING_RECORD')}")
     require(ancestor(db, terminal, check.head) and all(p.startswith(m.home + "/") for p in
@@ -677,7 +715,7 @@ def attest(m, state, pl, args, close, reroute):
     result = check.live(pl, args, state.receipt, m.phase, db.root / m.notes, (m.name, m.phase))
     reroute()
     m.publish_note(check.receipt, result, True, ".verification-")
-    return dict(result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
+    return check.command_output(**result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
 
 
 def close_record(m, state, *, refresh=False):
@@ -715,7 +753,7 @@ def close_record(m, state, *, refresh=False):
     except (OSError, RuntimeError, Refusal) as exc:
         if refresh:
             raise Refusal("CLOSE_CACHE", "could not publish the private close receipt") from exc
-    return dict(status="closed", record=name, record_sha256=sha, verification=result)
+    return check.command_output(status="closed", record=name, record_sha256=sha, verification=result)
 
 
 def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
@@ -757,7 +795,8 @@ def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
     return Verification(db, unit, digest(raw), "phase-" + nn, selection["base"], evidence,
                         evidence + "/reviews", dict(selection, slow=None),
                         dict(selection["requirements"], regression=selection["regression"]), [],
-                        state["base_branch"], folder.relative_to(db.root).as_posix() + "/" + nn, context)
+                        state["base_branch"], folder.relative_to(db.root).as_posix() + "/" + nn, context,
+                        stages=partial(tool.roadmap_stage_results, pl, nn, live=db.live and rev == db.head))
 
 
 def roadmap(db, pl, args, nn, state, path):
@@ -792,4 +831,4 @@ def roadmap_replay(db, pl, nn, path):
             BAD, "commit the attestation with the verified roadmap transition")
     for source in check.proof:
         require(db.read(source, BAD) == db.historical(parent, source, BAD), BAD, "changed roadmap evidence")
-    return result
+    return check.command_output(verification=result)

@@ -42,7 +42,10 @@ later fix leaves an earlier failing commit visible in that range.
    run `claude --plugin-dir plugins/dvtm` after `uv run --no-project --python 3.11 python devtools/build_plugins.py`.
 
 4. **Open a pull request against `main`.** Say what changed and why, and link the issue
-   if there is one. One purpose per pull request. The macOS Phase checks job compares plugin exports, checks generated files and verifies the component index. Changes to governed files must include current ownership evidence and reviewed rulings. Run focused tests locally.
+   if there is one. One purpose per pull request. On every PR the macOS Phase checks job
+   compares plugin exports, checks generated files, verifies the component index and
+   runs the offline auto-close check in both plugins. Changes to governed files must
+   include current ownership evidence and reviewed rulings. Run focused tests locally.
 
    In GitHub Actions, run `gates` on the PR branch with its number for installed behavior checks and commit replay. Leave the number blank to run the full macOS suite with Python 3.11 and 3.14 on the selected revision. Grant fixtures have a separate manual workflow. On macOS, `devtools/ci_local.sh` checks generated plugins and the index. Use `devtools/ci_local.sh macos-3.11` or `devtools/ci_local.sh macos-3.14` to run the full suite for one Python version.
 5. **Review.** You may be asked for changes before it is merged.
@@ -163,6 +166,24 @@ Run the focused migration checks with Python 3.11 or newer.
 ```bash
 python -m pytest -q tests/test_plugins.py -k paired
 python -m pytest -q tests/test_release_plugins.py tests/test_ci_local.py -k parity
+```
+
+#### Automatic milestone close
+
+Phase checks and the release gate run the same offline scenario for `dvtm`
+and `dvtp`. Each installation takes one owner answer covering all reviews,
+refuses missing evidence, retries within scope and verifies the close record
+after independent review. A second prompt, missing or skipped case, timeout
+or incomplete close blocks the gate. The full suite stays manual.
+
+Put the pinned `gnd` from [the install command](#how-a-change-gets-in) on
+`PATH`. Both commands need pytest in the invoking interpreter. Run the first
+to reproduce the PR check. The release dry run also checks the exact committed
+candidate before any tag is created.
+
+```bash
+uv run --no-project --python 3.11 --with pytest python -I -B devtools/auto_close.py
+uv run --no-project --python 3.11 --with pytest python devtools/release_plugins.py tag --dry-run
 ```
 
 #### Installed behavior
@@ -287,6 +308,17 @@ refreshing its runner pin, then review the runner and refresh both caller pins.
    `shasum -a 256 devtools/plugin_parity.py tests/fixtures/plugin-parity/cells.json`.
    Run the PR command and the focused parity tests, including the disposable
    release fixtures. Keep the PR step unconditional and required.
+6. Whenever any file listed in `devtools/auto_close.py` under `INPUTS`
+   changes, including `tests/test_tools.py`, refresh the affected pin.
+   Review the runner, its inputs and the refusal cases in
+   `tests/test_auto_close_runner.py`. Phase checks and the release gate
+   verify both pins before running the scenarios.
+   In `devtools/release_plugins.py` set `AUTO_CLOSE_SHA256` to the runner's
+   SHA-256 from `shasum -a 256 devtools/auto_close.py`. For every other
+   `INPUTS` path, including `devtools/plugin_parity.py`, map its exact path
+   to the lowercase SHA-256 hex digest of its committed bytes. Set
+   `AUTO_CLOSE_DEPS_SHA256` to `build_plugins.fingerprint` of that map.
+   Review both pins with the diff and rerun the paired check and tag dry run.
 
 Reviewers must judge the meaning of prose and any change to the checks and
 their expected answers together. Live discovery, trusted hooks, paid runs
@@ -402,7 +434,7 @@ project that takes the next update. The bar is the same for prose as for code.
   after changing a skill or an agent, run `uv run --no-project --python 3.11 python devtools/release_plugins.py bump`, which
   raises the plugin version and rebuilds `plugins/`, and commit both with the change. The
   tests fail while `plugins/` is stale. The maintainer tags the release after the merge
-  (`release_plugins.py tag --github`).
+  (`uv run --no-project --python 3.11 --with pytest python devtools/release_plugins.py tag --github`).
 - **A wording change says what prompted it.** Name the run where the agent went wrong,
   or the sentence it misread.
 - **Shared skills stay general.** A rule that only makes sense in one project belongs in

@@ -14,8 +14,8 @@
   "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
   "plan_record": "002-plan.md",
   "plan_record_sha256": "80fccc1a894c696ffca4edabd59b508d8cd92e8342ccb0dc8f0362810464b6a3",
-  "ruling_sha256": "436a1e4ac9200ea4676a925dc598cbfa56211ff6bae1b61f9e766b4aaae5cfaf",
-  "previous": "ea16a276bfe64fa056c8bf1d85a298088858787207fcc6a8e0c473918cc0430f",
+  "ruling_sha256": "1ea5e858039067963389c21d23fb84ff8f7e60edaf3a6acfa79cbe8deb2f7d7f",
+  "previous": "a1e5a41e90a752d12e19240b3383bf27cd0bc7506efc370422ae0689dd019137",
   "dependencies": {},
   "paths": [
     "skills/phase/process-phase/scripts/phase_tool.py",
@@ -47,7 +47,16 @@
     "tests/test_governed_completion.py",
     "tests/test_objective_repairs.py",
     "tests/test_tools.py",
-    "tests/test_usage_capture.py"
+    "tests/test_usage_capture.py",
+    ".claude/settings.json",
+    "skills/milestone/process-phase/references/review-convergence.md",
+    "skills/phase/process-phase/references/plan.md",
+    "skills/phase/process-phase/templates/CONTEXT.md",
+    "skills/phase/process-phase/templates/DISCUSSION-LOG.md",
+    "skills/phase/process-phase/templates/PLAN.md",
+    "skills/coders/SKILL.md",
+    "tests/test_from_gsd.py",
+    "tests/test_wave_index_proof.py"
   ],
   "obligations": {
     "coverage": [

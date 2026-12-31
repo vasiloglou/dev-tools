@@ -157,7 +157,7 @@ def test_verified_native_protected_runner(project):
     from test_usage_capture import fixture_driver
     repo, _ = project
     for side in ("dvtp", "dvtm"):
-        p = ProgressProject(repo.parent / side, side, "milestone")
+        p = ProgressProject(repo.parent / side, side, "milestone", objectives=True)
         for folder in ("app", "tests"):
             shutil.copytree(repo / folder, p.root / folder)
         shutil.copyfile(repo / POLICY, p.root / POLICY)
@@ -219,7 +219,7 @@ def test_verified_native_protected_reach(tmp_path):
     from test_review_tool import fixture_round
 
     for side in ("dvtp", "dvtm"):
-        p = ProgressProject(tmp_path / side, side, "milestone")
+        p = ProgressProject(tmp_path / side, side, "milestone", objectives=True)
         checks = p.root / ".devtools/commit-checks"
         shutil.copytree(p.plugin / "skills/commit-checks", checks)
         worker = checks / "plugin/skills/components/scripts"
@@ -256,12 +256,12 @@ def test_verified_native_protected_reach(tmp_path):
 
 
 def test_verified_native_public_anchor(project):
-    from test_tools import ProgressProject, git_in, verified_candidate, verified_record, attest
+    from test_tools import ProgressProject, git_in, verified_candidate, verified_record, attest, verification_fixture
     from test_review_tool import commit, untrusted_record, fixture_round
     from test_usage_capture import fixture_driver
     repo, _ = project
     for side in ("dvtp", "dvtm"):
-        p = ProgressProject(repo.parent / side, side, "milestone")
+        p = ProgressProject(repo.parent / side, side, "milestone", objectives=True)
         for folder in ("app", "tests"):
             shutil.copytree(repo / folder, p.root / folder)
         shutil.copyfile(repo / POLICY, p.root / POLICY)
@@ -278,10 +278,9 @@ def test_verified_native_public_anchor(project):
         git_in(p.root, "reset", "--hard", proof["head"])
         anchor = notes / "phase-1-SAFETY-START.json"
         anchor.write_text(json.dumps(dict(json.loads(anchor.read_bytes()), start=p.project)))
-        proof["head"] = commit(p.root, "wrong safety start in the tested tree")
+        commit(p.root, "wrong safety start in the tested tree")
         fixture_round(p, out, base, [notes / "phase-1-spec.md"])
-        path.parent.mkdir(exist_ok=True, parents=True)
-        path.write_text(json.dumps(proof))
+        verification_fixture(p, notes / "phase-1-approval.json", path)
         commit(p.root, "reviewed but not checked")
         untrusted_record(p, notes, path, out, policy_base=policy_base, checks={"python_safety": 0})
         p.unit("complete", error="PYTHON_SAFETY")

@@ -17,31 +17,20 @@ settings. Stop if unresolved. Silence grants no authority or exemption from fres
 
 When `.devtools/governed-completion.json` is committed, follow the commit-checks governed completion protocol. Require `governed.py enter` before implementation, on resume and after takeover. Supply `--harness HARNESS` to advance to plan_approved, wave-start and complete, plus `--hook-decision DEC-NNN` only for the approved scoped exception. For required capture the launcher supplies `DVT_CURRENT_TURN` and private `--usage-stdin` entry fields, adding the completed ID only after measured stop. Arm with milestone roadmap.NN and phase phase-NN using the first numeric segment. Retain the base_branch. Record completed_phases as a comma-separated scalar and use canonical phase paths such as 01.1 for phase 1.1. Reserve regression for a separate final command and report one result per distinct command. Commit NN-DVT-COMPLETION.json with the verified STATE.md transition. A synced procedural project uses `governed.py attest` before that commit.
 
-For an authorized routine, reversible edit outside a phase, use the fast lane
-when project rules allow it. Make the edit and run focused checks without
-starting a phase. Governed entry still applies. Keep requested and active
-phases under their existing gates.
+For an authorized routine, reversible edit outside a phase, use the fast lane when project rules allow it. Make the edit and run focused checks without
+starting a phase. Governed entry still applies. Keep requested and active phases under their existing gates.
 
-Before a roadmap wave, the owner can explicitly request the optional
-[dependency preview](../dependency-exposure/SKILL.md). A plan may own the
-directory behind a read even when the file names differ. On a separate
-request, compare the first assembled candidate with the preview before
-repairs obscure the result. Neither check runs automatically. Keep the
-usual manual checks and gates. In an explicitly requested
-[shadow experiment](../dependency-exposure/references/forecast.md), leave
-both the preview and forecasts with the independent operator.
+Before a roadmap wave, the owner can explicitly request the optional [dependency preview](../dependency-exposure/SKILL.md). A plan may own the
+directory behind a read even when the file names differ. On a separate request, compare the first assembled candidate with the preview before
+repairs obscure the result. Neither check runs automatically. Keep the usual manual checks and gates. In an explicitly requested
+[shadow experiment](../dependency-exposure/references/forecast.md), leave both the preview and forecasts with the independent operator.
 
-For a project using native milestone progress, the optional `dvt-execution`
-contract belongs to the installed milestone phase guide. Its `milestone
-wave-start` reads a committed spec and checkpoint. Keep the following
-roadmap commands, trial registrations and approvals with their own history.
+For a project using native milestone progress, the optional `dvt-execution` contract belongs to the installed milestone phase guide. Its `milestone
+wave-start` reads a committed spec and checkpoint. Keep the following roadmap commands, trial registrations and approvals with their own history.
 
-For an explicit plugin upgrade, finish in-flight commands on their original
-release. At the next compatible boundary use the selected root for the launcher,
-instructions and phase tool. Pass `--expect-plugin PROVIDER@VERSION` before
-the phase command, including on resume. Confirm a real status or work command
-returns `ok: true` and the requested `plugin` before reporting activation.
-Keep embedded project verifiers pinned and report any compatibility hold.
+For an explicit plugin upgrade, finish in-flight commands on their original release. At the next compatible boundary use the selected root for the launcher,
+instructions and phase tool. Pass `--expect-plugin PROVIDER@VERSION` before the phase command, including on resume. Confirm a real status or work command
+returns `ok: true` and the requested `plugin` before reporting activation. Keep embedded project verifiers pinned and report any compatibility hold.
 
 ## Optional installed completion checks
 
@@ -174,8 +163,11 @@ Record the owner's instruction, exact phase and any external permissions in
 after a manual gate, reuse an explicit grant for this phase that you can trace
 to the owner's instruction. Prior progress or an agent-written note alone grants
 no authority. At each routine gate inspect the required artifacts and checks,
-record **delegated approval** with the artifact revision or digest in the log,
-then advance without a confirmation prompt. These rules govern routine approval
+record **delegated approval** with the artifact revision or digest in the log.
+At auto intake, request any missing permissions for all required reviews and retries together.
+At the Plan gate, complete the independent source comparison and commit the
+[structured decision](references/plan.md#5-plan-review-and-gate) before advancing.
+Advance without a confirmation prompt once the gate requirements are met. These rules govern routine approval
 wording in the step references and checklists. Honor stricter project rules.
 
 Settle any outstanding external choices together at entry. Use only the actions,
@@ -308,21 +300,8 @@ Details: `references/orient.md`.
 
 ## Step 1 — Discuss
 
-Put one unfenced `dvt-objectives` line in `NN-CONTEXT.md` at column one.
-Record the source revision and verbatim nonblank clauses. Map every clause
-to at least one outcome with a unique stable ID. Use `phase-1` for `01`
-and `phase-1.1` for `01.1`. Use exactly the fields shown.
-
-```text
-dvt-objectives {"version":1,"revision":"owner-request-1","clauses":{"c2":"Parallelize comparisons"},"outcomes":[{"id":"comparisons","clause":"c2","phase":"phase-1","behavior":"Run comparisons concurrently","kind":"live-overlap","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}
-```
-
-The [offline benchmark](https://github.com/vasiloglou/dev-tools/issues/323)
-timed comparisons without showing overlap.
-Give proposals and comparisons separate outcomes if both must run in
-parallel. Use `live-overlap` with all seven observations above for each
-such stage. For a real write use `live-effect` with `effect` and `outputs`.
-Require readback and exact contents even when a dry run exits 0.
+In `NN-CONTEXT.md`, [declare objectives](references/plan.md#objective-declarations-and-proof)
+with one `dvt-objectives` line mapping every verbatim request clause to its outcomes.
 
 Agree on measurable targets and take a baseline on a frozen real asset.
 Register each suggested trial under the home in CONTEXT using
@@ -377,34 +356,20 @@ For phases initialized with `mvp_version: 1`, run `check --plans NN` before
 approval, including gap plans. The first plan's `mvp_case` names one exact
 locked contract test.
 
-In each `NN-*-PLAN.md` that owns outcomes put one unfenced `dvt-proof`
-line at column one. Across the set cover each outcome exactly once.
-Match ID, phase and kind. Include every declared observation in any
-order without duplicates. Use only the fields shown. The same plan must
-list the requirement in `requirements`, cover the repository-relative
-path in task `files` and give the exact command in task `verify`.
+Even in Legacy mode, objective coverage requires pinned GND on `PATH` for every new roadmap plan approval, including reapproval after gaps. If your release reports a different pin, use the install command in its refusal.
 
-```text
-dvt-proof {"version":1,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}
+```bash
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5"
 ```
 
-Require two distinct nonempty work items per stage, start and finish
-times on one clock, positive overlap and checked outputs. The gate checks
-declared intent only. Refer ambiguities to the owner. Report missing outcomes or proof.
+Cover every outcome exactly once with [version 2 proof](references/plan.md#objective-declarations-and-proof).
+In each owning `NN-*-PLAN.md`, bind `dvt-proof` to the Python entry that does the work and the exact verification command.
 
-Delegated approval and migration of an approved legacy set require independent
-plan review. A legacy set may finish under its existing approval. Have the
-independent reviewer compare the verbatim excerpts with the original at the
-recorded revision and check each requested stage against its outcome and proof.
-Only a manual gate with no required, selected or prior review may use explicit
-owner confirmation instead. Follow the [selection, log and DEC procedure](references/plan.md#5-plan-review-and-gate).
-Commit the discussion log before advancing. Hold the gate if authority is
-missing. `auto=true` authorizes neither reviewer launch nor spending.
-Keep `dvt-plan-review` and evidence for any selected or required review
-through gaps. Approve the whole set, then advance to `plan_approved`.
-Commit the resulting `STATE.md` with its `objective_bindings` and plan
-hashes. Preserve the first approved declaration byte for byte through
-gaps and wave starts. Leave completed history intact.
+Delegated approval and migration of an approved legacy set require independent plan review.
+Only a manual gate with no required, selected or prior review and no structured delegation for this phase may use the owner's explicit confirmation.
+Follow the [selection, log and DEC procedure](references/plan.md#5-plan-review-and-gate) at every approval. Obtain a separate owner ruling for each changed outcome.
+Keep `dvt-plan-review` and evidence for any selected or required review through gaps.
+Approve the whole set, advance to `plan_approved` and commit `STATE.md` with its `objective_bindings` and plan hashes.
 
 Give each plan a `dvt-estimate` and stable `dvt-obligation` IDs. At each
 draft, review and amendment use `phase_tool.py status --planning --phase NN --format json`.
@@ -473,6 +438,11 @@ Details: `references/implement.md`; template: `templates/SUMMARY.md`.
 
 ## Step 5 — Verify
 
+For active objectives, renew version 1 proofs with version 2 and commit the index and verified state.
+On the clean tested commit run `phase_tool.py observe --phase NN`. Check `ok` and
+[record objective results](references/plan.md#record-objective-results) in
+`NN-EVIDENCE/objective-results.json` using the entire `data` object unchanged as `witness`.
+
 Use the current session, or hand off the existing results without making a fresh
 verifier mandatory. Follow the approved regression schedule above.
 Reuse focused/acceptance results and default-suite coverage; run only required
@@ -490,9 +460,10 @@ Details: `references/verify.md`, `references/gates.md`; template:
 
 ## Step 6 — Close
 
-Close uses the completed verification results; it does not repeat tests or
-replays. Use `complete --phase NN`, record concise lessons and commit the
-bookkeeping, including the component index (assign new modules, update changed
+Only for an active objective binding, run `phase_tool.py check --objective-evidence --phase NN` on the clean evidence commit. Completion checks the report before deferrals even without optional verification. Keep missing outcomes pending.
+For unbound legacy work, skip that check and [verify committed approval history or migrate through independent plan review](references/plan.md#record-objective-results).
+Use `complete --phase NN` with the completed results. Record concise lessons and commit the
+bookkeeping. Keep the component index current (assign new modules, update changed
 subsystem flows, regenerate, the strict check and the `changed` check clean). Manifesto changes, merge to the base branch and release to main
 retain their existing explicit human gates. Push/PR only when authorized.
 

@@ -18,7 +18,7 @@ import tempfile
 
 HARNESSES = ("codex", "claude")
 # Generated Claude scope tables (delegated, matched)
-# 5e07565a49c1d3f9738bf8e206f2a1b8580d591603d0ca5be0a436542bee99b1
+# e4e61c5b1ffddc1209f245774d9d1e818c1a20b6d4d9345ff39f72901c5176d7
 CLAUDE_FILE_SCOPE = {False: False, True: True}
 CLAUDE_IMPORT_DIAGNOSTICS = {False: False, True: True}
 # End Claude scope tables

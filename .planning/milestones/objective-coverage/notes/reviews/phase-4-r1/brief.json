@@ -1,0 +1,89 @@
+{
+  "base": "3590931ca3c534c45adfb356db23f62a51572b83",
+  "base_commit": "3590931ca3c534c45adfb356db23f62a51572b83",
+  "claims": [],
+  "created": "2026-12-30T16:07:34.909828+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/objective-coverage/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "6cfdd9a9b5296adf4a5bcdd66013d159f285be02089b1baa34eca484cb559aa4"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "38506b3b3b79b6d1c7ecee613e60c9e07b0932e4bccc445b6bdce6ce15f74c1b"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "8471c8eb56b0fff2d0ea74e957c7c8d548cf2e96588c6a238470db9de0e190dd"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "d7909fef754e13a258569bf64fd904b526dde86b3f2d4b56312aea595b6479cd"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "ce98de13fec768f51ae464206263e691d9044106fc6652192e84fe2061e6aaba"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-4-REACH-START.json",
+      "sha256": "d155adf4f086f75c493be781d1be5ae1f4d7535f72ea6d9fc3ec8d4b1d831325"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-4-progress.json",
+      "sha256": "867bec5a3304d832f061d77a85ca58b85d413453a84c980fddc6b0ad020e748c"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "0733ece35834489a81324b5c6838796d114a38964bea6d8ecab286cf410c8c3b"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "380e1560fe3ceb8cbc08b756aa77a441de3957246a5c3e5ff4397c17544cfcba"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "380e1560fe3ceb8cbc08b756aa77a441de3957246a5c3e5ff4397c17544cfcba"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "af5b4471848e69c248d797fc115caeb0c8f204d5a90696e868a16df5e0f25211"
+    },
+    {
+      "path": "tests/test_objective_coverage.py",
+      "sha256": "d73c96670b382c1559d2ef8d5992f7339325e72b74da0c5f931feff9e0278f09"
+    },
+    {
+      "path": "tests/test_objective_repairs.py",
+      "sha256": "73ad6c6e1e323e7c10841b70b2b150f6f91b95f17d02c41329a311fac1928297"
+    },
+    {
+      "path": ".planning/milestones/objective-coverage/notes/phase-4-spec.md",
+      "sha256": "b116c10205420a655665b9f72fc4effc297de3ecd664ec9db7f18608ff2d7b47"
+    }
+  ],
+  "head": "9e2077ed47083745d4159b7a783f2aa1b26c68c8",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independent phase 4 diff review for #323. Part 1 is in phase_tool.py StageSnapshot.results. A phase completed under releases 0.3.21 to 0.3.26 has a version 1 proof and no objective report. The new tool called it pending. It now accepts the missing report on replay only, when every assigned proof is version 1. Look for any way that current work, or a version 2 phase, could reach this branch and pass without outcome evidence, in the milestone and the roadmap workflow, including attestation, completion, dependencies and close. Part 2 is in tests/test_objective_coverage.py. The three close tests now run their cases in separate processes. Compare the case lists before and after and look for a dropped case or argument, a swallowed failure, or shared state that makes parallel runs unreliable. The long close tests have not been run on this revision. They run once at close. Start each finding with a unique label in the form F1: description. If there are none say No findings.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1182,6 +1182,12 @@ def prerequisite_counts(facts, types):
         facts.update(implemented_decision=[], modeled_decision=[])
     if isinstance(facts, dict) and not facts.keys() & {'required_evidence', 'planned_evidence'}:
         facts.update(required_evidence=[], planned_evidence=[])
+    if isinstance(facts, dict) and not facts.keys() & {'expected_observation', 'recorded_observation'}:
+        facts.update(expected_observation=[], recorded_observation=[])
+    if isinstance(facts, dict) and not facts.keys() & {'permitted_dependency', 'observed_dependency'}:
+        facts.update(permitted_dependency=[], observed_dependency=[])
+    if isinstance(facts, dict) and not facts.keys() & {'required_scope_change', 'approved_scope_change'}:
+        facts.update(required_scope_change=[], approved_scope_change=[])
     if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
         raise Problem('incomplete prerequisite population')
     inventories = {}
@@ -1199,10 +1205,20 @@ def prerequisite_counts(facts, types):
         raise Problem('missing selected outcome')
     if not inventories['planned_evidence'] <= inventories['required_evidence']:
         raise Problem('unexpected objective evidence binding')
+    if not inventories['recorded_observation'] <= inventories['expected_observation']:
+        raise Problem('unexpected objective observation binding')
+    if not inventories['approved_scope_change'] <= inventories['required_scope_change']:
+        raise Problem('unexpected scope change binding')
+    for name in ('permitted_dependency', 'observed_dependency'):
+        if (not inventories[name] <= inventories['expected_observation']
+                or any(row['evidence'] != 'positive-overlap' for row in facts[name])):
+            raise Problem(f'unexpected {name} binding')
     return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge']),
             'decision_has_application': len(facts['selected_decision']),
             'decision_uses_model': len(facts['implemented_decision']),
-            'objective_covered': len(facts['required_evidence'])}
+            'objective_covered': len(facts['required_evidence']),
+            'evidence_sufficient': len(facts['expected_observation']),
+            'scope_change_valid': len(facts['required_scope_change'])}
 
 
 def prerequisite_rules(pop_path, *, as_json):
@@ -1217,7 +1233,10 @@ def prerequisite_rules(pop_path, *, as_json):
             raise Problem('incomplete installed prerequisite rules')
         gnd, available = trial_gnd_command()
         if not available:
-            raise Problem(f'prerequisite rules require GND at {GND_REVISION}')
+            install = ('uv tool install --python 3.11 "get-nick-done[synth] @ '
+                       f'git+https://github.com/vasiloglou/gnd-public@{GND_REVISION}"')
+            raise Problem(f'components.rules: prerequisite rules require GND at {GND_REVISION}. '
+                          f'Run {install}')
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             (folder / 'model.json').write_text(json.dumps(model(types, rules)), encoding='utf-8')

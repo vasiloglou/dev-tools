@@ -7,8 +7,8 @@ import sys
 import pytest
 
 from test_tools import (PLAN, ProgressProject, commit, entry, execution_search, execution_tracks, git_in,  # noqa: F401
-                        offline_wave, phase, planned, project, record_clean_fixture_review, state, wave_command,
-                        wave_decision, wave_integrate, wave_packet)
+                        classic_objectives, offline_wave, phase, planned, project, record_clean_fixture_review,
+                        review_classic_migration, state, wave_command, wave_decision, wave_integrate, wave_packet)
 
 FOLDERS = ("docs/components", ".devtools/components")
 TARGET = "reader/phase-01"
@@ -252,7 +252,11 @@ def test_legacy_roadmap_wave_refreshes_its_proof(project, case, code, error):  #
     capability = dict(task="01-02-T1", target="src/widget/work2.py", candidate=None, search="work",
                       verdict="new because no worker exists")
     second.write_text(second.read_text().replace("external:", f"capability: {json.dumps(capability)}\nexternal:"))
-    ok("dedup-init", "01", "--gap-plan", "01-02", "--base", git_in(project, "rev-parse", "HEAD"))
+    classic_objectives(project, second, "src/widget/work2.py", review=True)
+    approved = git_in(project, "rev-parse", "HEAD")
+    commit(project)
+    review_classic_migration(project, first.parent)
+    ok("dedup-init", "01", "--gap-plan", "01-02", "--base", approved)
     ok("advance", "--to", "plan_approved", "--override", "DEC-001")
     commit(project)
     base = git_in(project, "rev-parse", "HEAD")

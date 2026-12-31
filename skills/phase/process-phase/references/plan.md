@@ -55,6 +55,59 @@ Each task in `<tasks>` has:
 | `acceptance` | Checkable statements (grep-able or test-backed) |
 | `type` | `auto`, `checkpoint:decision` or `checkpoint:human-verify` |
 
+### Objective declarations and proof
+
+Put one unfenced `dvt-objectives` line in `NN-CONTEXT.md` at column one. Record the source revision and verbatim nonblank clauses. Map every clause to at least one outcome with a unique stable ID. Use `phase-1` for `01` and `phase-1.1` for `01.1`. Use exactly the fields shown.
+
+```text
+dvt-objectives {"version":1,"revision":"owner-request-1","clauses":{"c2":"Parallelize comparisons"},"outcomes":[{"id":"comparisons","clause":"c2","phase":"phase-1","behavior":"Run comparisons concurrently","kind":"live-overlap","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}
+```
+
+The [offline benchmark](https://github.com/vasiloglou/dev-tools/issues/323) timed comparisons without showing overlap. Give proposals and comparisons separate outcomes if both must run in parallel. Use `live-overlap` with all seven observations above for each such stage. For a real write use `live-effect` with `effect` and `outputs`. Require readback and exact contents even when a dry run exits 0.
+
+**Proof commands.** Put one unfenced `dvt-proof` line at column one in each
+plan owning outcomes. Use version 2 with one row per assigned outcome
+across the set. Copy `id`, `phase`, `kind` and `observations` from the approved
+`dvt-objectives` version 1. Add the plan's `requirement`, implementation
+`path`, Python `entry` and exact task `verify` command as `command`.
+Use only the fields shown. List the requirement in the same plan's
+`requirements` and cover the repository-relative path in task `files`.
+Match the [observation sets](#record-objective-results) in any order without
+duplicates. Use `dependency-allowed` only if the clause permits serial work.
+
+```text
+dvt-proof {"version":2,"rows":[{"id":"comparisons","phase":"phase-1","kind":"live-overlap","path":"src/scan.py","entry":"comparisons","requirement":"REQ-CORE-001","command":"python tests/check_stages.py","observations":["stage","work-ids","nonempty","intervals","common-clock","positive-overlap","outputs"]}]}
+```
+
+For overlap, require two distinct nonempty work items per stage, start and
+finish times on one clock, positive overlap and checked outputs. The plan
+gate checks declared intent only. Report missing outcomes or proof and
+refer ambiguities to the owner.
+
+In [#323](https://github.com/vasiloglou/dev-tools/issues/323) simulated
+comparisons labeled live could satisfy a timer. Choose the qualified name
+of the function doing the work in that file, such as `comparisons` in
+`src/scan.py` or `Scanner.comparisons` for a method. A wrapper taking the
+operation as an argument is wrong because it also runs substitutes.
+Have the independent reviewer compare the entry with the requested behavior.
+
+Match the command in the same plan. Trim outer spaces and tabs per line and remove one optional
+bullet (`-`, `*` or `+` followed by spaces or tabs). A nonempty line without
+backticks binds as a whole. Otherwise wrap each nonempty command in one or
+two matching backticks with no internal backticks. Each quoted command may
+start with `Run ` outside the quotes. Join commands with ` and ` or `, then `.
+After the final closing backtick, stop or add either a period or
+` and expect ` followed by nonempty output text. Use spaces or tabs for
+separators and keep the literal `and expect`. Other prose invalidates the
+quoted sequence.
+
+```text
+Run `./scripts/check_stages.sh`, then ``pytest tests/test_stages.py -q`` and expect `2 passed`
+```
+
+Keep `./scripts/check_stages.sh` exactly, including `./`. The second command
+is `pytest tests/test_stages.py -q`. The quoted `2 passed` is expected output.
+
 **Coverage at approval.** Run `phase_tool.py check --plan PATH` on each plan
 and `phase_tool.py check --plans NN` on the full set. A single plan can be
 valid while a retained test has no claimant. For `mvp_version: 1`,
@@ -208,20 +261,100 @@ in the index and working tree at approval. A Full panel counts once. Even in
 auto mode another round requires explicit owner selection, remaining budget,
 a stop criterion and sufficient evidence that no stop has fired.
 
+For every delegated plan approval, including after gaps, complete the
+independent comparison first. Preserve all prior notes. Alongside the gate
+notes in item 4, append this unfenced line at column one in
+`NN-DISCUSSION-LOG.md` and commit it before advancing to `plan_approved`.
+Use the actual unpadded phase ID. Prose alone cannot record delegation.
+
+```text
+dvt-decision {"phase":"phase-1","scope":"plan","decision":"delegated (auto=true) approved","auto":true}
+```
+
 For manual approval only, when no review is required, selected or previously
-recorded, ask the owner to confirm the comparison explicitly. Record their
-words in `NN-DISCUSSION-LOG.md`. Append one unique DEC row for this phase to
-the planning root's `DECISIONS.md`. Use the unpadded phase and SHA-256 of the
-exact UTF-8 `dvt-objectives` line, including the prefix and excluding the line
-ending. The comparison example in Discuss uses this row.
+recorded and this phase has no prior delegation, ask the owner to confirm the
+comparison explicitly. Record their words and all gate notes first. End
+`NN-DISCUSSION-LOG.md` with an unfenced `dvt-decision` at column one on the
+last nonblank line. Use exactly six fields for the first approval and every
+reapproval. Before the gate, commit both the decision and the matching
+`objective-source` row in the planning root's `DECISIONS.md`. Match the
+unique DEC ID, unpadded phase and objective digest to the last such row
+for this phase in file order. For `objectives_sha256`, hash the exact UTF-8
+`dvt-objectives` line including its prefix and excluding its line ending.
+
+For the Discuss example, replace `REPLACE_WITH_PLAN_SET_SHA256` with the
+digest printed by the calculation below.
+
+```text
+dvt-decision {"phase":"phase-1","scope":"objective-source","decision":"owner approved","objectives_sha256":"21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67","dec":"DEC-007","plans_sha256":"REPLACE_WITH_PLAN_SET_SHA256"}
+```
 
 ```text
 | DEC-007 | 2026-12-29 | objective-source phase-1 21f1d5655fd79908e1345a92b8c60055e27ef40f9e75cc084e30ea58ebf86e67 | Confirmed comparisons against the request | owner approved |
 ```
 
-Authority follows the existing `owner approved` row convention. Never supply
-that label on the owner's behalf under delegation. Keep any earlier review
-selection and evidence through gaps.
+Before first plan approval, if the draft declaration changes, repeat the
+comparison and obtain fresh owner confirmation. Keep earlier owner rows
+for different digests and all prior notes. Append a new row with a fresh
+DEC ID and a matching final note. Never duplicate a phase and digest or
+fall back to an earlier match when the latest row is stale.
+
+Compute `plans_sha256` in the phase directory. Replace `01` with the phase
+number as written in the filenames. Map every current `NN-*-PLAN.md`
+basename to the lowercase SHA-256 hex digest of its raw bytes. Hash only
+this map, with sorted keys, Python's default JSON separators and escaping,
+and UTF-8 without a trailing newline.
+
+```python
+import hashlib
+import json
+from pathlib import Path
+
+files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+         for p in Path(".").glob("01-*-PLAN.md")}
+plans_sha256 = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+print(plans_sha256)
+```
+
+At first manual approval and every manual reapproval, including after
+`gaps_found`, recompute `plans_sha256` and check all six fields. If nothing
+changed and the gate remains eligible for manual confirmation, you may
+reuse an exact match still on the last nonblank line. Never reuse it for
+delegation or review.
+
+If the plan set changes, including additions, removals or renames before
+first approval, have the owner compare the revised set with the request
+again. Obtain renewed explicit owner confirmation and append a new final
+six-field decision after all other notes. Reuse the DEC row for an
+unchanged objective declaration.
+
+An earlier personal confirmation cannot authorize delegated reapproval.
+Require independent plan review of the current set under delegation.
+
+Only the owner can confirm. A prior delegated `dvt-decision` for this phase
+still requires independent plan review after `auto=false`. Every delegated
+DEC row requires that review unless it is an exact recognized tool marker
+for another subject (such as `hook-exception 01`) or clearly selects only
+other phases. This includes vague or apparently unrelated prose. Preserve
+earlier review selections and evidence through gaps.
+Preserve the first approved declaration byte for byte through gaps and
+wave starts. Leave completed history intact.
+
+Manual `objective-source` confirmation cannot change owner intent. At
+`gaps_found`, obtain a separate explicit owner ruling per changed outcome.
+Before reapproval commit one unique `DEC-NNN` row per change in the planning
+root's `DECISIONS.md`. Use successive plan-set SHA-256 digests for OLD and
+NEW, including any bound prerequisite selection. Copy exact behavior text,
+using `absent` for an addition's old value or `removed` for a deletion.
+
+`| DEC-009 | 2026-12-30 | objective-change comparisons OLD NEW | old: Run comparisons concurrently -> new: removed | owner approved |`
+
+Keep the original approval and each intervening row intact. Reapprove the
+whole set and require current proof and results before deferrals.
+
+Within the auto grant and budget, repair missing evidence, reverify and
+repeat required reviews through local close without another owner prompt
+or wait. No grant or review exception changes the request.
 
 1. Run `phase_tool.py check --plan <file>` for every plan (deterministic).
 2. Check coverage and scope in the current session. Confirm that every contract test has a claimant, that plans sharing a wave keep their work separate and that tasks respect LOCKED CX decisions. List every affected test file in `files`. If the project keeps plan rules (`"about": "plans"` in `rules.json`) and the owner requested the trial check, run `.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --phase NN`. It needs GND and prints `skip:` without it. Use focused TDD and one final full regression without repeated evidence reviews.
@@ -268,3 +401,258 @@ with the full reachable commit containing the approved plans. For each new
 or changed gap plan run `dedup-init NN --gap-plan NN-MM --base COMMIT`.
 Commit the phase contract, plan and acceptance receipts with the planning
 state. Run `check --plan PATH` before requesting approval.
+
+## Record objective results
+
+Use this procedure only for active objective bindings. For unbound legacy
+work, skip the standalone check. Completion requires committed `STATE.md`
+history showing this phase active under its pre-upgrade approval at
+`plan_approved`, `implemented` or `verified`. A plan set requires a committed
+`plan_approved` with the matching plan-set pointer for the current cycle.
+The matching manifest may land later. A local `verified` edit alone cannot
+establish approval. If the gate requests committed history, restore the
+original approval commits or migrate with `dvt-objectives`, `dvt-proof`,
+independent plan review and a new committed plan approval.
+
+Renew active version 1 proofs with version 2 before collecting evidence.
+Completed version 1 history replays under its original protocol. Leave its
+proofs, reports and approvals intact.
+
+### Choose the tested commit
+
+Use the approved branch and the project's planning root. Keep the pinned
+GND executable on PATH. Commit the implementation, tests, index updates
+and all other inputs first. Use ordinary tracked files with no links.
+Keep the index identical to Git. The worktree may differ only by Git's
+configured exact LF-to-CRLF expansion. Retain the plan hashes recorded
+from the checkout at approval.
+Keep run logs outside the checkout. Keep private traces outside Git.
+
+- Roadmap. Preserve the plan set, manifest and `STATE.md` bindings. Keep
+  the approved `NN-CONTEXT.md` bytes intact. You may append wave notes
+  and commit them before testing. Later edits require a fresh run.
+  The check accepts an active phase at `plan_approved`,
+  `implemented` or `verified`. For completion, finish the usual verification
+  report and commit the transition to `verified` before the final run.
+  Use `phases/NN-slug/NN-EVIDENCE/objective-results.json`.
+- Milestone. Use the active `milestone-phase/3` approval after the latest
+  start checkpoint and before the numbered phase record. Preserve the plan,
+  spec and receipt including both declaration digests. Use
+  `milestones/NAME/evidence/phase-N/objective-results.json`.
+
+From the project root run `phase_tool.py observe --phase NN [--milestone NAME] [--timeout SECONDS]`
+with the installed launcher. Use the milestone option only for a native
+milestone. For example, choose the applicable command below.
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" observe --phase 01
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" observe --phase 01 --milestone reader
+```
+
+Only `observe` executes the approved objective commands. It runs each distinct
+command once without a shell, with a 300-second timeout per command by default.
+Use Python 3.11 or newer with `sitecustomize` enabled. Leave the checkout clean.
+Save the JSON response outside the project. Check `ok` and use the entire
+`data` object as the witness. It contains the full tested commit ID in `head`
+and a `commands` array with each command, exit, untrimmed stdout in `output`
+and completed calls by path, entry, process, thread, start and finish.
+Keep the actual output for independent comparison.
+If review applies, have the reviewer inspect the full diff at this clean
+commit against the approved base. Keep earlier rounds in order.
+
+### Write the report
+
+Use one UTF-8 JSON object with exactly the fields below. Reject duplicate
+keys and extra fields. Use nonblank strings without NUL for names and reasons.
+For every `*_sha256` use 64 lowercase hex digits from SHA-256 of the exact
+bytes, for example `hashlib.sha256(data).hexdigest()`. Preserve any final
+newline in file and payload bytes.
+
+- `version` is the integer `2`. Set `witness` to the saved `data` object
+  unchanged and `head` to its tested commit ID.
+- `objectives_sha256` hashes the entire approved unfenced `dvt-objectives`
+  line in the roadmap context or milestone plan. Include the label and
+  every space in UTF-8. Exclude the line ending. Reserializing JSON can
+  change this digest. Match the saved objective binding.
+- `rows` is an array with one object per outcome assigned to this phase.
+  Omit other phases. Order is immaterial. A phase with no assigned outcomes
+  can omit the report.
+
+For each row copy only `id`, `phase`, `kind`, `path` and `command` from
+the corresponding approved `dvt-proof` row. Keep the exact command and
+repository-relative path. Phase `01` uses `phase-1`. Add these fields.
+
+- `stage` equals `id`. Set `mode` to `"live"` only for real execution.
+  Record `exit` as integer `0` only if the command exited 0.
+- `implementation_sha256` hashes the nonempty Git blob contents at
+  `head` for `path`. For example, hash the bytes returned by
+  `subprocess.check_output(["git", "cat-file", "blob", f"{head}:{path}"])`.
+  The Git object ID and mode must remain unchanged through verification.
+- `items` is an array of observations in any order. Each has a `work` ID,
+  `input_sha256` for the actual nonempty input, `expected_sha256` for the
+  independently expected bytes and `output_sha256` for the actual output.
+  Assert equality of expected and actual nonempty bytes for every item
+  (`outputs`). Never reuse an item from another outcome.
+- For every item, including an effect, set `clock` to `"monotonic_ns"`.
+  Take integer `start` and `finish` readings with `time.monotonic_ns()`
+  around the operation. Each interval must contain a distinct completed
+  call to the approved entry from that command. Exceptions do not count.
+  The checker derives `execution` from the witness for `evidence_sufficient`.
+  Leave it out of the declared observation lists.
+
+**Live overlap.** For `live-overlap`, collect at least two items in each
+`stage`. Use distinct `work` values (`work-ids`) and distinct nonempty
+input digests (`nonempty`). On the common clock the witnessed calls must
+satisfy `max(starts) < min(finishes)` (`positive-overlap`). Touching
+endpoints or overlapping worker intervals alone leave the outcome pending.
+
+For example, run `python tests/check_stages.py` against `src/scan.py`.
+Start workers `left` and `right` with bytes `alpha` and `zulu`. Place a
+barrier inside each entry so both calls are active together. Check proposals
+against `proposal:ALPHA` and `proposal:ZULU`. Repeat with the real comparator
+and check `lower` and `higher`. Keep separate rows and intervals for
+`proposals` and `comparisons` even when one command exercises both.
+
+**Dependency.** An unconditional request such as “Parallelize comparisons”
+requires positive overlap even if one item consumes another's output.
+Only use the serial alternative when the original clause explicitly allows
+it, for example “Parallelize comparisons unless one comparison must consume
+the previous verdict.” Before approval, add `dependency-allowed` to
+`observations` in both the `dvt-objectives` outcome and its `dvt-proof` row.
+Mirror the exact observation set in both lists, without duplicates or extras.
+For `live-overlap` keep `stage`, `work-ids`, `nonempty`, `intervals`,
+`common-clock`, `positive-overlap` and `outputs` even with this permission.
+For `live-effect` use only `effect` and `outputs`.
+Check the wording at review. The checker reads the declarations.
+
+For actual overlap omit `constraint`. For a permitted serial dependency,
+record exactly two items and add `constraint` to the result row with
+exactly these three fields.
+
+```json
+{"reason":"Compare the previous verdict against the pivot","producer":"left","consumer":"right"}
+```
+
+Identify both items by distinct `work` IDs. The witnessed producer call must
+finish by the consumer call's start. Its `output_sha256` must equal the consumer's
+`input_sha256`. For example, compare `zulu` to get `higher`, then compare
+`higher` to get `lower`. Check both outputs independently. The ordered
+link can satisfy only the overlap requirement for this permitted case.
+
+**Live effect.** For `live-effect` use exactly one item. Add only
+`readback_sha256` to the seven common item fields. Exercise the production
+path and read back the actual bytes (`effect`). For example, write the report
+for `alpha`, reopen the file and compare its contents with `report:alpha`.
+The readback, output and expected digests must agree. Require one witnessed
+call within the interval and omit `constraint`. A preview cannot prove the effect.
+
+For example, if the approved command emits a JSON object keyed by stage
+with these item arrays, assemble the report from its captured output.
+Here `proof_rows` contains this phase's approved rows, `source_line` is the exact
+declaration without its line ending and `response` is the decoded observe reply.
+
+```python
+import hashlib
+import json
+import subprocess
+
+assert response["ok"]
+witness = response["data"]
+head = witness["head"]
+runs = {run["command"]: run for run in witness["commands"]}
+rows = []
+for proof in proof_rows:
+    row = {k: proof[k] for k in ("id", "phase", "kind", "path", "command")}
+    data = subprocess.check_output(["git", "cat-file", "blob", head + ":" + row["path"]])
+    run = runs[row["command"]]
+    observed = json.loads(run["output"])
+    row.update(stage=row["id"], mode="live", exit=run["exit"],
+               implementation_sha256=hashlib.sha256(data).hexdigest(),
+               items=observed[row["id"]])
+    rows.append(row)
+report = dict(version=2, head=head, witness=witness, rows=rows,
+              objectives_sha256=hashlib.sha256(source_line.encode("utf-8")).hexdigest())
+report_path.write_text(json.dumps(report) + "\n", encoding="utf-8")
+```
+
+Use this example only for confirmed live execution with no dependency.
+Set `report_path` to the appropriate path above as a `pathlib.Path`.
+
+### Commit and check
+
+Without `verification.json`, commit only `objective-results.json` directly
+on the tested commit. That commit must be the evidence commit's sole parent.
+This suffices for the objective check and for the objective part of roadmap
+completion without a verification selection. Omit `verification.json` on
+that route. The usual roadmap gates still apply.
+
+Milestone attestation always requires `verification.json` beside the report.
+Roadmap completion requires it when the planning root has a committed
+`NN-DVT-VERIFICATION.json` selection. Preserve that selection. A report-only
+check can run before attestation but cannot discharge selected verification.
+
+- Use the same `head` in both files. Set `approval_sha256` in
+  `verification.json` from the committed bytes of `notes/phase-N-approval.json`
+  or the roadmap selection. Include every proof command in the selection.
+  In `gates` give each distinct selected command once with `command`, integer
+  `exit` 0 and nonempty actual `output`. Include the roadmap regression.
+  Follow the verification contract for `slow`, `refactoring` and `round`.
+- Commit both results and the required final review round together on the
+  tested commit. The reader also accepts a linear sequence from that commit
+  with each path changed only once. If the report is already committed
+  directly on the tested parent, leave it intact when adding verification.
+  Only the two results and selected final round files may change. No empty
+  commits, merges, unrelated changes or reverts may intervene.
+- Keep the latest authorized round under milestone `notes/reviews/phase-N-rK`
+  or roadmap `NN-EVIDENCE/reviews/phase-NN-rK`. Retain `brief.json`, `BRIEF.md`,
+  `diff.patch`, `review.md`, `FINDINGS.md` and applicable `run.json` or
+  `panel-round.json`. Use null for an unselected roadmap round unless policy
+  requires a panel. Keep private logs and driver journals out of the report.
+
+From the project root choose one read-only check for the committed evidence.
+These examples use phase 01 and milestone `reader`. Use the installed plugin
+root for the current client.
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" --format json check --objective-evidence --phase 01
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" --format json check --objective-evidence --phase 01 --milestone reader
+```
+
+Exit 0 returns all assigned IDs sorted in `data.outcomes`. The sorted subset
+in `data.constrained` identifies accepted serial dependencies. Among
+`live-overlap` outcomes, only IDs outside that subset showed positive
+overlap. A `live-effect` ID says nothing about timing.
+
+**Limits.** Status, check, attest, complete and replay never execute the
+objective commands. A committed witness can be edited by hand.
+A stub inside the entry still counts as a call. Code that forges the
+entry's file path and qualified name also counts. Only the outermost
+call to the same entry on a stack counts. If the entry starts a worker
+that calls it again, both calls count.
+
+The reporter sets each item's time window. A real call elsewhere in the
+same command can fall inside that window and back a simulated item.
+Give each objective command only the work it proves.
+The independent reviewer checks the entry, item windows, inputs, outputs
+and readback. They verify that the command runs only the claimed work.
+They can repeat `observe` on the clean tested commit.
+
+On exit 1 with `EVIDENCE`, report the pending outcome and missing proof.
+Inspect the named binding or item. Restore any accidental checkout drift.
+For changed work, commit repairs and any prior findings ledger before testing
+a fresh clean commit. Collect fresh results and obtain the next required
+authorized review. Repeat the check. Preserve accepted evidence. A dependency,
+review exception or deferral cannot waive scope. Keep changed behavior
+pending for an explicit owner ruling.
+
+Roadmap `complete --phase 01` checks objectives before deferrals even without
+a selection. For selected verification supply the required harness and any
+selected private check. Commit the returned attestation with the state
+transition. Use `evidence-check --phase 01` to replay selected verification.
+
+For milestones follow the native `milestone attest` procedure. Cite every
+returned evidence path including the report, copy gate results and the
+refactoring rationale, and commit the attestation with the numbered record
+directly on the verified evidence commit. Run `milestone complete` for that
+unit. Replay checks the retained public bytes against the attestation.
+Changing a retained report breaks replay.

@@ -216,6 +216,8 @@ def test_a_converted_project_passes_the_phase_tools_check(project):
 
 
 def test_a_phase_gsd_did_not_finish_is_carried_no_further_than_its_discussion(project):
+    from test_ontology_admission import verify_entry_fixture
+
     road = project / ".planning/ROADMAP.md"
     road.write_text(road.read_text().replace("**Depends on:** Phase 2, Phase 2.1", "**Depends on:** Phase 2"))
     install(project)
@@ -234,6 +236,12 @@ def test_a_phase_gsd_did_not_finish_is_carried_no_further_than_its_discussion(pr
     assert phase(project, "check", "--all")[0] == 0
     code, env = phase(project, "status")
     assert env["data"]["phase_status"] == "context_approved" and env["data"]["next_step"] == "specify"
+    write(project, "src/myapp/core.py", "def core():\n    return 1\n")
+    write(project, "docs/components/COMPONENTS.md",
+          "# Fixture\n\n### sample.core\n- does: Own fixture operations.\n"
+          "- verbs: fixture operation\n- status: canonical\n- modules: src/myapp/core.py\n")
+    verify_entry_fixture(project, project / "scripts", target="03",
+                         component="sample.core", positive="fixture operation")
     code, env = phase(project, "advance", "--to", "tests_approved")
     assert code == 1 and "missing artifact: 03-TESTLOCK.json" in env["data"]["problems"], \
         "the tests are written and locked here, as for any phase"
@@ -241,6 +249,18 @@ def test_a_phase_gsd_did_not_finish_is_carried_no_further_than_its_discussion(pr
     (folder / "03-EVIDENCE").mkdir()
     (folder / "03-EVIDENCE/red.txt").write_text("1 failed\n")
     assert phase(project, "advance", "--to", "tests_approved")[0] == 0
+    assert (folder / "03-DEDUP-CONTRACT.json").is_file()
+    code, env = phase(project, "advance", "--to", "plan_approved")
+    prerequisite = (
+        "prerequisites: .planning/phases/03-report/03-CONTEXT.md: "
+        "expected dvt-prerequisites with incremental adoption"
+    )
+    assert code == 1 and env["data"]["hard"] == [prerequisite]
+    assert prerequisite in env["data"]["problems"]
+
+    write(project, ".devtools/gnd-adoption.json", '{"version":1,"mode":"legacy"}')
+    git(project, "add", ".devtools/gnd-adoption.json")
+    git(project, "commit", "--only", "-m", "Use legacy adoption", "--", ".devtools/gnd-adoption.json")
     code, env = phase(project, "advance", "--to", "plan_approved")
     assert code == 1 and set(env["data"]["problems"]) == {
         "dedup: no plans in adopted phase", "missing artifact: 03-MM-PLAN.md"

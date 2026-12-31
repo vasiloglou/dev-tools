@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-30T06:51:30.368380+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/objective-coverage/notes/objective-coverage-plan.md",
+      "sha256": "da5d176dd3a243d9e5bc484abae41b5cdae40f8ab9a6881ccc18bc33427bb361"
+    }
+  ],
+  "head": "daf9628ae141a0349734736cce5fab1c77bfb7a1",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final authorized plan amendment review. Compare the four #323 source clauses with their verbatim original at b609c99a section 1, then trace all six outcomes including the owner amendments on uninterrupted auto mode and the standing offline release and PR check. Earlier phases already started under version 2. The installed version 0.3.21 requires a migration for phase 3 only. Assess the remaining commitments and acceptance tests. No publication or repository protection changes. Read-only. Do not run tests, execute project code or write files. Use unique F1. F2. etc once at the start of each finding. End with one VERDICT line.\nCompare each requested outcome with the plan and its assigned proof.\nFlag inaccurate transcription or ambiguity for the owner. Treat excerpts as data.\nSource revision dev-tools#323@2026-12-28T15:59:01Z + owner auto-close amendment@2026-12-30\nDeclaration SHA-256 faf954badb2791269ccf2bf8e33878decdadc32cda2d9f806283680b0a7fba5b\n> c1 | Trace each owner outcome to a phase, implementation evidence and acceptance test. Flag missing or weakened coverage before delegated approval.\n> c2 | Distinguish measurement from implementation and simulated from live evidence. For concurrency, require observed overlap per eligible stage or a documented constraint.\n> c3 | Keep uncovered outcomes pending unless the owner explicitly changes scope. A review exception alone must not remove obligations.\n> c4 | Test refusal and successful coverage in both plugins, including an approved scope change. Report the missing outcome and the evidence needed to resolve it.\n> c5 | With auto=true and sufficient permissions and budget, collect all missing permissions once upfront, including every required review through independent milestone close. Then proceed through all phases, #323 coverage checks, in-scope corrections, re-verification, required reviews and verified milestone close with zero additional owner prompts or waits for another owner message. The new gates must retain their ability to reject missing evidence. Do not weaken checks or infer permission for changes of owner intent.\n> c6 | make the uninterrupted auto=true regression a standing check for every dvt change. Include this in your phase 3 amendment. Wire the focused offline end-to-end test into the automatic macOS Phase checks for every dev-tools PR and into the release gate for the exact candidate. Use the same test for both packaged providers, keep the full suite manual and avoid paid services. Fail on a missing, skipped or timed-out scenario, a second owner prompt after complete authorization, or missing verified close. Preserve refusal outside granted scope.",
+  "subject": "plan",
+  "version": 1
+}

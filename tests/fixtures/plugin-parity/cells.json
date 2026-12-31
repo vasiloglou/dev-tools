@@ -49,13 +49,15 @@
     },
     "roadmap": {
       "mode": "phase",
-      "positive": "Read phase 01, return the explicit installed continuation, lock an observed premise and approve the covered prototype with both live stages bound to the approved objectives, report advisory draft growth and measure a threefold increase against the approved estimate",
-      "negative": "Refuse milestone intake, implicit roadmap execution, a lock relying on an assumption and approval with one unclaimed contract test or missing comparison intervals, require a ruling for declared outside scope and withhold ratios for an unapproved draft",
+      "positive": "Read phase 01, return the explicit installed continuation, lock an observed premise and approve the covered prototype with both live stages bound to the approved objectives, witness a completed Python call, accept fixture-only overlapping observations for both stages, report advisory draft growth and measure a threefold increase against the approved estimate",
+      "negative": "Refuse milestone intake, implicit roadmap execution, a lock relying on an assumption and approval with one unclaimed contract test or missing comparison intervals, exclude simulated output without a call, reject fixture-only serial comparisons despite exit zero, require a ruling for declared outside scope and withhold ratios for an unapproved draft",
       "owners": {
         "skills/route-roadmap-phase/SKILL.md": "inspect --project PATH --harness HARNESS --phase PHASE",
         "skills/route-roadmap-phase/agents/openai.yaml": "allow_implicit_invocation: true",
         "skills/process-roadmap-phase/SKILL.md": "--requested phase",
         "skills/process-roadmap-phase/agents/openai.yaml": "allow_implicit_invocation: false",
+        "skills/process-phase/scripts/objective_witness.py": "@objective_witness",
+        "skills/process-roadmap-phase/scripts/objective_witness.py": "@objective_witness",
         "skills/process-phase/scripts/phase_tool.py": "@phase_tool",
         "skills/process-roadmap-phase/scripts/phase_tool.py": "@phase_tool",
         "skills/process-phase/scripts/gates.json": "check --testlock {NN}",
@@ -137,8 +139,8 @@
     },
     "milestone": {
       "mode": "milestone",
-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation and v3 proof for both live stages. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation. Preserve a captured heading as gate output and identify the named Python reader and its consumer",
-      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption or omitting comparison intervals. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof. Refuse an exposed duplicate heading and locate the multiline regex substituted for a structured reader",
+      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation and v3 proof for both live stages. Accept fixture-only overlapping observations for both stages. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation. Preserve a captured heading as gate output and identify the named Python reader and its consumer",
+      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption or omitting comparison intervals. Reject fixture-only serial comparisons despite exit zero. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof. Refuse an exposed duplicate heading and locate the multiline regex substituted for a structured reader",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",
@@ -639,11 +641,16 @@
         "partition forecast: duplicate event"
       ]
     ],
+    "objective_witness": [
+      ["42", "src/sample.py", "twice"],
+      ["42", 0]
+    ],
     "phase_tool": [
       [
         "01",
         "plan_approved",
         1,
+        {"fixture-only overlap": ["comparisons", "proposals"]},
         [
           "initial",
           "previous"
@@ -746,6 +753,7 @@
         "plans: no plan task turns this test green: tests/acceptance/p01_scan/test_scan.py::test_skips_hidden",
         "BAD_PREMISE",
         "comparisons needs observation intervals",
+        ["EVIDENCE", "comparisons: missing positive intersection"],
         {
           "owner_required": true,
           "ratio": null
@@ -812,6 +820,7 @@
         "LIST",
         "ready",
         ["comparisons", "proposals"],
+        {"fixture-only overlap": ["comparisons", "proposals"]},
         {
           "# Claim": "indexed",
           "## Gate output (verbatim)": "sample output\n    # Claim",
@@ -828,6 +837,7 @@
         "DEPENDENCY",
         "BAD_PREMISE",
         ["COVERAGE", "comparisons needs observation intervals"],
+        ["EVIDENCE", "comparisons: missing positive intersection"],
         "('BAD_RECORD', 'missing or ambiguous record section: # Claim')",
         "outline.py:3 (headings): regex call in structured reader"
       ]
@@ -1076,7 +1086,7 @@
         {
           "handoff-rules.json": 3,
           "phase-branch-rules.json": 1,
-          "phase-prerequisite-rules.json": 5,
+          "phase-prerequisite-rules.json": 7,
           "phase-trial-rules.json": 21,
           "search-rules.json": 9
         },
@@ -1089,6 +1099,8 @@
           "outcome_inventory_complete": {"ok": true, "results": []},
           "decision_has_application": {"ok": true, "results": []},
           "objective_covered": {"ok": true, "results": []},
+          "evidence_sufficient": {"ok": true, "results": []},
+          "scope_change_valid": {"ok": true, "results": []},
           "decision_uses_model": {"ok": true, "results": []}
         },
         {"edge": {"repair_agrees_original": 1, "repair_agrees_changed_input": 1, "repair_agrees_changed_model": 1,
@@ -1122,9 +1134,19 @@
             "binding": {"$outcome": "compare", "$evidence": "observation intervals"},
             "remedy": "Bind every required proof item to the same objective in dvt-proof."
           }]},
+          "evidence_sufficient": {"ok": false, "results": [{
+            "rule": "evidence_sufficient",
+            "binding": {"$outcome": "compare", "$evidence": "positive-overlap"},
+            "remedy": "Record the missing live observation for the same outcome in objective-results.json."
+          }]},
+          "scope_change_valid": {"ok": false, "results": [{
+            "rule": "scope_change_valid",
+            "binding": {"$outcome": "comparisons", "$evidence": "plan B to C"},
+            "remedy": "Retain a unique owner-approved DEC-NNN row for this outcome and plan transition."
+          }]},
           "runtime_unavailable": {"ok": false, "results": [{
             "rule": "prerequisites", "binding": null,
-            "remedy": "prerequisite rules require GND at cec8cc3673df6e32307e6969930f3cd453db62a5"
+            "remedy": "components.rules: prerequisite rules require GND at cec8cc3673df6e32307e6969930f3cd453db62a5. Run uv tool install --python 3.11 \"get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@cec8cc3673df6e32307e6969930f3cd453db62a5\""
           }]}
         },
         {"changed_input": ["repair_agrees_changed_input", "repair_varies_changed_input"],
