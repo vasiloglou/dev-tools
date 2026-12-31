@@ -13480,6 +13480,104 @@ def test_verified_native_close(native_progress, monkeypatch):
             git_in(p.root, "reset", "--hard", parent)
 
 
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("citation, declared", [
+    ("exact", False), ("absent", False), ("stale", False), ("exact", True), ("absent", True), ("changed", True)])
+def test_close_accepts_corrected_plan_record(tmp_path, monkeypatch, side, citation, declared):
+    """A committed record is never edited, so its correction must let the milestone close."""
+    from test_review_tool import fixture_round
+    from test_usage_capture import fixture_driver
+
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
+    write = p.record
+    asked = "Who keeps the first draft?"
+
+    def corrected(name, scope, number, command, files, *args, **options):
+        if scope != "plan":
+            return write(name, scope, number + 1, command, files, *args, **options)
+        commit(p.root)
+        plan, ruled = files[0], files[0].read_bytes()
+        if not declared:
+            # The first ruling precedes the objectives, as in the milestone that met this refusal.
+            plan.write_bytes(b"".join(x for x in ruled.splitlines(True) if not x.startswith(b"dvt-objectives ")))
+            assert plan.read_bytes() != ruled
+        first = command.replace(hashlib.sha256(ruled).hexdigest(), progress_digest(plan))
+        old = write(name, scope, number, first, files, *args, **options)
+        body = old.read_text().replace("## Boundary\n\nOnly the fixture repository was checked.\n\n", "")
+        old.write_text(body.replace("None.\n\n## Refactoring", asked + "\n\n## Refactoring"))
+        assert "## Boundary" not in old.read_text() and asked in old.read_text()
+        commit(p.root)
+        plan.write_bytes(ruled)
+        if citation == "changed":
+            # The correction may not quietly reassign what the malformed ruling declared.
+            source = fixture_objectives(("O1", "phase-1", "Read Git state"))
+            moved = fixture_objectives(("O1", "phase-2", "Read Git state"))
+            assert source in plan.read_text() and moved != source
+            plan.write_text(plan.read_text().replace(source, moved))
+            command = command.replace(hashlib.sha256(ruled).hexdigest(), progress_digest(plan))
+        cited = files if citation == "absent" else [*files, old]
+        new = write(name, scope, number + 1, command, cited, *args, **options)
+        if citation == "stale":
+            new.write_text(new.read_text().replace(progress_digest(old), "0" * 64))
+        if citation == "changed":
+            p.amendment(plan, new)
+        return new
+
+    monkeypatch.setattr(p, "record", corrected)
+    if citation == "stale":
+        # The latest plan record must itself hold, so its own stale citation stops the phase.
+        notes = p.prepare(verification=VERIFICATION, close=CLOSE)
+        p.unit("status", error="BAD_RECORD")
+        return
+    if declared and citation != "exact":
+        close = dict(CLOSE, phases=["phase-1", "phase-2"]) if citation == "changed" else CLOSE
+        p.prepare(verification=VERIFICATION, close=close)
+        error, message = (("COVERAGE", "pending O1") if citation == "changed" else ("BAD_RECORD", "## Boundary"))
+        p.unit("status", error=error, message=message)
+        return
+    notes, path, _ = verified_candidate(p, notes=p.prepare(verification=VERIFICATION, close=CLOSE))
+    record = verified_record(p, notes, path, attest(p, fixture_driver(p)))
+    commit(p.root)
+    home = notes.parent
+    assert [f.name for f in sorted(home.glob("*.md"))] == ["001-plan.md", "002-plan.md", "003-phase-1.md"]
+    if citation == "absent":
+        attest(p, close=True, error="BAD_RECORD", message="## Boundary")
+        return
+
+    phase_head = git_in(p.root, "rev-parse", "HEAD")
+    proof = home / "evidence/close/verification.json"
+    answer = {"answer": "The fixture remains in the test."}
+    sweep = {q: answer for q in (*CLOSE["questions"], "Keep the fixture?", asked)}
+    plan = notes / "reader-plan.md"
+    for rows in ({q: row for q, row in sweep.items() if q != asked}, sweep):
+        git_in(p.root, "reset", "--hard", phase_head)
+        verification_fixture(p, plan, proof, [EXIT_CHECK], sweep=rows)
+        commit(p.root)
+        if asked not in rows:
+            attest(p, close=True, error="OPEN_QUESTIONS")
+    prior = [plan, home / "001-plan.md", home / "002-plan.md", record, proof]
+    out = notes / "reviews/close-r1"
+    fixture_round(p, out, files=prior)
+    commit(p.root)
+    receipt = p.root / attest(p, close=True)["attestation"]
+    ruling = notes / "close-ruling.md"
+    ruling.write_text("dvt-decision " + json.dumps(dict(
+        scope="close", decision="owner approved", milestone="reader", project=p.project,
+        planning_dir=p.planning.name, plan_sha256=progress_digest(plan),
+        attestation_sha256=progress_digest(receipt))) + "\n")
+    write("reader", "close", 4, EXIT_CHECK, [*prior, *sorted(out.iterdir()), receipt, ruling], output="false")
+    commit(p.root)
+    assert p.unit("close")["status"] == "closed"
+
+    # A later record repairs neither a malformed latest plan record nor a malformed phase record.
+    for name in ("002-plan.md", "003-phase-1.md"):
+        git_in(p.root, "reset", "--hard", phase_head)
+        broken = home / name
+        broken.write_text(broken.read_text().replace("## Boundary\n", ""))
+        git_in(p.root, "commit", "-qa", "--amend", "--no-edit")
+        p.unit("attest-close", expect="0" * 64, error="BAD_RECORD")
+
+
 DRIVER_CHECK = "python tests/probe.py"
 HANDOFF = "dvt-handoff " + json.dumps(dict(requirement="driver", entry="job.py", mode="default",
                                           timeout_ms=3000, recovery=True)) + "\n"
