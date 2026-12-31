@@ -95,7 +95,7 @@
   },
   "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
   "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
-  "skills/process-milestone-phase/references/milestone-record-format.md": "2857a5158d69cd1fa3d8ad0e2bf305acdb13ea8188d0a507c948b8323c16bb86",
+  "skills/process-milestone-phase/references/milestone-record-format.md": "4afc25fa34fc62ef4984d810712af74465703d38916fcf9920c133830b606852",
   "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
   "skills/process-milestone-phase/references/review-convergence.md": "3b2714e84c4313a6226bd0015d41992ad4b79443e62cdedcd17df1c3c322e488",
   "skills/process-milestone-phase/references/review-tool.md": "f2e47b9ca0dc2f397316b5166a3fb50c3f009a608c4f556e40332d0c8510abc1",
@@ -125,7 +125,7 @@
     "dvtp": "6612812d10e588cda7c81ab672aacd99acff39b10a21d3c3a2afb0700526dfc2",
     "dvtm": "0c071e258efe83284c98fbbe377c43397551810facd340c39f3f3fdc73a34db2"
   },
-  "skills/process-phase/references/milestone-record-format.md": "2857a5158d69cd1fa3d8ad0e2bf305acdb13ea8188d0a507c948b8323c16bb86",
+  "skills/process-phase/references/milestone-record-format.md": "4afc25fa34fc62ef4984d810712af74465703d38916fcf9920c133830b606852",
   "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
   "skills/process-phase/references/plan.md": {
     "dvtp": "03405319b3e118d922d2487a56b17be3cfa24b74c00bca93e3e1ec4c25acec2a",
