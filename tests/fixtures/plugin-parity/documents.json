@@ -1,7 +1,7 @@
 {
   "skills/process-roadmap/SKILL.md": {
-    "dvtp": "6da6c3791a81f841ddda9685bc81f5c574fe0363768c543d97944a1822b50d2c",
-    "dvtm": "956dda2748af1db455c5bb284bf26495b8d807322b2166e1f4c8f83ef3158de4"
+    "dvtp": "84f86d3f5b766c5fb0fa1aa8ef737719fcad56dadcc9f60c10b58a2d75a82b98",
+    "dvtm": "6397f598cd6b892bb11c6ef105b1f6b2d7dee65bf47bdd8e65bbcb1f0285ca2d"
   },
   "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap/references/preview.md": "71d40828f1df8974cc8696ba323a4dfdb5a94dc22c9057476f6e9facd48b52c7",
@@ -77,8 +77,8 @@
   },
   "skills/gnd-existing-applications/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/handle-issue/SKILL.md": {
-    "dvtp": "ad13ae93e3dd4e5f182b147ac216bed919df070acba1cbdd1aae94e6b28ddac5",
-    "dvtm": "8b5fa4f99443b9b05a4b6e38b93841ef7e4590a844075dc7dbfc2878a297aba7"
+    "dvtp": "77f0381d94633d22220192db4dfb8cdf078cdcbe82498759908f6014f28b5a1b",
+    "dvtm": "57550147ecab6d32f2439aa8fc7cdf28286cc30aaf1224a0ccb9e08180d33292"
   },
   "skills/phase-tests/SKILL.md": {
     "dvtp": "e6399b8edf8904910d1400b3fce6fa4b483f419552fc8a636cee818c8770884c",
@@ -90,8 +90,8 @@
   },
   "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
   "skills/process-milestone-phase/SKILL.md": {
-    "dvtp": "1bad9741d3a89e36d1d042b49155024180c8ff02901daa1a3110b1b45a6fbd29",
-    "dvtm": "69560f30b05c67a6672128857e2d8a306845dd9e1e14562ce79899bf50f5192c"
+    "dvtp": "fb819007860aff7a16baead13f531320b79ce6606a26f36d50b40574daf8a7fc",
+    "dvtm": "cf2c23bb038a8d8e2e3e384ea518f7f5e6e980a38fbffd3d0e6c69f6232b7a3f"
   },
   "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
   "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
@@ -104,8 +104,8 @@
   "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
   "skills/process-milestone-phase/references/verification-selection.md": "96093daa5c1c3055e19f74f89435799743d6486c63d51bf21d5df62618e8676e",
   "skills/process-milestone/SKILL.md": {
-    "dvtp": "30a7bd450df5d008a3b7a2ab80bcd318f54b3621f81ce13dd250a7499cd140e9",
-    "dvtm": "00288e63eb552c7be6be0ce00d5b37fb8fa1d571d46e354e47363506e4055810"
+    "dvtp": "a3cebb15b8e88f5259373bbea78e50d44da40b35b25617f17022186f5a876dff",
+    "dvtm": "81fc1068a725b1651f43a01b49773cd259d1c96a4c28d3fff49775df18144f23"
   },
   "skills/process-phase/SKILL.md": {
     "dvtp": "2fe93fdfcd6674eac54fee69b5ab8c7126067557c70891df259ff2ac5596e046",
@@ -172,8 +172,8 @@
   "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
   "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
   "skills/process-roadmap-phase/SKILL.md": {
-    "dvtp": "5015163fc2fe2909424247269fdb3e04f474727017cc1d4aab2db0a227fd1c1e",
-    "dvtm": "a4325f4889115845c47b39570d10baca931e4920f3c3cfde6467321ae8313f3f"
+    "dvtp": "9b4f399166051dcf3cc6287f4631f63503c970a1d8984f7b0df504c9a4fd7e4a",
+    "dvtm": "9a2b33d779adb581232ee6247bc83fadd2ee32be8ccda4440470de6ae0394245"
   },
   "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
   "skills/process-roadmap-phase/references/artifact-formats.md": "aa19e02f847f5634f9baa91b1612829446e5b26dd81af495e6e1e2237d22e49a",

@@ -79,8 +79,8 @@ Ask for the fields by name. Run outside a terminal, `gh issue view <N>
 --comments` prints only the comments, so an issue nobody has commented on comes
 back empty and its report is lost. Note the issue's state, labels, the pull
 requests that close it (`closedByPullRequestsReferences`) and the last comment's
-date. An issue that a merged or open pull request already closes needs no new
-work: say which one, and stop.
+date. If a closing pull request is open, report it and avoid duplicate work.
+If it merged, check the issue's current state under **Close completed issues**.
 
 ## 1. Reproduce
 
@@ -134,8 +134,8 @@ or delegated that route. A triage request alone grants no permission to edit.
   the final diff. Make the smallest fix, run the project's required checks
   and update the page or reference that describes the
   behaviour in the same change. The commit says what prompted it: the issue,
-  and for a wording change the sentence that was misread. The pull request body
-  links the issue with `Fixes #<N>` and says how it was reproduced. Opening it
+  and for a wording change the sentence that was misread. Explain the reproduction
+  in the pull request body and follow **Close completed issues** below. Opening it
   is an outward action (below). Once it is open, offer an independent review
   with the `review-pr` skill if the project has it (the milestone workflow
   delivers it beside its process-phase); otherwise offer the review the
@@ -147,7 +147,8 @@ or delegated that route. A triage request alone grants no permission to edit.
   next human gate; this skill does not edit the roadmap or start a phase. In a
   project with the milestone workflow, record it as a carryover or requirement
   for the next `start-milestone`, with the issue's link as its source. Either
-  way, the issue gets a reply saying where it went.
+  way, keep the issue link with the requirement through the final pull request
+  and draft a reply saying where it went.
 - **Reply.** For a `question`, `duplicate`, `project rule` or `not reproduced`:
   draft the comment. It answers in the project's own words, points to the file,
   page or issue that settles it, and asks the reporter for exactly what is
@@ -155,6 +156,34 @@ or delegated that route. A triage request alone grants no permission to edit.
 
 An issue that needs more than one of these (a fix now and a capability later)
 gets each as its own item, and a fix pull request stays one purpose.
+
+## Close completed issues
+
+For each GitHub issue the owner assigned to the work, compare its acceptance
+criteria with the verified results across all contributing changes. Report
+what remains. Use `Refs #<N>` for partial work, deferred requirements and
+intermediate pull requests. Carry the link forward to the final change.
+
+When the change satisfies the whole issue, put `Closes #<N>` in the body of
+the final pull request targeting the default branch. An existing `Fixes #<N>`
+also works. Repeat the keyword for each completed issue. For a different
+repository use the full `OWNER/REPO#<N>` reference. Show the exact body and
+obtain explicit approval for each issue closure with the PR request.
+If closure is withheld, use a reference only. Local completion and `auto=true`
+grant no GitHub authority.
+
+After opening or updating the PR, compare
+`gh pr view <PR> --json baseRefName,closingIssuesReferences` with the intended
+target and approved issues. Flag missing or unintended links before merge.
+Show any proposed correction for approval under section 4.
+
+When checking a merge, confirm the work reached the default branch and run
+`gh issue view <N> --json state,stateReason` in the issue's repository.
+Report the actual state. Leave closed issues alone. If an issue was reopened,
+check why before proposing any action. If completed work already landed
+without closing the issue, propose `gh issue close <N> --reason completed`
+with the evidence. Run it only with explicit approval for that command under
+section 4 and verify the state again. During triage, recommend only.
 
 ## 4. Act on GitHub only with approval
 

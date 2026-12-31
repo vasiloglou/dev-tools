@@ -41,8 +41,10 @@ later fix leaves an earlier failing commit visible in that range.
    trust the folder. It is the released version, not your branch: to try a changed skill,
    run `claude --plugin-dir plugins/dvtm` after `uv run --no-project --python 3.11 python devtools/build_plugins.py`.
 
-4. **Open a pull request against `main`.** Say what changed and why, and link the issue
-   if there is one. One purpose per pull request. On every PR the macOS Phase checks job
+4. **Open a pull request against `main`.** Say what changed and why. Use `Refs #N`
+   for partial work. Put `Closes #N` in the final PR body for each issue it resolves
+   with the owner's approval. Verify the issue state after merge.
+   One purpose per pull request. On every PR the macOS Phase checks job
    compares plugin exports, checks generated files, verifies the component index and
    runs the offline auto-close check in both plugins. Changes to governed files must
    include current ownership evidence and reviewed rulings. Run focused tests locally.
