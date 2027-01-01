@@ -3863,6 +3863,178 @@ def plan_ledger(root, data, answers, obligations, finished):
     return {(row["Seat"], row["Id"]): row for row in rows}
 
 
+class LightAnswer(NamedTuple):
+    """Keep original IDs in the private bundle. Ledger F1 means this seat's first concern."""
+    ids: tuple
+    vote: str
+    relevance: tuple
+
+
+def _validate_gnd_bundle(folder):
+    """Only the trusted registering host needs the supported GND package. Never run a project command."""
+    try:
+        from gnd.review.report import PanelSynthesis, finalize_panel_synthesis, render_panel_markdown
+        from gnd.review.runner import load_panel_run
+
+        run = load_panel_run(folder / "panel-run")
+        synthesis = PanelSynthesis.model_validate_json((folder / "synthesis.json").read_bytes(), strict=True)
+        report = render_panel_markdown(run, synthesis, finalize_panel_synthesis(run, synthesis))
+    except ImportError:
+        raise Stop("plan review: registration needs the trusted GND review reader") from None
+    except Exception:
+        raise Stop("plan review: GND could not verify the run, answers or synthesis") from None
+    plan_require(report.encode() == (folder / "PANEL-REVIEW.md").read_bytes(), "GND report changed")
+
+
+def _light_files(folder, grant):
+    """Pin the entire manifest-last run, including failed attempts, without copying private content."""
+    run = folder / "panel-run"
+    entries = {}
+
+    def capture(path):
+        plan_require(len(entries) < 512, "too many GND artifacts")
+        plan_require(path.resolve() == path and path.is_file() and path.stat().st_size <= 32 << 20,
+                     "unsafe or missing GND evidence")
+        entries[str(path.relative_to(folder))] = sha256(path)
+        return entries[str(path.relative_to(folder))]
+
+    for key, path in (("run", run / "run.json"), ("synthesis", folder / "synthesis.json"),
+                      ("report", folder / "PANEL-REVIEW.md")):
+        plan_require(capture(path) == grant[key], f"GND {key} digest mismatch")
+
+    def unreadable(_):
+        raise Stop("plan review: unreadable GND evidence")
+
+    for base, dirs, files in os.walk(run, onerror=unreadable):
+        plan_require(all(not (Path(base) / d).is_symlink() for d in dirs), "redirected GND evidence")
+        for name in files:
+            capture(Path(base) / name)
+    return panel_digest(panel_json(entries))
+
+
+def _light_subject(history, grant):
+    name = str(history.path)
+    plan_require(not history.number and history.folder.name == "notes"
+                 and history.path.name == history.folder.parent.name + "-plan.md"
+                 and grant["path"] == name, "wrong GND milestone subject")
+    head = grant["head"]
+    history.ancestor(head, history.rev)
+    blobs, policy = history.draft(head)
+    data = blobs[name]
+    plan_require(grant["sha256"] == panel_digest(data), "wrong GND plan digest")
+    plan_require(grant["profile"] == "gnd-light" and policy["panel_policy"] == "legacy"
+                 and type(grant["minimum"]) is int and grant["minimum"] >= max(4, policy["panel_minimum"]),
+                 "GND Light is not permitted by this plan policy")
+    return blobs, policy, plan_grant(data, 1, False)
+
+
+def _light_answers(history, folder, grant):
+    blobs, policy, independent = _light_subject(history, grant)
+    path = grant["path"]
+    marker = (folder / "panel-run/run.json").read_bytes()
+    plan_require(panel_digest(marker) == grant["run"], "GND run digest mismatch")
+    run = plan_object(marker)
+    request = run["request"]
+    plan_require(request["kind"] == "plan" and request["plan"]["path"] == path
+                 and request["plan"]["sha256"] == grant["sha256"], "wrong GND plan subject")
+    identity = panel_digest(f"{path}\0{grant['sha256']}\0{len(blobs[path])}\n".encode())
+    plan_require(identity == run["reviewed_artifacts_before_sha256"] == run["reviewed_artifacts_after_sha256"],
+                 "GND reviewed inputs changed")
+    answers, failed, seen = {}, [], set()
+    for seat in run["envelopes"]:
+        name = seat["reviewer_id"]
+        plan_require(name not in seen, "duplicate GND reviewer")
+        seen.add(name)
+        if seat["status"] != "success":
+            failed.append(name)
+            continue
+        response = seat["response"]
+        concerns = response["concerns"]
+        ids = tuple(row["concern_id"] for row in concerns)
+        plan_require(response["reviewer_id"] == name and len(ids) == len(set(ids))
+                     and (ids or response["disposition"] == "approve"), "incomplete GND answer")
+        answers[name] = LightAnswer(ids, response["disposition"], tuple(row.get("relevance") for row in concerns))
+    driver = plan_marker(blobs[path], b"dvt-plan-review")["driver"]
+    plan_require(independent in answers and run["quorum_met"] and set(run["successful_reviewer_ids"]) == answers.keys()
+                 and len(answers.keys() - {driver}) >= grant["minimum"], "GND independent quorum not met")
+    return answers, failed, blobs, policy
+
+
+def _light_store(history):
+    common = Path(os.fsdecode(history.git("rev-parse", "--path-format=absolute", "--git-common-dir").rstrip(b"\n")))
+    return common / "dvt-light-plans" / (panel_digest(str(history.path).encode()) + ".json")
+
+
+def _light_read(path):
+    plan_require(path.resolve() == path and path.is_file() and path.stat().st_uid == os.getuid()
+                 and not path.stat().st_mode & 0o077 and path.stat().st_size <= 65536, "unsafe GND receipt")
+    return plan_object(path.read_bytes())
+
+
+def register_light_plan(root, path, folder, grant, *, write=False):
+    """Preflight or register plan-r1 from a trusted host's independently pinned project selection."""
+    history = PlanHistory(root, path, "HEAD", True)
+    plan_require(isinstance(grant, dict) and set(grant) == {"profile", "minimum", "head", "path", "sha256", "run", "synthesis", "report"},
+                 "supply the exact GND Light scope and trusted evidence pins")
+    plan_require(folder.is_absolute() and not folder.resolve().is_relative_to(root.resolve()),
+                 "keep the GND bundle outside the target checkout")
+    plan_require(folder.resolve() == folder and all(isinstance(grant[k], str) for k in grant if k != "minimum"),
+                 "unsafe GND source or invalid authorization")
+    pinned = _light_files(folder, grant)
+    answers, failed, blobs, policy = _light_answers(history, folder, grant)
+    plan_require(history.draft("HEAD") == (blobs, policy) and load_runtime_settings(root) == policy,
+                 "GND plan or policy changed")
+    history.check_live(blobs)
+    _validate_gnd_bundle(folder)
+    plan_require(_light_files(folder, grant) == pinned, "GND bundle changed while registering")
+    key = panel_digest(panel_json(dict(grant=grant, files=pinned)))
+    record = dict(grant=grant, folder=str(folder), files=pinned, key=key)
+    store = _light_store(history)
+    if store.exists():
+        plan_require(_light_read(store) == record, "conflicting GND registration")
+        prior = history.rounds().get("plan-r1")
+        if prior:
+            plan_require(set(prior[-1][1]) == {"FINDINGS.md"}
+                         and prior[-1][1]["FINDINGS.md"].startswith(f"<!-- gnd-light {key} -->\n".encode()),
+                         "conflicting retained plan history")
+    else:
+        plan_require(not history.rounds() and not any((root / history.home).glob("plan*")),
+                     "retain the existing plan review history")
+    if write:
+        plan_require(write is True, "explicit registration required")
+        store.parent.mkdir(mode=0o700, exist_ok=True)
+        plan_require(store.parent.resolve() == store.parent and store.parent.stat().st_uid == os.getuid()
+                     and not store.parent.stat().st_mode & 0o077, "unsafe GND receipt directory")
+        with tempfile.NamedTemporaryFile(dir=store.parent) as tmp:
+            tmp.write(panel_json(record))
+            tmp.flush()
+            os.fsync(tmp.fileno())
+            with contextlib.suppress(FileExistsError):
+                os.link(tmp.name, store)
+        plan_require(_light_read(store) == record, "conflicting GND registration")
+    return dict(marker="<!-- gnd-light " + key + " -->", failed=failed,
+                independent=sorted(answers.keys() - {plan_marker(blobs[grant["path"]], b"dvt-plan-review")["driver"]}),
+                votes={k: v.vote for k, v in answers.items()}, ids={k: list(v.ids) for k, v in answers.items()})
+
+
+def _light_replay(history, settings):
+    path = _light_store(history)
+    if not path.exists():
+        return None
+    plan_require(path.parent.stat().st_uid == os.getuid() and not path.parent.stat().st_mode & 0o077,
+                 "unsafe GND receipt directory")
+    record = _light_read(path)
+    grant, folder = record["grant"], Path(record["folder"])
+    files = _light_files(folder, grant)
+    plan_require(files == record["files"] and record["key"] == panel_digest(panel_json(dict(grant=grant, files=files))),
+                 "changed GND review evidence")
+    answers, _, blobs, policy = _light_answers(history, folder, grant)
+    plan_require(policy == settings and (not history.live or policy == load_runtime_settings(history.root)),
+                 "GND plan policy changed")
+    return grant["head"], blobs, answers, "<!-- gnd-light " + record["key"] + " -->"
+
+
+
 class PlanHistory:
     """One draft or ordered roadmap set and its append-only evidence, at a Git revision."""
 
@@ -3874,6 +4046,7 @@ class PlanHistory:
         self.folder = self.path.parent
         match = ROADMAP_PLAN.fullmatch(path.name)
         self.number = match[1] if match else None
+        self.light = None
         self.home = self.folder / (self.number + "-EVIDENCE" if self.number else "") / "reviews"
         self.pattern = f"{self.number}-*-PLAN.md" if self.number else self.path.name
         self.settings = Path(".devtools/review_tool.settings.json")
@@ -3994,11 +4167,14 @@ class PlanHistory:
             reviewer = plan_grant(data, number, self.number)
         return brief, blobs, reviewer, settings
 
-    def verify_rows(self, out, versions, answers, blobs, head):
+    def verify_rows(self, out, versions, answers, blobs, head, *, light=None):
         obligations = plan_obligations(blobs)
         original, classified = None, None
         for rev, files in versions:
-            if "review.md" not in files or files.get("FINDINGS.md") == ledger_text(out, plan=True).encode():
+            if light:
+                plan_require(set(files) == {"FINDINGS.md"} and files["FINDINGS.md"].startswith(light.encode() + b"\n"),
+                             "restore the original GND Light receipt reference and ledger")
+            elif "review.md" not in files or files.get("FINDINGS.md") == ledger_text(out, plan=True).encode():
                 continue
             rows = plan_ledger(self.root, files["FINDINGS.md"], answers, obligations, False)
             if original is None:
@@ -4038,6 +4214,11 @@ class PlanHistory:
             versions = rounds[name]
             out = self.root / self.home / name
             files = versions[-1][1]
+            if i == 1 and self.light:
+                head, last, answers, marker = self.light
+                history.append(self.verify_rows(out, versions, answers, last, head, light=marker))
+                prior = versions[-1][0]
+                continue
             brief, last, reviewer, policy = self.brief(out, files, i, prior, historical=True)
             prior = versions[-1][0]
             if i == len(rounds):
@@ -4105,6 +4286,15 @@ class PlanHistory:
         number = self.retained(rounds, out)
         draft, settings = self.draft(self.rev, ruling=out is None)
         data = b"\n".join(draft.values())
+        if not self.number:
+            self.light = _light_replay(self, settings)
+            if self.light and not rounds:
+                if self.live:
+                    self.check_live(draft)
+                ruling_require(self.light[1] == draft, "GND reviewed plan changed before classification")
+                raise UnapprovedPlan("GND Light plan-r1 recognized, findings pending")
+            if not self.light and "plan-r1" in rounds and "brief.json" not in rounds["plan-r1"][-1][1]:
+                raise UnapprovedPlan("restore the GND Light receipt or retain the native plan brief")
         ruling_require(number, "missing plan-r1")
         if self.live:
             self.check_live(draft)
@@ -4124,10 +4314,11 @@ class PlanHistory:
             ruling_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
         if out is None:
             question = objective_question(self.root, draft, self.rev)
-            latest = plan_object(rounds[f"plan-r{number}"][-1][1]["brief.json"])
-            if question != objective_question(self.root, last, latest["head"]):
+            latest = None if number == 1 and self.light else plan_object(rounds[f"plan-r{number}"][-1][1]["brief.json"])
+            reviewed_head = self.light[0] if latest is None else latest["head"]
+            if question != objective_question(self.root, last, reviewed_head):
                 raise UnapprovedPlan("plan review: review the current objective declaration before approval")
-            if self.live and not latest["question"].endswith(question):
+            if self.live and latest is not None and not latest["question"].endswith(question):
                 # Released briefs omitted the outcomes line but bound the full declaration by SHA-256.
                 released = objective_question(self.root, draft, self.rev, include_outcomes=False)
                 plan_require(latest["question"].endswith(released), "review the safely quoted objective excerpts")
@@ -4167,6 +4358,8 @@ def plan_approval(root, path, rev, live, ruling=b"", *, crlf=None, report=None, 
                 return None
         measured = history.validate(ruling=ruling)
         if report is not None:
+            if history.light:
+                report["first_round"] = "gnd-light"
             report.update(measured)
             report["seats"] = [{seat: dict(count=n, highest=CLASSES[-level] if level else None)
                                 for seat, (n, level) in row.items()} for row in measured["seats"]]
@@ -4216,6 +4409,9 @@ def plan_rows(text, rows, answers, obligations):
     """Compare each seat separately, even when a synthesis groups duplicate reports."""
     expected, problems = set(), []
     for seat, answer in answers.items():
+        if isinstance(answer, LightAnswer):
+            expected.update((seat, f"F{i}") for i in range(1, len(answer.ids) + 1))
+            continue
         try:
             headings = set()
             numbers = numbered_findings(answer, headings)
@@ -4241,6 +4437,10 @@ def plan_rows(text, rows, answers, obligations):
         name = f"{key[0]}/{key[1]}"
         if key not in expected:
             problems.append(f"{name}: unexpected or repeated finding")
+        elif isinstance(answers[key[0]], LightAnswer):
+            relevance = answers[key[0]].relevance[int(key[1].removeprefix("F")) - 1]
+            if relevance == "blocking" and row.get("Class", "").lower() != "blocking":
+                problems.append(f"{name}: preserve the blocking GND finding")
         expected.discard(key)
         if not set(PLAN_COLUMNS) <= row.keys() or not re.fullmatch(
                 r"none|plan-r[1-9]\d*/[a-z]+/F\d+[a-z]?", row.get("Prior repair", "")):

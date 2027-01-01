@@ -110,6 +110,13 @@ A draft plan may be prepared for its required review and owner/delegated gate;
 implementation cannot begin before that gate is satisfied. Once ruled, the gate
 is recorded as that format's plan-gate record.
 
+Before requesting plan review, check the retained rounds with `plan_approval`.
+A project that explicitly permits GND Light for plans can register its existing
+first round through the trusted host's `register_light_plan` API in
+`review_tool.py`. Use the documented [Light migration](#reuse-a-gnd-light-plan-round).
+A recognized round still needs findings dispositions and a separate ruling.
+Do not launch a replacement for missing or incompatible evidence automatically.
+
 Build a phase readiness table from records: phase ID, dependencies, approved
 spec/gate, completed criteria, review/record evidence and next action. Completion
 labels alone do not establish readiness. Verify cited artifacts/digests; changed
@@ -145,6 +152,42 @@ and never relabel one reviewer as a multi-reviewer review.
 On resume preserve every `plan-rK` and check the ruling against its review.
 Even with `auto=true`, an additional round requires explicit owner selection,
 a remaining budget, a stop criterion and evidence that no stop has fired.
+
+### Reuse a GND Light plan round
+
+This exception covers an authorized milestone plan only. Keep required Full
+policy, later review rounds, phase gates and close unchanged. Use the trusted
+GND installation that can read the original run. Keep the private folder
+outside the target checkout, containing `panel-run/` (including the original
+request and reviewer evidence), `synthesis.json` and `PANEL-REVIEW.md`.
+
+Verify the original launcher selected Light and the reviewed revision belongs
+to this project. Obtain pins independently from the retained run inventory.
+The host supplies absolute Path arguments and this exact grant as data.
+
+```python
+grant = dict(profile="gnd-light", minimum=project_minimum, head=reviewed_commit,
+             path=relative_plan_path, sha256=plan_digest, run=run_json_digest,
+             synthesis=synthesis_digest, report=markdown_digest)
+preview = register_light_plan(root, plan, folder, grant)
+receipt = register_light_plan(root, plan, folder, grant, write=True)
+```
+
+Use at least four independent reviewer identities, excluding the draft driver
+and retaining the other tool. Preserve every seat, including dissent and
+failures. Stop on provenance gaps, stricter policy, or changed evidence.
+Recover the exact private evidence or ask for a scoped review decision.
+The checkout's private Git metadata stores one local receipt per plan across
+linked worktrees. Another clone needs its own authorized registration against
+the original reviewed draft. Keep the original bundle available for replay.
+
+For a registered first round retain only the normal plan `FINDINGS.md` in
+`notes/reviews/plan-r1/`. Put the returned `marker` on its first line.
+For each seat, F1, F2 and so on index its ordered `ids` from the receipt.
+Keep original IDs and replies private. Reproduce each finding, keep blockers
+classified as blocking and commit classification on the reviewed draft
+before any repairs. Apply normal repairs, delta accounting, convergence and
+plan ruling. A receipt grants no approval, additional calls or charges.
 
 ## Ontology admission
 

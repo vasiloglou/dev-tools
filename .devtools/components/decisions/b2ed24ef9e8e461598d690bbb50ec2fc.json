@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend review.rounds in place to replay verified GND Light plan evidence using PlanHistory, per-seat findings and existing convergence checks. The phase copy is generated from the milestone source.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "ea8a7ebb4fa64f17baa48b59fa1c819d"
+  ],
+  "version": 1,
+  "id": "b2ed24ef9e8e461598d690bbb50ec2fc"
+}
