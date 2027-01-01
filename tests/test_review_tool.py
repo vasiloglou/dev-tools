@@ -5309,3 +5309,167 @@ def test_pr190_round15_indent(tmp_path, side, spaces):
         ledger = plan_ledger(*(plan_row(fid=f"F{i+1}") for i in range(count)))
         errors = api["check_ledger"](tmp_path, ledger, True, plan_answers={"codex": answer})[1]
         assert bool(errors) == (count == 1), errors
+
+
+def light_bundle(tmp_path, monkeypatch, slug="one", plugin=None):
+    """Exercise the plan gate offline. Only the external GND reader is doubled."""
+    import runpy
+    root = tmp_path.resolve() / "project"
+    if not root.exists():
+        root.mkdir()
+        subprocess.run(["git", "init", "-qb", "main", str(root)], check=True)
+    path = root / ".planning" / "milestones" / slug / "notes" / (slug + "-plan.md")
+    path.parent.mkdir(parents=True)
+    path.write_text(plan_selection("codex") + "A plan with an unusual Unicode input: Δ\n")
+    head = commit(root, "draft")
+    script = ROOT / (f"plugins/{plugin}/skills" if plugin else "skills/milestone")
+    m = runpy.run_path(str(script / "process-phase/scripts/review_tool.py"))
+    bundle = tmp_path.resolve() / ("private-" + slug)
+    run = bundle / "panel-run"
+    run.mkdir(parents=True)
+    name = path.relative_to(root).as_posix()
+    digest = m["sha256"](path)
+    artifact = hashlib.sha256(f"{name}\0{digest}\0{path.stat().st_size}\n".encode()).hexdigest()
+    request = dict(kind="plan", plan=dict(path=name, sha256=digest), rubric=dict(criteria=["Read it"]))
+    (run / "request.json").write_text(json.dumps(request))
+    seats = ["claude", "codex", "qwen", "glm", "kimi"]
+    envelopes = [dict(reviewer_id=s, status="success", response=dict(
+        reviewer_id=s, disposition="revise" if s == "kimi" else "approve",
+        concerns=[dict(concern_id="scope-δ", relevance="hardening", severity="high")] if s == "kimi" else []))
+        for s in seats] + [dict(reviewer_id="gemini", status="nonzero", response=None)]
+    marker = dict(request=request, request_sha256=m["sha256"](run / "request.json"),
+                  reviewed_artifacts_before_sha256=artifact, reviewed_artifacts_after_sha256=artifact,
+                  envelopes=envelopes, successful_reviewer_ids=seats, quorum_met=True)
+    (run / "run.json").write_text(json.dumps(marker))
+    (bundle / "synthesis.json").write_text(json.dumps(dict(run_sha256=m["sha256"](run / "run.json"))))
+    (bundle / "PANEL-REVIEW.md").write_text("private report")
+    grant = dict(profile="gnd-light", head=head, path=name, sha256=digest, minimum=4,
+                 run=m["sha256"](run / "run.json"), synthesis=m["sha256"](bundle / "synthesis.json"),
+                 report=m["sha256"](bundle / "PANEL-REVIEW.md"))
+    assert m["plan_approval"](root, path, "HEAD", True, required=True) == "plan review: missing plan-r1"
+    monkeypatch.setitem(m["PlanHistory"].validate.__globals__, "_validate_gnd_bundle", lambda folder: None)
+    return m, root, path, bundle, grant
+
+
+@pytest.mark.parametrize("plugin", [None, "dvtm", "dvtp"])
+def test_gnd_light_replay(tmp_path, monkeypatch, plugin):
+    from concurrent.futures import ThreadPoolExecutor
+    m, root, path, bundle, grant = light_bundle(tmp_path, monkeypatch, plugin=plugin)
+    register = m["register_light_plan"]
+    args = root, path, bundle, grant
+    preview = register(*args)
+    assert "missing plan-r1" in m["plan_approval"](root, path, "HEAD", True)
+    with ThreadPoolExecutor(3) as pool:
+        assert list(pool.map(lambda _: register(*args, write=True), range(3))) == [preview] * 3
+    assert preview["votes"]["kimi"] == "revise" and preview["failed"] == ["gemini"]
+    assert preview["ids"]["kimi"] == ["scope-δ"]
+    assert "findings pending" in m["plan_approval"](root, path, "HEAD", True)
+    out = path.parent / "reviews/plan-r1"
+    out.mkdir(parents=True)
+    ledger = out / "FINDINGS.md"
+    ledger.write_text(preview["marker"] + "\n" + plan_ledger(plan_row("kimi")))
+    commit(root, "classify and defer one reproduced hardening finding")
+    report = {}
+    assert m["plan_approval"](root, path, "HEAD", True, report=report) is None
+    assert report["reports"] == 1 and len(report["seats"]) == 1
+    assert register(*args, write=True) == preview
+    (bundle / "synthesis.json").write_text("{}")
+    assert "synthesis" in m["plan_approval"](root, path, "HEAD", True)
+
+
+def test_gnd_light_refusals(tmp_path, monkeypatch):
+    m, root, path, bundle, grant = light_bundle(tmp_path, monkeypatch)
+    register = m["register_light_plan"]
+    for change, reason in [({"path": "another"}, "subject"), ({"minimum": 5}, "quorum"),
+                           ({"run": "a" * 64}, "run"), ({"profile": "full"}, "policy")]:
+        with pytest.raises(m["Stop"], match=reason):
+            register(root, path, bundle, dict(grant, **change), write=True)
+    register(root, path, bundle, grant, write=True)
+    other = bundle.parent / "other"
+    import shutil
+    shutil.copytree(bundle, other)
+    (other / "PANEL-REVIEW.md").write_text("another verified report")
+    with pytest.raises(m["Stop"], match="conflict"):
+        register(root, path, other, dict(grant, report=m["sha256"](other / "PANEL-REVIEW.md")), write=True)
+    path.write_text(path.read_text() + "change\n")
+    commit(root, "different subject")
+    assert "changed" in m["plan_approval"](root, path, "HEAD", True)
+
+
+
+@pytest.mark.parametrize("case", ["duplicate", "failed", "tamper", "blocking", "policy"])
+def test_gnd_light_fail_closed(tmp_path, monkeypatch, case):
+    m, root, path, bundle, grant = light_bundle(tmp_path, monkeypatch)
+    register = m["register_light_plan"]
+    run = bundle / "panel-run/run.json"
+    data = json.loads(run.read_bytes())
+    if case == "policy":
+        settings = root / ".devtools/review_tool.settings.json"
+        settings.parent.mkdir()
+        settings.write_text(json.dumps({"panel_policy": "required"}))
+        grant["head"] = commit(root, "Full only")
+        with pytest.raises(m["Stop"], match="policy|coordinator"):
+            register(root, path, bundle, grant)
+        return
+    if case == "tamper":
+        register(root, path, bundle, grant, write=True)
+        (run.parent / "request.json").write_text("altered brief")
+        assert "changed GND" in m["plan_approval"](root, path, "HEAD", True)
+        return
+    if case == "duplicate":
+        data["envelopes"].append(data["envelopes"][0])
+    elif case == "failed":
+        data["envelopes"][0].update(status="nonzero", response=None)
+        data["successful_reviewer_ids"].remove("claude")
+    else:
+        data["envelopes"][4]["response"]["concerns"][0]["relevance"] = "blocking"
+    run.write_text(json.dumps(data))
+    grant["run"] = m["sha256"](run)
+    if case != "blocking":
+        with pytest.raises(m["Stop"], match="duplicate|quorum"):
+            register(root, path, bundle, grant)
+        return
+    receipt = register(root, path, bundle, grant, write=True)
+    out = path.parent / "reviews/plan-r1"
+    out.mkdir(parents=True)
+    (out / "FINDINGS.md").write_text(receipt["marker"] + "\n" + plan_ledger(plan_row("kimi")))
+    commit(root, "attempt to defer a blocker")
+    assert "blocking" in m["plan_approval"](root, path, "HEAD", True)
+
+
+def test_gnd_light_five_subjects(tmp_path, monkeypatch):
+    """Five plans in one checkout. Replay in a linked worktree without a new review."""
+    from concurrent.futures import ThreadPoolExecutor
+    subjects = [light_bundle(tmp_path, monkeypatch, slug=f"plan-{i}") for i in range(5)]
+    reader, root, first, _, _ = subjects[0]
+    def register(subject):
+        _, _, path, bundle, grant = subject
+        return reader["register_light_plan"](root, path, bundle, grant, write=True)
+    with ThreadPoolExecutor(3) as pool:
+        receipts = list(pool.map(register, subjects))
+        assert list(pool.map(register, reversed(subjects))) == receipts[::-1]
+    assert len({r["marker"] for r in receipts}) == 5
+    assert len(list((root / ".git/dvt-light-plans").glob("*.json"))) == 5
+    assert all(len(r["independent"]) == 4 for r in receipts)
+    assert not subprocess.check_output(["git", "status", "--porcelain"], cwd=root)
+    other = tmp_path.resolve() / "linked"
+    subprocess.run(["git", "worktree", "add", "-q", "--detach", str(other)], cwd=root, check=True)
+    moved = other / first.relative_to(root)
+    moved.write_text(moved.read_text() + "different input\n")
+    commit(other, "one plan changed")
+    for _, _, path, _, _ in subjects:
+        result = reader["plan_approval"](other, other / path.relative_to(root), "HEAD", True, required=True)
+        assert ("changed" if path == first else "findings pending") in result
+    out = first.parent / "reviews/plan-r1"
+    out.mkdir(parents=True)  # The native launcher has already created the brief directory.
+    brief = dict(subject="plan", files=[dict(path=first.relative_to(root).as_posix())])
+    assert "findings pending" in " ".join(reader["plan_dispatch"](root, out, brief, "claude"))
+
+
+def test_gnd_light_requires_supported_reader(tmp_path, monkeypatch):
+    with monkeypatch.context() as stub:
+        m, root, path, bundle, grant = light_bundle(tmp_path, stub)
+    # Hashes alone cannot admit a bundle lacking the GND run's actual seat files.
+    with pytest.raises(m["Stop"], match="GND could not verify|trusted GND review reader"):
+        m["register_light_plan"](root, path, bundle, grant, write=True)
+    assert not (root / ".git/dvt-light-plans").exists()

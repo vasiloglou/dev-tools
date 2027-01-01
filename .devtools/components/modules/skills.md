@@ -1753,35 +1753,37 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `plan_run(run, reviewer, settings)` | function | 3811 | (no docstring) |
 | `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3831 | (no docstring) |
 | `plan_ledger(root, data, answers, obligations, finished)` | function | 3856 | (no docstring) |
-| `PlanHistory` | class | 3866 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
-| `PlanHistory.git(self, *args)` | method | 3883 | (no docstring) |
-| `PlanHistory.ancestor(self, before, after)` | method | 3886 | (no docstring) |
-| `PlanHistory.tree(self, rev, *paths)` | method | 3891 | (no docstring) |
-| `PlanHistory.blobs(self, entries)` | method | 3898 | (no docstring) |
-| `PlanHistory.draft(self, rev, *, ruling)` | method | 3915 | (no docstring) |
-| `PlanHistory.check_live(self, files)` | method | 3931 | (no docstring) |
-| `PlanHistory.rounds(self)` | method | 3942 | Track original evidence even after deletion, replacement or renumbering. |
-| `PlanHistory.brief(self, out, files, number, prior, *, historical)` | method | 3967 | (no docstring) |
-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3997 | (no docstring) |
-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 4030 | (no docstring) |
-| `PlanHistory.retained(self, rounds, out)` | method | 4054 | (no docstring) |
-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 4068 | (no docstring) |
-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 4084 | (no docstring) |
-| `PlanHistory.roadmap_ruling(self)` | method | 4091 | Read the selected roadmap's ruling at the same revision as the plan set. |
-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 4103 | (no docstring) |
-| `PlanHistory.digest(self, blobs)` | method | 4147 | (no docstring) |
-| `plan_approval(root, path, rev, live, ruling, *, crlf, report, required)` | function | 4158 | Return an approval diagnostic without changing the project or coordinator. |
-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4182 | Refuse before preconditions, and again at the actual launch boundary. |
-| `panel_plan_problem(packet, grant)` | function | 4200 | (no docstring) |
-| `plan_rows(text, rows, answers, obligations)` | function | 4215 | Compare each seat separately, even when a synthesis groups duplicate reports. |
-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4268 | (no docstring) |
-| `check_ledger(root, text, finished, *, plan_answers, obligations, ref_problems) -> tuple[list[dict],…` | function | 4275 | Use the same ledger checks on a live file and its retained Git blob. |
-| `cmd_status(args, settings) -> int` | function | 4318 | (no docstring) |
-| `run_gh(args) -> str` | function | 4416 | (no docstring) |
-| `pr_view(number) -> dict` | function | 4426 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 4432 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 4478 | (no docstring) |
-| `main(argv, *, pending, launch) -> int` | function | 4508 | (no docstring) |
+| `LightAnswer` | class(NamedTuple) | 3866 | Keep original IDs in the private bundle. Ledger F1 means this seat's first concern. |
+| `register_light_plan(root, path, folder, grant, *, write)` | function | 3974 | Preflight or register plan-r1 from a trusted host's independently pinned project selection. |
+| `PlanHistory` | class | 4038 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+| `PlanHistory.git(self, *args)` | method | 4056 | (no docstring) |
+| `PlanHistory.ancestor(self, before, after)` | method | 4059 | (no docstring) |
+| `PlanHistory.tree(self, rev, *paths)` | method | 4064 | (no docstring) |
+| `PlanHistory.blobs(self, entries)` | method | 4071 | (no docstring) |
+| `PlanHistory.draft(self, rev, *, ruling)` | method | 4088 | (no docstring) |
+| `PlanHistory.check_live(self, files)` | method | 4104 | (no docstring) |
+| `PlanHistory.rounds(self)` | method | 4115 | Track original evidence even after deletion, replacement or renumbering. |
+| `PlanHistory.brief(self, out, files, number, prior, *, historical)` | method | 4140 | (no docstring) |
+| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head, *, light)` | method | 4170 | (no docstring) |
+| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 4206 | (no docstring) |
+| `PlanHistory.retained(self, rounds, out)` | method | 4235 | (no docstring) |
+| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 4249 | (no docstring) |
+| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 4265 | (no docstring) |
+| `PlanHistory.roadmap_ruling(self)` | method | 4272 | Read the selected roadmap's ruling at the same revision as the plan set. |
+| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 4284 | (no docstring) |
+| `PlanHistory.digest(self, blobs)` | method | 4338 | (no docstring) |
+| `plan_approval(root, path, rev, live, ruling, *, crlf, report, required)` | function | 4349 | Return an approval diagnostic without changing the project or coordinator. |
+| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4375 | Refuse before preconditions, and again at the actual launch boundary. |
+| `panel_plan_problem(packet, grant)` | function | 4393 | (no docstring) |
+| `plan_rows(text, rows, answers, obligations)` | function | 4408 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4468 | (no docstring) |
+| `check_ledger(root, text, finished, *, plan_answers, obligations, ref_problems) -> tuple[list[dict],…` | function | 4475 | Use the same ledger checks on a live file and its retained Git blob. |
+| `cmd_status(args, settings) -> int` | function | 4518 | (no docstring) |
+| `run_gh(args) -> str` | function | 4616 | (no docstring) |
+| `pr_view(number) -> dict` | function | 4626 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 4632 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 4678 | (no docstring) |
+| `main(argv, *, pending, launch) -> int` | function | 4708 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.dispatch — `skills/milestone/process-roadmap/scripts/dispatch.py`
 Components: milestone.preview
@@ -2927,35 +2929,37 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `plan_run(run, reviewer, settings)` | function | 3811 | (no docstring) |
 | `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3831 | (no docstring) |
 | `plan_ledger(root, data, answers, obligations, finished)` | function | 3856 | (no docstring) |
-| `PlanHistory` | class | 3866 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
-| `PlanHistory.git(self, *args)` | method | 3883 | (no docstring) |
-| `PlanHistory.ancestor(self, before, after)` | method | 3886 | (no docstring) |
-| `PlanHistory.tree(self, rev, *paths)` | method | 3891 | (no docstring) |
-| `PlanHistory.blobs(self, entries)` | method | 3898 | (no docstring) |
-| `PlanHistory.draft(self, rev, *, ruling)` | method | 3915 | (no docstring) |
-| `PlanHistory.check_live(self, files)` | method | 3931 | (no docstring) |
-| `PlanHistory.rounds(self)` | method | 3942 | Track original evidence even after deletion, replacement or renumbering. |
-| `PlanHistory.brief(self, out, files, number, prior, *, historical)` | method | 3967 | (no docstring) |
-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3997 | (no docstring) |
-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 4030 | (no docstring) |
-| `PlanHistory.retained(self, rounds, out)` | method | 4054 | (no docstring) |
-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 4068 | (no docstring) |
-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 4084 | (no docstring) |
-| `PlanHistory.roadmap_ruling(self)` | method | 4091 | Read the selected roadmap's ruling at the same revision as the plan set. |
-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 4103 | (no docstring) |
-| `PlanHistory.digest(self, blobs)` | method | 4147 | (no docstring) |
-| `plan_approval(root, path, rev, live, ruling, *, crlf, report, required)` | function | 4158 | Return an approval diagnostic without changing the project or coordinator. |
-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4182 | Refuse before preconditions, and again at the actual launch boundary. |
-| `panel_plan_problem(packet, grant)` | function | 4200 | (no docstring) |
-| `plan_rows(text, rows, answers, obligations)` | function | 4215 | Compare each seat separately, even when a synthesis groups duplicate reports. |
-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4268 | (no docstring) |
-| `check_ledger(root, text, finished, *, plan_answers, obligations, ref_problems) -> tuple[list[dict],…` | function | 4275 | Use the same ledger checks on a live file and its retained Git blob. |
-| `cmd_status(args, settings) -> int` | function | 4318 | (no docstring) |
-| `run_gh(args) -> str` | function | 4416 | (no docstring) |
-| `pr_view(number) -> dict` | function | 4426 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 4432 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 4478 | (no docstring) |
-| `main(argv, *, pending, launch) -> int` | function | 4508 | (no docstring) |
+| `LightAnswer` | class(NamedTuple) | 3866 | Keep original IDs in the private bundle. Ledger F1 means this seat's first concern. |
+| `register_light_plan(root, path, folder, grant, *, write)` | function | 3974 | Preflight or register plan-r1 from a trusted host's independently pinned project selection. |
+| `PlanHistory` | class | 4038 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+| `PlanHistory.git(self, *args)` | method | 4056 | (no docstring) |
+| `PlanHistory.ancestor(self, before, after)` | method | 4059 | (no docstring) |
+| `PlanHistory.tree(self, rev, *paths)` | method | 4064 | (no docstring) |
+| `PlanHistory.blobs(self, entries)` | method | 4071 | (no docstring) |
+| `PlanHistory.draft(self, rev, *, ruling)` | method | 4088 | (no docstring) |
+| `PlanHistory.check_live(self, files)` | method | 4104 | (no docstring) |
+| `PlanHistory.rounds(self)` | method | 4115 | Track original evidence even after deletion, replacement or renumbering. |
+| `PlanHistory.brief(self, out, files, number, prior, *, historical)` | method | 4140 | (no docstring) |
+| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head, *, light)` | method | 4170 | (no docstring) |
+| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 4206 | (no docstring) |
+| `PlanHistory.retained(self, rounds, out)` | method | 4235 | (no docstring) |
+| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 4249 | (no docstring) |
+| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 4265 | (no docstring) |
+| `PlanHistory.roadmap_ruling(self)` | method | 4272 | Read the selected roadmap's ruling at the same revision as the plan set. |
+| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 4284 | (no docstring) |
+| `PlanHistory.digest(self, blobs)` | method | 4338 | (no docstring) |
+| `plan_approval(root, path, rev, live, ruling, *, crlf, report, required)` | function | 4349 | Return an approval diagnostic without changing the project or coordinator. |
+| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 4375 | Refuse before preconditions, and again at the actual launch boundary. |
+| `panel_plan_problem(packet, grant)` | function | 4393 | (no docstring) |
+| `plan_rows(text, rows, answers, obligations)` | function | 4408 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4468 | (no docstring) |
+| `check_ledger(root, text, finished, *, plan_answers, obligations, ref_problems) -> tuple[list[dict],…` | function | 4475 | Use the same ledger checks on a live file and its retained Git blob. |
+| `cmd_status(args, settings) -> int` | function | 4518 | (no docstring) |
+| `run_gh(args) -> str` | function | 4616 | (no docstring) |
+| `pr_view(number) -> dict` | function | 4626 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 4632 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 4678 | (no docstring) |
+| `main(argv, *, pending, launch) -> int` | function | 4708 | (no docstring) |
 
 ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
 Components: phase.test_selection
