@@ -384,4 +384,6 @@ review. Update milestone-local navigation with that record; preserve history.
 
 Report the phase count completed, remaining blockers, close status, evidence and
 PR. Distinguish local completion, recorded acceptance and merge/publication.
+For GitHub issues in the plan, follow **Close completed issues** in
+`handle-issue` when preparing the final PR and checking its merge.
 Stop at the named milestone; do not automatically start a successor.

@@ -1,6 +1,7 @@
 ## What changed and why
 
-<!-- One purpose per pull request. Link the issue if there is one. -->
+<!-- One purpose per pull request. For each issue this PR completes on main,
+     propose Closes #N with owner approval. Use Refs #N for partial work. -->
 
 ## How it was checked
 

@@ -65,6 +65,10 @@ milestones keep their own required exit gates. Run the combined regression
 at the project's integration gate, never on an arbitrary topic. Reuse only
 results covering the same code, inputs, environment and policy.
 
+For a combined PR, collect source issue links from the selected phases or
+milestones. Follow **Close completed issues** in `handle-issue` against the
+integrated result. Leave issues open if they still need work outside the selection.
+
 While waiting for verification, review, a dependency or a decision, keep the supervisor responsive. Poll for at most
 30 seconds at a time. Never occupy the session with a wait for the entire run.
 Start independent work first. In automatic mode, when the only missing input

@@ -377,6 +377,25 @@ def run(project: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 @pytest.mark.parametrize("plugin", PLUGINS)
+def test_issue_closure_instructions(installed, plugin):
+    release, _ = installed(plugin)
+    skills = release / "skills"
+    guide = (skills / "handle-issue/SKILL.md").read_text()
+    section = guide.split("## Close completed issues", 1)[1].split("\n## ", 1)[0]
+    text = " ".join(section.split())
+    assert "Closes #<N>" in text and "default branch" in text
+    assert "Refs #<N>" in text and "partial" in text
+    assert "explicit approval for each issue" in text
+    assert "gh pr view <PR> --json baseRefName,closingIssuesReferences" in text
+    assert "gh issue view <N> --json state,stateReason" in text
+    assert "gh issue close <N> --reason completed" in text
+    assert "reopened" in text
+    for name in ("process-milestone", "process-milestone-phase", "process-roadmap", "process-roadmap-phase"):
+        body = (skills / name / "SKILL.md").read_text()
+        assert "handle-issue" in body and "Close completed issues" in body
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
 def test_governed_instructions(installed, plugin):
     release, project = installed(plugin)
     unit = release / "skills/commit-checks"

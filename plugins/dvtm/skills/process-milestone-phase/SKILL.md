@@ -1121,6 +1121,10 @@ owner, are in
 [`references/milestone-record-format.md`](references/milestone-record-format.md)
 (When a record is due).
 
+Carry the source issue links into the phase report. For a phase PR, follow
+**Close completed issues** in `handle-issue`. Keep issues that depend on
+later phases open.
+
 ## Phase shapes this protocol has to cover
 
 The six steps do not change. What changes is where the difficulty sits, and a

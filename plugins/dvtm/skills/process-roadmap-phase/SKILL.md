@@ -478,6 +478,9 @@ Use `complete --phase NN` with the completed results. Record concise lessons and
 bookkeeping. Keep the component index current (assign new modules, update changed
 subsystem flows, regenerate, the strict check and the `changed` check clean). Manifesto changes, merge to the base branch and release to main
 retain their existing explicit human gates. Push/PR only when authorized.
+Carry the source issue links into the phase report. Follow **Close completed issues**
+in `handle-issue` when preparing the PR and checking its merge. Keep issues
+that depend on later phases open.
 
 Details: `references/close.md`.
 
