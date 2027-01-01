@@ -3219,3 +3219,46 @@ def test_scope_approval_range_ignores_a_staged_scope(scoped):
     assert "ambiguous_scope" in out
     approve(root, scope_approval(old))
     check(root, "--range", f"{base}..{tip}", env=scope_env())
+
+
+def test_mixed_receipt_and_portable_hook(repo):
+    """Only identical deliveries can share the installed checker and model exemption."""
+    import runpy
+
+    plugin = ROOT / "plugins/dvtm"
+    index = "skills/components/scripts/components_index.py"
+    resolver = "skills/workflow-routing/scripts/setup.py"
+    router = "support/workflow/resolve.py"
+    destinations = {index: "scripts/components_index.py", resolver: router}
+    companion = "skills/dev-handoff/scripts/handoff.py"
+    destinations[companion] = "support/move.py"
+    records = {}
+    for origin, dest in destinations.items():
+        data = (plugin / origin).read_bytes()
+        path = repo / dest
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        records[dest] = {"origin": origin, "sha256": hashlib.sha256(data).hexdigest()}
+    config = "".join(f'[[sync]]\nsource = "{k}"\ndest = "{v}"\n' for k, v in destinations.items())
+    put(repo, ".devtools.toml", config)
+    put(repo, ".devtools-receipt.json", {"files": records})
+    put(repo, "scripts/components_index.settings.json", {"package_dir": "src/app"})
+    put(repo, ".devtools/components_index.settings.json", {"package_dir": "src/app"})
+    run(repo, sys.executable, plugin / "skills/commit-checks/scripts/install.py", "--root", repo)
+    portable = repo / ".devtools/commit-checks"
+    reader = runpy.run_path(str(portable / "scripts/check.py"))
+    assert (portable / "plugin" / companion).read_bytes() == (plugin / companion).read_bytes()
+    assert not (portable / "plugin/skills/coders").exists()
+    current = repo / destinations[index]
+    scripts = {index: current}
+    chosen, managed = reader["installed_sync"](repo, scripts)
+    assert chosen == portable / "plugin" / index and router in managed
+    put(repo, ".devtools/components_index.settings.json", {"package_dir": "src/other"})
+    assert reader["installed_sync"](repo, scripts)[0] == current
+    put(repo, ".devtools.toml", config.replace(router, "other.py"))
+    assert router not in reader["installed_sync"](repo, scripts)[1]
+    put(repo, ".devtools.toml", config)
+    (repo / router).write_text("def classify(row):\n    return bool(row)\n")
+    records[router]["sha256"] = hashlib.sha256((repo / router).read_bytes()).hexdigest()
+    put(repo, ".devtools-receipt.json", {"files": records})
+    assert router not in reader["installed_sync"](repo, scripts)[1]

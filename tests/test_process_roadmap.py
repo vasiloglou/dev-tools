@@ -4778,3 +4778,49 @@ def test_phase_manifest_live_parent(numbered, dispatch_api):
     api.verify_manifests(ctx, ticket, parent, parent=parent)
     with pytest.raises(api.Held, match="regenerate"):
         api.verify_manifests(ctx, ticket, stale, parent=parent)
+
+
+def test_installed_prerequisites_and_light(tmp_path, monkeypatch):
+    """Reach a real spec through both independent evidence readers. Recheck on drift."""
+    from test_tools import ProgressProject, FOCUSED, VERIFICATION
+    from test_review_tool import registerable_light_bundle, plan_selection, plan_row, plan_ledger, commit as save
+
+    p = ProgressProject(tmp_path, "dvtm", "milestone", objectives=True)
+    sample = p.root / "sample"
+    sample.mkdir()
+    (sample / "row").write_bytes(b"observation")
+    revision = save(p.root, "pinned input")
+    tree = digest(json.dumps([["row", digest(b"observation")]], separators=(",", ":")).encode())
+    source = dict(path="sample", revision=revision, sha256=tree)
+    selection = dict(version=1, outcome="Read Git state", input=source, command=FOCUSED, edges=[])
+    folder = None
+
+    def review(plan, driver):
+        nonlocal folder
+        plan.write_text(plan.read_text() + plan_selection(driver) +
+                        "dvt-prerequisites " + json.dumps(selection) + "\n")
+        api, root, path, folder, grant = registerable_light_bundle(
+            tmp_path, monkeypatch, p.root, plan, "reader", "dvtm")
+        receipt = api["register_light_plan"](root, path, folder, grant, write=True)
+        ledger = plan.parent / "reviews/plan-r1/FINDINGS.md"
+        ledger.parent.mkdir(parents=True)
+        ledger.write_text(receipt["marker"] + "\n" + plan_ledger(plan_row("kimi")))
+        save(p.root, "classify existing review")
+
+    monkeypatch.setattr(p, "review_plan", review)
+    p.prepare(verification=VERIFICATION)
+    module = runpy.run_path(str(p.plugin / "skills/process-roadmap/scripts/roadmap.py"))
+    db = module["Snapshot"](p.root)
+    tip = git(p.root, "rev-parse", "HEAD")
+    args = db, p.plugin, "my plans", "reader", P1, tip, "refs/heads/topic/work"
+    # The checkout cannot configure the program invoked for a snapshot.
+    (p.root / ".devtools/rules_check.settings.json").write_text('{"gnd_command":"false"}')
+    before = feature_snapshot(tmp_path)
+    fact = module["installed_fact"](*args)
+    assert fact and fact["tip"] == tip and "wait" not in fact
+    assert feature_snapshot(tmp_path) == before
+    with monkeypatch.context() as isolated:
+        isolated.setenv("PATH", str(p.root))
+        assert module["installed_fact"](*args) is None
+    (folder / "synthesis.json").write_text("{}")
+    assert module["installed_fact"](*args) is None

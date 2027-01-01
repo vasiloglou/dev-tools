@@ -10412,12 +10412,16 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
     if not checker.is_file():
         raise ToolError(code, "the installed components rule checker is missing",
                         "install the components skill and GND 0.8.0", 2)
-    with tempfile.TemporaryDirectory() as directory:
-        packet = Path(directory) / "trial-facts.json"
-        packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
-        result = subprocess.run([sys.executable, str(checker), "--root", str(pl.root), "check",
-                                 "--" + family, str(packet), "--format", "json"], cwd=pl.root,
-                                capture_output=True, text=True)
+    snapshot = globals().get("_SNAPSHOT_PREREQUISITES")
+    if family == "prerequisites" and snapshot is not None:
+        result = snapshot(facts)
+    else:
+        with tempfile.TemporaryDirectory() as directory:
+            packet = Path(directory) / "trial-facts.json"
+            packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+            result = subprocess.run([sys.executable, str(checker), "--root", str(pl.root), "check",
+                                     "--" + family, str(packet), "--format", "json"], cwd=pl.root,
+                                    capture_output=True, text=True)
     if result.returncode not in (0, 1):
         raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
                         "install the components skill and its configured GND 0.8.0 judge", 2)

@@ -769,13 +769,42 @@ def boolean_consumers(source, name):
     return found
 
 
-def changed_consumers(root, env, parent, paths, scripts):
+def installed_sync(root, scripts):
+    """Recognize exact sync artifacts with the invoking installation's component reader."""
+    unit = Path(__file__).resolve().parents[1]
+    plugin = unit.parents[1] if unit.parent.name == "skills" else unit / "plugin"
+    index = plugin / INDEX
+    if (not (plugin / ".claude-plugin/plugin.json").is_file() or not index.is_file()
+            or index.resolve() != index or not (root / ".devtools-receipt.json").is_file()):
+        return scripts[INDEX], set()
+    reader = runpy.run_path(str(index))
+    records, units = reader["sync_sources"](root)
+    managed = {name for name, row in records.items()
+               if row.get("origin") in {INDEX, "skills/workflow-routing/scripts/setup.py",
+                                        "skills/workflow-routing/scripts/hook_setup.py"}
+               and inside(root, name).is_file() and reader["delivered_source"](root, name, records, units)}
+    current = scripts[INDEX]
+    # A standalone synced reader has no release tree for authenticating a
+    # second, bundled installation. Use its identical installed counterpart
+    # only when both settings sources and the bundled reader agree.
+    bundled = inside(root, ".devtools/commit-checks/plugin/" + INDEX)
+    adjacent = current.with_suffix(".settings.json")
+    settings = inside(root, ".devtools/components_index.settings.json")
+    if (str(current.relative_to(root)) in managed and bundled.is_file()
+            and bundled.read_bytes() == index.read_bytes()
+            and adjacent.is_file() and settings.is_file()
+            and read_object(adjacent) == read_object(settings)):
+        current = index
+    return current, managed
+
+
+def changed_consumers(root, env, parent, paths, scripts, managed=()):
     changed = set()
     for name in paths:
         path = Path(name)
         if (path.suffix != ".py" or path.name.startswith("test_") or "tests" in path.parts
                 or name.startswith((".devtools/commit-checks/", ".claude/skills/", ".agents/skills/", ".codex/skills/"))
-                or root / path in scripts.values() or not inside(root, name).is_file()):
+                or name in managed or root / path in scripts.values() or not inside(root, name).is_file()):
             continue
         current = boolean_consumers((root / path).read_bytes(), name)
         if current:
@@ -790,13 +819,13 @@ def changed_consumers(root, env, parent, paths, scripts):
     return changed
 
 
-def check_decisions(root, env, parent, paths, scripts):
+def check_decisions(root, env, parent, paths, scripts, managed=()):
     evidence = ".devtools/gnd-repair.json"
     folder = inside(root, DECISIONS)
     selection = ".devtools/gnd-adoption.json"
     if selection not in paths and read_object(inside(root, selection)) == {"version": 1, "mode": "legacy"}:
         return 0
-    missing = changed_consumers(root, env, parent, paths, scripts)
+    missing = changed_consumers(root, env, parent, paths, scripts, managed)
     shipped = Path(__file__).resolve().parents[2] / "components/scripts/rules_check.py"
     checker = shipped if shipped.is_file() else scripts[RULES]
     command = [sys.executable, "-I", checker, "--root", root, "check"]
@@ -839,8 +868,9 @@ def check_view(root, env, parent, paths, staged, sha, merge):
     if required and not ready["ok"]:
         print(f"required GND check could not run: {ready['detail']}\n{ready['fix']}")
         status = 2
-    index, rules, phase = (scripts[k] for k in (INDEX, RULES, PHASE))
-    status = max(status, check_decisions(root, env, parent, paths, scripts))
+    index, managed = installed_sync(root, scripts)
+    rules, phase = scripts[RULES], scripts[PHASE]
+    status = max(status, check_decisions(root, env, parent, paths, scripts, managed))
     docs_dir = settings[INDEX].get("docs_dir", "docs/components")
     catalog = inside(root, str(Path(docs_dir) / "COMPONENTS.md"))
     planning = Path(settings[PHASE].get("planning_dir", ".planning"))
