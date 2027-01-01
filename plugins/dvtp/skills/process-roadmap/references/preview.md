@@ -65,7 +65,10 @@ cannot supply an output. Uncertain history or a moving ref requires rechecking.
 
 For a phase with a committed native approval history, preview replays the stable
 installed milestone reader on the declared topic revision. Its plan binding,
-approved branch and completion record must agree. A missing reader or a contract
+approved branch and completion record must agree. The isolated reader rechecks the selected Light receipt and its private bundle.
+It sends committed prerequisite facts through a pipe to the installed judge
+with GND on the host path. The checkout cannot select a judge or command.
+A missing reader or a contract
 that needs live verification holds the phase. Ordinary verifier callbacks cover
 ordinary decisions and close. Native completion also requires the roadmap record
 and its committed inputs before the phase or any scheduled output earns credit.

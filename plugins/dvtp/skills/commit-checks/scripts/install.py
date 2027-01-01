@@ -80,7 +80,7 @@ def gnd_rows(root, passive=False):
     return [{"name": "GND", "ok": info["ok"], "detail": detail, "fix": info.get("fix", "")}]
 
 
-def delivery_sources(origin, adoption):
+def delivery_sources(origin, adoption, *, root=None):
     sources = {Path(name): origin / name for name in RUNTIME}
     plugin = origin.parents[1]
     manifest = Path(".claude-plugin/plugin.json")
@@ -96,15 +96,25 @@ def delivery_sources(origin, adoption):
                         "skills/process-phase/references/*.md", "skills/process-phase/templates/**/*.md",
                         "skills/process-phase/templates/**/*.txt"):
             package.extend(plugin.glob(pattern))
+        # A mixed project needs originals for its other synced scripts too.
+        # Filter trusted plugin paths by the receipt, never construct a source
+        # path from a value supplied by the project.
+        if root is not None:
+            receipt = root / ".devtools-receipt.json"
+            if receipt.is_file():
+                selected = {row.get("origin") for row in json.loads(receipt.read_bytes())["files"].values()}
+                for skill in ("dev-handoff", "dependency-exposure", "disk-cleanup", "coders"):
+                    package.extend(src for src in plugin.glob(f"skills/{skill}/scripts/*.py")
+                                   if src.relative_to(plugin).as_posix() in selected)
         for src in package:
             sources[Path("plugin") / src.relative_to(plugin)] = src
     return sources
 
 
-def deliver(unit, adoption):
+def deliver(unit, adoption, *, root=None):
     if unit == UNIT:
         return
-    sources = delivery_sources(UNIT, adoption)
+    sources = delivery_sources(UNIT, adoption, root=root)
     if unit.exists():
         for name, src in sources.items():
             dest = unit / name
@@ -402,7 +412,7 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
         return report_hook(root, hook, checker, top=top, target=target, passive=passive, adoption=adoption,
                            managed=uses_unit, manual=manual, conflict=details, legacy_works=legacy_works)
     if prepare_manual:
-        deliver(unit, adoption)
+        deliver(unit, adoption, root=root)
         print(line)
         return 0
     if conflict:
@@ -420,7 +430,7 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
         if not manual and not after_sync:
             return 1
     else:
-        deliver(unit, adoption)
+        deliver(unit, adoption, root=root)
         if not hook.is_file() or not os.access(hook, os.X_OK):
             raise ValueError(f"{hook} is missing or is not executable")
         if not uses_unit:

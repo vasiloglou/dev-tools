@@ -3653,7 +3653,9 @@ def workflow_scope(root, routing=None, *, stale=None):
             if origin.startswith('skills/commit-checks/scripts/'):
                 name = unit / 'scripts' / Path(origin).name
             elif origin.startswith(('skills/components/', 'skills/phase/process-phase/',
-                                    'skills/milestone/process-phase/', 'skills/workflow-routing/')):
+                                    'skills/milestone/process-phase/', 'skills/workflow-routing/',
+                                    'skills/dev-handoff/', 'skills/dependency-exposure/',
+                                    'skills/disk-cleanup/', 'skills/coders/')):
                 name = unit / 'plugin' / origin.replace('skills/phase/', 'skills/').replace('skills/milestone/', 'skills/')
             else:
                 continue
@@ -3663,7 +3665,13 @@ def workflow_scope(root, routing=None, *, stale=None):
             data = path.read_bytes()
             if PLUGIN != root / unit / 'plugin':
                 source = PLUGIN / (name.relative_to(unit / 'plugin') if name.is_relative_to(unit / 'plugin') else origin)
-                if not source.is_file() or source.read_bytes() != data:
+                # The portable hook keeps its own scripts beside its plugin.
+                # During a staged check PLUGIN belongs to the invoking hook,
+                # while root is the separate frozen tree being verified.
+                if (PLUGIN.parts[-3:] == ('.devtools', 'commit-checks', 'plugin')
+                        and origin.startswith('skills/commit-checks/scripts/')):
+                    source = PLUGIN.parent / 'scripts' / name.name
+                if source.resolve() != source or not source.is_file() or source.read_bytes() != data:
                     mismatch = True
             equipment[str(name)] = hashlib.sha256(data).hexdigest()
         # Exact installed Python inventories from delivery_sources, never a
