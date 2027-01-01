@@ -10,6 +10,10 @@ If the checkout or its protected target commits `.devtools/governed-completion.j
 
 # Take over work started elsewhere
 
+Remote execution alone leaves development on the machine running dev-tools.
+Never take over from a test, CI or experiment copy. Resume from the
+development checkout unless the user explicitly transfers development.
+
 The receiving side of a hand-off. The leaving side wrote a note for the branch
 with `dev-handoff`; this skill finds it, checks it against the code and this
 machine, and continues from its next step.

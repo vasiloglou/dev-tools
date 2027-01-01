@@ -20,6 +20,9 @@ For an authorized routine, reversible edit outside a phase, use the project's
 when allowed. Make the edit and run focused checks without starting a phase.
 Governed entry still applies. Keep requested and active phases under their existing gates.
 
+Keep development local. For tests, CI or experiments elsewhere follow
+[Remote runners]({{devtools:skill_root}}/components/references/rules.md#remote-runners).
+
 For an explicit plugin upgrade, finish in-flight commands on their original
 release. At the next compatible boundary use the selected root for the launcher,
 instructions and phase tool. Pass `--expect-plugin PROVIDER@VERSION` before
@@ -1107,6 +1110,10 @@ approved. The go-ahead rule, and the case in which the commit does stop for the
 owner, are in
 [`references/milestone-record-format.md`](references/milestone-record-format.md)
 (When a record is due).
+
+After the record commit and all required completion checks succeed, follow
+[disk cleanup]({{devtools:skill_root}}/disk-cleanup/SKILL.md#after-close) before returning to the milestone or ending a direct phase.
+If the skill is missing, report the skipped scan and continue.
 
 Carry the source issue links into the phase report. For a phase PR, follow
 **Close completed issues** in `handle-issue`. Keep issues that depend on

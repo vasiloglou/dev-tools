@@ -8,6 +8,11 @@ For governed completion record the public phase base, approval and remaining che
 
 # Hand work to another assistant or machine
 
+Remote execution alone leaves development on the machine running dev-tools.
+Sending tests, CI or experiments elsewhere authorizes no hand-off, push or
+transfer of the working checkout. Use this skill to move development only
+when the user asks to continue elsewhere.
+
 Git carries the code. It does not carry what this session knows: the goal, what
 was verified, the next step, decisions settled with the user, jobs still running
 elsewhere, and anything held in one assistant's private memory. The hand-off note

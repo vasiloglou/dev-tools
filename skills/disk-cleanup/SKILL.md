@@ -27,6 +27,39 @@ The script is `.claude/skills/disk-cleanup/scripts/disk_cleanup.py`, run with
 `python3` from the project root; below, `<tool>` is that script. It needs only
 Python and git.
 
+## After close
+
+Run this read-only scan once after each successful phase or milestone close.
+The phase driver handles its own close, including nested phases. The milestone
+coordinator handles the milestone close. Skip blocked work and replays of
+earlier completions. Tell the user a large temp folder can take minutes.
+
+```bash
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/disk-cleanup/scripts/disk_cleanup.py" scan --kinds worktree,scratch
+```
+
+The scan can see other projects. In the private completion report, summarize
+only rows you can tie to this run by their paths, with sizes and tiers.
+Exclude mixed groups. If none qualify, say so. Keep paths and scan output
+out of Git and public reports. If the scan fails or needs extra permission,
+report the reason and continue without changing the close result.
+
+In `auto=true` or unattended runs, return to the workflow without a
+cleanup prompt. A close never authorizes deletion. In manual mode, offer
+cleanup only for eligible rows from this run. Exclude `keep` and blocked
+rows, active or pending work, evidence and recovery files.
+
+Never remove the development checkout or its recovery state. A local scan
+cannot authorize cleanup on another host. For a remote runner, first verify
+that required results are available on the development machine. Leave the
+runner copy intact if it holds unique work or evidence. Apply the same
+approval procedure on that host within the authorized run directory.
+
+If the user requests removal, follow the procedure below. Include
+`--kinds worktree,scratch` in the fresh scan with a private JSON plan.
+Apply the same scope to the new rows before showing tables or forming
+groups. Get approval per group and confirmation after the dry run.
+
 ## What was asked
 
 | Said | Flag | Default | Meaning |

@@ -315,6 +315,30 @@ rule only when someone means it. `--format json` lists every near miss with the 
 it. Exit 0 when it ran, 2 when it could not; without such a GND it prints `skip:` (exit 1 with
 `--require`).
 
+## Remote runners
+
+The development machine is where the user runs the dev-tools driver. Its
+selected checkout is the source of truth in both lanes. Keep edits, fixes,
+generated source, plans, approvals, records, commits and recovery state
+there. Only an explicit development hand-off changes that responsibility.
+
+1. Use other machines for tests, CI and experiments only within the user's
+   authorization. Run in an isolated copy of the intended local revision.
+   For uncommitted changes, include staged and unstaged edits, deletions and
+   required new files. Retain the exact inputs locally. Exclude secrets and
+   private controller state. A branch name alone cannot identify a run.
+2. Verify the runner's inputs against the local snapshot before execution.
+   Record the tested revision and any patch or input digests, command,
+   environment and exit status. Distinguish a CI merge revision from the
+   branch tip. Use results only for the inputs they cover. Keep the gate
+   pending if a required result is missing or mismatched.
+3. Bring back only the requested results and evidence. Verify and retain
+   them on the development machine before cleanup. Never sync a runner
+   checkout back over development files or adopt runner edits as fixes.
+   Reproduce failures, make corrections locally and send a fresh snapshot.
+   If the runner disappears, resume from the local checkout and rerun only
+   missing or invalidated checks on an authorized host.
+
 ## Prerequisites for a first result
 
 To select a milestone or roadmap phase, put one unfenced declaration on its
@@ -327,6 +351,8 @@ dvt-prerequisites {"version":1,"outcome":"list","input":{"revision":"REV","path"
 ```
 
 ### GND-first
+
+For checks on another machine in either lane, follow [Remote runners](#remote-runners).
 
 Use `phase_tool.py adoption` to read the project mode. Native applies before
 the first commit and covers all applicable decisions. Incremental applies

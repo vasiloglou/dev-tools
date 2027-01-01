@@ -620,6 +620,25 @@ def test_gnd_first_selection_installed_planning(installed, plugin):
 
 
 @pytest.mark.parametrize("plugin", PLUGINS)
+def test_remote_runners_leave_development_on_the_driver(installed, plugin):
+    release, _ = installed(plugin)
+    skills = release / "skills"
+    for name in ("process-roadmap-phase", "process-milestone-phase", "process-milestone", "process-roadmap"):
+        guide = (skills / name / "SKILL.md").read_text()
+        assert "${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md#remote-runners" in guide, name
+    rules = (skills / "components/references/rules.md").read_text()
+    remote = " ".join(rules.split("## Remote runners\n", 1)[1].split("\n## ", 1)[0].split())
+    for phrase in ("development machine", "source of truth", "tests, CI and experiments",
+                   "uncommitted changes", "Never sync a runner checkout back",
+                   "Keep the gate pending", "before cleanup"):
+        assert phrase in remote
+    for name in ("dev-handoff", "dev-takeover"):
+        assert "execution alone" in (skills / name / "SKILL.md").read_text(), name
+    cleanup = (skills / "disk-cleanup/SKILL.md").read_text()
+    assert "Never remove the development checkout" in cleanup
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
 def test_gnd_first_fast_lane(installed, plugin):
     release, project = installed(plugin)
     units = release / "skills"

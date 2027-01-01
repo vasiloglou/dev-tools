@@ -806,6 +806,13 @@ def test_both_examples_deliver_disk_cleanup_and_its_scan_runs_in_the_project(tmp
     phase_tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(phase_tool)
     assert phase_tool.check_skill(project, skill) == []
+    callers = ["process-phase"]
+    if example == "milestone-project.devtools.toml":
+        callers.append("process-milestone")
+    for caller in callers:
+        guide = (skill.parent / caller / "SKILL.md").read_text()
+        assert "](../disk-cleanup/SKILL.md#after-close)" in guide
+        assert "](../components/references/rules.md#remote-runners)" in guide
     script = skill / "scripts/disk_cleanup.py"
     loaded = importlib.util.spec_from_file_location("disk_cleanup_synced", script)
     module = importlib.util.module_from_spec(loaded)
@@ -2244,7 +2251,7 @@ def test_parity_upgrade_sync_regex(project, tmp_path, capsys):
 
 # --- links between synced skills --------------------------------------------------------------
 
-MILESTONE_UNITS = ("components", "handle-issue", "milestone/process-milestone", "milestone/process-phase",
+MILESTONE_UNITS = ("components", "disk-cleanup", "handle-issue", "milestone/process-milestone", "milestone/process-phase",
                    "milestone/review-pr", "milestone/start-milestone")
 
 

@@ -30,6 +30,9 @@ When `.devtools/governed-completion.json` is committed, require the phase guide'
 
 # Process Milestone
 
+Keep development and close records on the machine running the driver.
+For checks elsewhere follow [Remote runners](${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md#remote-runners).
+
 For a named run, start with [readiness](#resolve-readiness-before-execution).
 When asked to stop at the next pending owner gate, inspect the existing plan,
 spec and ruling evidence in read-only mode. Report the first outstanding
@@ -394,6 +397,10 @@ record references, exact exit-gate commands/results, artifact SHA-256s, review
 scope/findings/dispositions, refuted premises, question sweep, residuals and
 boundaries. Record the owner or delegated close ruling distinctly from tests and
 review. Update milestone-local navigation with that record; preserve history.
+
+After the close record is committed and any required `milestone close` succeeds,
+follow [disk cleanup](${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md#after-close) for the milestone.
+If the skill is missing, report the skipped scan and continue.
 
 Report the phase count completed, remaining blockers, close status, evidence and
 PR. Distinguish local completion, recorded acceptance and merge/publication.
