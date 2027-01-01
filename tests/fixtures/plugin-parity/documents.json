@@ -28,7 +28,7 @@
     "dvtp": "94ab613cecbf1e4d5fa3d06681ac9651118ebcd470bc21edefed11d6e8ae711a",
     "dvtm": "cd20d8c9abd374dc5de8cb8d0865c08ed0e8ed2069d8fee7d3443984c832f2f3"
   },
-  "skills/commit-checks/references/components-check.yml": "31b2043235a6ee2c9a7aa1b5fa4404b3e5cfcdcd02675345c1c6c76ef8825491",
+  "skills/commit-checks/references/components-check.yml": "961b96e6fef3df9deb203824fdd38bd5d110aac26f5ef5e9d7884da825b6bc5c",
   "skills/commit-checks/references/toolchain.json": "f2356fce2711f0e1ed2ed908baf5e31950643fb8d185557ec78bffb9bef72f0a",
   "skills/commit-checks/references/upgrade-prior.json": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f",
   "skills/commit-checks/scripts/reach_evidence.orm.json": "c08270f10a76903689b575f6912c23c28e13ec9ba8f66b549484e19f1077e5d4",
