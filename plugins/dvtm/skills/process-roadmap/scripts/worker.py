@@ -183,13 +183,18 @@ class Supervisor:
         self.wait_reason = None
         self.reset()
 
+    @property
+    def verify_application(self):
+        """Only the trusted host supplies the application observer, never the checkout."""
+        return getattr(self.host, "verify_application", None)
+
     def reset(self):
         self.held = None
         self.inputs_ready = False
         self.created = {}
         self.pins = {}
         self.record = None
-        self.revision = None
+        self.revision = self.checkpoint_tip = None
         self.usage_before = self.usage_proof = None
         self.measured_turn = False
         self.capture_state = self.route["state"]
@@ -344,7 +349,13 @@ class Supervisor:
                           "input or record changed", dispatch.Held)
 
     def current(self, *, audit=False, settling=False):
-        if audit:
+        if self.checkpoint_tip is not None:
+            head = self.owner.current(allow_commit=True)
+            dispatch.need(head == (self.revision or self.checkpoint_tip), "changed native tip", dispatch.Held)
+            if audit:
+                live, _ = dispatch.work_paths(self.t, revision=head)
+                dispatch.need(not (self.revision or settling) or not live, "uncommitted effects", dispatch.Held)
+        elif audit:
             live, _ = self.owner.audit(allow_commit=self.revision is not None)
             if self.revision or settling:
                 dispatch.need(not live, "uncommitted effects", dispatch.Held)
@@ -356,7 +367,7 @@ class Supervisor:
         t, db = self.t, self.owner.ctx.db
         revision = self.owner.current(allow_commit=True)
         parents = db.git("rev-list", "--parents", "-1", revision).decode().split()
-        dispatch.need(parents == [revision, t["tip"]] and self.revision in (None, revision),
+        dispatch.need(parents == [revision, self.checkpoint_tip or t["tip"]] and self.revision in (None, revision),
                       "commit ancestry", dispatch.Held)
         live, _ = dispatch.work_paths(t, revision=revision)
         dispatch.need(not live, "uncommitted effects", dispatch.Held)
@@ -585,8 +596,18 @@ class Supervisor:
                 if stage == "close":
                     self.permit(unit, "commit")
                 self.debit(stage, ["commit"])
+        checkpoint = self.t.get("native") and stage in ("prepare", "gates", "affected-gates", "attest")
+        if checkpoint:
+            self.permit(unit, "commit")
+            self.debit(stage, ["commit"])
         result = self.host.stage(stage, unit, proof)
         dispatch.need(result is True, "uncertain workflow effect", dispatch.Held)
+        if checkpoint:
+            revision = self.owner.current(allow_commit=True)
+            dispatch.native_step(self.ctx.db, self.t, self.checkpoint_tip or self.t["tip"], revision, stage)
+            self.checkpoint_tip = revision
+            self.current(audit=True)
+            self.permit(unit, "commit", after=True)
         if stage in ("record", "close-record"):
             self.current(audit=True)
             self.permit(unit, stage, after=True)

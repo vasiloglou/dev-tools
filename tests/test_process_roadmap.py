@@ -4778,3 +4778,316 @@ def test_phase_manifest_live_parent(numbered, dispatch_api):
     api.verify_manifests(ctx, ticket, parent, parent=parent)
     with pytest.raises(api.Held, match="regenerate"):
         api.verify_manifests(ctx, ticket, stale, parent=parent)
+
+
+def test_installed_prerequisites_and_light(tmp_path, monkeypatch):
+    """Reach a real spec through both independent evidence readers. Recheck on drift."""
+    from test_tools import ProgressProject, FOCUSED, VERIFICATION
+    from test_review_tool import registerable_light_bundle, plan_selection, plan_row, plan_ledger, commit as save
+
+    p = ProgressProject(tmp_path, "dvtm", "milestone", objectives=True)
+    sample = p.root / "sample"
+    sample.mkdir()
+    (sample / "row").write_bytes(b"observation")
+    revision = save(p.root, "pinned input")
+    tree = digest(json.dumps([["row", digest(b"observation")]], separators=(",", ":")).encode())
+    source = dict(path="sample", revision=revision, sha256=tree)
+    selection = dict(version=1, outcome="Read Git state", input=source, command=FOCUSED, edges=[])
+    folder = None
+
+    def review(plan, driver):
+        nonlocal folder
+        plan.write_text(plan.read_text() + plan_selection(driver) +
+                        "dvt-prerequisites " + json.dumps(selection) + "\n")
+        api, root, path, folder, grant = registerable_light_bundle(
+            tmp_path, monkeypatch, p.root, plan, "reader", "dvtm")
+        receipt = api["register_light_plan"](root, path, folder, grant, write=True)
+        ledger = plan.parent / "reviews/plan-r1/FINDINGS.md"
+        ledger.parent.mkdir(parents=True)
+        ledger.write_text(receipt["marker"] + "\n" + plan_ledger(plan_row("kimi")))
+        save(p.root, "classify existing review")
+
+    monkeypatch.setattr(p, "review_plan", review)
+    p.prepare(verification=VERIFICATION)
+    module = runpy.run_path(str(p.plugin / "skills/process-roadmap/scripts/roadmap.py"))
+    db = module["Snapshot"](p.root)
+    tip = git(p.root, "rev-parse", "HEAD")
+    args = db, p.plugin, "my plans", "reader", P1, tip, "refs/heads/topic/work"
+    # The checkout cannot configure the program invoked for a snapshot.
+    (p.root / ".devtools/rules_check.settings.json").write_text('{"gnd_command":"false"}')
+    before = feature_snapshot(tmp_path)
+    fact = module["installed_fact"](*args)
+    assert fact and fact["tip"] == tip and "wait" not in fact
+    assert feature_snapshot(tmp_path) == before
+    with monkeypatch.context() as isolated:
+        isolated.setenv("PATH", str(p.root))
+        assert module["installed_fact"](*args) is None
+    (folder / "synthesis.json").write_text("{}")
+    assert module["installed_fact"](*args) is None
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_application_controller(tmp_path, monkeypatch, side):
+    """The installed reader inspects a real multi-decision plan, without creating Boolean rules."""
+    from test_tools import ProgressProject, FOCUSED, VERIFICATION
+    from test_review_tool import commit as save
+
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
+    (p.root / ".devtools/gnd-adoption.json").unlink()
+    (p.root / "sample").mkdir()
+    (p.root / "sample/row").write_bytes(b"observation")
+    revision = save(p.root, "pin sample")
+    tree = digest(json.dumps([["row", digest(b"observation")]], separators=(",", ":")).encode())
+    decisions = ["row-complete", "joint-witness"]
+    selection = dict(version=1, outcome="Read Git state",
+                     input=dict(path="sample", revision=revision, sha256=tree), command=FOCUSED, edges=[],
+                     adoption=dict(mode="incremental", decisions=decisions, application="first",
+                                   consumer="example.Reader.inspect"))
+    original = p.review_plan
+
+    def review(plan, driver):
+        plan.write_text(plan.read_text() + "dvt-prerequisites " + json.dumps(selection) + "\n")
+        original(plan, driver)
+
+    monkeypatch.setattr(p, "review_plan", review)
+    p.prepare(verification=VERIFICATION)
+    for name in ("usage_accounting", "usage_capture", "usage_controller"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    scripts = p.plugin / "skills/process-roadmap/scripts"
+    api = runpy.run_path(str(scripts / "dispatch.py"))["controller"]()
+    for name in ("usage_accounting", "usage_capture", "usage_controller"):
+        monkeypatch.setitem(sys.modules, name, sys.modules.pop(name))
+    supervisor = runpy.run_path(str(scripts / "worker.py"))["Supervisor"]
+    host = object.__new__(supervisor)
+    host.host = SimpleNamespace()
+    walk = SimpleNamespace(route=dict(repo=str(p.root), timeout=40), host=host, roadmap=False,
+                           phases=[P1, P2], selection=dict(milestone="reader"), authorize=lambda *a: True)
+    tool = p.plugin / "skills/process-roadmap-phase/scripts/phase_tool.py"
+    result = json.loads(subprocess.check_output(
+        [sys.executable, "-I", "-B", tool, "adoption", "--permit", "first", "--milestone", "reader",
+         "--route-only", "--format", "json"], cwd=p.root))
+    pin = result["data"]["prerequisites_sha256"]
+    app = dict(permit="first", prerequisites_sha256=pin, coverage={P1: decisions, P2: decisions[1:]})
+    config = dict(DRAFT_CHECKS, application=app)
+    del config["procedural"]
+    config["base"] = revision
+
+    def verify(request):
+        assert request["route"] == result["data"]["route"]
+        assert request["unit"] == P1 and request["subject"] == ["--milestone", "reader"]
+        assert request["revision"] == git(p.root, "rev-parse", "HEAD")
+        assert request["decisions"] == decisions and request["prerequisites_sha256"] == pin
+        def observation(x, limit):
+            value = digest(json.dumps(x <= limit).encode())
+            return dict(input_sha256=digest(str(x).encode()), model_sha256=digest(str(limit).encode()),
+                        expected_sha256=value, actual_sha256=value)
+        return dict(request_sha256=api.history.digest(api.history.serialize(request)),
+                    observations={key: dict(baseline=observation(i, i), changed_input=observation(i+1, i),
+                                            changed_model=observation(i, i-1))
+                                  for i, key in enumerate(decisions)})
+
+    host.host.verify_application = verify
+    checks = api.Checks(walk, P1, config)
+    assert "adoption" not in checks.report and not (p.root / ".devtools/gnd-decisions").exists()
+    # Exercise the completion boundary including both authority checks.
+    reports = []
+    host.stage = lambda stage, unit, report: reports.append((stage, unit, report)) is None
+    monkeypatch.setattr(checks, "commits", lambda *args: None)
+    run = checks.run
+    monkeypatch.setattr(checks, "run", lambda name, *a: "" if name == "dedup search" else run(name, *a))
+    checks.finish(False)
+    assert reports == [("tools", P1, checks.report)]
+    assert checks.report["application"]["decisions"] == decisions
+    previous = checks.report["application"]
+    for change in (dict(procedural="wrong"), dict(adoption=["--rule"]),
+                   dict(application=dict(app, coverage={P1: decisions[:1]})),
+                   dict(application=dict(app, prerequisites_sha256="f"*64))):
+        with pytest.raises(api.Blocked):
+            api.Checks(walk, P1, dict(config, **change))
+    for fault in ("missing", "model", "same", "mismatch", "replay", "true", "dirty"):
+        def broken(request):
+            reply = verify(request)
+            rows = reply["observations"]
+            tests = rows[decisions[0]]
+            if fault == "missing":
+                del rows[decisions[1]]
+            elif fault == "model":
+                tests["changed_model"] = tests["changed_input"]
+            elif fault == "same":
+                tests["changed_input"].update({k: tests["baseline"][k] for k in ("expected_sha256", "actual_sha256")})
+            elif fault == "mismatch":
+                tests["changed_model"]["actual_sha256"] = tests["baseline"]["actual_sha256"]
+            elif fault == "replay":
+                reply["request_sha256"] = previous["request_sha256"]
+            elif fault == "true":
+                return True
+            else:
+                (p.root / "extra").write_text("uncommitted")
+            return reply
+        host.host.verify_application = broken
+        with pytest.raises(api.Blocked):
+            checks.finish(False)
+        assert len(reports) == 1 and "application" not in checks.report
+    (p.root / "extra").unlink()
+    del host.host.verify_application
+    with pytest.raises(api.Blocked):
+        api.Checks(walk, P1, config)
+
+@pytest.mark.parametrize("repair", [False, True])
+def test_native_worker_checkpoints(tmp_path, repair):
+    """Exercise the installed worker's live boundaries and stopped-worker replay."""
+    script = ROOT / "plugins/dvtm/skills/process-roadmap/scripts/worker.py"
+    api = runpy.run_path(str(script))
+    dispatch = api["dispatch"]
+    git(tmp_path, "init", "-q")
+    write(tmp_path, "src/task", "initial")
+    commit(tmp_path, "approval")
+    home = "my plans/milestones/reader"
+    folder = home + "/evidence/phase-1"
+    manifest = folder + "/inputs.json"
+    record = home + "/002-phase-1.md"
+
+    def head(**kwargs):
+        return git(tmp_path, "rev-parse", "HEAD")
+
+    ticket = dict(native=True, tip=head(), paths=[home + "/", "src/task"], checkout=str(tmp_path),
+                  manifest_path=manifest, inputs=[], outputs=[], unit=P1, attempt="owner")
+    charges = []
+    db = dispatch.Database(tmp_path)
+    supervisor = api["Supervisor"]
+    worker = object.__new__(supervisor)
+    worker.t, worker.root = ticket, tmp_path
+    worker.ctx = SimpleNamespace(db=db)
+    worker.owner = SimpleNamespace(ctx=worker.ctx, current=head, audit=lambda **kw: (set(), set()), scope=lambda files: True)
+    worker.route = dict(state=str(tmp_path))
+    worker.selection = {}
+    worker.limits, worker.charged = dict(commit=5), set()
+    worker.reset()
+    worker.record = record
+
+    def stage(name, unit, proof):
+        if name == "prepare":
+            write(tmp_path, manifest, "{}")
+            worker.pins[manifest] = digest(b"{}")
+            write(tmp_path, home + "/notes/phase-1-progress.json", "start")
+        elif name == "gates":
+            write(tmp_path, "src/task", "tested")
+        elif name == "affected-gates":
+            write(tmp_path, "src/task", "repaired")
+        elif name == "attest":
+            write(tmp_path, home + "/notes/reviews/phase-1-r1/brief.json", "brief")
+            write(tmp_path, folder + "/verification.json", "verified")
+        elif name == "record":
+            write(tmp_path, folder + "/attestation.json", "attested")
+            write(tmp_path, record, "phase")
+            return True
+        else:
+            assert name == "commit"
+        commit(tmp_path, name)
+        return True
+
+    worker.host = SimpleNamespace(authorize=lambda *a: True, stage=stage,
+                                  debit=lambda *args: charges.append(args[-1]) is None)
+    try:
+        for name in ["prepare", "gates"] + (["affected-gates"] if repair else []) + ["attest", "record", "commit"]:
+            assert worker.stage(name, P1, None)
+        worker.verify_commit()
+        assert len(set(charges)) == 4 + repair
+        assert "src/task" in dispatch.unit_writes(db, ticket, head())
+        with pytest.raises(dispatch.Held, match="ancestry"):
+            dispatch.unit_writes(db, dict(ticket, native=False), head())
+        with pytest.raises(dispatch.Held, match="undeclared"):
+            dispatch.unit_writes(db, dict(ticket, paths=[home + "/"]), head())
+        write(tmp_path, "src/task", "late")
+        commit(tmp_path, "unexpected")
+        with pytest.raises(dispatch.Held, match="changed native"):
+            worker.current()
+        with pytest.raises(dispatch.Held):
+            dispatch.unit_writes(db, ticket, head())
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize("tested, fault", [(False, None), (True, None), (False, "archive"), (True, "replacement")])
+def test_resume_native_retry(tmp_path, dispatch_api, monkeypatch, tested, fault):
+    """Preserve the stopped checkout, re-admit from its approval, never credit its work."""
+    d = dispatch_api
+    coordinator = tmp_path / "main"
+    coordinator.mkdir()
+    git(coordinator, "init", "-q")
+    write(coordinator, "src/task", "initial")
+    commit(coordinator, "approval")
+    tip = git(coordinator, "rev-parse", "HEAD")
+    tree, archive = tmp_path / "worker", tmp_path / "archive"
+    git(coordinator, "worktree", "add", "-b", "topic", str(tree), tip)
+    home = "my plans/milestones/reader"
+    manifest = home + "/evidence/phase-1/inputs.json"
+    write(tree, manifest, "{}")
+    write(tree, home + "/notes/phase-1-progress.json", "start")
+    commit(tree, "start")
+    checkpoints = [git(tree, "rev-parse", "HEAD")]
+    write(tree, "src/task", "draft")
+    if tested:
+        commit(tree, "implementation")
+        checkpoints.append(git(tree, "rev-parse", "HEAD"))
+    ref = "refs/heads/topic"
+    db = d.Database(coordinator)
+    grant = dict(provider="dvtm", common_sha256=d.checksum(os.fsencode(coordinator / ".git")))
+    binding = dict(checkout=str(tree), ref=ref, enforce_paths=True)
+    ticket = dict(native=True, project=tip, slug="reader", tip=tip, base=tip, ref=ref, unit=P1,
+                  paths=[home + "/", "src/task"], root=str(coordinator), checkout=str(tree), head=tip,
+                  manifest_path=manifest, inputs=[], sources=[], predecessor=None, grant=grant,
+                  pins={ref: tip}, attempt="owner", generation=1, binding_id=d.fingerprint(binding),
+                  plan_sha256="plan", order=[P1, "close"], gate_id=d.fingerprint({}), new=False)
+    retry = dict(checkpoints=checkpoints, files={} if tested else {"src/task": ["100644", digest(b"draft")]},
+                 checkout=str(archive), ref="refs/heads/retained")
+    op = dict(state="stopped", settled=True, slot="slot", ticket=ticket, native_retry=retry)
+    saved = dict(ticket, state="held")
+    book = dict(owners={d.owner_key(ticket): deepcopy(saved)}, accepted={})
+    effects = []
+
+    def preserve(t, request):
+        effects.append("archive")
+        git(tree, "branch", "-m", "retained")
+        git(coordinator, "worktree", "move", str(tree), str(archive))
+        git(coordinator, "worktree", "add", "-b", "topic", str(tree), tip)
+        if fault:
+            write(archive if fault == "archive" else tree, "src/task", "drift")
+        return True
+
+    host = SimpleNamespace(binding=lambda slug: binding, archive_native=preserve,
+                           release=lambda slot: effects.append(slot) is None)
+    ev = SimpleNamespace(orders={"reader": ticket["order"]}, native={("reader", P1, tip)},
+                         records={}, plans={"reader": "plan"}, fact=lambda *a: {},
+                         items={"reader": dict(ref=ref, writes={P1: ticket["paths"]}, base={})},
+                         outputs={}, links={("reader", P1): []}, inputs={("reader", P1): []},
+                         db=SimpleNamespace(tips={ref: checkpoints[-1], "HEAD": tip}))
+    ctx = SimpleNamespace(host=host, db=db, root=coordinator, harness="codex", grant=grant,
+                          observe=lambda: ev, locked=lambda: nullcontext(book), publish=lambda b: None,
+                          provider=lambda tree: "dvtm", planning="my plans", plugin="installed",
+                          run_authority=lambda: None, routing_files={})
+    monkeypatch.setitem(d.authorize.__globals__, "route_files", lambda *a: {})
+    monkeypatch.setattr(d.road, "delivery", lambda *a: ("my plans", "installed"))
+    try:
+        for change in (dict(settled=False), dict(native_retry=dict(retry, checkpoints=[tip])),
+                       dict(native_retry=dict(retry, files={"src/task": ["100644", digest(b"changed")]}))):
+            with pytest.raises(d.Held):
+                d.recover_owner(ctx, dict(op, **change), saved)
+            assert not effects and book["owners"]
+        git(tree, "add", "src/task")
+        if not tested:
+            with pytest.raises(d.Held):
+                d.recover_owner(ctx, op, saved)
+            git(tree, "restore", "--staged", "src/task")
+        if fault:
+            with pytest.raises((d.Held, d.Wait)):
+                d.recover_owner(ctx, op, saved)
+            assert effects == ["archive"] and book["owners"] and not book["accepted"]
+            return
+        assert d.recover_owner(ctx, op, saved) is None
+        assert effects == ["archive", "slot"] and not book["owners"] and not book["accepted"]
+        assert git(tree, "rev-parse", "HEAD") == tip and not git(tree, "status", "--porcelain")
+        assert git(archive, "rev-parse", "HEAD") == checkpoints[-1]
+        assert (archive / "src/task").read_text() == "draft"
+    finally:
+        db.close()

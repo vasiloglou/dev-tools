@@ -4,9 +4,9 @@
     "dvtm": "49a35089c17aa09af8c1c1969d2b4fd662978784f79d3a01fa3c65a7e8c0b4e3"
   },
   "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-  "skills/process-roadmap/references/preview.md": "71d40828f1df8974cc8696ba323a4dfdb5a94dc22c9057476f6e9facd48b52c7",
+  "skills/process-roadmap/references/preview.md": "cc97cfc945e2fc1ce065966652b0c57aa0f1e66946836b3a66f0ecbafc95d621",
   "skills/process-roadmap/phase-preview/model.orm.json": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66",
-  "skills/process-roadmap/references/dispatch.md": "4742518c5389b605bac54ccf46593aaf29126d1adb307ad568dfdf34fbb71909",
+  "skills/process-roadmap/references/dispatch.md": "a811d0ffbcd79d1966cc03f24a1937c77faaf62ac394d8444f2c72a34340432b",
   "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
   ".claude-plugin/plugin.json": {
     "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
@@ -28,7 +28,7 @@
     "dvtp": "94ab613cecbf1e4d5fa3d06681ac9651118ebcd470bc21edefed11d6e8ae711a",
     "dvtm": "cd20d8c9abd374dc5de8cb8d0865c08ed0e8ed2069d8fee7d3443984c832f2f3"
   },
-  "skills/commit-checks/references/components-check.yml": "31b2043235a6ee2c9a7aa1b5fa4404b3e5cfcdcd02675345c1c6c76ef8825491",
+  "skills/commit-checks/references/components-check.yml": "961b96e6fef3df9deb203824fdd38bd5d110aac26f5ef5e9d7884da825b6bc5c",
   "skills/commit-checks/references/toolchain.json": "f2356fce2711f0e1ed2ed908baf5e31950643fb8d185557ec78bffb9bef72f0a",
   "skills/commit-checks/references/upgrade-prior.json": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f",
   "skills/commit-checks/scripts/reach_evidence.orm.json": "c08270f10a76903689b575f6912c23c28e13ec9ba8f66b549484e19f1077e5d4",

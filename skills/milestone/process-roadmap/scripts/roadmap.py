@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import runpy
+import shutil
 import stat
 import subprocess
 import sys
@@ -302,16 +303,31 @@ def _native_snapshot(root, planning, slug, unit, tip, topic):
     reader = scripts / "milestone_state.py"
     require(reader.resolve() == reader and reader.is_file(), "missing-native-reader")
 
-    # Only replay the installed reader's Git observations. Some optional native
-    # contracts need a coordinator or a live test replay and must wait here.
+    # The snapshot cannot write, run project commands, or read project settings.
+    # Send only the installed reader's observations to the installed GND judge.
+    checker = plugin / "skills/components/scripts/rules_check.py"
+    judge = [sys.executable, "-I", "-S", "-B", str(checker), "--root", str(plugin),
+             "check", "--prerequisites", "/dev/stdin", "--format", "json"]
+    evidence = set()
+    panel = None
+
+    def prerequisites(facts):
+        require(checker.resolve() == checker and checker.is_file(), "missing-native-judge")
+        return subprocess.run(judge, cwd=plugin, input=json.dumps({"facts": facts}),
+                              text=True, capture_output=True, timeout=30)
+
     def read_only(event, args):
         if event == "subprocess.Popen":
             executable, argv, cwd, _ = args
             argv = [os.fsdecode(word) for word in argv]
+            if executable == sys.executable and argv == judge and cwd and Path(cwd) == plugin:
+                return
             words = argv[1:]
             if words[:2] == ["-C", str(root)]:
                 words = words[2:]
             if words[:1] == ["--no-replace-objects"]:
+                words = words[1:]
+            if words[:1] == ["--no-optional-locks"]:
                 words = words[1:]
             require(executable == "git" and (cwd and Path(cwd) == root or argv[1:3] == ["-C", str(root)])
                     and words and (words[0] in {"cat-file", "ls-tree", "log", "merge-base",
@@ -323,9 +339,10 @@ def _native_snapshot(root, planning, slug, unit, tip, topic):
             name, _, flags = args
             if isinstance(name, (str, bytes)):
                 path = Path(os.fsdecode(name)).resolve()
-                require(not path.is_relative_to(root) and
-                        (path.is_relative_to(plugin) or path.is_relative_to(Path(os.__file__).resolve().parent)),
-                        "native-read")
+                require(path in evidence or
+                        (not path.is_relative_to(root) and
+                         (path.is_relative_to(plugin) or path.is_relative_to(Path(os.__file__).resolve().parent)
+                          or panel is not None and path.is_relative_to(panel))), "native-read")
             elif isinstance(name, int) and (flags & os.O_ACCMODE) == os.O_WRONLY:
                 require(stat.S_ISFIFO(os.fstat(name).st_mode), "native-read")
                 return
@@ -342,8 +359,24 @@ def _native_snapshot(root, planning, slug, unit, tip, topic):
     # policy, under the same isolated, read-only interpreter as the reader.
     tool = scripts / "phase_tool.py"
     require(tool.resolve() == tool and tool.is_file(), "missing-native-reader")
-    checkout = api["Checkout"](root, SimpleNamespace(**runpy.run_path(str(tool))), revision=tip)
+    tools = runpy.run_path(str(tool), init_globals={"_SNAPSHOT_PREREQUISITES": prerequisites})
+    checkout = api["Checkout"](root, SimpleNamespace(**tools), revision=tip)
     milestone = api["Milestone"](checkout, planning, slug, unit)
+    # Authorize only the subject-specific private receipt and its registered
+    # manifest. The regular plan reader still checks all hashes and history.
+    review = runpy.run_path(str(scripts / "review_tool.py"))
+    history = review["PlanHistory"](root, root / milestone.plan, tip, False)
+    receipt = review["_light_store"](history)
+    if receipt.exists():
+        require(receipt.resolve() == receipt and receipt.parent.stat().st_uid == os.getuid()
+                and not receipt.parent.stat().st_mode & 0o077, "native-receipt")
+        evidence.add(receipt)
+        record = review["_light_read"](receipt)
+        folder = Path(record["folder"])
+        require(folder.is_absolute() and folder.resolve() == folder and not folder.is_relative_to(root)
+                and record["grant"]["path"] == milestone.plan, "native-bundle")
+        evidence.update((folder / "synthesis.json", folder / "PANEL-REVIEW.md"))
+        panel = folder / "panel-run"
     binding = milestone.binding(tip)
     fact = dict(project=checkout.project, slug=slug, unit=unit, tip=tip, plan_sha256=binding["plan_sha256"])
     if any(name[4:] == unit + ".md" for name in milestone.inventory(tip)):
@@ -374,6 +407,9 @@ def installed_fact(db, plugin, planning, slug, unit, tip, topic):
            "read = runpy.run_path(sys.argv[1])['_native_snapshot']\n"
            "print(json.dumps(read(*sys.argv[2:])))")
     env = dict(db.env, GIT_CONFIG_PARAMETERS="'core.fsmonitor=false' 'log.showSignature=false'")
+    gnd = shutil.which("gnd")
+    if gnd and Path(gnd).is_absolute() and not Path(gnd).resolve().is_relative_to(db.root):
+        env["PATH"] += os.pathsep + str(Path(gnd).parent)
     result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", run, str(entry), str(db.root),
                              planning, slug, unit, tip, topic], cwd=plugin, env=env, timeout=60,
                             stdin=subprocess.DEVNULL, capture_output=True)

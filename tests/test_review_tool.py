@@ -5313,7 +5313,6 @@ def test_pr190_round15_indent(tmp_path, side, spaces):
 
 def light_bundle(tmp_path, monkeypatch, slug="one", plugin=None):
     """Exercise the plan gate offline. Only the external GND reader is doubled."""
-    import runpy
     root = tmp_path.resolve() / "project"
     if not root.exists():
         root.mkdir()
@@ -5321,6 +5320,11 @@ def light_bundle(tmp_path, monkeypatch, slug="one", plugin=None):
     path = root / ".planning" / "milestones" / slug / "notes" / (slug + "-plan.md")
     path.parent.mkdir(parents=True)
     path.write_text(plan_selection("codex") + "A plan with an unusual Unicode input: Δ\n")
+    return registerable_light_bundle(tmp_path, monkeypatch, root, path, slug, plugin)
+
+
+def registerable_light_bundle(tmp_path, monkeypatch, root, path, slug, plugin):
+    import runpy
     head = commit(root, "draft")
     script = ROOT / (f"plugins/{plugin}/skills" if plugin else "skills/milestone")
     m = runpy.run_path(str(script / "process-phase/scripts/review_tool.py"))
