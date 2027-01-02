@@ -39,6 +39,8 @@ LOCAL_FEATURES = {"shell_tool", "unified_exec", "credential_masking", "safe_imag
 PINNED_STAGES = dict.fromkeys(("terminal_resize_reflow", "worktrees", "tool_search_always_defer_mcp_tools",
                                "resize_all_images", "item_ids", "realtime_conversation", "tui_app_server"), "removed")
 PINNED_STAGES["daemon_updates"] = "stable"
+# Codex rust-v0.180.0 retired this compatibility flag with its default still on.
+PINNED_STAGES["analytics_plan_history"] = "removed"
 INCONCLUSIVE = {"discovering", "reserved", "starting", "uncertain"}
 AUDIT_FLAGS = {"driver_stopped", "effects_known", "spend_reconciled", "files_audited", "authorized"}
 ROUTE = set("repo branch executable version model state trace_root producer max_turns timeout reviews".split())
@@ -59,6 +61,20 @@ class BudgetStop(Blocked):
 
 class ConfigurationDrift(Blocked):
     """Only verified, disabled configurations can reach this comparison."""
+
+
+class FeatureRestriction(Blocked):
+    """A pre-dispatch refusal safe to report through the supervisor."""
+
+    def __init__(self, version, name, stage):
+        # Feature catalogs come from the peer. Never print arbitrary payloads.
+        if not (name.isascii() and name.isidentifier() and name.islower() and len(name) <= 64):
+            name = "<invalid name>"
+        if stage not in ("removed", "stable", "experimental", "underDevelopment", "deprecated", "missing"):
+            stage = "unknown"
+        expected = PINNED_STAGES.get(name, "disabled")
+        super().__init__(f"Codex CLI {version} blocked feature {name} ({stage}). Expected {expected}. "
+                         "Check the CLI and feature settings. Requalify on an approved compatible route.")
 
 
 # Generated from phase-1-model/codex-protocol/model.orm.yaml by bind.py.
@@ -1072,15 +1088,21 @@ def catalog(peer, method, **params):
         cursors.add(cursor)
 
 
-def feature_list(peer, session=None):
+def feature_list(peer, version, allowed, session=None):
     features = {}
     for feature in catalog(peer, "experimentalFeature/list", threadId=session):
         name = feature["name"]
         require(isinstance(name, str) and name and name not in features and type(feature["enabled"]) is bool,
                 "Unconfirmed effective feature list.")
-        if name in PINNED_STAGES and feature["enabled"]:
-            require(feature.get("stage") == PINNED_STAGES[name], "Unconfirmed feature lifecycle.")
+        if feature["enabled"]:
+            stage = feature.get("stage")
+            if name in PINNED_STAGES and stage != PINNED_STAGES[name]:
+                raise FeatureRestriction(version, name, stage)
+            if session is not None and name not in allowed:
+                raise FeatureRestriction(version, name, stage)
         features[name] = feature["enabled"]
+    if session is not None and not REQUIRED_OFF <= features.keys():
+        raise FeatureRestriction(version, min(REQUIRED_OFF - features.keys()), "missing")
     return features
 
 
@@ -1148,7 +1170,8 @@ def verified_thread(peer, route, qualification, previous, row, persist, *, disco
     # The global catalog supplies override names only. Verify effective values on
     # the new thread below, including capabilities inherited from the checkout.
     allowed = LOCAL_FEATURES | PINNED_STAGES.keys()
-    disabled = {name for name, on in feature_list(peer).items() if on and name not in allowed} | REQUIRED_OFF
+    defaults = feature_list(peer, route["version"], allowed)
+    disabled = {name for name, on in defaults.items() if on and name not in allowed} | REQUIRED_OFF
     discovered = server_list(peer)
     overrides = {name: {"command": "/usr/bin/false", "enabled": False}
                  for name, plugin in discovered.items() if plugin is None}
@@ -1178,10 +1201,7 @@ def verified_thread(peer, route, qualification, previous, row, persist, *, disco
                          + re.escape(session) + r"\.jsonl", trace.name), "Unconfirmed native rollout path.")
     ready = trace_ready(trace, route, session)
     require(ready or not trace.exists(), "Unconfirmed native session.")
-    effective = feature_list(peer, session)
-    require(REQUIRED_OFF <= effective.keys() and not any(on and key not in allowed
-                                                          for key, on in effective.items()),
-            "Unconfirmed effective feature restrictions.")
+    effective = feature_list(peer, route["version"], allowed, session)
     servers = server_list(peer, session, discovered)
     # Preserve the original sorted fingerprint for existing qualifications.
     row["features"] = history.digest(json.dumps([effective, discovered, servers], sort_keys=True))
@@ -3028,7 +3048,7 @@ def advance(route, selection, supervisor):
         return dict(status="completed")
     except BudgetStop:
         raise Blocked(f"Milestone budget exhausted at {walk.boundary}. Escalate unresolved blockers.") from None
-    except (ConfigurationDrift, QualificationBlocked):
+    except (ConfigurationDrift, QualificationBlocked, FeatureRestriction):
         raise
     except Compatibility as problem:
         raise Blocked(REASONS[problem.reason]) from None
