@@ -315,6 +315,20 @@ PyRel and Soufflé are still working. Its third phase needs the preceding phase
 receipt and both verified support decisions. A recorded refusal with the
 declared proof can satisfy a decision input. Silence leaves the phase waiting.
 
+### Native milestone checkpoints
+
+For an installed native milestone approval the worker requires a linear
+sequence of separately authorized and charged commits. At `prepare`, start
+the phase and commit progress, optional anchors and reserved inputs. At
+`gates` commit the tested implementation. Commit any measured repair at
+`affected-gates`. At `attest` commit the phase evidence including
+`verification.json`, then obtain the live attestation on that clean head.
+Leave the attestation pending for `commit`, which adds only the numbered
+record and attestation. Each step advances the previous tip by one parent.
+The worker audits every intermediate write and replays the native proof
+before publishing a receipt. A failed transition retains the reservation.
+Ordinary rulings still require a single direct child.
+
 ## Supervisor operations
 
 | Operation | Host responsibility |

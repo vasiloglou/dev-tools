@@ -4932,3 +4932,77 @@ def test_application_controller(tmp_path, monkeypatch, side):
     del host.host.verify_application
     with pytest.raises(api.Blocked):
         api.Checks(walk, P1, config)
+
+@pytest.mark.parametrize("repair", [False, True])
+def test_native_worker_checkpoints(tmp_path, repair):
+    """Exercise the installed worker's live boundaries and stopped-worker replay."""
+    script = ROOT / "plugins/dvtm/skills/process-roadmap/scripts/worker.py"
+    api = runpy.run_path(str(script))
+    dispatch = api["dispatch"]
+    git(tmp_path, "init", "-q")
+    write(tmp_path, "src/task", "initial")
+    commit(tmp_path, "approval")
+    home = "my plans/milestones/reader"
+    folder = home + "/evidence/phase-1"
+    manifest = folder + "/inputs.json"
+    record = home + "/002-phase-1.md"
+
+    def head(**kwargs):
+        return git(tmp_path, "rev-parse", "HEAD")
+
+    ticket = dict(native=True, tip=head(), paths=[home + "/", "src/task"], checkout=str(tmp_path),
+                  manifest_path=manifest, inputs=[], outputs=[], unit=P1, attempt="owner")
+    charges = []
+    db = dispatch.Database(tmp_path)
+    supervisor = api["Supervisor"]
+    worker = object.__new__(supervisor)
+    worker.t, worker.root = ticket, tmp_path
+    worker.ctx = SimpleNamespace(db=db)
+    worker.owner = SimpleNamespace(ctx=worker.ctx, current=head, audit=lambda **kw: (set(), set()), scope=lambda files: True)
+    worker.route = dict(state=str(tmp_path))
+    worker.selection = {}
+    worker.limits, worker.charged = dict(commit=5), set()
+    worker.reset()
+    worker.record = record
+
+    def stage(name, unit, proof):
+        if name == "prepare":
+            write(tmp_path, manifest, "{}")
+            worker.pins[manifest] = digest(b"{}")
+            write(tmp_path, home + "/notes/phase-1-progress.json", "start")
+        elif name == "gates":
+            write(tmp_path, "src/task", "tested")
+        elif name == "affected-gates":
+            write(tmp_path, "src/task", "repaired")
+        elif name == "attest":
+            write(tmp_path, home + "/notes/reviews/phase-1-r1/brief.json", "brief")
+            write(tmp_path, folder + "/verification.json", "verified")
+        elif name == "record":
+            write(tmp_path, folder + "/attestation.json", "attested")
+            write(tmp_path, record, "phase")
+            return True
+        else:
+            assert name == "commit"
+        commit(tmp_path, name)
+        return True
+
+    worker.host = SimpleNamespace(authorize=lambda *a: True, stage=stage,
+                                  debit=lambda *args: charges.append(args[-1]) is None)
+    try:
+        for name in ["prepare", "gates"] + (["affected-gates"] if repair else []) + ["attest", "record", "commit"]:
+            assert worker.stage(name, P1, None)
+        worker.verify_commit()
+        assert len(set(charges)) == 4 + repair
+        assert "src/task" in dispatch.unit_writes(db, ticket, head())
+        with pytest.raises(dispatch.Held, match="ancestry"):
+            dispatch.unit_writes(db, dict(ticket, native=False), head())
+        with pytest.raises(dispatch.Held, match="undeclared"):
+            dispatch.unit_writes(db, dict(ticket, paths=[home + "/"]), head())
+        write(tmp_path, "src/task", "late")
+        commit(tmp_path, "unexpected")
+        with pytest.raises(dispatch.Held, match="changed native"):
+            worker.current()
+        with pytest.raises(dispatch.Held):
+            dispatch.unit_writes(db, ticket, head())
+    finally:
+        db.close()
