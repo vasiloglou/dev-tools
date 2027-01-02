@@ -213,6 +213,8 @@ def stdio_server(options):
             second = params.get("cursor") == "next"
             effective = bool(params.get("threadId"))
             names = ("apps", "plugins") if second else ("hooks",)
+            if effective and fault == "missing-hooks" and not second:
+                names = ()
             always_on = ("terminal_resize_reflow", "worktrees", "tool_search_always_defer_mcp_tools",
                          "resize_all_images", "item_ids", "realtime_conversation", "tui_app_server",
                          "daemon_updates")
@@ -226,6 +228,8 @@ def stdio_server(options):
                 enabled = name == fault or name in always_on or (
                     name == "plugins" and fault == "live-features" and not effective)
                 data.append(dict(name=name, stage="removed" if removed else "stable", enabled=enabled))
+            if second:
+                data.extend(options.get("thread_flags" if effective else "global_flags", []))
             result = dict(data=data, nextCursor=None if second else "next")
         elif method == "turn/start":
             record("armed", bound=any(data["worktrees"] for _, data in capture_journals(state)))
@@ -858,6 +862,26 @@ def test_t11_live_effective_flags(case):
     case.fault = "live-features"
     assert case.drive()["status"] == "qualified"
     assert case.events("thread/start")[0]["params"]["config"]["features"]["plugins"] is False
+
+
+@pytest.mark.parametrize("fault", ["missing-hooks", "unsafe-name", "wrong-stage"])
+def test_feature_diagnostic(case, fault):
+    case.route.update(max_turns=1, max_startups=2)
+    if fault == "missing-hooks":
+        case.fault = fault
+        expected = "hooks (missing)"
+    elif fault == "unsafe-name":
+        case.identity = dict(thread_flags=[dict(name=PRIVATE, stage=PRIVATE, enabled=True)])
+        expected = "<invalid name> (unknown)"
+    else:
+        case.identity = dict(global_flags=[dict(name="analytics_plan_history", stage="experimental", enabled=True)])
+        expected = "analytics_plan_history (experimental)"
+    with pytest.raises(case.controller.Blocked) as failure:
+        case.drive()
+    case.verify_private(str(failure.value))
+    assert expected in str(failure.value) and "Requalify" in str(failure.value)
+    assert not case.events("turn/start")
+    assert review_attempts(case)[0]["charge"] == "startup"
 
 
 @pytest.mark.parametrize("fault", ["mcp-disabled", "mcp-active", "mcp-unknown", "mcp-tools",
