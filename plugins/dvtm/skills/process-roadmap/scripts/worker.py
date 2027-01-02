@@ -183,6 +183,11 @@ class Supervisor:
         self.wait_reason = None
         self.reset()
 
+    @property
+    def verify_application(self):
+        """Only the trusted host supplies the application observer, never the checkout."""
+        return getattr(self.host, "verify_application", None)
+
     def reset(self):
         self.held = None
         self.inputs_ready = False

@@ -445,13 +445,15 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 | `Checks.head(self)` | method | 2488 | (no docstring) |
 | `Checks.run(self, name, tool, *args, red)` | method | 2491 | (no docstring) |
 | `Checks.policy(self)` | method | 2504 | (no docstring) |
-| `Checks.search(self)` | method | 2524 | (no docstring) |
-| `Checks.brief(self, work)` | method | 2532 | (no docstring) |
-| `Checks.test(self, red)` | method | 2538 | (no docstring) |
-| `Checks.commits(self, base, tip)` | method | 2549 | (no docstring) |
-| `Checks.finish(self, provisional)` | method | 2554 | (no docstring) |
-| `advance(route, selection, supervisor)` | function | 3022 | Advance one selected workflow under fresh authority in the supervisor's process. |
-| `main(argv)` | function | 3040 | (no docstring) |
+| `Checks.application_route(self)` | method | 2527 | Inspect the declared model through the installed reader, never through project argv. |
+| `Checks.verify_application(self, revision)` | method | 2554 | Only a trusted host can observe the exact commit and its two independent controls. |
+| `Checks.search(self)` | method | 2593 | (no docstring) |
+| `Checks.brief(self, work)` | method | 2601 | (no docstring) |
+| `Checks.test(self, red)` | method | 2607 | (no docstring) |
+| `Checks.commits(self, base, tip)` | method | 2618 | (no docstring) |
+| `Checks.finish(self, provisional)` | method | 2623 | (no docstring) |
+| `advance(route, selection, supervisor)` | function | 3100 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 3118 | (no docstring) |
 
 ## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
 Components: commits.audit
@@ -2019,43 +2021,44 @@ Run the installed measured milestone controller in one reserved checkout child.
 | `distinct(paths)` | function | 99 | (no docstring) |
 | `write_inputs(ticket, *, checkout, evidence, before_write, created)` | function | 107 | Preflight the entire transfer, then publish only new, reserved files. |
 | `Supervisor` | class | 168 | Adapt the ordinary workflow callbacks to the currently owned unit. |
-| `Supervisor.reset(self)` | method | 186 | (no docstring) |
-| `Supervisor.usage_files(self, state)` | method | 197 | (no docstring) |
-| `Supervisor.measured(self)` | method | 210 | (no docstring) |
-| `Supervisor.confirm_wait(self)` | method | 224 | (no docstring) |
-| `Supervisor.undo_preparation(self)` | method | 235 | Withdraw only this unit's unchanged, untracked preparation files. |
-| `Supervisor.check_created(parent, name, original)` | method | 261 | (no docstring) |
-| `Supervisor.wait(self, reason)` | method | 268 | (no docstring) |
-| `Supervisor.permit(self, unit, stage, work, *, after)` | method | 273 | (no docstring) |
-| `Supervisor.adopt_implementation(self, unit, prepare, binding)` | method | 279 | (no docstring) |
-| `Supervisor.debit(self, stage, actions)` | method | 315 | (no docstring) |
-| `Supervisor.check_pins(self)` | method | 339 | (no docstring) |
-| `Supervisor.current(self, *, audit, settling)` | method | 346 | (no docstring) |
-| `Supervisor.verify_commit(self)` | method | 355 | (no docstring) |
-| `Supervisor.exchange(self, unit)` | method | 369 | (no docstring) |
-| `Supervisor.state(self)` | method | 380 | (no docstring) |
-| `Supervisor.receipt(self, unit)` | method | 389 | (no docstring) |
-| `Supervisor.authorize(self, route, selection, unit, stage, work)` | method | 392 | (no docstring) |
-| `Supervisor.qualification_status(self, outcome, reason)` | method | 427 | (no docstring) |
-| `Supervisor.preview_work(self, unit, stage)` | method | 430 | (no docstring) |
-| `Supervisor.prepare_authorized(self, unit, reservation)` | method | 435 | (no docstring) |
-| `Supervisor.controller_capacity(self)` | method | 441 | (no docstring) |
-| `Supervisor.prepare_inputs(self, unit, *, adopting)` | method | 456 | (no docstring) |
-| `Supervisor.reconcile(self, unit)` | method | 505 | (no docstring) |
-| `Supervisor.work(self, unit, stage)` | method | 528 | (no docstring) |
-| `Supervisor.bind_record(self)` | method | 539 | (no docstring) |
-| `Supervisor.review(self, stage, unit)` | method | 564 | (no docstring) |
-| `Supervisor.stage(self, stage, unit, proof)` | method | 574 | (no docstring) |
-| `Supervisor.accept_close(self)` | method | 601 | (no docstring) |
-| `PhaseSupervisor` | class(Supervisor) | 608 | Keep one native roadmap selection and its capture for this attempt. |
-| `PhaseSupervisor.current(self, *, audit, settling)` | method | 641 | (no docstring) |
-| `PhaseSupervisor.state(self)` | method | 660 | (no docstring) |
-| `PhaseSupervisor.stage(self, stage, unit, proof)` | method | 663 | (no docstring) |
-| `DraftSupervisor` | class(PhaseSupervisor) | 706 | Run the measured prefix in a private checkout, with no completion authority. |
-| `DraftSupervisor.current(self, *, audit)` | method | 709 | (no docstring) |
-| `DraftSupervisor.stage(self, stage, unit, proof)` | method | 720 | (no docstring) |
-| `DraftSupervisor.run(self)` | method | 727 | (no docstring) |
-| `advance_worker(ticket, *, route, selection, supervisor)` | function | 738 | Return the child's disposition. Only confirmed stop can release its slot. |
+| `Supervisor.verify_application(self)` | method | 187 | Only the trusted host supplies the application observer, never the checkout. |
+| `Supervisor.reset(self)` | method | 191 | (no docstring) |
+| `Supervisor.usage_files(self, state)` | method | 202 | (no docstring) |
+| `Supervisor.measured(self)` | method | 215 | (no docstring) |
+| `Supervisor.confirm_wait(self)` | method | 229 | (no docstring) |
+| `Supervisor.undo_preparation(self)` | method | 240 | Withdraw only this unit's unchanged, untracked preparation files. |
+| `Supervisor.check_created(parent, name, original)` | method | 266 | (no docstring) |
+| `Supervisor.wait(self, reason)` | method | 273 | (no docstring) |
+| `Supervisor.permit(self, unit, stage, work, *, after)` | method | 278 | (no docstring) |
+| `Supervisor.adopt_implementation(self, unit, prepare, binding)` | method | 284 | (no docstring) |
+| `Supervisor.debit(self, stage, actions)` | method | 320 | (no docstring) |
+| `Supervisor.check_pins(self)` | method | 344 | (no docstring) |
+| `Supervisor.current(self, *, audit, settling)` | method | 351 | (no docstring) |
+| `Supervisor.verify_commit(self)` | method | 360 | (no docstring) |
+| `Supervisor.exchange(self, unit)` | method | 374 | (no docstring) |
+| `Supervisor.state(self)` | method | 385 | (no docstring) |
+| `Supervisor.receipt(self, unit)` | method | 394 | (no docstring) |
+| `Supervisor.authorize(self, route, selection, unit, stage, work)` | method | 397 | (no docstring) |
+| `Supervisor.qualification_status(self, outcome, reason)` | method | 432 | (no docstring) |
+| `Supervisor.preview_work(self, unit, stage)` | method | 435 | (no docstring) |
+| `Supervisor.prepare_authorized(self, unit, reservation)` | method | 440 | (no docstring) |
+| `Supervisor.controller_capacity(self)` | method | 446 | (no docstring) |
+| `Supervisor.prepare_inputs(self, unit, *, adopting)` | method | 461 | (no docstring) |
+| `Supervisor.reconcile(self, unit)` | method | 510 | (no docstring) |
+| `Supervisor.work(self, unit, stage)` | method | 533 | (no docstring) |
+| `Supervisor.bind_record(self)` | method | 544 | (no docstring) |
+| `Supervisor.review(self, stage, unit)` | method | 569 | (no docstring) |
+| `Supervisor.stage(self, stage, unit, proof)` | method | 579 | (no docstring) |
+| `Supervisor.accept_close(self)` | method | 606 | (no docstring) |
+| `PhaseSupervisor` | class(Supervisor) | 613 | Keep one native roadmap selection and its capture for this attempt. |
+| `PhaseSupervisor.current(self, *, audit, settling)` | method | 646 | (no docstring) |
+| `PhaseSupervisor.state(self)` | method | 665 | (no docstring) |
+| `PhaseSupervisor.stage(self, stage, unit, proof)` | method | 668 | (no docstring) |
+| `DraftSupervisor` | class(PhaseSupervisor) | 711 | Run the measured prefix in a private checkout, with no completion authority. |
+| `DraftSupervisor.current(self, *, audit)` | method | 714 | (no docstring) |
+| `DraftSupervisor.stage(self, stage, unit, proof)` | method | 725 | (no docstring) |
+| `DraftSupervisor.run(self)` | method | 732 | (no docstring) |
+| `advance_worker(ticket, *, route, selection, supervisor)` | function | 743 | Return the child's disposition. Only confirmed stop can release its slot. |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool
