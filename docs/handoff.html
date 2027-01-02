@@ -29,6 +29,20 @@
   <p class="lede">Git carries the code. It does not carry the goal, what was verified, the next step, what you decided, or the job still running on another host. Two skills carry those: <code>dev-handoff</code> when work leaves, and <code>dev-takeover</code> when it arrives. They work with either workflow, and on a branch that uses neither.</p>
 </div></div>
 
+<section id="remote-runners"><div class="wrap">
+  <h2>Running tests, CI or experiments elsewhere</h2>
+  <p>The checkout on the machine running dev-tools remains the source of truth.
+    Keep your edits, plans, decisions, commits and recovery files there.
+    A runner gets an isolated snapshot. Only an explicit hand-off moves development.</p>
+  <p>For example, if you change a file and add a test before committing,
+    send both with the base revision. Verify the snapshot on the runner.
+    A CI result for the base commit alone cannot cover those changes.</p>
+  <p>Bring the results and evidence back to the development machine. Make
+    corrections there and send a fresh snapshot. Never copy a runner checkout
+    over your work. If a runner disappears, resume locally and repeat only
+    checks whose results are missing or no longer apply.</p>
+</div></section>
+
 <section><div class="wrap">
   <div class="feature">
     <div>

@@ -871,6 +871,9 @@ PY</pre>
     </li>
     <li>
       <h3>Implement and verify</h3>
+      <p>For <a href="handoff.html#remote-runners">remote checks</a>, keep the
+        authoritative checkout and milestone records on the development machine.
+        Verify the tested snapshot before accepting results.</p>
       <p>A numbered record can quote <code># Claim</code> inside fenced gate output.
         Remove the fence and the duplicate heading makes the record ambiguous.
         Verification and the question sweep read those sections the same way.</p>
@@ -894,6 +897,10 @@ PY</pre>
     <li>
       <h3>Record and commit</h3>
       <p>The phase is finished when its record exists: the commands that were run and their exit codes, word for word; a fingerprint of each file the claim rests on; what the result does <em>not</em> establish; and what is still open.</p>
+      <p>After the record commit and completion checks, the agent can
+        <a href="cleanup.html#after-close">scan for leftover worktrees and scratch files</a>
+        when the skill and permissions are available.
+        Closing a phase never authorizes deletion.</p>
     </li>
   </ol>
 </div></section>
@@ -1209,6 +1216,9 @@ pytest tests/test_reader.py</pre>
     separate close ruling and commit both with the numbered close record.
     Verify it with <code>milestone close</code>. These commands authorize no
     payment, issue action or publication.</p>
+  <p>After successful close, the coordinator checks for a separate
+    <a href="cleanup.html#after-close">read-only disk scan</a> for the milestone.
+    Automatic runs skip the scan unless it can run without a permission prompt.</p>
   <p>Carry earlier close findings into each later brief. Record the exit criterion,
     reproducer, artifact and evidence hashes, impact, owner and follow-up target.
     Keep deferrals unless evidence or required impact changes. Verify repairs

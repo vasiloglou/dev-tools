@@ -29,6 +29,48 @@ The script is `${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/scripts/disk_cleanup.py
 `python3` from the project root; below, `<tool>` is that script. It needs only
 Python and git.
 
+## After close
+
+For a standalone cleanup request, start at [What was asked](#what-was-asked).
+This section applies only to successful closes. The phase driver handles
+each phase, including nested phases. The coordinator handles the milestone.
+Skip blocked work and replays of earlier completions.
+
+Before launching a scan in `auto=true` or unattended runs, use the current
+client's effective permissions. Proceed only if the exact command is already
+authorized without a prompt. A close grant alone does not cover the scanner.
+If permission is missing or unknown, skip the scan, report why and continue.
+Do not probe by running it, request approval or change permissions.
+
+For manual runs or an authorized automatic scan, warn that a large temp
+folder can take minutes. Run this read-only command once from the project root.
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/scripts/disk_cleanup.py" scan --kinds worktree,scratch
+```
+
+The scan can see other projects. In the private completion report, summarize
+only rows you can tie to this run by their paths, with sizes and tiers.
+Exclude mixed groups. If none qualify, say so. Keep paths and scan output
+out of Git and public reports. If the scan fails, report the reason and
+continue without changing the close result.
+
+In `auto=true` or unattended runs, return to the workflow without a
+cleanup prompt. A close never authorizes deletion. In manual mode, offer
+cleanup only for eligible rows from this run. Exclude `keep` and blocked
+rows, active or pending work, evidence and recovery files.
+
+Never remove the development checkout or its recovery state. A local scan
+cannot authorize cleanup on another host. For a remote runner, first verify
+that required results are available on the development machine. Leave the
+runner copy intact if it holds unique work or evidence. Apply the same
+approval procedure on that host within the authorized run directory.
+
+If the user requests removal, follow the procedure below. Include
+`--kinds worktree,scratch` in the fresh scan with a private JSON plan.
+Apply the same scope to the new rows before showing tables or forming
+groups. Get approval per group and confirmation after the dry run.
+
 ## What was asked
 
 | Said | Flag | Default | Meaning |

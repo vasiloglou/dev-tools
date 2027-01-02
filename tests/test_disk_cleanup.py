@@ -962,7 +962,7 @@ def test_t45_a_helper_answer_that_cannot_be_used_is_none(box, monkeypatch, body)
 
 # ------------------------------------------------------------------ delivery (6.9)
 
-@pytest.mark.parametrize("plugin", ["dvtm"])
+@pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
 def test_t40_both_plugins_deliver_the_skill(plugin):
     spec = importlib.util.spec_from_file_location("phase_tool", ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
     phase_tool = importlib.util.module_from_spec(spec)
@@ -1590,6 +1590,59 @@ def test_t79_build_output_removes_its_listed_paths_only(box, rm):
     assert code == 0, out
     assert not (main / ".venv").exists() and not (main / "node_modules").exists()
     assert carried.exists() and (main / "README").exists() and (main / ".git").is_dir()
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_after_close_requires_permission_before_automatic_scan(provider):
+    skills = ROOT / "plugins" / provider / "skills"
+    roadmap = (skills / "process-roadmap-phase/SKILL.md").read_text()
+    assert "disk_cleanup.py" not in roadmap.split("---", 2)[1]
+    guide = (skills / "disk-cleanup/SKILL.md").read_text()
+    before_scan = guide.split("## After close\n", 1)[1].split("```bash", 1)[0]
+    instruction = " ".join(before_scan.split())
+    assert "`auto=true` or unattended" in instruction
+    assert "only if the exact command is already authorized without a prompt" in instruction
+    assert "If permission is missing or unknown, skip the scan" in instruction
+    assert "Do not probe by running it" in instruction
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_after_close_scans_worktrees_and_scratch_without_removal(box, provider):
+    plugin = box.root / "installed plugin"
+    shutil.copytree(ROOT / "plugins" / provider, plugin)
+    skills = plugin / "skills"
+    for name, boundary in (("process-roadmap-phase", "complete --phase NN"),
+                           ("process-milestone-phase", "When a record is due"),
+                           ("process-milestone", "Verify with `milestone close`")):
+        guide = (skills / name / "SKILL.md").read_text()
+        optional = "If `${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md` is available"
+        assert guide.count(optional) == 1 and guide.index(optional) > guide.rindex(boundary), name
+        assert "**After close**" in guide.split(optional)[1]
+
+    guide = (skills / "disk-cleanup/SKILL.md").read_text()
+    section = guide.split("## After close\n", 1)[1].split("\n## ", 1)[0]
+    command, = re.findall(r"```bash\n(.*?)\n```", section, re.S)
+    argv = shlex.split(command.replace("${CLAUDE_PLUGIN_ROOT}", str(plugin)))
+    assert argv == [str(plugin / "bin/dvt-python"), str(skills / "disk-cleanup/scripts/disk_cleanup.py"),
+                    "scan", "--kinds", "worktree,scratch"]
+    assert "auto=true" in section and "--yes" not in section
+
+    main = box.repo()
+    checkout = box.worktree(main)
+    scratch = box.entry(box.temp / "phase-output")
+    before = snapshot(scratch)
+    env = dict(box.env, DISK_CLEANUP_TEMP=str(box.temp), DVT_PYTHON=sys.executable)
+    done = subprocess.run(argv, cwd=main, env=env, capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stderr
+    assert f"~/{checkout.relative_to(box.home)}" in done.stdout and str(scratch) in done.stdout
+    assert snapshot(scratch) == before and (checkout / "README").is_file()
+    assert not box.git(main, "status", "--porcelain").stdout
+
+    (main / ".devtools").mkdir()
+    (main / ".devtools/disk_cleanup.settings.json").write_text('{"min_age_days": "never"}')
+    refused = subprocess.run(argv, cwd=main, env=env, capture_output=True, text=True, timeout=120)
+    assert refused.returncode == 2 and "min_age_days must be a whole number" in refused.stderr
+    assert snapshot(scratch) == before and (checkout / "README").is_file()
 
 
 def test_t80_the_command_removes_only_on_the_machine_it_runs_on(box, tmp_path):

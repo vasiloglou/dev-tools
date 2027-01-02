@@ -176,6 +176,9 @@
         The audit inspects direct calls and can locate a multiline
         regex in a reader or a second parse in the consumer. Keep a focused
         example for runtime behavior and review indirect calls separately.</p>
+      <p>When <a href="handoff.html#remote-runners">running checks elsewhere</a>,
+        send the phase snapshot and keep edits, state and evidence on the
+        development machine.</p>
       <p>During repairs, start with the failing case and its affected callers.
         Follow the <a href="milestone.html#repair-verification">shared rules
         for repeat checks</a>. Carry elapsed time and any review stop across
@@ -197,6 +200,10 @@
     </li>
     <li>
       <h3>Close <span class="gate">you approve</span></h3>
+      <p>Once the phase is complete and its bookkeeping committed, the agent can
+        <a href="cleanup.html#after-close">scan for leftover worktrees and scratch files</a>.
+        Automatic runs skip the scan unless it can run without a permission prompt.
+        Removing anything requires separate approval.</p>
       <p>For a selected phase add <code>--harness</code> to
         <code>complete</code>. Commit the resulting attestation with the state
         transition and use <code>evidence-check --phase NN</code> for replay.

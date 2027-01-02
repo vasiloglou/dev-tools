@@ -33,6 +33,9 @@ conflict or error and stop without writing. Keep all invocation restrictions and
 Choose the form first. Use the current client's selected provider and saved workflow.
 Reject mixed forms before starting either protocol. Invoke this skill explicitly.
 
+Keep the supervisor and integration checkout on the development machine.
+For checks elsewhere follow [Remote runners](${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md#remote-runners).
+
 Start supervised runs in a private, persistent directory under
 `~/.local/state/dev-tools-usage/`. Keep the isolated clone, worker checkouts,
 launcher, reservations and capture state there across restarts. Supply the

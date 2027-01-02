@@ -108,6 +108,8 @@ For other opted-in phase starts, inspect the direct request with
 
 ## While checks run
 
+Keep development local. For tests, CI or experiments elsewhere follow [Remote runners]({{devtools:skill_root}}/components/references/rules.md#remote-runners).
+
 Use `prepare` from plan approval as soon as the plan is committed. On resume
 check `status --brief --phase NN --format json`. For an authorized automatic selection, start preparing the
 first independent `prepare` candidate during implementation. Reuse its
@@ -471,6 +473,10 @@ in `handle-issue` when preparing the PR and checking its merge. Keep issues
 that depend on later phases open.
 
 Details: `references/close.md`.
+
+After successful local completion and the bookkeeping commit, check for optional cleanup before returning or offering the next phase.
+If `{{devtools:skill_root}}/disk-cleanup/SKILL.md` is available, follow **After close** there.
+Otherwise report the skipped scan. Never request extra permissions during automatic close.
 
 ## Useful checks
 

@@ -283,6 +283,11 @@ clone. Only the two rounded averages go into the public cost field.
 
 ## Gates
 
+The checkout running the dev-tools driver is the source of truth. Edit and
+regenerate files there, including plugin builds and reviewed document hashes.
+Send an exact snapshot to beast-3 for checks. Return results and evidence
+only. Fix failures in the development checkout and refresh the test copy.
+
 Run only the tests and command gates relevant to the change, including at milestone
 close. Run them via SSH from the repository root on `beast-3`. “Run checks” and
 “run CI” mean focused checks only. Never run the full suite locally or trigger it
