@@ -200,8 +200,9 @@
     </li>
     <li>
       <h3>Close <span class="gate">you approve</span></h3>
-      <p>Once the phase is complete and its bookkeeping committed, the agent
-        <a href="cleanup.html#after-close">scans for leftover worktrees and scratch files</a>.
+      <p>Once the phase is complete and its bookkeeping committed, the agent can
+        <a href="cleanup.html#after-close">scan for leftover worktrees and scratch files</a>.
+        Automatic runs skip the scan unless it can run without a permission prompt.
         Removing anything requires separate approval.</p>
       <p>For a selected phase add <code>--harness</code> to
         <code>complete</code>. Commit the resulting attestation with the state

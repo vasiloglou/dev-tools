@@ -31,14 +31,17 @@
 
 <section id="after-close"><div class="wrap">
   <h2>After a phase or milestone</h2>
-  <p>After each successful local close, the agent runs <code>scan --kinds worktree,scratch</code>.
-    A milestone gets a separate scan after its phases. The scanner can see other
+  <p>After each successful local close, the agent checks whether it can run
+    <code>scan --kinds worktree,scratch</code>. A milestone gets its own check
+    after its phases. The scanner can see other
     projects, so your private summary includes only items the agent can trace to
     the finished work. Session history and caches stay outside this scan.</p>
-  <p>Closing never deletes files. In manual mode you can request a fresh scan
-    and approve specific items after a dry run. Automatic runs continue without
-    a cleanup prompt. If a synced project omits <code>disk-cleanup</code> or the
-    scan fails, the agent reports the gap and the close still stands.</p>
+  <p>Automatic runs skip the scan unless the exact command is already permitted
+    without a prompt. Closing never deletes files. In manual mode you can request
+    a fresh scan and approve specific items after a dry run.</p>
+  <p>Synced projects can omit <code>disk-cleanup</code> without adding it to
+    <code>declined</code> for strict sync. The agent reports a skipped or failed
+    scan and the close still stands.</p>
   <p>Protect the development checkout and its recovery files. Before cleaning a
     <a href="handoff.html#remote-runners">remote runner</a>, verify that the
     development machine has the required results. A local scan cannot approve

@@ -3,6 +3,7 @@ import importlib.util
 import json
 import re
 import runpy
+import shlex
 import sys
 from pathlib import Path
 
@@ -811,7 +812,7 @@ def test_both_examples_deliver_disk_cleanup_and_its_scan_runs_in_the_project(tmp
         callers.append("process-milestone")
     for caller in callers:
         guide = (skill.parent / caller / "SKILL.md").read_text()
-        assert "](../disk-cleanup/SKILL.md#after-close)" in guide
+        assert "If `.claude/skills/disk-cleanup/SKILL.md` is available" in guide
         assert "](../components/references/rules.md#remote-runners)" in guide
     script = skill / "scripts/disk_cleanup.py"
     loaded = importlib.util.spec_from_file_location("disk_cleanup_synced", script)
@@ -830,6 +831,32 @@ def test_both_examples_deliver_disk_cleanup_and_its_scan_runs_in_the_project(tmp
     done = subprocess.run([sys.executable, str(script), "scan", "--kinds", "worktree"], cwd=project, env=env,
                           capture_output=True, text=True, timeout=120)
     assert done.returncode == 0, done.stderr
+
+    section = (skill / "SKILL.md").read_text().split("## After close\n", 1)[1].split("\n## ", 1)[0]
+    command, = re.findall(r"```bash\n(.*?)\n```", section, re.S)
+    argv = shlex.split(command)
+    assert argv == [".devtools/bin/dvt-python", str(script.relative_to(project)),
+                    "scan", "--kinds", "worktree,scratch"]
+    scratch = folders["tmp"] / "phase-output"
+    scratch.write_text("retain this")
+    done = subprocess.run(argv, cwd=project, env=env, capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stderr
+    assert str(scratch) in done.stdout and scratch.read_text() == "retain this"
+
+
+@pytest.mark.parametrize("example", ["phase-project.devtools.toml", "milestone-project.devtools.toml"])
+def test_strict_sync_without_optional_disk_cleanup(tmp_path, example):
+    project = tmp_path / "partial"
+    project.mkdir()
+    git(project, "init", "-qb", "main")
+    config = (sync.SOURCE_ROOT / "examples" / example).read_text()
+    units = re.split(r"(?m)(?=^\[\[sync\]\]$)", config)
+    cleanup, = [unit for unit in units if unit.startswith('[[sync]]\nsource = "skills/disk-cleanup"')]
+    units.remove(cleanup)
+    (project / ".devtools.toml").write_text("".join(units))
+    assert apply(sync.SOURCE_ROOT, project) == 0
+    assert not (project / ".claude/skills/disk-cleanup").exists()
+    assert run("check", "--project", project, "--source", sync.SOURCE_ROOT, "--strict") == 0
 
 
 @pytest.mark.parametrize("example", ["phase-project.devtools.toml", "milestone-project.devtools.toml"])
@@ -2251,7 +2278,7 @@ def test_parity_upgrade_sync_regex(project, tmp_path, capsys):
 
 # --- links between synced skills --------------------------------------------------------------
 
-MILESTONE_UNITS = ("components", "disk-cleanup", "handle-issue", "milestone/process-milestone", "milestone/process-phase",
+MILESTONE_UNITS = ("components", "handle-issue", "milestone/process-milestone", "milestone/process-phase",
                    "milestone/review-pr", "milestone/start-milestone")
 
 

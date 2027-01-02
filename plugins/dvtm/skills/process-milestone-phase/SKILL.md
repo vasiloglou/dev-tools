@@ -1124,9 +1124,9 @@ owner, are in
 [`references/milestone-record-format.md`](references/milestone-record-format.md)
 (When a record is due).
 
-After the record commit and all required completion checks succeed, follow
-[disk cleanup](${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md#after-close) before returning to the milestone or ending a direct phase.
-If the skill is missing, report the skipped scan and continue.
+After the record commit and all required completion checks succeed, check for optional cleanup before returning or ending a direct phase.
+If `${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md` is available, follow **After close** there.
+Otherwise report the skipped scan. Never request extra permissions during automatic close.
 
 Carry the source issue links into the phase report. For a phase PR, follow
 **Close completed issues** in `handle-issue`. Keep issues that depend on

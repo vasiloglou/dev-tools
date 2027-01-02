@@ -486,9 +486,9 @@ that depend on later phases open.
 
 Details: `references/close.md`.
 
-After successful local completion and the bookkeeping commit, follow
-[disk cleanup](${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md#after-close) before returning to the supervisor or offering the next phase.
-If the skill is missing, report the skipped scan and continue.
+After successful local completion and the bookkeeping commit, check for optional cleanup before returning or offering the next phase.
+If `${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md` is available, follow **After close** there.
+Otherwise report the skipped scan. Never request extra permissions during automatic close.
 
 ## Useful checks
 

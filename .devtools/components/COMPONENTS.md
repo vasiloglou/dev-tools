@@ -797,7 +797,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.measured_turn
 - tests: tests/test_usage_controller.py, tests/test_usage_progress.py
 - notes: Uses the sibling usage_capture and usage_accounting scripts for phase entry, completion and private native observations.
-- reread: 2026-12-29. The controller now reads the armed binding and reuses capture_run_id before requiring an exact journal match.
+- reread: 2027-01-01. feature_list checks the pinned lifecycle of analytics_plan_history. FeatureRestriction identifies a blocked flag before dispatch without exposing the inventory.
 
 ### coders.dashboard
 - does: Run the installed wave report, deduplicate private scores and show test results, average token usage, execution time and estimated API cost per job in disjoint batches of ten jobs per model pair. Withhold incomplete averages.
@@ -1207,7 +1207,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: coders.controller -> coders.usage -> coders.capture
 - notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
-- reread: 2026-12-30. The generated evaluator digest changes without changing scope values or the measured turn protocol.
+- reread: 2027-01-01. A refused effective feature stops the controller before turn/start. A split budget charges one startup and preserves the existing qualification journal.
 
 ### subsystem.release
 - does: Rebuild the embedded attribution table with its source annotation before checking generated packages. Include the reviewed Codex schema projection when comparing installed behavior. Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging. The installed probes cover both approval and refusal when a decision relies on existing behavior. Check the installed Prove workflow and its case inventory in both release and CI gates. The paired checks include native child usage and refusal cases. Paired probes check single-writer review dispatch and helper recovery boundaries.

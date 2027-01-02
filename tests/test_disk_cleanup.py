@@ -1593,6 +1593,20 @@ def test_t79_build_output_removes_its_listed_paths_only(box, rm):
 
 
 @pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_after_close_requires_permission_before_automatic_scan(provider):
+    skills = ROOT / "plugins" / provider / "skills"
+    roadmap = (skills / "process-roadmap-phase/SKILL.md").read_text()
+    assert "disk_cleanup.py" not in roadmap.split("---", 2)[1]
+    guide = (skills / "disk-cleanup/SKILL.md").read_text()
+    before_scan = guide.split("## After close\n", 1)[1].split("```bash", 1)[0]
+    instruction = " ".join(before_scan.split())
+    assert "`auto=true` or unattended" in instruction
+    assert "only if the exact command is already authorized without a prompt" in instruction
+    assert "If permission is missing or unknown, skip the scan" in instruction
+    assert "Do not probe by running it" in instruction
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
 def test_after_close_scans_worktrees_and_scratch_without_removal(box, provider):
     plugin = box.root / "installed plugin"
     shutil.copytree(ROOT / "plugins" / provider, plugin)
@@ -1601,8 +1615,9 @@ def test_after_close_scans_worktrees_and_scratch_without_removal(box, provider):
                            ("process-milestone-phase", "When a record is due"),
                            ("process-milestone", "Verify with `milestone close`")):
         guide = (skills / name / "SKILL.md").read_text()
-        link = "${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md#after-close"
-        assert guide.count(link) == 1 and guide.index(link) > guide.rindex(boundary), name
+        optional = "If `${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md` is available"
+        assert guide.count(optional) == 1 and guide.index(optional) > guide.rindex(boundary), name
+        assert "**After close**" in guide.split(optional)[1]
 
     guide = (skills / "disk-cleanup/SKILL.md").read_text()
     section = guide.split("## After close\n", 1)[1].split("\n## ", 1)[0]

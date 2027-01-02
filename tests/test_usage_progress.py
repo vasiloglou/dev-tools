@@ -1873,6 +1873,49 @@ def test_evidence_issue_start(case, evidence_start, monkeypatch):
     assert len(list(case.base.rglob("qualification.json"))) == 1
 
 
+@pytest.mark.parametrize("desktop_route", ["dvtm", "dvtp"], indirect=True)
+def test_issue_feature_lifecycle(case, evidence_start):
+    name = "analytics_plan_history"
+    old = dict(name=name, stage="experimental", enabled=False)
+    case.identity.update(global_flags=[old], thread_flags=[old])
+    assert "0.179.0 qualification performed" in evidence_start("350")[1]
+    case.route.update(version="0.180.0")
+    install_probe(Path(case.route["executable"]).resolve(), "0.180.0", schemas("0.179.0"))
+    removed = dict(name=name, stage="removed", enabled=True)
+    case.identity.update(global_flags=[removed], thread_flags=[removed])
+    code, output = evidence_start("350")
+    assert code == 0 and "0.180.0 qualification performed" in output, output
+    before = {p: p.read_bytes() for p in case.base.rglob("qualification.json")}
+    assert len(before) == 2
+    case.identity.update(thread_flags=[dict(removed, stage="stable")])
+    code, output = evidence_start("350")
+    assert code == 1 and all(word in output for word in (name, "stable", "0.180.0", "Requalify"))
+    assert len(case.events("turn/start")) == 2
+    rows = [row for p in case.base.rglob("controller.json") for row in json.loads(p.read_bytes())["attempts"]]
+    refused, = [row for row in rows if row["status"] == "refused"]
+    assert refused["charge"] == "startup" and "turn" not in refused
+    assert {p: p.read_bytes() for p in case.base.rglob("qualification.json")} == before
+    case.identity.update(thread_flags=[removed])
+    assert "reused" in evidence_start("350")[1]
+    assert len(case.events("turn/start")) == 2
+    assert not list(case.base.rglob("implementation.json"))
+
+
+@pytest.mark.parametrize("desktop_route", ["dvtm", "dvtp"], indirect=True)
+def test_feature_refusal_before_work(case, supervised):
+    _, host = supervised
+    case.route.update(max_startups=3)
+    case.identity.update(thread_flags=[dict(name="other_removed", enabled=True, stage="removed")])
+    with pytest.raises(case.controller.Blocked, match="0.179.0.*other_removed.*removed"):
+        auto_run(case, host)
+    assert not case.events("turn/start")
+    refused, = review_attempts(case)
+    assert refused["status"] == "refused" and refused["charge"] == "startup"
+    case.identity.update(thread_flags=[])
+    auto_run(case, host)
+    assert [row["status"] for row in review_attempts(case)] == ["refused", "qualified", "completed"]
+
+
 def test_evidence_issue_changes(case, evidence_start):
     assert evidence_start()[0] == 0
     case.route.update(version="0.180.0")

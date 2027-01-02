@@ -398,9 +398,9 @@ scope/findings/dispositions, refuted premises, question sweep, residuals and
 boundaries. Record the owner or delegated close ruling distinctly from tests and
 review. Update milestone-local navigation with that record; preserve history.
 
-After the close record is committed and any required `milestone close` succeeds,
-follow [disk cleanup](${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md#after-close) for the milestone.
-If the skill is missing, report the skipped scan and continue.
+After the close record is committed and any required `milestone close` succeeds, check for optional milestone cleanup.
+If `${CLAUDE_PLUGIN_ROOT}/skills/disk-cleanup/SKILL.md` is available, follow **After close** there.
+Otherwise report the skipped scan. Never request extra permissions during automatic close.
 
 Report the phase count completed, remaining blockers, close status, evidence and
 PR. Distinguish local completion, recorded acceptance and merge/publication.
