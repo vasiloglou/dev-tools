@@ -1899,31 +1899,33 @@ Coordinate milestone workers through the invoking application's trusted supervis
 | `saved_owners(ctx, operations)` | function | 1783 | Pair the entire private inventory with the selected local reservations. |
 | `release_stopped(ctx, t, slot, disposition, *, released)` | function | 1815 | (no docstring) |
 | `retire_unused(ctx, t, saved, binding, slot)` | function | 1822 | Release a settled attempt with no commit. Admission rechecks all gates. |
-| `recover_owner(ctx, op, saved)` | function | 1857 | (no docstring) |
-| `scoped_binding(host, name)` | function | 1923 | (no docstring) |
-| `draft_targets(ctx, ev, source)` | function | 1931 | Only direct consumers with one unverified producer. Never draft a close. |
-| `draft_storage(binding, identity)` | function | 1950 | (no docstring) |
-| `draft_ticket(ctx, ev, source, revision, slug, unit)` | function | 1955 | Use the approved successor binding, but give the draft its own ref and checkout. |
-| `check_draft(ctx, t, *, admitted)` | function | 2009 | (no docstring) |
-| `reserve_decision(ctx, book, t)` | function | 2026 | Choose under the same lock as worker ownership, including held workers. |
-| `durable_storage(ctx, binding)` | function | 2038 | A supervised run must survive cleanup of the system scratch volume. |
-| `launch_reserved(ctx, t, ev, source)` | function | 2048 | Reserve paths once under lock, then claim the account slot outside it. |
-| `direct_verification(root, phase, check, *, plugin, auto, revision, prepared, launch)` | function | 2151 | Offer one authorized draft before waiting on a direct driver's live check. |
-| `prepare_successors(ctx, ev, source, notices)` | function | 2188 | Queue input-independent preparation, never a second coding turn. |
-| `start_downstream(ctx, source, revision, active, notices)` | function | 2212 | A host opts in by supporting preparation and private retention. |
-| `archive(ctx, t)` | function | 2264 | (no docstring) |
-| `checked_paths(ctx, d, result)` | function | 2275 | (no docstring) |
-| `offer_draft(ctx, t)` | function | 2285 | Only a normally admitted worker may consult a privately saved patch. |
-| `finish_draft(ctx, t, slot, *, released, settled)` | function | 2315 | (no docstring) |
-| `draft_digest(t, paths, root)` | function | 2335 | (no docstring) |
-| `intervention(progress, current)` | function | 2341 | Decide from host measurements, never from log volume or polling frequency. |
-| `preparation_activity(launch, progress)` | function | 2359 | Give an active child a fresh idle interval, without extending the launch budget. |
-| `wait_event(ctx, active, notices, waiting)` | function | 2382 | (no docstring) |
-| `coordinate(ctx, *, operations)` | function | 2431 | (no docstring) |
-| `execute_phases(root, phases, *, harness, operation, workers, auto, run_id, supervisor, takeover)` | function | 2622 | The host owns private grants and receipts. Status never opens the owner book. |
-| `run(root, name, *, harness, selected, workers, supervisor)` | function | 2685 | (no docstring) |
-| `resume(root, name, *, harness, supervisor)` | function | 2689 | (no docstring) |
-| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 2693 | Return (exit code, public report). Never print host exceptions or private credentials. |
+| `check_native_draft(db, ticket, retry)` | function | 1857 | Replay a private, unaccepted prefix and compare every outstanding file. |
+| `retry_native(ctx, op, saved, t, ev, observed)` | function | 1894 | Archive an explicitly settled attempt. No phase credit or budget reset. |
+| `recover_owner(ctx, op, saved)` | function | 1936 | (no docstring) |
+| `scoped_binding(host, name)` | function | 2004 | (no docstring) |
+| `draft_targets(ctx, ev, source)` | function | 2012 | Only direct consumers with one unverified producer. Never draft a close. |
+| `draft_storage(binding, identity)` | function | 2031 | (no docstring) |
+| `draft_ticket(ctx, ev, source, revision, slug, unit)` | function | 2036 | Use the approved successor binding, but give the draft its own ref and checkout. |
+| `check_draft(ctx, t, *, admitted)` | function | 2090 | (no docstring) |
+| `reserve_decision(ctx, book, t)` | function | 2107 | Choose under the same lock as worker ownership, including held workers. |
+| `durable_storage(ctx, binding)` | function | 2119 | A supervised run must survive cleanup of the system scratch volume. |
+| `launch_reserved(ctx, t, ev, source)` | function | 2129 | Reserve paths once under lock, then claim the account slot outside it. |
+| `direct_verification(root, phase, check, *, plugin, auto, revision, prepared, launch)` | function | 2232 | Offer one authorized draft before waiting on a direct driver's live check. |
+| `prepare_successors(ctx, ev, source, notices)` | function | 2269 | Queue input-independent preparation, never a second coding turn. |
+| `start_downstream(ctx, source, revision, active, notices)` | function | 2293 | A host opts in by supporting preparation and private retention. |
+| `archive(ctx, t)` | function | 2345 | (no docstring) |
+| `checked_paths(ctx, d, result)` | function | 2356 | (no docstring) |
+| `offer_draft(ctx, t)` | function | 2366 | Only a normally admitted worker may consult a privately saved patch. |
+| `finish_draft(ctx, t, slot, *, released, settled)` | function | 2396 | (no docstring) |
+| `draft_digest(t, paths, root)` | function | 2416 | (no docstring) |
+| `intervention(progress, current)` | function | 2422 | Decide from host measurements, never from log volume or polling frequency. |
+| `preparation_activity(launch, progress)` | function | 2440 | Give an active child a fresh idle interval, without extending the launch budget. |
+| `wait_event(ctx, active, notices, waiting)` | function | 2463 | (no docstring) |
+| `coordinate(ctx, *, operations)` | function | 2512 | (no docstring) |
+| `execute_phases(root, phases, *, harness, operation, workers, auto, run_id, supervisor, takeover)` | function | 2703 | The host owns private grants and receipts. Status never opens the owner book. |
+| `run(root, name, *, harness, selected, workers, supervisor)` | function | 2766 | (no docstring) |
+| `resume(root, name, *, harness, supervisor)` | function | 2770 | (no docstring) |
+| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 2774 | Return (exit code, public report). Never print host exceptions or private credentials. |
 
 ## skills.milestone.process-roadmap.scripts.roadmap — `skills/milestone/process-roadmap/scripts/roadmap.py`
 Components: milestone.preview

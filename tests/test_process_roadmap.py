@@ -5006,3 +5006,88 @@ def test_native_worker_checkpoints(tmp_path, repair):
             dispatch.unit_writes(db, ticket, head())
     finally:
         db.close()
+
+
+@pytest.mark.parametrize("tested, fault", [(False, None), (True, None), (False, "archive"), (True, "replacement")])
+def test_resume_native_retry(tmp_path, dispatch_api, monkeypatch, tested, fault):
+    """Preserve the stopped checkout, re-admit from its approval, never credit its work."""
+    d = dispatch_api
+    coordinator = tmp_path / "main"
+    coordinator.mkdir()
+    git(coordinator, "init", "-q")
+    write(coordinator, "src/task", "initial")
+    commit(coordinator, "approval")
+    tip = git(coordinator, "rev-parse", "HEAD")
+    tree, archive = tmp_path / "worker", tmp_path / "archive"
+    git(coordinator, "worktree", "add", "-b", "topic", str(tree), tip)
+    home = "my plans/milestones/reader"
+    manifest = home + "/evidence/phase-1/inputs.json"
+    write(tree, manifest, "{}")
+    write(tree, home + "/notes/phase-1-progress.json", "start")
+    commit(tree, "start")
+    checkpoints = [git(tree, "rev-parse", "HEAD")]
+    write(tree, "src/task", "draft")
+    if tested:
+        commit(tree, "implementation")
+        checkpoints.append(git(tree, "rev-parse", "HEAD"))
+    ref = "refs/heads/topic"
+    db = d.Database(coordinator)
+    grant = dict(provider="dvtm", common_sha256=d.checksum(os.fsencode(coordinator / ".git")))
+    binding = dict(checkout=str(tree), ref=ref, enforce_paths=True)
+    ticket = dict(native=True, project=tip, slug="reader", tip=tip, base=tip, ref=ref, unit=P1,
+                  paths=[home + "/", "src/task"], root=str(coordinator), checkout=str(tree), head=tip,
+                  manifest_path=manifest, inputs=[], sources=[], predecessor=None, grant=grant,
+                  pins={ref: tip}, attempt="owner", generation=1, binding_id=d.fingerprint(binding),
+                  plan_sha256="plan", order=[P1, "close"], gate_id=d.fingerprint({}), new=False)
+    retry = dict(checkpoints=checkpoints, files={} if tested else {"src/task": ["100644", digest(b"draft")]},
+                 checkout=str(archive), ref="refs/heads/retained")
+    op = dict(state="stopped", settled=True, slot="slot", ticket=ticket, native_retry=retry)
+    saved = dict(ticket, state="held")
+    book = dict(owners={d.owner_key(ticket): deepcopy(saved)}, accepted={})
+    effects = []
+
+    def preserve(t, request):
+        effects.append("archive")
+        git(tree, "branch", "-m", "retained")
+        git(coordinator, "worktree", "move", str(tree), str(archive))
+        git(coordinator, "worktree", "add", "-b", "topic", str(tree), tip)
+        if fault:
+            write(archive if fault == "archive" else tree, "src/task", "drift")
+        return True
+
+    host = SimpleNamespace(binding=lambda slug: binding, archive_native=preserve,
+                           release=lambda slot: effects.append(slot) is None)
+    ev = SimpleNamespace(orders={"reader": ticket["order"]}, native={("reader", P1, tip)},
+                         records={}, plans={"reader": "plan"}, fact=lambda *a: {},
+                         items={"reader": dict(ref=ref, writes={P1: ticket["paths"]}, base={})},
+                         outputs={}, links={("reader", P1): []}, inputs={("reader", P1): []},
+                         db=SimpleNamespace(tips={ref: checkpoints[-1], "HEAD": tip}))
+    ctx = SimpleNamespace(host=host, db=db, root=coordinator, harness="codex", grant=grant,
+                          observe=lambda: ev, locked=lambda: nullcontext(book), publish=lambda b: None,
+                          provider=lambda tree: "dvtm", planning="my plans", plugin="installed",
+                          run_authority=lambda: None, routing_files={})
+    monkeypatch.setitem(d.authorize.__globals__, "route_files", lambda *a: {})
+    monkeypatch.setattr(d.road, "delivery", lambda *a: ("my plans", "installed"))
+    try:
+        for change in (dict(settled=False), dict(native_retry=dict(retry, checkpoints=[tip])),
+                       dict(native_retry=dict(retry, files={"src/task": ["100644", digest(b"changed")]}))):
+            with pytest.raises(d.Held):
+                d.recover_owner(ctx, dict(op, **change), saved)
+            assert not effects and book["owners"]
+        git(tree, "add", "src/task")
+        if not tested:
+            with pytest.raises(d.Held):
+                d.recover_owner(ctx, op, saved)
+            git(tree, "restore", "--staged", "src/task")
+        if fault:
+            with pytest.raises((d.Held, d.Wait)):
+                d.recover_owner(ctx, op, saved)
+            assert effects == ["archive"] and book["owners"] and not book["accepted"]
+            return
+        assert d.recover_owner(ctx, op, saved) is None
+        assert effects == ["archive", "slot"] and not book["owners"] and not book["accepted"]
+        assert git(tree, "rev-parse", "HEAD") == tip and not git(tree, "status", "--porcelain")
+        assert git(archive, "rev-parse", "HEAD") == checkpoints[-1]
+        assert (archive / "src/task").read_text() == "draft"
+    finally:
+        db.close()

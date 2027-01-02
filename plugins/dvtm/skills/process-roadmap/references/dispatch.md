@@ -429,6 +429,31 @@ uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_proc
 uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py -k resume -q
 ```
 
+## Retrying a stopped native milestone phase
+
+Use this only for a held, stopped and independently settled native attempt
+with no phase receipt. Keep all charges, deadlines, journals and original
+approval pins. The supervisor may include `native_retry` on that private
+operation. Bind it to the original saved attempt and verified work reports
+before resume. Never derive authority from the shared book or a dirty tree.
+
+- `checkpoints` lists exact commit IDs in order from the native start through
+  the last available implementation or repair. Omit the original approval tip.
+- `files` maps each outstanding regular file to a pair of Git mode string and
+  SHA-256 of its actual bytes. An empty map means a clean tree. Staged changes,
+  deletions, unbound files and changes to the prepared inputs keep the hold.
+- `checkout` and `ref` name an unused absolute archive worktree path and a
+  fresh private branch under `refs/heads/` outside the roadmap.
+
+After replay the dispatcher calls `archive_native(ticket, native_retry)`.
+Preserve the original worktree with its files and full history at the archive
+location and branch. Provide a clean checkout at the original location and
+ref on the approved ticket tip. Return True only after both are durable.
+A failed move requires reconciliation. Recheck exclusive ownership before
+any further operation. The dispatcher checks both trees and the reservation
+again and requires True from release. It grants no writer credit, review or
+phase acceptance. Normal admission determines the next attempt.
+
 ## Blocked runs
 
 Exit 0 reports completion or an ordinary wait with the missing proof, authority
