@@ -4824,3 +4824,185 @@ def test_installed_prerequisites_and_light(tmp_path, monkeypatch):
         assert module["installed_fact"](*args) is None
     (folder / "synthesis.json").write_text("{}")
     assert module["installed_fact"](*args) is None
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_application_controller(tmp_path, monkeypatch, side):
+    """The installed reader inspects a real multi-decision plan, without creating Boolean rules."""
+    from test_tools import ProgressProject, FOCUSED, VERIFICATION
+    from test_review_tool import commit as save
+
+    p = ProgressProject(tmp_path, side, "milestone", objectives=True)
+    (p.root / ".devtools/gnd-adoption.json").unlink()
+    (p.root / "sample").mkdir()
+    (p.root / "sample/row").write_bytes(b"observation")
+    revision = save(p.root, "pin sample")
+    tree = digest(json.dumps([["row", digest(b"observation")]], separators=(",", ":")).encode())
+    decisions = ["row-complete", "joint-witness"]
+    selection = dict(version=1, outcome="Read Git state",
+                     input=dict(path="sample", revision=revision, sha256=tree), command=FOCUSED, edges=[],
+                     adoption=dict(mode="incremental", decisions=decisions, application="first",
+                                   consumer="example.Reader.inspect"))
+    original = p.review_plan
+
+    def review(plan, driver):
+        plan.write_text(plan.read_text() + "dvt-prerequisites " + json.dumps(selection) + "\n")
+        original(plan, driver)
+
+    monkeypatch.setattr(p, "review_plan", review)
+    p.prepare(verification=VERIFICATION)
+    for name in ("usage_accounting", "usage_capture", "usage_controller"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    scripts = p.plugin / "skills/process-roadmap/scripts"
+    api = runpy.run_path(str(scripts / "dispatch.py"))["controller"]()
+    for name in ("usage_accounting", "usage_capture", "usage_controller"):
+        monkeypatch.setitem(sys.modules, name, sys.modules.pop(name))
+    supervisor = runpy.run_path(str(scripts / "worker.py"))["Supervisor"]
+    host = object.__new__(supervisor)
+    host.host = SimpleNamespace()
+    walk = SimpleNamespace(route=dict(repo=str(p.root), timeout=40), host=host, roadmap=False,
+                           phases=[P1, P2], selection=dict(milestone="reader"), authorize=lambda *a: True)
+    tool = p.plugin / "skills/process-roadmap-phase/scripts/phase_tool.py"
+    result = json.loads(subprocess.check_output(
+        [sys.executable, "-I", "-B", tool, "adoption", "--permit", "first", "--milestone", "reader",
+         "--route-only", "--format", "json"], cwd=p.root))
+    pin = result["data"]["prerequisites_sha256"]
+    app = dict(permit="first", prerequisites_sha256=pin, coverage={P1: decisions, P2: decisions[1:]})
+    config = dict(DRAFT_CHECKS, application=app)
+    del config["procedural"]
+    config["base"] = revision
+
+    def verify(request):
+        assert request["route"] == result["data"]["route"]
+        assert request["unit"] == P1 and request["subject"] == ["--milestone", "reader"]
+        assert request["revision"] == git(p.root, "rev-parse", "HEAD")
+        assert request["decisions"] == decisions and request["prerequisites_sha256"] == pin
+        def observation(x, limit):
+            value = digest(json.dumps(x <= limit).encode())
+            return dict(input_sha256=digest(str(x).encode()), model_sha256=digest(str(limit).encode()),
+                        expected_sha256=value, actual_sha256=value)
+        return dict(request_sha256=api.history.digest(api.history.serialize(request)),
+                    observations={key: dict(baseline=observation(i, i), changed_input=observation(i+1, i),
+                                            changed_model=observation(i, i-1))
+                                  for i, key in enumerate(decisions)})
+
+    host.host.verify_application = verify
+    checks = api.Checks(walk, P1, config)
+    assert "adoption" not in checks.report and not (p.root / ".devtools/gnd-decisions").exists()
+    # Exercise the completion boundary including both authority checks.
+    reports = []
+    host.stage = lambda stage, unit, report: reports.append((stage, unit, report)) is None
+    monkeypatch.setattr(checks, "commits", lambda *args: None)
+    run = checks.run
+    monkeypatch.setattr(checks, "run", lambda name, *a: "" if name == "dedup search" else run(name, *a))
+    checks.finish(False)
+    assert reports == [("tools", P1, checks.report)]
+    assert checks.report["application"]["decisions"] == decisions
+    previous = checks.report["application"]
+    for change in (dict(procedural="wrong"), dict(adoption=["--rule"]),
+                   dict(application=dict(app, coverage={P1: decisions[:1]})),
+                   dict(application=dict(app, prerequisites_sha256="f"*64))):
+        with pytest.raises(api.Blocked):
+            api.Checks(walk, P1, dict(config, **change))
+    for fault in ("missing", "model", "same", "mismatch", "replay", "true", "dirty"):
+        def broken(request):
+            reply = verify(request)
+            rows = reply["observations"]
+            tests = rows[decisions[0]]
+            if fault == "missing":
+                del rows[decisions[1]]
+            elif fault == "model":
+                tests["changed_model"] = tests["changed_input"]
+            elif fault == "same":
+                tests["changed_input"].update({k: tests["baseline"][k] for k in ("expected_sha256", "actual_sha256")})
+            elif fault == "mismatch":
+                tests["changed_model"]["actual_sha256"] = tests["baseline"]["actual_sha256"]
+            elif fault == "replay":
+                reply["request_sha256"] = previous["request_sha256"]
+            elif fault == "true":
+                return True
+            else:
+                (p.root / "extra").write_text("uncommitted")
+            return reply
+        host.host.verify_application = broken
+        with pytest.raises(api.Blocked):
+            checks.finish(False)
+        assert len(reports) == 1 and "application" not in checks.report
+    (p.root / "extra").unlink()
+    del host.host.verify_application
+    with pytest.raises(api.Blocked):
+        api.Checks(walk, P1, config)
+
+@pytest.mark.parametrize("repair", [False, True])
+def test_native_worker_checkpoints(tmp_path, repair):
+    """Exercise the installed worker's live boundaries and stopped-worker replay."""
+    script = ROOT / "plugins/dvtm/skills/process-roadmap/scripts/worker.py"
+    api = runpy.run_path(str(script))
+    dispatch = api["dispatch"]
+    git(tmp_path, "init", "-q")
+    write(tmp_path, "src/task", "initial")
+    commit(tmp_path, "approval")
+    home = "my plans/milestones/reader"
+    folder = home + "/evidence/phase-1"
+    manifest = folder + "/inputs.json"
+    record = home + "/002-phase-1.md"
+
+    def head(**kwargs):
+        return git(tmp_path, "rev-parse", "HEAD")
+
+    ticket = dict(native=True, tip=head(), paths=[home + "/", "src/task"], checkout=str(tmp_path),
+                  manifest_path=manifest, inputs=[], outputs=[], unit=P1, attempt="owner")
+    charges = []
+    db = dispatch.Database(tmp_path)
+    supervisor = api["Supervisor"]
+    worker = object.__new__(supervisor)
+    worker.t, worker.root = ticket, tmp_path
+    worker.ctx = SimpleNamespace(db=db)
+    worker.owner = SimpleNamespace(ctx=worker.ctx, current=head, audit=lambda **kw: (set(), set()), scope=lambda files: True)
+    worker.route = dict(state=str(tmp_path))
+    worker.selection = {}
+    worker.limits, worker.charged = dict(commit=5), set()
+    worker.reset()
+    worker.record = record
+
+    def stage(name, unit, proof):
+        if name == "prepare":
+            write(tmp_path, manifest, "{}")
+            worker.pins[manifest] = digest(b"{}")
+            write(tmp_path, home + "/notes/phase-1-progress.json", "start")
+        elif name == "gates":
+            write(tmp_path, "src/task", "tested")
+        elif name == "affected-gates":
+            write(tmp_path, "src/task", "repaired")
+        elif name == "attest":
+            write(tmp_path, home + "/notes/reviews/phase-1-r1/brief.json", "brief")
+            write(tmp_path, folder + "/verification.json", "verified")
+        elif name == "record":
+            write(tmp_path, folder + "/attestation.json", "attested")
+            write(tmp_path, record, "phase")
+            return True
+        else:
+            assert name == "commit"
+        commit(tmp_path, name)
+        return True
+
+    worker.host = SimpleNamespace(authorize=lambda *a: True, stage=stage,
+                                  debit=lambda *args: charges.append(args[-1]) is None)
+    try:
+        for name in ["prepare", "gates"] + (["affected-gates"] if repair else []) + ["attest", "record", "commit"]:
+            assert worker.stage(name, P1, None)
+        worker.verify_commit()
+        assert len(set(charges)) == 4 + repair
+        assert "src/task" in dispatch.unit_writes(db, ticket, head())
+        with pytest.raises(dispatch.Held, match="ancestry"):
+            dispatch.unit_writes(db, dict(ticket, native=False), head())
+        with pytest.raises(dispatch.Held, match="undeclared"):
+            dispatch.unit_writes(db, dict(ticket, paths=[home + "/"]), head())
+        write(tmp_path, "src/task", "late")
+        commit(tmp_path, "unexpected")
+        with pytest.raises(dispatch.Held, match="changed native"):
+            worker.current()
+        with pytest.raises(dispatch.Held):
+            dispatch.unit_writes(db, ticket, head())
+    finally:
+        db.close()

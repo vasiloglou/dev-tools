@@ -102,6 +102,37 @@ def phase_child(skill, ticket, host):
   Acknowledge `stage("tools", unit, results)` and reflect on those choices
   in the existing response. Project requirements always take precedence.
 
+  For a model with multiple inputs or relationships, replace both Boolean
+  arguments and the procedural rationale with one trusted `application`
+  binding. For example, for a milestone with two phases:
+
+  ```json
+  {"permit":"first","prerequisites_sha256":"<approved declaration digest>","coverage":{"phase-1":["row-complete"],"phase-2":["joint-witness"]}}
+  ```
+
+  Use the exact digest returned by the installed prerequisite reader for
+  the selected scope. Use `first`, `extend` or `new` as approved. Cover every
+  decision in the plan and list each decision once per applicable phase.
+  For a numbered phase use only that phase ID. Authorize the `application`
+  stage and supply `verify_application(request)` on the trusted host. Bind
+  the same assignments across phases. Leave provisional drafts off for
+  these units. Inspection uses `--route-only` and proves no behavior.
+
+  Before completion the controller repeats inspection on the clean commit.
+  The request binds `subject`, `unit`, `revision`, `nonce`, `prerequisites_sha256`,
+  `route` and the assigned `decisions`. Verify the actual consumer at that
+  commit using the application skill. Keep independently derived expected
+  verdicts and raw observations privately. Return exactly `request_sha256`
+  (SHA-256 of the delivery's `usage_accounting.serialize(request)`) and
+  `observations`, keyed by the assigned decision IDs. For each ID return
+  `baseline`, `changed_input` and `changed_model`. Each has four SHA-256
+  hex strings named `input_sha256`, `model_sha256`, `expected_sha256` and
+  `actual_sha256`. Hash the verdict in a stable representation, excluding
+  timestamps and input identity. Change only the named variable from the
+  baseline. Both controls must change the verdict and each result must
+  match its own expectation. Refuse stale results or missing observations.
+  Never use an untrusted project report as the host verifier.
+
   Persist completion privately before reporting stop. Retain by stable
   attempt and acknowledge True. The coordinator parks the stopped draft
   worktree before normal admission. Preserve that ref through the run.
@@ -283,6 +314,20 @@ A qualified DuckDB close can release the first phase of rule-backends while
 PyRel and Soufflé are still working. Its third phase needs the preceding phase
 receipt and both verified support decisions. A recorded refusal with the
 declared proof can satisfy a decision input. Silence leaves the phase waiting.
+
+### Native milestone checkpoints
+
+For an installed native milestone approval the worker requires a linear
+sequence of separately authorized and charged commits. At `prepare`, start
+the phase and commit progress, optional anchors and reserved inputs. At
+`gates` commit the tested implementation. Commit any measured repair at
+`affected-gates`. At `attest` commit the phase evidence including
+`verification.json`, then obtain the live attestation on that clean head.
+Leave the attestation pending for `commit`, which adds only the numbered
+record and attestation. Each step advances the previous tip by one parent.
+The worker audits every intermediate write and replays the native proof
+before publishing a receipt. A failed transition retains the reservation.
+Ordinary rulings still require a single direct child.
 
 ## Supervisor operations
 

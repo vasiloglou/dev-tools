@@ -2514,12 +2514,81 @@ class Checks:
             require(all(isinstance(choice.get(k), str) and choice[k].strip() for k in ("reason", "risk")),
                     "Explain the optional choice for " + name)
             self.report[name] = choice
+        if "application" in c:
+            self.application = self.application_route()
+            return
         rules = c.get("adoption", [])
         subject = (["--phase", self.unit] if self.walk.roadmap else
                    ["--milestone", self.walk.selection["milestone"]]) if rules else []
         require(("--rule" in rules and any(rules[i:i+2] == subject for i in range(len(rules))))
                 or not rules and c.get("procedural", "").strip(), "Identify this unit's GND decision or procedural scope.")
         self.run("adoption", self.phase + "/scripts/phase_tool.py", "adoption", *rules, *(["--verify"] if rules else []))
+
+    def application_route(self):
+        """Inspect the declared model through the installed reader, never through project argv."""
+        app = self.cfg["application"]
+        require("procedural" not in self.cfg and "adoption" not in self.cfg and
+                isinstance(app, dict) and app.keys() == {"permit", "coverage", "prerequisites_sha256"}
+                and app["permit"] in ("first", "extend", "new")
+                and callable(getattr(self.walk.host, "verify_application", None)),
+                "Supply a single application binding and a trusted verifier.")
+        subject = (["--phase", self.unit] if self.walk.roadmap else
+                   ["--milestone", self.walk.selection["milestone"]])
+        result = json.loads(self.run("application route", self.phase + "/scripts/phase_tool.py",
+                                     "adoption", *subject, "--permit", app["permit"], "--route-only",
+                                     "--format", "json"))
+        data = result["data"]
+        require(result["ok"] is True and data["prerequisites_sha256"] == app["prerequisites_sha256"]
+                and data["route"]["application"] == app["permit"], "Restore the approved application route.")
+        # One milestone declaration may assign decisions to different phases.
+        coverage = app["coverage"]
+        allowed = [self.unit] if self.walk.roadmap else self.walk.phases
+        require(isinstance(coverage, dict) and self.unit in coverage and all(
+            unit in allowed and isinstance(ids, list) and ids and all(isinstance(key, str) for key in ids)
+            and len(ids) == len(set(ids)) for unit, ids in coverage.items())
+            and {key for ids in coverage.values() for key in ids} == set(data["route"]["decisions"]),
+            "Cover the approved decisions with explicit phase assignments.")
+        return dict(subject=subject, unit=self.unit, route=data["route"], decisions=coverage[self.unit],
+                    prerequisites_sha256=data["prerequisites_sha256"])
+
+    def verify_application(self, revision):
+        """Only a trusted host can observe the exact commit and its two independent controls."""
+        self.report.pop("application", None)
+
+        def current():
+            self.walk.authorize(self.unit, "application")
+            require(self.head() == revision and not history.git(self.root, "status", "--porcelain",
+                    "--untracked-files=all", "--ignore-submodules=none"), "Restore the clean application revision.")
+
+        current()
+        require(self.application_route() == self.application, "Restore the original application route.")
+        request = dict(self.application, revision=revision, nonce=secrets.token_hex(32))
+        receipt = self.walk.host.verify_application(deepcopy(request))
+        current()
+        require(type(receipt) is dict and receipt.keys() == {"request_sha256", "observations"}
+                and receipt["request_sha256"] == history.digest(history.serialize(request))
+                and type(receipt["observations"]) is dict
+                and receipt["observations"].keys() == set(request["decisions"]),
+                "Supply fresh application evidence for every assigned decision.")
+        for rows in receipt["observations"].values():
+            require(type(rows) is dict and rows.keys() == {"baseline", "changed_input", "changed_model"},
+                    "Supply the baseline and both application controls.")
+            for row in rows.values():
+                require(type(row) is dict and row.keys() == {"input_sha256", "model_sha256",
+                        "expected_sha256", "actual_sha256"} and all(
+                            isinstance(v, str) and history.SHA.fullmatch(v) and v != "0" * 64 for v in row.values())
+                        and row["expected_sha256"] == row["actual_sha256"],
+                        "Match each independent expectation to the observed result.")
+            baseline = rows["baseline"]
+            for case, changed, fixed in (("changed_input", "input_sha256", "model_sha256"),
+                                         ("changed_model", "model_sha256", "input_sha256")):
+                row = rows[case]
+                require(row[changed] != baseline[changed] and row[fixed] == baseline[fixed]
+                        and row["actual_sha256"] != baseline["actual_sha256"],
+                        "Change one application input at a time and demonstrate a different verdict.")
+        self.report["application"] = dict(revision=revision, decisions=request["decisions"],
+                                          request_sha256=receipt["request_sha256"],
+                                          evidence_sha256=history.digest(history.serialize(receipt)))
 
     def search(self):
         c = self.cfg
@@ -2552,6 +2621,8 @@ class Checks:
         require(tip == self.head(), "Recheck changed candidate.")
 
     def finish(self, provisional):
+        rich = self.unit is not None and "application" in self.cfg
+        require(not (rich and provisional), "Use a committed candidate for application verification.")
         if not provisional:
             self.walk.authorize(self.unit, "tools")
             tip = self.head()
@@ -2565,7 +2636,11 @@ class Checks:
             else:
                 self.report["duplicate leads"] = self.run("dedup search", self.index, "review", "--all")
             self.commits(self.base, tip)
+            if rich:
+                self.verify_application(tip)
         require(self.walk.host.stage("tools", self.unit, deepcopy(self.report)) is True, "Report tool choices.")
+        if rich:
+            require(self.head() == tip, "Recheck the application after a revision change.")
 
 
 class _Progress:
@@ -2906,7 +2981,10 @@ class _Progress:
             ".devtools/gnd-adoption.json", ".devtools/governed-completion.json",
             ".devtools/components_index.settings.json", ".devtools/components/COMPONENTS.md", "docs/components/COMPONENTS.md")),
             "Supply project checks before development.")
-        return Checks(self, unit, config.get(unit, config)) if config else None
+        selected = config.get(unit, config) if config else None
+        require(not provisional or not selected or "application" not in selected,
+                "Use ordinary development for application verification.")
+        return Checks(self, unit, selected) if config else None
 
     def phase(self, unit, *, first, provisional=False):
         self.checks = self.project_checks(unit, provisional)

@@ -1438,6 +1438,55 @@ def work_paths(t, *, revision=None):
     return live, committed
 
 
+def native_step(db, t, parent, revision, stage):
+    """Validate one reserved transition, including changes later reverted by a repair."""
+    need(db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, parent],
+         "commit ancestry", Held)
+    _, paths = work_paths(dict(t, tip=parent), revision=revision)
+    for path in paths:
+        entry = writer_entry(db, revision, path)
+        need(entry is None or entry[0] in ("100644", "100755"), "unsafe write", Held)
+    evidence = Path(t["manifest_path"]).parent
+    home = evidence.parent.parent
+    unit = t["unit"]
+    progress = str(home / "notes" / (unit + "-progress.json"))
+    verification = str(evidence / "verification.json")
+    attestation = str(evidence / "attestation.json")
+    if stage == "prepare":
+        anchors = {str(home / "notes" / (unit + "-" + kind + "-START.json")) for kind in ("SAFETY", "REACH")}
+        inputs = {t["manifest_path"], *(link["dest"] for link in t["inputs"])}
+        need({progress, t["manifest_path"]} <= paths <= inputs | anchors | {progress}, "native start", Held)
+    elif stage == "attest":
+        need(verification in paths and attestation not in paths and
+             all(road.inside([str(evidence) + "/"], path) or re.fullmatch(
+                 re.escape(str(home / "notes/reviews" / unit)) + r"-r[1-9][0-9]*/.+", path) for path in paths), "verification evidence", Held)
+    elif stage == "commit":
+        need(len(paths) == 2 and attestation in paths and any(re.fullmatch(
+            re.escape(str(home)) + r"/[0-9]{3,}-" + re.escape(unit) + r"\.md", path) for path in paths),
+            "native record", Held)
+    else:
+        need(stage in ("gates", "affected-gates") and paths and
+             not paths.intersection((progress, verification, attestation, t["manifest_path"])), "tested revision", Held)
+    return paths
+
+
+def unit_writes(db, t, revision):
+    """Replay the same bounded history during acceptance and stopped-worker recovery."""
+    if not t.get("native"):
+        need(db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, t["tip"]],
+             "commit ancestry", Held)
+        return set()
+    commits = db.git("rev-list", "--first-parent", "-6", t["tip"] + ".." + revision).decode().splitlines()
+    need(len(commits) in (4, 5), "native history", Held)
+    stages = ["prepare", "gates"] + (["affected-gates"] if len(commits) == 5 else []) + ["attest", "commit"]
+    changed = set()
+    parent = t["tip"]
+    for stage, head in zip(stages, reversed(commits)):
+        changed.update(native_step(db, t, parent, head, stage))
+        parent = head
+    return changed
+
+
 def clean_checkout(t):
     try:
         live, _ = work_paths(t)
@@ -1545,9 +1594,9 @@ class Worker:
     @staticmethod
     def receipt_writers(ctx, t, ev, revision, *, allow_dirty=False):
         """Verify the authorized commit and recover its exact written paths."""
-        need(ctx.db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, t["tip"]],
-             "commit ancestry", Held)
+        history = unit_writes(ctx.db, t, revision)
         live, changed = work_paths(t, revision=revision)
+        changed.update(history)
         need(allow_dirty or not live, "uncommitted effects", Held)
         key = t["slug"], t["unit"]
         pin = ev.records.get(key)
