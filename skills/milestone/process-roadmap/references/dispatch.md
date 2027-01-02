@@ -102,6 +102,37 @@ def phase_child(skill, ticket, host):
   Acknowledge `stage("tools", unit, results)` and reflect on those choices
   in the existing response. Project requirements always take precedence.
 
+  For a model with multiple inputs or relationships, replace both Boolean
+  arguments and the procedural rationale with one trusted `application`
+  binding. For example, for a milestone with two phases:
+
+  ```json
+  {"permit":"first","prerequisites_sha256":"<approved declaration digest>","coverage":{"phase-1":["row-complete"],"phase-2":["joint-witness"]}}
+  ```
+
+  Use the exact digest returned by the installed prerequisite reader for
+  the selected scope. Use `first`, `extend` or `new` as approved. Cover every
+  decision in the plan and list each decision once per applicable phase.
+  For a numbered phase use only that phase ID. Authorize the `application`
+  stage and supply `verify_application(request)` on the trusted host. Bind
+  the same assignments across phases. Leave provisional drafts off for
+  these units. Inspection uses `--route-only` and proves no behavior.
+
+  Before completion the controller repeats inspection on the clean commit.
+  The request binds `subject`, `unit`, `revision`, `nonce`, `prerequisites_sha256`,
+  `route` and the assigned `decisions`. Verify the actual consumer at that
+  commit using the application skill. Keep independently derived expected
+  verdicts and raw observations privately. Return exactly `request_sha256`
+  (SHA-256 of the delivery's `usage_accounting.serialize(request)`) and
+  `observations`, keyed by the assigned decision IDs. For each ID return
+  `baseline`, `changed_input` and `changed_model`. Each has four SHA-256
+  hex strings named `input_sha256`, `model_sha256`, `expected_sha256` and
+  `actual_sha256`. Hash the verdict in a stable representation, excluding
+  timestamps and input identity. Change only the named variable from the
+  baseline. Both controls must change the verdict and each result must
+  match its own expectation. Refuse stale results or missing observations.
+  Never use an untrusted project report as the host verifier.
+
   Persist completion privately before reporting stop. Retain by stable
   attempt and acknowledge True. The coordinator parks the stopped draft
   worktree before normal admission. Preserve that ref through the run.
@@ -284,6 +315,20 @@ PyRel and Soufflé are still working. Its third phase needs the preceding phase
 receipt and both verified support decisions. A recorded refusal with the
 declared proof can satisfy a decision input. Silence leaves the phase waiting.
 
+### Native milestone checkpoints
+
+For an installed native milestone approval the worker requires a linear
+sequence of separately authorized and charged commits. At `prepare`, start
+the phase and commit progress, optional anchors and reserved inputs. At
+`gates` commit the tested implementation. Commit any measured repair at
+`affected-gates`. At `attest` commit the phase evidence including
+`verification.json`, then obtain the live attestation on that clean head.
+Leave the attestation pending for `commit`, which adds only the numbered
+record and attestation. Each step advances the previous tip by one parent.
+The worker audits every intermediate write and replays the native proof
+before publishing a receipt. A failed transition retains the reservation.
+Ordinary rulings still require a single direct child.
+
 ## Supervisor operations
 
 | Operation | Host responsibility |
@@ -383,6 +428,31 @@ From the dev-tools checkout, exercise both isolated plugin installations with sy
 uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py::test_resume_journey -q
 uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py -k resume -q
 ```
+
+## Retrying a stopped native milestone phase
+
+Use this only for a held, stopped and independently settled native attempt
+with no phase receipt. Keep all charges, deadlines, journals and original
+approval pins. The supervisor may include `native_retry` on that private
+operation. Bind it to the original saved attempt and verified work reports
+before resume. Never derive authority from the shared book or a dirty tree.
+
+- `checkpoints` lists exact commit IDs in order from the native start through
+  the last available implementation or repair. Omit the original approval tip.
+- `files` maps each outstanding regular file to a pair of Git mode string and
+  SHA-256 of its actual bytes. An empty map means a clean tree. Staged changes,
+  deletions, unbound files and changes to the prepared inputs keep the hold.
+- `checkout` and `ref` name an unused absolute archive worktree path and a
+  fresh private branch under `refs/heads/` outside the roadmap.
+
+After replay the dispatcher calls `archive_native(ticket, native_retry)`.
+Preserve the original worktree with its files and full history at the archive
+location and branch. Provide a clean checkout at the original location and
+ref on the approved ticket tip. Return True only after both are durable.
+A failed move requires reconciliation. Recheck exclusive ownership before
+any further operation. The dispatcher checks both trees and the reservation
+again and requires True from release. It grants no writer credit, review or
+phase acceptance. Normal admission determines the next attempt.
 
 ## Blocked runs
 

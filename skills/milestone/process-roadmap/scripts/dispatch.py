@@ -1438,6 +1438,55 @@ def work_paths(t, *, revision=None):
     return live, committed
 
 
+def native_step(db, t, parent, revision, stage):
+    """Validate one reserved transition, including changes later reverted by a repair."""
+    need(db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, parent],
+         "commit ancestry", Held)
+    _, paths = work_paths(dict(t, tip=parent), revision=revision)
+    for path in paths:
+        entry = writer_entry(db, revision, path)
+        need(entry is None or entry[0] in ("100644", "100755"), "unsafe write", Held)
+    evidence = Path(t["manifest_path"]).parent
+    home = evidence.parent.parent
+    unit = t["unit"]
+    progress = str(home / "notes" / (unit + "-progress.json"))
+    verification = str(evidence / "verification.json")
+    attestation = str(evidence / "attestation.json")
+    if stage == "prepare":
+        anchors = {str(home / "notes" / (unit + "-" + kind + "-START.json")) for kind in ("SAFETY", "REACH")}
+        inputs = {t["manifest_path"], *(link["dest"] for link in t["inputs"])}
+        need({progress, t["manifest_path"]} <= paths <= inputs | anchors | {progress}, "native start", Held)
+    elif stage == "attest":
+        need(verification in paths and attestation not in paths and
+             all(road.inside([str(evidence) + "/"], path) or re.fullmatch(
+                 re.escape(str(home / "notes/reviews" / unit)) + r"-r[1-9][0-9]*/.+", path) for path in paths), "verification evidence", Held)
+    elif stage == "commit":
+        need(len(paths) == 2 and attestation in paths and any(re.fullmatch(
+            re.escape(str(home)) + r"/[0-9]{3,}-" + re.escape(unit) + r"\.md", path) for path in paths),
+            "native record", Held)
+    else:
+        need(stage in ("gates", "affected-gates") and paths and
+             not paths.intersection((progress, verification, attestation, t["manifest_path"])), "tested revision", Held)
+    return paths
+
+
+def unit_writes(db, t, revision):
+    """Replay the same bounded history during acceptance and stopped-worker recovery."""
+    if not t.get("native"):
+        need(db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, t["tip"]],
+             "commit ancestry", Held)
+        return set()
+    commits = db.git("rev-list", "--first-parent", "-6", t["tip"] + ".." + revision).decode().splitlines()
+    need(len(commits) in (4, 5), "native history", Held)
+    stages = ["prepare", "gates"] + (["affected-gates"] if len(commits) == 5 else []) + ["attest", "commit"]
+    changed = set()
+    parent = t["tip"]
+    for stage, head in zip(stages, reversed(commits)):
+        changed.update(native_step(db, t, parent, head, stage))
+        parent = head
+    return changed
+
+
 def clean_checkout(t):
     try:
         live, _ = work_paths(t)
@@ -1545,9 +1594,9 @@ class Worker:
     @staticmethod
     def receipt_writers(ctx, t, ev, revision, *, allow_dirty=False):
         """Verify the authorized commit and recover its exact written paths."""
-        need(ctx.db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, t["tip"]],
-             "commit ancestry", Held)
+        history = unit_writes(ctx.db, t, revision)
         live, changed = work_paths(t, revision=revision)
+        changed.update(history)
         need(allow_dirty or not live, "uncommitted effects", Held)
         key = t["slug"], t["unit"]
         pin = ev.records.get(key)
@@ -1805,13 +1854,92 @@ def retire_unused(ctx, t, saved, binding, slot):
     return True
 
 
+def check_native_draft(db, ticket, retry):
+    """Replay a private, unaccepted prefix and compare every outstanding file."""
+    checkout(ticket)
+    commits = retry["checkpoints"]
+    need(isinstance(commits, list) and 1 <= len(commits) <= 3 and
+         all(road.OID.fullmatch(c) for c in commits), "native checkpoints", Held)
+    need(db.refs([ticket["ref"]])[ticket["ref"]] == commits[-1], "changed native topic", Held)
+    parent = ticket["tip"]
+    evidence = Path(ticket["manifest_path"]).parent
+    home = evidence.parent.parent
+    record = re.compile(re.escape(str(home)) + r"/[0-9]{3,}-" + re.escape(ticket["unit"]) + r"\.md")
+    excluded = {str(evidence / name) for name in ("verification.json", "attestation.json")}
+    for stage, revision in zip(("prepare", "gates", "affected-gates"), commits):
+        paths = native_step(db, ticket, parent, revision, stage)
+        need(not any(record.fullmatch(p) for p in paths), "unexpected native record", Held)
+        if stage == "prepare":
+            excluded.update(paths)
+        else:
+            need(paths.isdisjoint(excluded), "changed native input", Held)
+        parent = revision
+    root = Path(ticket["checkout"])
+    index = Database(root)
+    try:
+        need(index.git("diff", "--cached", "--no-ext-diff", "--no-textconv", "--quiet",
+                       "--ignore-submodules=none", parent, "--") == b"", "staged native work", Held)
+    finally:
+        index.close()
+    live, _ = work_paths(ticket)
+    files = {}
+    for path in live:
+        file = root / path
+        need(path not in excluded and not record.fullmatch(path) and file.is_file(), "native draft", Held)
+        mode = "100755" if file.stat().st_mode & stat.S_IXUSR else "100644"
+        files[path] = [mode, checksum(file.read_bytes())]
+    need(files == retry["files"], "changed native draft", Held)
+
+
+def retry_native(ctx, op, saved, t, ev, observed):
+    """Archive an explicitly settled attempt. No phase credit or budget reset."""
+    request = op["native_retry"]
+    key = t["slug"], t["unit"]
+    need(op["state"] == "stopped" and op["settled"] is True and saved["state"] == "held"
+         and t.get("native") is True and (*key, t["tip"]) in ev.native and key[1] != "close"
+         and not saved.get("receipt") and not saved.get("result")
+         and [u for u in t["order"] if (key[0], u) in ev.records] == t["order"][:t["order"].index(key[1])]
+         and callable(getattr(ctx.host, "archive_native", None)), "native retry authority", Held)
+    ref = request["ref"]
+    archive = dict(t, ref=ref, checkout=request["checkout"])
+    path = Path(archive["checkout"])
+    need(ref.startswith("refs/heads/") and ref not in observed and
+         all(item["ref"] != ref for item in ev.items.values()) and
+         ctx.db.git("check-ref-format", ref) == b"" and path.is_absolute() and path.resolve() == path
+         and not os.path.lexists(path) and fresh_pins(ctx, [ref])[ref] is None,
+         "native archive destination", Held)
+    authorize(ctx, t)
+    with ctx.locked() as book:
+        need(match(book, t) == saved, "reservation changed", Held)
+        source_owners(ctx, book, t)
+        check_refs(ctx, t, committed=True, observed=observed)
+        check_native_draft(ctx.db, t, request)
+    # The trusted host owns the private worktree move. Never run a host
+    # operation under the shared lock or let its acknowledgement prove state.
+    need(ctx.host.archive_native(deepcopy(t), deepcopy(request)) is True, "native archive", Held)
+    authorize(ctx, t)
+    tree = Path(t["checkout"])
+    need(ctx.provider(tree) == ctx.grant["provider"]
+         and road.delivery(tree, ctx.harness) == (ctx.planning, ctx.plugin), "checkout route", Held)
+    with ctx.locked() as book:
+        need(match(book, t) == saved, "reservation changed", Held)
+        source_owners(ctx, book, t)
+        check_native_draft(ctx.db, archive, request)
+        checkout(t)
+        clean_checkout(t)
+        expected = observed | {t["ref"]: t["tip"], ref: request["checkpoints"][-1]}
+        need(fresh_pins(ctx, expected) == expected, "changed native retry", Held)
+    need(ctx.host.release(op["slot"]) is True, "capacity acknowledgement", Held)
+    discard(ctx, t, saved)
+
+
 def recover_owner(ctx, op, saved):
     t = deepcopy(op["ticket"])
     live = op["state"] == "live"
     need(live or op["state"] == "stopped" and op["settled"] is True, "unsettled operation", Held)
     slug, unit = t["slug"], t["unit"]
     binding = authorize(ctx, t)
-    if (not live and not saved.get("receipt") and saved.get("result") != "completed"
+    if ("native_retry" not in op and not live and not saved.get("receipt") and saved.get("result") != "completed"
             and retire_unused(ctx, t, saved, binding, op["slot"])):
         return None
     checkout(t)
@@ -1826,6 +1954,8 @@ def recover_owner(ctx, op, saved):
          and t["paths"] == ev.items[slug]["writes"][unit] and ev.plans[slug] == t["plan_sha256"]
          and fingerprint(ev.fact(slug, unit, t["tip"])) == t["gate_id"], "operation evidence", Held)
     observed = verified_refs(ctx, t, ev)
+    if "native_retry" in op:
+        return retry_native(ctx, op, saved, t, ev, observed)
     committed = revision != t["tip"]
     pin, writers = None, {}
     if committed:
